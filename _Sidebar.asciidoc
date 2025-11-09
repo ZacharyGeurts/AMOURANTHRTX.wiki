@@ -1,5 +1,5 @@
 * link:Home[Home]
-* *link:Globals* [%collapsible]
+* *Globals* [%collapsible]
 ** link:Globals-BufferManager[BufferManager]
 ** link:Globals-Dispose[Dispose]
 ** link:Globals-Logging[Logging]
