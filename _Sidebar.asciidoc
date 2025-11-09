@@ -1,4 +1,5 @@
 * link:Home[Home]
+
 * *Globals*
 ** link:Globals-BufferManager[💾 BufferManager]
 ** link:Globals-Dispose[🗑️ Dispose]
@@ -6,5 +7,5 @@
 ** link:Globals-SwapchainManager[🔄 SwapchainManager]
 ** link:Globals-LAS[🚀 LAS]
 ** link:Globals-CamUtils[📷 Camera Utils]
-*end
+
 * link:Philosophy[Philosophy]
