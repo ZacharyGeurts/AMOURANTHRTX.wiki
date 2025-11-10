@@ -2,7 +2,7 @@
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-(Optional) Braindead-easy Vulkan memory singleton. One-liner alloc → bind → map → auto-free.
+(Optional) BufferManager got you down? Braindead-easy Vulkan memory singleton. One-liner alloc → bind → map → auto-free.
 Full GrokDispose shredding. Cough-proof RAII + macros.
 Ships at 16K 240 FPS. 🩷⚡
 
