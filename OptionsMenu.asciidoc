@@ -59,7 +59,7 @@ namespace Options {
 [options="header",cols="25,10,30,10,25"]
 |===
 | Option                        | Default | Description                                  | Rating | Why
-| ENABLE_SAFE_SHREDDING         | false   | Zero-wipe freed memory                       | 3/10   | Security vs +18% FPS
+| ENABLE_SAFE_SHREDDING         | false   | Zero-wipe freed memory                       | 1/10   | StoneKey secure and +18% FPS
 | ROCKETSHIP_THRESHOLD_MB       | 32      | Skip shred >32MB                             | 2/10   | Dev tuning
 | ENABLE_ROCKETSHIP_SHRED       | true    | Large buffer mercy                           | 2/10   | Internal
 | ENABLE_FULL_SHRED_IN_RELEASE  | false   | Force shred in release                       | 1/10   | Never
