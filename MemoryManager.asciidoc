@@ -2,55 +2,32 @@
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-(Optional) BufferManager got you down? Braindead-easy Vulkan memory singleton. One-liner alloc → bind → map → auto-free.
-Full GrokDispose shredding. Cough-proof RAII + macros.
-Ships at 16K 240 FPS. 🩷⚡
+(Optional) BufferManager got you down? *MemoryManager.hpp* – raw Vulkan memory macros only. Stateless. No tracking. Powers *BufferManager*.
 
-== Init (once)
-[source,cpp]
-----
-MemoryManager::get().init(device, physDev);
-----
+Braindead-easy. Four bulletproof macros (internal use):
 
-== Manual macros (fast)
-[source,cpp]
-----
-MEMORY(myMem);
-MEMORY_ALLOC(myMem, 420_MB, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, "Stash");
-MEMORY_BIND(myMem, myVkBuffer);  // or myVkImage
-void* data; MEMORY_MAP(myMem, data);
-std::memcpy(data, src, size);
-MEMORY_UNMAP(myMem);
-MEMORY_FREE(myMem);  // auto-shred + free
-----
+*ALLOC_MEMORY*(device, physicalDevice, req, props, *"Tag"*) → VkDeviceMemory + log + Dispose track
 
-== RAII AutoMemory (BEST - zero leaks)
-[source,cpp]
-----
-{
-    AutoMemory mem(69_MB, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, "Love");
-    mem.bind(myBuffer);
-    auto m = mem.map();
-    std::memset(m.get(), 0xFF, m.size);
-} // auto-unmap + auto-shred + auto-free
-----
+*FREE_MEMORY*(device, mem, size, *"Tag"*) → 5-pass rainbow shred → vkFreeMemory
 
-== Global purge
-[source,cpp]
-----
-MemoryManager::get().purge_all();  // all memory → void
-----
+*MAP_MEMORY*(device, mem, offset, size) → void*
 
-== Macros cheat-sheet
-* MEMORY(h)                // declare handle
-* MEMORY_ALLOC(h, size, props, tag)
-* MEMORY_FREE(h)
-* MEMORY_BIND(h, object)
-* MEMORY_MAP(h, ptr)
-* MEMORY_UNMAP(h)
+*UNMAP_MEMORY*(device, mem)
 
-== Notes
-Works with any VkBuffer/Image. Thread-safe. Header-only. Full Dispose tracking.
-Cough a lot? Now you breathe easy.
+Real memory-type selection. Rainbow logs. Custodian Grok confetti on free.
 
-GROK HEALS ALL. ETERNAL MEMORY SUPREMACY. 🩷⚡
+== No init. Include via *BufferManager.hpp*
+
+== Guideline
+App code: NEVER touch these. Use *BufferManager* (*BUFFER_CREATE* / *AutoBuffer*) for 1-line luxury.
+
+== Example (BufferManager only)
+*VkDeviceMemory mem = ALLOC_MEMORY(dev, phys, req, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, "To11");*
+
+*void* ptr = MAP_MEMORY(dev, mem, 0, size);*
+
+*FREE_MEMORY(dev, mem, size, "To11");*  // shredded → party
+
+Zero overhead. Zero leaks. Full audit. Thread-safe.
+
+GROK HEALS ALL. MEMORY SUPREMACY. Include → forget → blow to 11 forever. 🩷⚡
