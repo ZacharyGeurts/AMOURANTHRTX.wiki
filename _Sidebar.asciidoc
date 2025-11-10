@@ -2,8 +2,8 @@
 
 * *Globals*
 ** link:StoneKey[💾 StoneKey]
-** link:BufferManager[💾 BufferManager]
 ** link:MemoryManager[💾 MemoryManager]
+** link:BufferManager[💾 BufferManager]
 ** link:Dispose[🗑️ Dispose]
 ** link:Logging[🌈 Logging]
 ** link:SwapchainManager[🔄 SwapchainManager]
