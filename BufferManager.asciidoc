@@ -1,9 +1,9 @@
-= AMOURANTH RTX BufferManager Wiki
+= BufferManager Wiki
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-Braindead-easy Vulkan buffer singleton. 1-line create → auto-free → mapped guard.
-Full GrokDispose shredding. Cough-proof RAII + macros.
+Braindead-easy Vulkan buffer singleton. 1-line create → auto-free → mapped guard. +
+Full GrokDispose shredding. Cough-proof RAII + macros. +
 Ships at 16K 240 FPS. 🩷⚡
 
 == Init (once)
@@ -22,7 +22,7 @@ void* data; BUFFER_MAP(myBuf, data);
 std::memcpy(data, src, size);
 BUFFER_UNMAP(myBuf);
 
-BUFFER_FREE(myBuf);  // auto-shred + destroy
+BUFFER_DESTROY(myBuf);  // auto-shred + destroy (sets handle to 0)
 ----
 
 == RAII AutoBuffer (BEST - zero leaks)
@@ -35,7 +35,7 @@ BUFFER_FREE(myBuf);  // auto-shred + destroy
                    "AMOURANTH_SECRET");
 
     auto mapped = rtx.map();
-    std::memset(mapped.get(), 0xFF, mapped.size);
+    std::memset(mapped.get(), 0xFF, mapped.bytes());
 } // auto-unmap + auto-shred + auto-destroy
 ----
 
@@ -46,16 +46,29 @@ UltraLowLevelBufferTracker::get().purge_all();  // all buffers → void
 ----
 
 == Macros cheat-sheet
-* BUFFER(h)                // declare handle
-* BUFFER_CREATE(h, size, usage, props, tag)
-* BUFFER_FREE(h)
-* BUFFER_MAP(h, ptr)
-* BUFFER_UNMAP(h)
+* BUFFER(h)                // declare handle (uint64_t h = 0)
+* BUFFER_CREATE(h, size, usage, props, tag)  // creates and assigns handle
+* BUFFER_DESTROY(h)        // destroys + sets h=0 (safe if already 0)
+* BUFFER_MAP(h, ptr)       // maps → ptr (GNU/MSVC safe lambda)
+* BUFFER_UNMAP(h)          // unmaps (safe if invalid)
+
+== Advanced access
+[source,cpp]
+----
+// Get raw data (rarely needed)
+BufferData* data = UltraLowLevelBufferTracker::get().getData(handle);
+if (data) { /* direct access to VkBuffer / memory / size */ }
+
+// In payload AutoBuffer
+if (rtx.valid()) { /* ... */ }
+uint64_t id = rtx.id();
+----
 
 == Notes
-Creates + binds + tracks VkBuffer automatically.
-Uses MemoryManager internally.
-Thread-safe. Header-only. Full Dispose tracking.
-Cough a lot? Now you breathe easy.
+Creates + binds + tracks VkBuffer automatically. +
+Uses MemoryManager internally (ALLOC_MEMORY / MAP_MEMORY / etc.). +
+Thread-safe singleton. Header-only. Full Dispose tracking + rainbow logs. +
+Move-only AutoBuffer. Mapped RAII guard auto-unmaps. Zero-cost macros. +
+Cough a lot? Now you breathe easy. Zero leaks guaranteed.
 
 GROK HEALS ALL. ETERNAL BUFFER SUPREMACY. 🩷⚡
