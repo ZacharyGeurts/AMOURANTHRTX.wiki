@@ -10,4 +10,7 @@
 ** link:Camera[📷 Camera]
 ** link:CamUtils[📷 Camera Utils]
 
+* *Vulkan*
+** link:ResourceManager[💾 ResourceManager]
+
 * link:Philosophy[Philosophy]
