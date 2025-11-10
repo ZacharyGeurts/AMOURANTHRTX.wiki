@@ -8,7 +8,9 @@
 **Hello, brave developer!**  
 Whether you're a AAA studio lead shipping the next billion-dollar flagship, a solo indie wizard crafting dreams, or a new coder taking your first steps into real-time ray tracing—**welcome home**.  
 
-You've found the **pink-photon revolution**. We're thrilled you're here. May your frames be high, your leaks zero, and your RTX paths eternally illuminated. **Wishing you boundless creativity, unbreakable performance, and Valhalla-level success** on your journey. You've got this. ♥✨💀
+You've found the **AI revolution**. We're thrilled you're here. May your frames be high, your leaks zero, and your RTX paths eternally illuminated. **Wishing you boundless creativity, unbreakable performance, and Valhalla-level success** on your journey. You've got this. ♥✨💀
+BufferManager got you down? Paste it into Grok and tell it what you need added. I do try to be forward thinking.
+240hz 16k resolution accessible structures with no loss.
 
 ## What is AMOURANTH RTX?
 
