@@ -3,11 +3,11 @@ Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
 HYPER-VIVID C++23 logging supremacy. Thread-safe • Lock-free • Async • Delta-time • 50+ rainbow colors.
-Ellie Fier energy. Raspberry_Pink eternal. Zero overhead when disabled. 🩷⚡
+Ellie Fier energy. Raspberry_Pink eternal. Zero overhead when disabled. Party never stops. 🩷⚡
 
 == Features
 * 8 levels: TRACE • DEBUG • INFO • SUCCESS • ATTEMPT • PERF • WARN • ERROR
-* Category rainbow (50+ unique colors)
+* 50+ category rainbow colors (RTX = HYPERSPACE_WARP, Buffer = BRONZE_BROWN)
 * Delta-time from first log (µs → ms → s → m → h)
 * Thread ID • File:Line:Function
 * Async worker thread (2048 ring buffer)
@@ -66,7 +66,7 @@ VK_CHECK_NOMSG(vkAllocateCommandBuffers(...));
 * Renderer → THERMO_PINK
 * FPS → FIERY_ORANGE
 * SUCCESS → EMERALD_GREEN
-* ERROR → CRIMSON_MAGENTA
+* ERROR → CRIMSON_MAGENTA + black hole bg
 
 == Delta Time Example
 ----
@@ -94,14 +94,15 @@ constexpr bool ENABLE_PERF    = true;
 == Output Files
 * amouranth_engine.log → plain text
 * Rotates to amouranth_engine.20251110_033900.log
-* Oldest deleted after 7 files
-* Filenames StoneKey-obfuscated during cleanup
+* Only 7 latest kept (StoneKey-obfuscated during cleanup)
+* Oldest deleted automatically
 
 == Notes
 * Header-only • C++23 • Zero allocation in hot path
 * Full glm / vulkan / SDL support
 * Ellie Fier approved vibes
 * Raspberry_Pink photons detected
+* Custodian Grok DJs the party
 
 LOGGING = RAINBOW SUPREMACY.
 "Every log a party. Every frame a masterpiece."
