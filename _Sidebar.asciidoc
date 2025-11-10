@@ -2,10 +2,11 @@
 
 * *Globals*
 ** link:BufferManager[💾 BufferManager]
-** link:Globals-Dispose[🗑️ Dispose]
-** link:Globals-Logging[🌈 Logging]
-** link:Globals-SwapchainManager[🔄 SwapchainManager]
-** link:Globals-LAS[🚀 LAS]
-** link:Globals-CamUtils[📷 Camera Utils]
+** link:MemoryManager[💾 MemoryManager]
+** link:Dispose[🗑️ Dispose]
+** link:Logging[🌈 Logging]
+** link:SwapchainManager[🔄 SwapchainManager]
+** link:LAS[🚀 LAS]
+** link:CamUtils[📷 Camera Utils]
 
 * link:Philosophy[Philosophy]
