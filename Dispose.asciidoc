@@ -7,8 +7,7 @@ StoneKey-crypto shred, lock-free tracking, type-safe overloads: ::Dispose::VkBuf
 Generic fallback for anything, async jthread purge, double-free guards — **dev nightmares banished**.  
 Ring-buffer O(1), 1M slots, C++23 bit_cast bliss. Ships at **leak-proof Valhalla**. 🩷⚡
 
-WELCOME TO THE FIRST PUBLISH OF GROKDISPOSE SIMPLIFIED — PRODUCTION-READY, ZERO-WARNING, ETERNAL SUPREMACY  
-Compiled clean on November 10, 2025 — make -j69 → 100% leak-free. No more updates, only perfection.
+WELCOME TO THE FIRST PUBLISH OF GROKDISPOSE SIMPLIFIED
 
 == Auto-Magic Disposal (one call — shreds, destroys, logs, tracks!)
 [source,cpp]
