@@ -13,6 +13,5 @@
 * *Vulkan*
 ** link:PipelineManager[🚀 PipelineManager]
 ** link:Renderer[🚀 Renderer]
-** link:ResourceManager[💾 ResourceManager]
 
 * link:Philosophy[Philosophy]
