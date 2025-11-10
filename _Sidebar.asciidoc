@@ -1,7 +1,7 @@
 * link:Home[Home]
 
 * *Globals*
-** link:Globals-BufferManager[💾 BufferManager]
+** link:BufferManager[💾 BufferManager]
 ** link:Globals-Dispose[🗑️ Dispose]
 ** link:Globals-Logging[🌈 Logging]
 ** link:Globals-SwapchainManager[🔄 SwapchainManager]
