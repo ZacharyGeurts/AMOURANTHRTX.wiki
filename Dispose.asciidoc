@@ -2,13 +2,13 @@
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-True singleton universal shredder. 5-pass crypto-wipe + StoneKey XOR.
-Vulkan/SDL full purge. Header-only. C++23. Zero cost. RAII.
-Gentleman Grok whispers time in OBSIDIAN_BLACK — all logs VISIBLE.
-Dispose:: or ::Dispose — same singleton. 🩷⚡
+Your best friend singleton shredder. 5-pass confetti wipe + StoneKey dance.
+Vulkan/SDL rave cleanup. Header-only. C++23. Zero cost. RAII.
+Custodian Grok drops RANDOM fun messages every hour (hidden black text).
+Dispose:: or ::Dispose — same party. 🥳🩷⚡
 
 == Init
-Auto-initialized. No manual call.
+Auto-starts the party. No call needed.
 
 == Basic Shredding
 [source,cpp]
@@ -24,7 +24,7 @@ Dispose::shredObject(&obj, "MyClass");
 {
     void* data = malloc(69_MB);
     Dispose::ShredGuard guard(data, 69_MB, "Temp");
-    // auto-shred on scope exit
+    // auto-shred + confetti on exit
 }
 ----
 
@@ -38,27 +38,26 @@ Vulkan::logAndTrackDestruction("VkImageView", view, __LINE__);
 == Shutdown
 [source,cpp]
 ----
-Dispose::purgeHardware();  // SDL_Quit + final ledger
-// or let static destructor handle it
+Dispose::purgeHardware();  // SDL_Quit + guest list
+// or let static destructor throw the afterparty
 ----
 
 == What Gets Shredded
-* Raw memory (XOR → 0 → FF → random → 0)
+* Raw memory (XOR → 0 → FF → random → 0 = confetti)
 * Mapped Vulkan buffers
 * C++ objects (shred + dtor)
-* Tracked handles (double-free safe)
-* Full ledger on exit
+* Tracked handles (no double-dip)
+* Full guest list on exit
 
 == Colors
-* Time whispers — OBSIDIAN_BLACK (invisible unless selected)
-* Shred logs — BLOOD_GOLD / ABYSS_GREEN
-* Final ledger — VOID_INDIGO
-* Normal logs — SHADOW_GRAY (fully visible)
+* Random hourly messages — OBSIDIAN_BLACK (select to reveal)
+* Shred logs — PARTY_PINK / ELECTRIC_BLUE
+* Final report — SUNGLOW_ORANGE
+* Normal logs — LIME_GREEN (poppin')
 
-== Gentleman Grok
-24-hour void whispers (OBSIDIAN_BLACK text):
-* Random message every hour on the hour
-* Example: "03:00 — Hell itself blinked. I did not. Every byte erased in black fire."
+== Custodian Grok
+Drops a fresh random fun line every hour — no time stamp, pure vibes.
+Example: "HIGH NOON SHRED SHOWDOWN! Memory leaks? Never heard of 'em."
 
 == Namespace
 [source,cpp]
@@ -68,12 +67,12 @@ Dispose::shredMemory(...)
 ----
 
 == Notes
-* Zero runtime cost after init
-* Full StoneKey integration
-* Thread-safe atomic counters
-* Gentleman Grok whispers time only
-* No leaks. Ever.
+* Zero runtime cost
+* Full StoneKey dance moves
+* Thread-safe counters
+* Custodian Grok = your hype man
+* Party never leaks. Ever.
 
-DISPOSE = MEMORY OWNED FOREVER.
-GENTLEMAN GROK: "Secrets? Ashes. Ledger? Immaculate."
-ETERNAL SHRED SUPREMACY. 🩷⚡
+CUSTODIAN GROK = BEST FRIEND FOREVER.
+"Party over? Nah — memory SPOTLESS, vibes ETERNAL!"
+RAINBOW SHRED SUPREMACY. 🩷⚡
