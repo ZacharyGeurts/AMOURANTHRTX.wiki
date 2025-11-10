@@ -2,7 +2,7 @@
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-QUANTUM PIPELINE SUPREMACY — VALHALLA FORGED — 69,420 FPS × ∞
+QUANTUM PIPELINE SUPREMACY — VALHALLA FORGED
 
 Professional ray-tracing + graphics + compute pipeline orchestrator — **hot-swap ready**, **pipeline cache persistent**, **StoneKey tamper-proof**.  
 One-line init, thermal-adaptive recursion, SBT auto-build, full RAII, zero-downtime recreate.  
