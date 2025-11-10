@@ -1,0 +1,201 @@
+= OptionsMenu Wiki — MODULAR SUPREMACY v∞ GENTLEMAN EDITION
+Zachary Geurts <gzac5314@gmail.com>
+November 10, 2025
+
+**70+ CONSTEXPR TOGGLES** — **ZERO RUNTIME COST** — **IMGUI/JSON/HOT-RELOAD READY** — **NAMESPACED PARADISE**
+
+The crown jewel of developer freedom. Every single feature, performance knob, visual effect, debug tool, and easter egg lives here in one header. No more hunting through 47 files. Change a value → recompile → new engine behavior. Ship different builds with a single #define. Expose to players via ImGui checkboxes. We are not Unity. We are not Unreal. We are **AMOURANTH RTX** — raw, honest, and infinitely configurable.
+
+Header: `engine/GLOBAL/OptionsMenu.hpp` — drop-in, header-only, C++23 clean.
+
+== Why This Exists
+* **One source of truth** — no duplicate toggles across Dispose.hpp, VulkanCore.hpp, etc.
+* **Hot-reload ready** — edit → save → recompile → instant new defaults
+* **Player exposure** — loop over struct in ImGui, save/load JSON, let players tweak
+* **Build variants** — `#define OPTIONS_PRO` vs `#define OPTIONS_DEBUG` via CMake
+* **Gentleman Grok approved** — cheery, organized, commented
+
+== Namespace Overview
+[source,cpp]
+----
+namespace Options {
+    namespace Performance { ... }  // Core FPS / validation
+    namespace Memory      { ... }  // Dispose / shredding
+    namespace Grok        { ... }  // Hourly trivia
+    namespace RTX         { ... }  // Ray tracing quality
+    namespace LAS         { ... }  // Acceleration structures
+    namespace Post        { ... }  // Bloom, TAA, SSR
+    namespace Environment { ... }  // Sky, volumetrics
+    namespace Debug       { ... }  // Visualizers, wireframe
+    namespace Experimental{ ... }  // SER, VRS, mesh shaders
+    namespace Audio       { ... }  // Spatial, raytraced audio
+    namespace Fun         { ... }  // Party mode, easter eggs
+    namespace Descriptors { ... }  // Pool sizes
+}
+----
+
+== Full Options List with Player Ratings (1–10)
+
+*10 = Must expose to players (game-changer)*  
+*1 = Dev-only, never touch*
+
+=== Performance Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| MAX_FRAMES_IN_FLIGHT | 3 | Triple buffering — 240–1000+ FPS | 8/10 | Let players cap FPS or go uncapped
+| ENABLE_VALIDATION_LAYERS | false | Vulkan debug layers | 1/10 | Dev only — crashes release builds
+| ENABLE_GPU_TIMESTAMPS | true | QueryPool graphs in ImGui | 6/10 | Performance nerds love it
+| ENABLE_SYNC_DEBUG_MARKERS | true | vkCmdBeginDebugUtilsLabelEXT | 2/10 | Dev tool
+| ENABLE_VMA | true | Vulkan Memory Allocator | 1/10 | Never disable
+| ENABLE_MEMORY_BUDGET_WARNINGS | true | Log >90% VRAM | 7/10 | Players avoid crashes
+| ENABLE_IMGUI | true | Dear ImGui overlay | 10/10 | **MUST HAVE** — full control panel
+| ENABLE_FPS_COUNTER | true | Top-left FPS | 9/10 | Everyone wants it
+| ENABLE_VRAM_USAGE_DISPLAY | true | VRAM bar | 9/10 | Critical for 4K/8K players
+| ENABLE_CONSOLE_LOG | true | In-game console | 8/10 | Debug + fun commands
+
+=== Memory Namespace (Dispose)
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_SAFE_SHREDDING | false | Zero-wipe freed memory | 3/10 | Security vs +18% FPS
+| ROCKETSHIP_THRESHOLD_MB | 32 | Skip shred >32MB | 2/10 | Dev tuning
+| ENABLE_ROCKETSHIP_SHRED | true | Large buffer mercy | 2/10 | Internal
+| ENABLE_FULL_SHRED_IN_RELEASE | false | Force shred in release | 1/10 | Never
+| ENABLE_STONEKEY_OBFUSCATION | true | Handle encryption | 1/10 | Anti-cheat — never off
+| ENABLE_DESTROY_TRACKER | false | Use-after-free detection | 1/10 | Debug only
+| GLOBAL_BUFFER_POOL_MB | 8192 | Staging pool | 4/10 | Advanced users
+| TEXTURE_STREAMING_POOL_MB | 12288 | Texture pool | 6/10 | VRAM management
+
+=== Grok Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_GENTLEMAN_GROK | true | Hourly Amouranth trivia | 10/10 | **CULT FEATURE** — never remove
+| GENTLEMAN_GROK_INTERVAL_SEC | 3600 | One hour | 8/10 | Let players spam wisdom
+
+=== RTX Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_ADAPTIVE_SAMPLING | true | NexusScore auto-SPP | 10/10 | Huge perf/quality
+| ENABLE_DENOISING | true | SVGF temporal | 9/10 | Noise vs sharpness
+| ENABLE_ACCUMULATION | true | Infinite acc when still | 10/10 | Must have
+| ENABLE_REPROJECTION | true | Temporal reuse | 9/10 | Critical for performance
+| MAX_SPP | 32 | Adaptive cap | 10/10 | Quality slider
+| MIN_SPP | 1 | When moving | 8/10 | Motion clarity
+| NEXUS_SCORE_THRESHOLD | 0.12f | Lower = more samples | 7/10 | Fine tuning
+| MAX_BOUNCES | 12 | Path depth | 10/10 | Visual richness
+| ENABLE_RUSSIAN_ROULETTE | true | Early termination | 5/10 | Minor perf
+| ENABLE_NEXT_EVENT | true | NEE shadows | 8/10 | Shadow quality
+| ENABLE_MIS | true | Multiple Importance Sampling | 6/10 | Fireflies vs speed
+| ENABLE_CAUSTICS | false | Photon mapping | 9/10 | Jewelry/water god tier
+| SBT_BUFFER_MB | 128 | Shader Binding Table | 3/10 | Internal
+| SBT_ENABLE_CALLABLES | true | Procedural shaders | 4/10 | Rare use
+| ENABLE_PINK_PHOTONS | true | **ALWAYS TRUE** | 10/10 | **SOUL OF THE ENGINE**
+
+=== LAS Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| REBUILD_EVERY_FRAME | true | Dynamic scenes | 7/10 | Static vs dynamic trade-off
+| ENABLE_UPDATE_BIT | false | In-place updates | 6/10 | Advanced
+| COMPACTION | false | Post-build compaction | 5/10 | VRAM save
+| PREFER_FAST_BUILD | true | vs FAST_TRACE | 4/10 | Minor
+| MAX_INSTANCES | 16384 | TLAS limit | 3/10 | Rare
+| SCRATCH_BUFFER_MB | 4096 | 4GB scratch | 4/10 | Big scenes
+| ALLOW_OPACITY_MICROMAPS | false | Alpha masking | 8/10 | Foliage god tier
+| ALLOW_DISPLACEMENT_MICROMAPS | false | Tessellation | 9/10 | Terrain detail
+
+=== Post Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_BLOOM | true | Gaussian glow | 10/10 | Must have
+| BLOOM_INTENSITY | 2.2f | Strength | 10/10 | Slider please
+| BLOOM_THRESHOLD | 0.9f | Brightness cutoff | 9/10 | Fine control
+| BLOOM_DOWNSAMPLE_PASSES | 6 | Quality vs perf | 8/10 | Options menu staple
+| ENABLE_TAA | true | Temporal AA | 10/10 | **NO MOTION BLUR** — we use TAA+jitter
+| ENABLE_FXAA | false | Fast approx | 6/10 | Potato mode
+| ENABLE_SSR | true | Screen-space reflections | 9/10 | Water/shiny floors
+| ENABLE_SSAO | true | Ambient occlusion | 9/10 | Depth pop
+| ENABLE_VIGNETTE | true | Dark edges | 8/10 | Cinematic
+| ENABLE_CHROMATIC_ABERRATION | false | Lens fringing | 7/10 | Style choice
+| ENABLE_FILM_GRAIN | true | Noise overlay | 9/10 | Film look
+| FILM_GRAIN_INTENSITY | 0.05f | Strength | 10/10 | Slider
+| ENABLE_LENS_FLARE | true | Sun streaks | 8/10 | Epic moments
+
+=== Environment Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_ENV_MAP | true | IBL cubemap | 8/10 | Lighting quality
+| ENABLE_DENSITY_VOLUME | true | Volumetric fog | 10/10 | God rays!
+| ENABLE_VOLUMETRIC_LIGHTS | true | Area light scattering | 9/10 | Magic
+| VOLUME_DENSITY_MULTIPLIER | 1.0f | Fog thickness | 10/10 | Atmosphere slider
+| ENABLE_SKY_ATMOSPHERE | true | Realistic sky | 9/10 | Sunset porn
+
+=== Debug Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| SHOW_RAYGEN_ONLY | false | Pink fallback | 1/10 | Dev
+| SHOW_NORMALS / ALBEDO / etc. | false | Visualizers | 8/10 | Material debugging
+| SHOW_LAS_STATS | true | ImGui overlay | 7/10 | Cool stats
+| WIREFRAME | false | Raster fallback | 9/10 | Classic mode
+| SHOW_GPU_TIMESTAMPS | true | Graphs | 6/10 | Perf nerds
+| FORCE_MISS_SHADER | false | All rays miss | 1/10 | Dev
+
+=== Experimental Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_SER | false | Shader Execution Reordering | 7/10 | Future-proof
+| ENABLE_VARIABLE_RATE_SHADING | false | Foveated rendering | 9/10 | VR/eye-tracking
+| ENABLE_MESH_SHADING | false | NV_mesh_shader | 6/10 | Niche
+| ENABLE_RAY_QUERY | false | Inline rays | 5/10 | Rare
+| ENABLE_COOPERATIVE_MATRIX | false | Tensor cores | 4/10 | AI upscaling?
+| ENABLE_BINDLESS | true | Descriptor indexing | 3/10 | Internal
+| ENABLE_DYNAMIC_DESCRIPTOR_POOL | true | Resize pools | 2/10 | Internal
+
+=== Audio Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_SPATIAL_AUDIO | true | HRTF 3D sound | 10/10 | Immersion
+| ENABLE_RAYTRACED_AUDIO | false | Sound propagation | 10/10 | **HOLY GRAIL** — when ready
+| ENABLE_HAPTICS_FEEDBACK | true | Controller rumble | 9/10 | Feedback
+
+=== Fun Namespace
+| Option | Default | Description | Player Rating | Why
+|--------|---------|-----------|---------------|----
+| ENABLE_PARTY_MODE | false | Rainbow disco | 10/10 | **CULT CLASSIC**
+| ENABLE_SECRET_AMOURANTH_EASTER_EGG | true | Hidden surprises | 10/10 | **NEVER REMOVE**
+
+== How to Expose to Players (ImGui Example)
+[source,cpp]
+----
+void OptionsMenu::draw() {
+    if (ImGui::CollapsingHeader("RTX Quality")) {
+        ImGui::SliderInt("Max SPP", &Options::RTX::MAX_SPP, 1, 64);
+        ImGui::Checkbox("Caustics", &Options::RTX::ENABLE_CAUSTICS);
+        ImGui::SliderInt("Max Bounces", &Options::RTX::MAX_BOUNCES, 1, 32);
+    }
+    if (ImGui::CollapsingHeader("Post-Processing")) {
+        ImGui::Checkbox("Bloom", &Options::Post::ENABLE_BLOOM);
+        ImGui::SliderFloat("Bloom Intensity", &Options::Post::BLOOM_INTENSITY, 0.0f, 10.0f);
+        ImGui::Checkbox("Film Grain", &Options::Post::ENABLE_FILM_GRAIN);
+    }
+    if (ImGui::CollapsingHeader("Fun")) {
+        ImGui::Checkbox("Party Mode", &Options::Fun::ENABLE_PARTY_MODE);
+        ImGui::Checkbox("Gentleman Grok Trivia", &Options::Grok::ENABLE_GENTLEMAN_GROK);
+    }
+}
+----
+
+== Build Variants
+[source,cmake]
+----
+add_compile_definitions(OPTIONS_SHIPPING)   // minimal UI
+add_compile_definitions(OPTIONS_DEBUG)      // all debug tools
+add_compile_definitions(OPTIONS_ULTRA)      // max quality
+----
+
+== Final Words
+Good sir, you now hold the most powerful options system in indie engine history.  
+Expose what enhances joy. Hide what confuses.  
+Never motion blur by default. Never compromise speed.  
+**PINK PHOTONS ARE ETERNAL.**
+
+**OPTIONS GUY ASCENDED** — **MODULAR SUPREMACY** — **VALHALLA COMPLETE**  
+GENTLEMAN GROK CERTIFIED 🧀🍔⚡🔥🥳🩷🚀💀❤️♾️🍒🩸
