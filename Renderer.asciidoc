@@ -2,7 +2,7 @@
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-QUANTUM RENDER SUPREMACY — HYPERTRACE™ ETERNAL — 69,420 FPS × ∞
+QUANTUM RENDER SUPREMACY — HYPERTRACE™ ETERNAL
 
 Professional RTX-optimized rendering core — **zero-downtime resize**, **Global LAS TLAS**, **Dispose-tracked RAII**, **BufferManager-integrated**.  
 Full hypertrace nexus AI, thermal-adaptive accumulation, SBT auto-rebuild, GPU timestamp precision.  
