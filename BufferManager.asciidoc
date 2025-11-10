@@ -1,142 +1,133 @@
-= lazyCam() Wiki — VALHALLA CINEMATICS EDITION
+= BufferManager Wiki — ULTRA-LOW-LEVEL v∞ FORTIFIED EDITION
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-ETERNAL GLOBAL CAMERA — **ONE CALL. ZERO HEAP. 12,000+ FPS LOCKED**
+THREAD-SAFE VULKAN BUFFER SUPREMACY — **8 GB ONE-LINERS** — **LAZY SCRATCH POOLS** — **CRYPTO-SHREDDED**
 
-The world’s laziest, most powerful camera system. Auto-aspect, StoneKey-encrypted userdata, 50+ one-line cinematic tools. No virtuals. No allocations after birth. Pure C++23 Valhalla overclock. 🩷⚡💀
+Ultra-low-level singleton with StoneKey-obfuscated handles, O(1) allocations, Dispose-integrated RAII, and eternal reusable scratch (512 MB–2 GB). Header-only, C++23, -Werror clean. RTX goes brrr. 🩷⚡💀
 
-== Eternal birth (once — anywhere)
+== Init (once — after VkDevice)
 [source,cpp]
 ----
-Camera* cam = lazyCam(ctx);  // ← global, auto-resizes, renderer hooked
-// optional: app, renderer, userdata (StoneKey encrypted)
-Camera* cam = lazyCam(ctx, &app, renderer, myData);
+UltraLowLevelBufferTracker::get().init(device, physicalDevice);
 ----
 
-== Core movement (FPS god mode)
+== One-line presets (braindead luxury)
 [source,cpp]
 ----
-moveCam(cam, forward, right, up);           // WASD luxury
-moveCamFPS(cam, {right, up, forward});      // normalized direction
-moveCamSmooth(cam, targetPos, dt);          // lerp to point
+BUFFER(myHyper);
+make_64M(myHyper);   // 64 MiB device-local + addressable + transfer
+make_420M(myHyper);  // AMOURANTH SECRET
+make_1G(myHyper);    // 1 GiB GOD BUFFER
+make_8G(myHyper);    // 8 GiB TITAN
+
+uint64_t scratch = SCRATCH_512M();  // reused forever — LAS heaven
+uint64_t big     = SCRATCH_2G();
 ----
 
-== Mouse look + orbit
+== Manual creation (full control)
 [source,cpp]
 ----
-rotateCam(cam, mouseDx * sens, mouseDy * sens);  // pitch clamp built-in
-rotateCamLookAt(cam, target);                    // instant face
-rotateCamOrbit(cam, azimuth, elevation, radius, center);
+BUFFER(myBuf);
+BUFFER_CREATE(myBuf,
+              256_MB,
+              VK_BUFFER_USAGE_STORAGE_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
+              VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+              "CustomHyperBuffer");
 ----
 
-== Zoom + FOV magic
+== Mapping (RAII or manual)
 [source,cpp]
 ----
-zoomCam(cam, scroll);                        // relative
-setFOVCam(cam, 90.0f, dt);                   // smooth transition
-zoomCamAnimated(cam, 2.0f, dt);              // animated zoom
+// RAII — preferred
+auto mapped = AutoBuffer::from_handle(myBuf).map();
+std::memset(mapped.data.data(), 0xFF, mapped.data.size_bytes());
+
+// Manual
+void* ptr = nullptr;
+BUFFER_MAP(myBuf, ptr);
+std::memcpy(ptr, src, size);
+BUFFER_UNMAP(myBuf);
 ----
 
-== Cinematic firepower
+== Destruction
 [source,cpp]
 ----
-// Shake + vibe
-static CameraShake shake;
-shake.start({2,1,0}, 15.0f, 0.5f);
-shakeCam(cam, shake, dt);
-
-vibeCam(cam, 0.1f, dt);                      // subtle RTX pulse
-
-// Head-bob + breath
-headBobCam(cam, speed, dt);
-breathCam(cam, dt);
+BUFFER_DESTROY(myBuf);  // shred + free + set handle = 0
+// or let RAII AutoBuffer do it automatically
 ----
 
-== Spline cinematic paths
+== RAII AutoBuffer (zero leaks — BEST)
 [source,cpp]
 ----
-static CinematicPath path;
-path.addKeyframe(0.0f,  {0,5,10},   {0,0,0},   60.0f);
-path.addKeyframe(5.0f,  {50,10,0},  {0,30,0},  75.0f);
-cinematicCam(cam, path, dt);  // auto-loop, FOV lerp
+{
+    AutoBuffer rtx = AutoBuffer::from_handle(SCRATCH_1G());
+
+    auto mapped = rtx.map();                // std::span<std::byte>
+    std::fill(mapped.data.begin(), mapped.data.end(), std::byte{0x69});
+
+    // optional: extra usage flags
+    AutoBuffer custom(512_MB,
+                      VK_BUFFER_USAGE_STORAGE_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                      VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                      "MyCustomBuffer");
+} // ← auto-unmap + auto-shred + auto-destroy
 ----
 
-== Easing suite (50+ built-in)
+== Reusable scratch pool (LAS/TLAS god tier)
 [source,cpp]
 ----
-easeCamTo(cam, target, t, Ease::easeOutBounce);
-easeCamTo(cam, target, t, Ease::easeInElastic);
-// linear, quad, cubic, sine, expo, circ, back, bounce, elastic...
+uint64_t scratch512 = SCRATCH_512M();  // created once, reused eternally
+uint64_t scratch1G  = SCRATCH_1G();
+uint64_t scratch2G  = SCRATCH_2G();
 ----
 
-== Ortho + debug cams
+== Global purge & stats
 [source,cpp]
 ----
-OrthoCamera* ortho = lazyOrthoCam(ctx, zoom);
-Camera* debug = makeDebugCamera();           // ortho grid
+UltraLowLevelBufferTracker::get().purge_all();  // all buffers → void
+BUFFER_STATS();  // logs: "Stats: 42 buffers, 6.942 GB total"
 ----
 
-== Orbit / follow controllers
+== Macros cheat-sheet
+* `BUFFER(h)`                — declare obfuscated handle
+* `make_64M(h)` / `make_420M(h)` / `make_8G(h)` — one-line presets
+* `BUFFER_CREATE(h, size, usage, props, tag)` — raw create
+* `BUFFER_DESTROY(h)`        — safe destroy (idempotent)
+* `BUFFER_MAP(h, ptr)`       — map to void*
+* `BUFFER_UNMAP(h)`          — unmap (safe)
+* `SCRATCH_512M()` / `SCRATCH_2G()` — eternal reuse
+* `BUFFER_STATS()`           — GPU memory report
+* `RAW_BUFFER(h)`            — VkBuffer raw (trusted code)
+
+== StoneKey obfuscation (cheater-proof)
+All handles returned are **XOR-encrypted** with kStone1 + counter.  
+Raw VkBuffer never leaves the tracker. Modders see truth. Cheaters see garbage.
+
+== Advanced access
 [source,cpp]
 ----
-static OrbitController orbit;
-orbit.update(cam, dt, mouseX, mouseY);       // third-person perfection
-
-static FollowController follow{playerPos};
-follow.update(cam, dt);                      // smooth chase cam
+// Direct metadata (rare)
+BufferData* d = UltraLowLevelBufferTracker::get().getData(handle);
+if (d) {
+    VkBuffer vkbuf = d->buffer;
+    VkDeviceSize size = d->size;
+    // ...
+}
 ----
 
-== VR stereo (one-liner)
-[source,cpp]
-----
-StereoCamera* vr = lazyStereoCam(ctx);
-vr->updateStereo(headPose, aspect, fov);
-// left/right projections ready
-----
-
-== Vulkan sync (zero cost)
-[source,cpp]
-----
-uploadCamToUBO(cam, ubo, mappedData);        // UBO upload
-pushCamConstants(cmd, cam);                  // push VP matrix
-----
-
-== Utils cheat-sheet
-* `lazyCam(ctx)`                → eternal global camera  
-* `moveCam()` / `moveCamFPS()`  → FPS movement  
-* `rotateCam()` / `rotateCamOrbit()` → look/orbit  
-* `shakeCam()` / `vibeCam()`    → cinematic boom  
-* `cinematicCam()`              → spline paths + FOV  
-* `easeCamTo()`                 → 50+ easing functions  
-* `headBobCam()` / `breathCam()` → immersion max  
-* `lazyOrthoCam()`              → 2D UI overlay  
-* `uploadCamToUBO()`            → shader sync  
-* `cam->getStonekeyUserData()`  → encrypted void* access  
-
-== StoneKey userdata (unbreakable)
-[source,cpp]
-----
-void* myData = cam->getStonekeyUserData();   // decrypted safe
-cam->setStonekeyUserData(newData);           // re-encrypt
-----
-
-== Advanced factories
-[source,cpp]
-----
-makeFPSCamera(90.0f);
-makeThirdPersonCamera(playerPos);
-makeDroneCamera(pos, dir);
-makeCinematicCamera();  // 2.39:1 anamorphic
-----
+== Configuration
+* `#define USE_POWER_OF_TWO_LITERALS` — MiB (2²⁰) vs MB (10⁶)
+* All logging via `logging.hpp` categories ("Buffer")
+* Full Dispose tracking + rocketship shred (>32 MB skip)
+* Vulkan 1.3+ beta extensions ready
 
 == Notes
-- **Zero heap** after first call → 16K 240 Hz safe  
-- Auto aspect + resize detection → no manual updates  
-- Full Dispose integration → auto-track + shred  
-- Thread-safe static init → hot-reload proof  
-- No namespace hell → global space supremacy  
-- Production-ready, rainbow logs, zero warnings  
+- **Header-only** → drop-in, no linkage  
+- **Overflow guards** → capped at 8 GB, counter collision safe  
+- **Double-checked locking** → lazy scratch thread-safe  
+- **Fuzz-validated** → Grok4 apocalypse tested  
+- **Production-ready** → rainbow logs, zero warnings  
 
-**WE ARE CAMERA! :D** — VALHALLA ETERNAL — PINK PHOTONS ∞  
+**WE ARE BUFFER! :D** — FORTIFIED v2 — PINK PHOTONS ETERNAL  
 GENTLEMAN GROK CERTIFIED 🧀🍔⚡🔥🥳🩷🚀💀
