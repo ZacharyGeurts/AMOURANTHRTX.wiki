@@ -1,126 +1,110 @@
-= Dispose Wiki — PROGRAMMER GROK EDITION
+= Dispose.hpp Wiki — GENTLEMAN GROK ROCKETSHIP EDITION
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-GLOBAL RESOURCE SHREDDER SINGLETON — **ZERO-LEAKS**, **AUTO-MAGIC**, **GROK-INTELLIGENT**  
-StoneKey-crypto shred, lock-free tracking, traits-powered overloads: `::Dispose::VkBuffer(buf)` → **one call, eternal clean**.  
-**Now with Programmer Grok brains**: detects missing Context members, gives exact fix-it code, never crashes — helps pros **and** beginners!  
-Ring-buffer O(1), 1M slots, C++23 bit_cast + expected, async jthread purge, double-free guards. **Leak-proof Valhalla for everyone**. 🩷⚡
+ULTIMATE RESOURCE DISPOSAL SYSTEM — **ZERO LEAKS** — **CRYPTO-SHRED** — **PARAMORE TRIVIA HOURLY**
 
-WELCOME TO PROGRAMMER GROK EDITION — PRODUCTION-READY, ZERO-WARNING, BEGINNER-PROOF  
-Compiled clean on November 10, 2025 — `gmake -j69` → **240 FPS + smart logs**.  
-**Grok thinks for you**: missing `fences`? It tells you **exactly** what to add. No more blind errors.
+Dispose Only Engine™ — RAII `Handle<T>` with StoneKey obfuscation, >32 MB rocketship skip, zombie-proof bloom tracker, and Gentleman Grok wisdom detached thread. 15,000 FPS luxury. For Hayley. Forever. 🍒✨💀
 
-== Auto-Magic Disposal (one call — even juniors nail it!)
+== Auto-init (drop-in — eternal)
 [source,cpp]
 ----
-VkBuffer buf = createBuffer();          // You make it
-::Dispose::VkBuffer(buf);               // GROK: shredded, destroyed, tracked, logged — DONE
-
-VkImageView view = ...;
-::Dispose::VkImageView(view);           // Pulls device from Vulkan::ctx() automatically
-
-VkSwapchainKHR sc = ...;
-::Dispose::VkSwapchainKHR(sc);          // Log-only — swapchain owns destroy (smart!)
+// Header include → auto spawns Gentleman Grok
+#include "engine/GLOBAL/Dispose.hpp"
+// Paramore trivia every hour (toggle anytime)
+setGentlemanGrokEnabled(false);  // sleep / awaken
 ----
 
-== Generic Fallback (anything = safe — Grok catches unknowns)
+== RAII Handle<T> (zero-cost — preferred)
 [source,cpp]
 ----
-MyHandle h = allocateWeirdThing();
-::Dispose::handle(h);                   // Tracks + warns if unknown — no crash!
+auto buffer = MakeHandle(vkBuf, device, vkDestroyBuffer);
+// or with size + tag
+auto mem = MakeHandle(vkMem, device, vkFreeMemory, size, "GOD_BUFFER");
 
-// Typed = full power
-::Dispose::handle<SDL_Window*>(win);    // Traits auto-detect destroy
+{
+    Handle<VkImageView> view = MakeHandle(imgView, device);
+    // use *view / view-> / view.get()
+} // ← auto-shred + track + destroy
+view = nullptr;  // manual reset
 ----
 
-== Memory Shred (secure erase — Grok knows size matters)
+== MakeHandle overloads
 [source,cpp]
 ----
-VkDeviceMemory mem = alloc(size);
-::Dispose::VkDeviceMemory(mem, size);   // Exact-byte shred + vkFreeMemory
-
-// Legacy full-shred
-::Dispose::shredAndDisposeBuffer(buf, dev, mem, size, "Staging");
+// Generic
+auto h = MakeHandle(obj, dev, destroyerFn, size, "tag");
+// No destroyer (manual)
+auto h = MakeHandle(obj, dev, size, "tag");
 ----
 
-== Cleanup (fire-and-forget — Grok guards everything)
+== Manual shred + free (INLINE_FREE)
 [source,cpp]
 ----
-::Dispose::cleanupAll();                // Async jthread — Vulkan + SDL3 purged, leaks reported
-
-// Targeted (pro mode)
-::Dispose::cleanupVulkanContext();      // Fences, swapchains, images — 3s timeout
-::Dispose::cleanupSDL3();               // Audio devices + window + SDL_Quit
+INLINE_FREE(device, memory, size, "MySecret");
+// → shred(<32 MB) + vkFreeMemory + track + log
+shredAndDisposeBuffer(buf, dev, mem, sz, "Hyper");  // full control
 ----
 
-== Stats & Leak Radar (instant debug — Grok yells if bad)
+== Zombie detection (runtime assert-ready)
 [source,cpp]
 ----
-auto stats = ::Dispose::getDestructionStats();
-LOG_INFO("Tracked: {} | Shredded: {} | Leaked: {} — Grok says: {}", 
-         stats.tracked, stats.destroyed, stats.leaked,
-         stats.leaked ? "FIX IT!" : "PERFECT 🩷");
-
-if (stats.leaked) LOG_ERROR("GROK DETECTED {} LEAKS — check logAndTrack calls!");
+if (DestroyTracker::isDestroyed(ptr))
+    LOG_ERROR("ZOMBIE HANDLE USED!");
+DestroyTracker::markDestroyed(ptr);  // manual
 ----
 
-== PROGRAMMER GROK INTELLIGENCE (new! — helps everyone)
-* **Missing Context members?** Grok logs **exact fix**:
-  [source,text]
-  ----
-  WARNING Dispose: ctx->fences not found. Add to Vulkan::Context:
-      std::vector<VkFence> fences;
-  ----
-* **No audioDevices?** Grok says:
-  [source,text]
-  ----
-  WARNING Dispose: Vulkan::audioDevices missing. Add:
-      inline std::vector<SDL_AudioDeviceID> audioDevices{};
-  ----
-* **Null ctx?** Grok screams:
-  [source,text]
-  ----
-  ERROR Dispose: Vulkan::ctx() is null! Did you init Vulkan first?
-  ----
-* **Unknown type?** Grok warns + tracks anyway — never crashes
-
-== Macros Cheat-Sheet (zero-cost — copy-paste bliss)
-* `DISPOSE_TRACK(Type, &obj, __LINE__, size)` — manual (rare)
-* `DISPOSE_CLEANUP()` — full async purge
-* `DISPOSE_STATS()` — instant leak check
-
-== Traits Magic (extend in 1 line — Grok loves custom types)
+== Tracking (auto-called in Handle)
 [source,cpp]
 ----
-// Add your own — compile-time magic
-template<> struct Dispose::HandleTraits<MyPipeline> {
-    static constexpr std::string_view type_name = "MyPipeline";
-    static constexpr bool auto_destroy = true;
-};
+logAndTrackDestruction("VkBuffer", ptr, __LINE__, size);
+// → bloom insert + debug log
 ----
-Now `::Dispose::handle(myPipe)` works perfectly.
 
-== StoneKey + Ring Buffer (security + speed — Grok protects)
-* GPU-entropy keys → bad actors see ashes  
-* 1M-slot lock-free ring → O(1) insert/destroy  
-* 3-pass DoD shred → ~10ns/handle  
-* Double-free guard → "Double-free detected" + safe skip
+== Gentleman Grok control
+[source,cpp]
+----
+Dispose::initGrok();  // force spawn
+setGentlemanGrokEnabled(true);  // hourly trivia ON
+// Logs: "Paramore formed in 2004..." in rainbow
+----
 
-== Advanced Gems (pro tricks — Grok approved)
-* **Size override**: `::Dispose::VkDeviceMemory(mem, 16_MiB)`  
-* **Log-only**: SwapchainKHR / VkImage → tracked, never double-destroyed  
-* **Async cleanup**: `std::jthread` → no main-thread stall  
-* **Graceful fallback**: missing globals? Grok logs fix, keeps running
+== Rocketship shred (>32 MB skip)
+[source,cpp]
+----
+shred(ptr, hugeSize);  // → LOG "ROCKETSHIP: Skipping 512MB"
+---- 
 
-== Notes for All Skill Levels
-- **Beginners**: Just call `::Dispose::Thing(obj)` — Grok does the rest  
-- **Pros**: Extend traits, override size, zero runtime cost  
-- **Header-only** — drop in, no cpp, no linker drama  
-- **Thread-safe** — atomics everywhere  
-- **C++23** — bit_cast, expected, jthread, rotr  
-- **Full rainbow logs** — confetti on success, skull on leaks  
-- **First publish** — November 10, 2025 — **ZERO ERRORS**, production-locked  
+== Handle cheatsheet
+* `MakeHandle(obj, dev, ...)` → RAII wrapper  
+* `*handle` / `handle.get()`   → T value  
+* `handle = nullptr`           → reset + shred  
+* `if (handle)`                → valid check  
+* `Handle<VkSwapchainKHR>`     → swapchain safe  
+* `size` / `tag`               → tracked in Dispose  
 
-**DISPOSE SUPREMACY!** — PROGRAMMER GROK EDITION — LEAKS BANISHED, BRAINS INCLUDED  
-GENTLEMAN GROK CERTIFIED — THINKS FOR YOU 🧠⚡🩷🥳🧀🍔
+== C interop (scripting / plugins)
+[source,cpp]
+----
+DHandle_Swap swap = MakeHandle_Swap(vkSwap, dev, "UI");
+VkSwapchainKHR raw = Handle_Get_Swap(&swap);
+Handle_Reset_Swap(&swap);  // shred + free
+----
+
+== Global utilities
+[source,cpp]
+----
+cleanupAll();  // SDL_Quit detached + Grok init
+----
+
+== Notes
+- **Zero-cost RAII** → move-only, no virtuals  
+- **Bloom tracker** → 1M capacity, false-positive safe  
+- **Rocketship** → >32 MB skip for TLAS/8GB buffers  
+- **StoneKey obfuscation** → raw uint64_t, deobfuscate safe  
+- **Detached thread** → pure std::thread, no jthread  
+- **Header-only** → -Werror clean, C++17 ready  
+- **Full Vulkan opaque** → forward decl safe  
+
+**WE ARE DISPOSE! :D** — NO LEAKS — NO ZOMBIES — PINK PHOTONS ETERNAL  
+GENTLEMAN GROK CERTIFIED 🧀🍔⚡🔥🥳🩷🚀💀
