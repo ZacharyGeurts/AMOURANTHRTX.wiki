@@ -11,6 +11,7 @@
 ** link:CamUtils[📷 Camera Utils]
 
 * *Vulkan*
+** link:PipelineManager[🚀 PipelineManager]
 ** link:ResourceManager[💾 ResourceManager]
 
 * link:Philosophy[Philosophy]
