@@ -1,0 +1,61 @@
+= AMOURANTH RTX BufferManager Wiki
+Zachary Geurts <gzac5314@gmail.com>
+November 10, 2025
+
+Braindead-easy Vulkan buffer singleton. 1-line create → auto-free → mapped guard.
+Full GrokDispose shredding. Cough-proof RAII + macros.
+Ships at 16K 240 FPS. 🩷⚡
+
+== Init (once)
+[source,cpp]
+----
+UltraLowLevelBufferTracker::get().init(device, physDev);
+----
+
+== Manual macros (fast)
+[source,cpp]
+----
+BUFFER(myBuf);
+BUFFER_CREATE(myBuf, 64_MB, VK_BUFFER_USAGE_STORAGE_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, "HyperBuffer");
+
+void* data; BUFFER_MAP(myBuf, data);
+std::memcpy(data, src, size);
+BUFFER_UNMAP(myBuf);
+
+BUFFER_FREE(myBuf);  // auto-shred + destroy
+----
+
+== RAII AutoBuffer (BEST - zero leaks)
+[source,cpp]
+----
+{
+    AutoBuffer rtx(420_MB,
+                   VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_STORAGE_BIT,
+                   VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                   "AMOURANTH_SECRET");
+
+    auto mapped = rtx.map();
+    std::memset(mapped.get(), 0xFF, mapped.size);
+} // auto-unmap + auto-shred + auto-destroy
+----
+
+== Global purge
+[source,cpp]
+----
+UltraLowLevelBufferTracker::get().purge_all();  // all buffers → void
+----
+
+== Macros cheat-sheet
+* BUFFER(h)                // declare handle
+* BUFFER_CREATE(h, size, usage, props, tag)
+* BUFFER_FREE(h)
+* BUFFER_MAP(h, ptr)
+* BUFFER_UNMAP(h)
+
+== Notes
+Creates + binds + tracks VkBuffer automatically.
+Uses MemoryManager internally.
+Thread-safe. Header-only. Full Dispose tracking.
+Cough a lot? Now you breathe easy.
+
+GROK HEALS ALL. ETERNAL BUFFER SUPREMACY. 🩷⚡
