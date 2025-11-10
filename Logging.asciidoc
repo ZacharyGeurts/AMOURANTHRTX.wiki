@@ -100,7 +100,7 @@ constexpr bool ENABLE_PERF    = true;
 == Notes
 * Header-only • C++23 • Zero allocation in hot path
 * Full glm / vulkan / SDL support
-* Ellie Fier approved vibes
+* Ellie Fier inspired vibes
 * Raspberry_Pink photons detected
 * Custodian Grok DJs the party
 
