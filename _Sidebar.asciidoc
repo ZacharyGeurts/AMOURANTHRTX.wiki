@@ -8,7 +8,7 @@
 ** link:SwapchainManager[🔄 SwapchainManager]
 ** link:LAS[🚀 LAS]
 ** link:Camera[📷 Camera]
-** link:CamUtils[📷 Camera Utils]
+** link:CameraUtils[📷 CameraUtils]
 
 * *Vulkan*
 ** link:PipelineManager[🚀 PipelineManager]
