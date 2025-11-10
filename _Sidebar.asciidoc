@@ -8,6 +8,7 @@
 ** link:Logging[🌈 Logging]
 ** link:SwapchainManager[🔄 SwapchainManager]
 ** link:LAS[🚀 LAS]
+** link:Camera[📷 Camera]
 ** link:CamUtils[📷 Camera Utils]
 
 * link:Philosophy[Philosophy]
