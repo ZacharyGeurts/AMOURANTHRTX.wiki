@@ -1,0 +1,79 @@
+= AMOURANTH RTX Dispose Wiki
+Zachary Geurts <gzac5314@gmail.com>
+November 10, 2025
+
+True singleton universal shredder. 5-pass crypto-wipe + StoneKey XOR.
+Vulkan/SDL full purge. Header-only. C++23. Zero cost. RAII.
+Gentleman Grok whispers time in OBSIDIAN_BLACK — all logs VISIBLE.
+Dispose:: or ::Dispose — same singleton. 🩷⚡
+
+== Init
+Auto-initialized. No manual call.
+
+== Basic Shredding
+[source,cpp]
+----
+Dispose::shredMemory(ptr, size, "MyData");
+Dispose::shredAndDisposeBuffer(buf, dev, mem, size, "RTXBuffer");
+Dispose::shredObject(&obj, "MyClass");
+----
+
+== RAII Guard (zero leaks)
+[source,cpp]
+----
+{
+    void* data = malloc(69_MB);
+    Dispose::ShredGuard guard(data, 69_MB, "Temp");
+    // auto-shred on scope exit
+}
+----
+
+== Vulkan Handles
+[source,cpp]
+----
+Dispose::disposeVulkanHandle(swapchain, device, "VkSwapchainKHR");
+Vulkan::logAndTrackDestruction("VkImageView", view, __LINE__);
+----
+
+== Shutdown
+[source,cpp]
+----
+Dispose::purgeHardware();  // SDL_Quit + final ledger
+// or let static destructor handle it
+----
+
+== What Gets Shredded
+* Raw memory (XOR → 0 → FF → random → 0)
+* Mapped Vulkan buffers
+* C++ objects (shred + dtor)
+* Tracked handles (double-free safe)
+* Full ledger on exit
+
+== Colors
+* Time whispers — OBSIDIAN_BLACK (invisible unless selected)
+* Shred logs — BLOOD_GOLD / ABYSS_GREEN
+* Final ledger — VOID_INDIGO
+* Normal logs — SHADOW_GRAY (fully visible)
+
+== Gentleman Grok
+24-hour void whispers (OBSIDIAN_BLACK text):
+* Random message every hour on the hour
+* Example: "03:00 — Hell itself blinked. I did not. Every byte erased in black fire."
+
+== Namespace
+[source,cpp]
+----
+::Dispose::shredMemory(...)
+Dispose::shredMemory(...)
+----
+
+== Notes
+* Zero runtime cost after init
+* Full StoneKey integration
+* Thread-safe atomic counters
+* Gentleman Grok whispers time only
+* No leaks. Ever.
+
+DISPOSE = MEMORY OWNED FOREVER.
+GENTLEMAN GROK: "Secrets? Ashes. Ledger? Immaculate."
+ETERNAL SHRED SUPREMACY. 🩷⚡
