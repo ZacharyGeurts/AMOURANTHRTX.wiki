@@ -5,6 +5,7 @@
 ** link:BufferManager[💾 BufferManager]
 ** link:Dispose[🗑️ Dispose]
 ** link:Logging[🌈 Logging]
+** link:OptionsMenu[🌈 OptionsMenu]
 ** link:SwapchainManager[🔄 SwapchainManager]
 ** link:LAS[🚀 LAS]
 ** link:Camera[📷 Camera]
