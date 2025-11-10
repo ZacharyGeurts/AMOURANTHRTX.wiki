@@ -1,13 +1,4 @@
 = AMOURANTH RTX Engine
-Zachary Geurts <gzac5314@gmail.com>
-v1.0 – Valhalla Professional Edition – November 10, 2025
-:doctype: book
-:toc: left
-:source-highlighter: coderay
-:icons: font
-:imagesdir: assets
-
-image::https://via.placeholder.com/1200x400?text=AMOURANTH+RTX+%E2%9D%A4%E2%9C%A8%F0%9F%92%80[AMOURANTH RTX Banner,1200,400]
 
 == 🌸 Welcome Home, Path Tracer 🌸
 
