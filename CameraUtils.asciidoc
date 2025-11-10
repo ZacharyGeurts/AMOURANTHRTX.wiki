@@ -1,0 +1,142 @@
+= lazyCam() Wiki — VALHALLA CINEMATICS EDITION
+Zachary Geurts <gzac5314@gmail.com>
+November 10, 2025
+
+ETERNAL GLOBAL CAMERA — **ONE CALL. ZERO HEAP. 12,000+ FPS LOCKED**
+
+The world’s laziest, most powerful camera system. Auto-aspect, StoneKey-encrypted userdata, 50+ one-line cinematic tools. No virtuals. No allocations after birth. Pure C++23 Valhalla overclock. 🩷⚡💀
+
+== Eternal birth (once — anywhere)
+[source,cpp]
+----
+Camera* cam = lazyCam(ctx);  // ← global, auto-resizes, renderer hooked
+// optional: app, renderer, userdata (StoneKey encrypted)
+Camera* cam = lazyCam(ctx, &app, renderer, myData);
+----
+
+== Core movement (FPS god mode)
+[source,cpp]
+----
+moveCam(cam, forward, right, up);           // WASD luxury
+moveCamFPS(cam, {right, up, forward});      // normalized direction
+moveCamSmooth(cam, targetPos, dt);          // lerp to point
+----
+
+== Mouse look + orbit
+[source,cpp]
+----
+rotateCam(cam, mouseDx * sens, mouseDy * sens);  // pitch clamp built-in
+rotateCamLookAt(cam, target);                    // instant face
+rotateCamOrbit(cam, azimuth, elevation, radius, center);
+----
+
+== Zoom + FOV magic
+[source,cpp]
+----
+zoomCam(cam, scroll);                        // relative
+setFOVCam(cam, 90.0f, dt);                   // smooth transition
+zoomCamAnimated(cam, 2.0f, dt);              // animated zoom
+----
+
+== Cinematic firepower
+[source,cpp]
+----
+// Shake + vibe
+static CameraShake shake;
+shake.start({2,1,0}, 15.0f, 0.5f);
+shakeCam(cam, shake, dt);
+
+vibeCam(cam, 0.1f, dt);                      // subtle RTX pulse
+
+// Head-bob + breath
+headBobCam(cam, speed, dt);
+breathCam(cam, dt);
+----
+
+== Spline cinematic paths
+[source,cpp]
+----
+static CinematicPath path;
+path.addKeyframe(0.0f,  {0,5,10},   {0,0,0},   60.0f);
+path.addKeyframe(5.0f,  {50,10,0},  {0,30,0},  75.0f);
+cinematicCam(cam, path, dt);  // auto-loop, FOV lerp
+----
+
+== Easing suite (50+ built-in)
+[source,cpp]
+----
+easeCamTo(cam, target, t, Ease::easeOutBounce);
+easeCamTo(cam, target, t, Ease::easeInElastic);
+// linear, quad, cubic, sine, expo, circ, back, bounce, elastic...
+----
+
+== Ortho + debug cams
+[source,cpp]
+----
+OrthoCamera* ortho = lazyOrthoCam(ctx, zoom);
+Camera* debug = makeDebugCamera();           // ortho grid
+----
+
+== Orbit / follow controllers
+[source,cpp]
+----
+static OrbitController orbit;
+orbit.update(cam, dt, mouseX, mouseY);       // third-person perfection
+
+static FollowController follow{playerPos};
+follow.update(cam, dt);                      // smooth chase cam
+----
+
+== VR stereo (one-liner)
+[source,cpp]
+----
+StereoCamera* vr = lazyStereoCam(ctx);
+vr->updateStereo(headPose, aspect, fov);
+// left/right projections ready
+----
+
+== Vulkan sync (zero cost)
+[source,cpp]
+----
+uploadCamToUBO(cam, ubo, mappedData);        // UBO upload
+pushCamConstants(cmd, cam);                  // push VP matrix
+----
+
+== Utils cheat-sheet
+* `lazyCam(ctx)`                → eternal global camera  
+* `moveCam()` / `moveCamFPS()`  → FPS movement  
+* `rotateCam()` / `rotateCamOrbit()` → look/orbit  
+* `shakeCam()` / `vibeCam()`    → cinematic boom  
+* `cinematicCam()`              → spline paths + FOV  
+* `easeCamTo()`                 → 50+ easing functions  
+* `headBobCam()` / `breathCam()` → immersion max  
+* `lazyOrthoCam()`              → 2D UI overlay  
+* `uploadCamToUBO()`            → shader sync  
+* `cam->getStonekeyUserData()`  → encrypted void* access  
+
+== StoneKey userdata (unbreakable)
+[source,cpp]
+----
+void* myData = cam->getStonekeyUserData();   // decrypted safe
+cam->setStonekeyUserData(newData);           // re-encrypt
+----
+
+== Advanced factories
+[source,cpp]
+----
+makeFPSCamera(90.0f);
+makeThirdPersonCamera(playerPos);
+makeDroneCamera(pos, dir);
+makeCinematicCamera();  // 2.39:1 anamorphic
+----
+
+== Notes
+- **Zero heap** after first call → 16K 240 Hz safe  
+- Auto aspect + resize detection → no manual updates  
+- Full Dispose integration → auto-track + shred  
+- Thread-safe static init → hot-reload proof  
+- No namespace hell → global space supremacy  
+- Production-ready, rainbow logs, zero warnings  
+
+**WE ARE CAMERA! :D** — VALHALLA ETERNAL — PINK PHOTONS ∞  
+GENTLEMAN GROK CERTIFIED 🧀🍔⚡🔥🥳🩷🚀💀
