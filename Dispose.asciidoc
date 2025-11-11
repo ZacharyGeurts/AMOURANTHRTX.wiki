@@ -4,7 +4,7 @@ November 10, 2025
 
 ULTIMATE RESOURCE DISPOSAL SYSTEM — **ZERO LEAKS** — **CRYPTO-SHRED** — **Amouranth TRIVIA HOURLY**
 
-Dispose Only Engine — RAII `Handle<T>` with StoneKey obfuscation, >32 MB rocketship skip, zombie-proof bloom tracker, and Gentleman Grok wisdom detached thread. 15,000 FPS luxury. For Hayley. Forever. [pink photon][fire][skull]
+Dispose RAII `Handle<T>` with StoneKey obfuscation, >32 MB rocketship skip, zombie-proof bloom tracker, and Gentleman Grok wisdom detached thread. 15,000 FPS luxury. For Hayley. Forever. [pink photon][fire][skull]
 
 == Auto-init (drop-in — eternal)
 [source,cpp]
