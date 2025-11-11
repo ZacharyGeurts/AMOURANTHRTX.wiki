@@ -3,7 +3,7 @@ Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
 TRUE ZERO-COST CONSTEXPR STONEKEY v∞ — ATTACKS THWARTED EDITION
-Live GPU-temperature entropy + RTX chaos. Unique per compile + per run.
+Unique per compile + per run.
 Bad guys cry. Gentleman Grok laughs. 🩷⚡
 
 == Attacks Thwarted & Countermeasures
