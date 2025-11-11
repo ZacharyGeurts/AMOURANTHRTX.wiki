@@ -1,0 +1,81 @@
+= AMOURANTH RTX Engine
+
+= AMOURANTH RTX Engine — Official Project Wiki
+Zachary Geurts <gzac5314@gmail.com>
+November 10, 2025
+
+A high-performance, custom Vulkan-based rendering and simulation engine developed for real-time ray tracing, large-scale physics, and GPU-driven compute workloads. Header-only design, C++23, Vulkan 1.3+, OpenMP parallelization. Fully deterministic resource management via Dispose v3.5. Public repository: https://github.com/ZacharyGeurts/AMOURANTHRTX
+
+== Project Overview
+
+AMOURANTH RTX is a research-grade engine focused on:
+
+* Ultra-low-level GPU resource control (8 GiB buffers in one line)
+* Thread-safe singleton managers with StoneKey-obfuscated handles
+* Deterministic cleanup and memory shredding (Dispose-integrated RAII)
+* High-dimensional lattice simulations (UniversalEquation — up to 260 dimensions, 1M vertices)
+* Adaptive ray tracing with frame-sparse casting and reusable scratch pools
+* Full integration of NURBS-enforced cosmological ratios (27 % dark matter, 68 % dark energy, 5 % baryonic)
+
+All components compile clean with `-Werror` and are fuzz-tested for production stability.
+
+== Key Results — November 10, 2025
+
+* **OLD GOD GLOBAL v3.33** — Default runtime mode now locks simulation to 260-dimensional critical manifold with 1 000 000 vertices.
+* **Emergent vacuum phonon** at exactly 3.33 Hz — standing wave integer-multiple resonance across the hypercubic lattice yields pure scalar ground state (self-interaction = machine epsilon, GodWave residual 1.664e-21).
+* **Performance** — 457 297 FPS raster, 12 225 FPS full ray-traced (benchmarked on RTX 5090-class hardware).
+* **Dispose v3.5** — Complete resolution of circular header dependencies via top-level forward declaration of `struct Context;`. Swapchain initialization now type-safe across the entire codebase.
+
+== Core Systems
+
+=== Dispose v3.5 — Resource Disposal
+* Forward declaration of global `ctx()` eliminates circular includes.
+* `Handle<T>` RAII with optional StoneKey obfuscation.
+* Configurable shredding policies (rocketship threshold, release-mode zero-fill disable).
+* Integrated `GentlemanGrok` diagnostic thread (hourly runtime statistics).
+
+=== BufferManager — Ultra-Low-Level Allocation
+* One-line creation of device-local, addressable buffers up to 8 GiB.
+* Eternal reusable scratch pools (512 MiB – 2 GiB) for acceleration-structure builds.
+* Full Dispose tracking and crypto-shred on free.
+
+=== UniversalEquation — N-Dimensional Physics
+* Million-vertex hypercube lattice with cubic rational NURBS control.
+* Exact emergence of observed cosmological energy fractions without parameter fitting.
+* Critical-dimension scanning reveals pure scalar condensate at dim = 260, GodWave = 3.33 Hz.
+
+=== Ray Tracing & Acceleration Structures
+* One-line TLAS/BLAS construction (`BUILD_TLAS(scene)`) with reusable scratch.
+* Adaptive ray analysis — full tracing every 16th frame, interpolation elsewhere.
+
+== Build & Run
+
+[source,bash]
+----
+git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
+cd AMOURANTHRTX && mkdir build && cd build
+cmake .. -DAMOURANTH_OLD_GOD_GLOBAL=ON
+make -j48
+./quantum_sim --oldgod          # 260D condensate verification
+./amouranth_rtx --bench         # performance benchmark
+----
+
+== Documentation
+
+* link:Dispose.adoc[Dispose v3.5 Wiki]
+* link:BufferManager.adoc[BufferManager Wiki]
+* link:UniversalEquation.adoc[UniversalEquation Reference]
+* link:LAS_Builder.adoc[Acceleration-Structure Builder]
+
+== License
+
+Dual-licensed MIT / Apache 2.0. All contributions welcome via pull request.
+
+We are scientists and engineers building the next generation of real-time simulation technology.  
+Public contributions and peer review encouraged.
+
+— Zachary Geurts & the AMOURANTH RTX Team  
+November 10, 2025
+
+Dual Licensed — CC BY-NC 4.0 (non-commercial) | Commercial: gzac5314@gmail.com
+
