@@ -1,5 +1,3 @@
-= AMOURANTH RTX Engine
-
 = AMOURANTH RTX Engine — Official Project Wiki
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
