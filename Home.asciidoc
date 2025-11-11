@@ -2,17 +2,8 @@
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
-A high-performance, custom Vulkan-based rendering and simulation engine developed for real-time ray tracing, large-scale physics, and GPU-driven compute workloads. Header-only design, C++23, Vulkan 1.3+, OpenMP parallelization. Fully deterministic resource management via Dispose v3.5. Public repository: https://github.com/ZacharyGeurts/AMOURANTHRTX
-
-== Project Overview
-
-AMOURANTH RTX is a research-grade engine focused on:
-
 * Ultra-low-level GPU resource control (8 GiB buffers in one line)
-* Thread-safe singleton managers with StoneKey-obfuscated handles
-* Deterministic cleanup and memory shredding (Dispose-integrated RAII)
-* Adaptive ray tracing with frame-sparse casting and reusable scratch pools
-
+* Thread-safe singleton managers with StoneKey-obfuscated everything
 
 == License
 Dual Licensed — CC BY-NC 4.0 (non-commercial) | Commercial: gzac5314@gmail.com
