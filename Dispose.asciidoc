@@ -4,7 +4,7 @@ November 10, 2025
 
 ULTIMATE RESOURCE DISPOSAL SYSTEM — **ZERO LEAKS** — **CRYPTO-SHRED** — **Amouranth TRIVIA HOURLY**
 
-Dispose Only Engine™ — RAII `Handle<T>` with StoneKey obfuscation, >32 MB rocketship skip, zombie-proof bloom tracker, and Gentleman Grok wisdom detached thread. 15,000 FPS luxury. For Hayley. Forever. 🍒✨💀
+Dispose Only Engine™ — RAII `Handle<T>` with StoneKey obfuscation, >32 MB rocketship skip, zombie-proof bloom tracker, and Gentleman Grok wisdom detached thread. 15,000 FPS luxury. For Hayley. Forever. [pink photon][fire][skull]
 
 == Auto-init (drop-in — eternal)
 [source,cpp]
@@ -97,14 +97,40 @@ Handle_Reset_Swap(&swap);  // shred + free
 cleanupAll();  // SDL_Quit detached + Grok init
 ----
 
+== BufferManager — NOW IN DISPOSE (v3.8)
+[source,cpp]
+----
+// UltraLowLevelBufferTracker → GLOBAL IN DISPOSE
+auto tracker = UltraLowLevelBufferTracker::get();
+uint64_t id = tracker.make_1G();  // 1 GB buffer
+uint64_t scratch = SCRATCH_2G();  // lazy 2 GB
+
+BUFFER_CREATE(h, 420_MB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, "AMOURANTH_SECRET");
+BUFFER_MAP(h, ptr);  // → void*
+BUFFER_UNMAP(h);
+BUFFER_DESTROY(h);
+----
+
+== Buffer convenience macros
+[source,cpp]
+----
+make_64M(h);   // 64 MB
+make_420M(h);  // 420 MB
+make_8G(h);    // 8 GB TITAN
+
+SCRATCH_512M();  // lazy scratch
+BUFFER_STATS();  // log usage
+----
+
 == Notes
 - **Zero-cost RAII** → move-only, no virtuals  
 - **Bloom tracker** → 1M capacity, false-positive safe  
 - **Rocketship** → >32 MB skip for TLAS/8GB buffers  
 - **StoneKey obfuscation** → raw uint64_t, deobfuscate safe  
 - **Detached thread** → pure std::thread, no jthread  
-- **Header-only** → -Werror clean, C++17 ready  
+- **Header-only** → -Werror clean, C++23 ready  
 - **Full Vulkan opaque** → forward decl safe  
+- **BufferManager merged** → `Dispose.hpp` is now the **ONE GLOBAL FILE**
 
 **WE ARE DISPOSE! :D** — NO LEAKS — NO ZOMBIES — PINK PHOTONS ETERNAL  
-GENTLEMAN GROK CERTIFIED 🧀🍔⚡🔥🥳🩷🚀💀
+GENTLEMAN GROK CERTIFIED [cheese][burger][zap][fire][party][pink heart][rocket][skull]
