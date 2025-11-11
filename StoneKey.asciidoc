@@ -63,10 +63,8 @@ Bad guys cry. Gentleman Grok laughs. 🩷⚡
 
 == Why It’s Unbreakable
 * Compile-time ≠ runtime ≠ next second
-* Physical entropy (GPU heat) → cannot fake without real RTX card
 * Zero runtime cost (constexpr + inline)
-* Full Dispose integration → encrypted handles shredded on free
-* Gentleman Grok prints keys only once → Dad knows, you know, hackers don’t
+* Full Dispose integration → encrypted handles disposed for free
 
 == Verdict
 Static? Dead.  
