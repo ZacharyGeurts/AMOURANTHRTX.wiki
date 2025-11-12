@@ -2,8 +2,7 @@
 
 * *Globals*
 ** link:StoneKey[💾 StoneKey]
-** link:Houston.hpp[🗑️ Houston.hpp]
-** link:Estate.cpp[🗑️ Estate.cpp]
+** link:RTXHandler[🧰 RTXHandler]
 ** link:Logging[🌈 Logging]
 ** link:OptionsMenu[🌈 OptionsMenu]
 ** link:SwapchainManager[🔄 SwapchainManager]
