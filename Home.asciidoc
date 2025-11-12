@@ -1,10 +1,8 @@
 = Assume all features are in development or available to develop
 
-= AMOURANTH RTX Engine — Real-Time Path Tracing, Real Fast
+= AMOURANTH RTX Engine
 Zachary Geurts <gzac5314@gmail.com>
 November 13, 2025
-
-Header: `include/engine/Vulkan/VulkanRenderer.hpp`
 
 Welcome to **AMOURANTH RTX** — a modern, production-grade Vulkan path tracer built in C++23.  
 No hype. No fake numbers. Just clean code, real performance, and full control.
@@ -25,30 +23,6 @@ No hype. No fake numbers. Just clean code, real performance, and full control.
 
 ---
 
-== Post-Processing Chain
-
-* Bloom (6-pass Gaussian downsample)
-* TAA (Temporal Anti-Aliasing — no motion blur)
-* SSR (Screen-Space Reflections)
-* SSAO (Screen-Space Ambient Occlusion)
-* Vignette
-* Film grain
-* Lens flare
-* Chromatic aberration (toggleable)
-
-All fully configurable via ImGui.
-
----
-
-== Environment & Lighting
-
-* Image-Based Lighting (IBL) from cubemaps
-* Volumetric fog with light scattering
-* Physically-based sky atmosphere
-* Area light support with volumetric scattering
-
----
-
 == Acceleration Structures (LAS)
 
 * Dynamic TLAS rebuild every frame (for moving objects)
@@ -58,40 +32,6 @@ All fully configurable via ImGui.
 
 ---
 
-== Debug & Diagnostics
-
-* Material visualizers (normals, albedo, roughness, etc.)
-* LAS stats (size, rebuild time)
-* Wireframe fallback mode
-* GPU timestamp graphs in ImGui
-
----
-
-== Experimental Features
-
-* Shader Execution Reordering (SER)
-* Variable Rate Shading (VRS)
-* Mesh shaders
-* Ray-traced audio propagation
-
----
-
-== Audio
-
-* 3D spatial audio with HRTF
-* Controller haptics feedback
-
----
-
-== Input & Controls
-
-* **F1** — Toggle ImGui overlay
-* **F3** — Cycle tonemapping (ACES / Filmic / Reinhard)
-* **F4** — Toggle Hypertrace (full RT mode)
-* **F5** — Cycle FPS target (60 / 120 / Unlimited)
-* **F11** — Toggle fullscreen
-
----
 
 == Built With
 
