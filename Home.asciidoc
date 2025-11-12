@@ -1,10 +1,110 @@
-= AMOURANTH RTX Engine — Official Project Wiki
+= Assume all features are in development or available to develop
+
+= AMOURANTH RTX Engine — Real-Time Path Tracing, Real Fast
 Zachary Geurts <gzac5314@gmail.com>
-November 10, 2025
+November 13, 2025
 
-* Ultra-low-level GPU resource control (8 GiB buffers in one line)
-* Thread-safe singleton managers with StoneKey-obfuscated everything
+Header: `include/engine/Vulkan/VulkanRenderer.hpp`
 
-== License
-Dual Licensed — CC BY-NC 4.0 (non-commercial) | Commercial: gzac5314@gmail.com
+Welcome to **AMOURANTH RTX** — a modern, production-grade Vulkan path tracer built in C++23.  
+No hype. No fake numbers. Just clean code, real performance, and full control.
 
+---
+
+== What It Does
+
+* **Full path tracing** — every pixel, every frame, every bounce.
+* **Adaptive sampling** — automatically adjusts samples per pixel (SPP) based on motion and scene complexity.
+* **Temporal accumulation** — noise reduces over time when the camera is still.
+* **SVGF denoising** — clean, stable results without fireflies.
+* **Dynamic frame buffering** — configurable `MAX_FRAMES_IN_FLIGHT` (2–4).
+* **ImGui integration** — live stats, graphs, and full options menu.
+* **GPU timestamps** — precise frame timing and bottleneck detection.
+* **VRAM budget monitoring** — warns when usage exceeds 90%.
+* **In-game console** — runtime commands like `spp 32`, `tonemap aces`, or `fly`.
+
+---
+
+== Post-Processing Chain
+
+* Bloom (6-pass Gaussian downsample)
+* TAA (Temporal Anti-Aliasing — no motion blur)
+* SSR (Screen-Space Reflections)
+* SSAO (Screen-Space Ambient Occlusion)
+* Vignette
+* Film grain
+* Lens flare
+* Chromatic aberration (toggleable)
+
+All fully configurable via ImGui.
+
+---
+
+== Environment & Lighting
+
+* Image-Based Lighting (IBL) from cubemaps
+* Volumetric fog with light scattering
+* Physically-based sky atmosphere
+* Area light support with volumetric scattering
+
+---
+
+== Acceleration Structures (LAS)
+
+* Dynamic TLAS rebuild every frame (for moving objects)
+* Optional in-place updates
+* Optional compaction
+* Support for opacity and displacement micromaps
+
+---
+
+== Debug & Diagnostics
+
+* Material visualizers (normals, albedo, roughness, etc.)
+* LAS stats (size, rebuild time)
+* Wireframe fallback mode
+* GPU timestamp graphs in ImGui
+
+---
+
+== Experimental Features
+
+* Shader Execution Reordering (SER)
+* Variable Rate Shading (VRS)
+* Mesh shaders
+* Ray-traced audio propagation
+
+---
+
+== Audio
+
+* 3D spatial audio with HRTF
+* Controller haptics feedback
+
+---
+
+== Input & Controls
+
+* **F1** — Toggle ImGui overlay
+* **F3** — Cycle tonemapping (ACES / Filmic / Reinhard)
+* **F4** — Toggle Hypertrace (full RT mode)
+* **F5** — Cycle FPS target (60 / 120 / Unlimited)
+* **F11** — Toggle fullscreen
+
+---
+
+== Built With
+
+* Vulkan 1.3 + Ray Tracing Pipeline
+* SDL3 for window and input
+* GLM for math
+* Dear ImGui for UI
+* C++23, `-Werror`, zero-cost abstractions
+
+---
+
+**AMOURANTH RTX** — real-time, real-time, *real*.  
+No marketing. No lies. Just code that ships.
+
+**PINK PHOTONS ETERNAL**  
+**SHIP IT RAW**
