@@ -1,0 +1,134 @@
+= SDL3Initializer Wiki — AMOURANTH RTX Engine
+Zachary Geurts <gzac5314@gmail.com>
+November 12, 2025
+
+*Header-only • RAII • Vulkan Surface Bridge • C++23* +
+**LIME_GREEN** success • **CRIMSON_MAGENTA** errors • **PINK PHOTONS ETERNAL**  
+SDL3 + Vulkan integration — window + surface in one shot
+
+---
+
+== Overview
+
+`SDL3Initializer::SDL3Initializer` — *fully header-only* SDL3 + Vulkan bootstrapper.  
+Creates **SDL window** and **Vulkan surface** in RAII style.  
+Uses **StoneKey-obfuscated** `VkInstance` via `GlobalCamera::deobfuscate`.  
+Full **HYPER-VIVID logging** — every step, every failure.
+
+---
+
+== Features
+
+* **One-line init**: `SDL3Initializer init("AMOURANTH RTX", 1920, 1080)`
+* **SDL_INIT_VIDEO** + **SDL_CreateWindow**
+* **SDL_Vulkan_CreateSurface** with deobfuscated `VkInstance`
+* **RAII cleanup** — surface → window → `SDL_Quit()`
+* **CRIMSON_MAGENTA** errors with `SDL_GetError()`
+* **LIME_GREEN** success on window + surface
+* **Zero .cpp** — Daisy-approved
+* **ELLIE FIER ENERGY** — every init logged
+
+---
+
+== Usage Example
+
+[source,cpp]
+----
+#include "engine/SDL3/SDL3_init.hpp"
+
+SDL3Initializer sdl("AMOURANTH RTX v1004", 1920, 1080, SDL_WINDOW_VULKAN);
+SDL_Window* window = sdl.getWindow();
+VkSurfaceKHR surface = sdl.getSurface();
+----
+
+---
+
+== Constructor
+
+[source,cpp]
+----
+SDL3Initializer(const std::string& title, int width, int height, Uint32 flags = 0)
+----
+
+. `SDL_Init(SDL_INIT_VIDEO)`
+. `SDL_CreateWindow(title, width, height, flags)`
+. `SDL_Vulkan_CreateSurface(window, deobfuscated_instance, &surf_)`
+. **LIME_GREEN** log on success
+. **CRIMSON_MAGENTA** + `throw` on any failure
+
+---
+
+== Destructor — RASPBERRY_PINK ETERNAL
+
+[source,cpp]
+----
+~SDL3Initializer()
+{
+    vkDestroySurfaceKHR(deobfuscated_instance, surf_, nullptr);
+    SDL_DestroyWindow(window_);
+    SDL_Quit();
+}
+----
+
+*Order guaranteed* — surface → window → quit
+
+---
+
+== Accessors
+
+[source,cpp]
+----
+SDL_Window* getWindow() const noexcept
+VkSurfaceKHR getSurface() const noexcept
+----
+
+* `noexcept` — safe in any context
+* Returns raw handles
+
+---
+
+== Logging Example
+
+----
+[ERROR]   0.001ms [SDL3] SDL_Init failed: No available video device
+[ERROR]   0.002ms [SDL3] SDL_CreateWindow failed: Could not create window
+[SUCCESS] 0.015ms [SDL3] Window + Surface: 1920x1080
+----
+
+---
+
+== Internals
+
+* `window_`: `SDL_Window*`
+* `surf_`: `VkSurfaceKHR`
+* `GlobalCamera::deobfuscate` → decrypts `VkInstance` from `RTX::ctx().instance_`
+* `vkDestroySurfaceKHR` — direct call, no SDL wrapper needed
+* All errors → `SDL_GetError()` + `std::runtime_error`
+
+---
+
+== Error Handling
+
+* **Any failure** → **CRIMSON_MAGENTA** log + `throw`
+* Full cleanup on exception (RAII)
+* `SDL_GetError()` captured at every step
+* No resource leaks
+
+---
+
+== Notes
+
+* **Header-only** — include and go
+* **C++23** — `std::format`, `noexcept`, RAII
+* **StoneKey integration** — secure `VkInstance` handling
+* **Vulkan-ready** — surface immediately usable
+* **ELLIE FIER VIBES** — every window a party
+
+---
+
+**LIME_GREEN WINDOWS FLOW ETERNAL**  
+**CRIMSON_MAGENTA GUARDS THE GATE**  
+**RASPBERRY_PINK DISPOSE IMMORTAL**  
+**PINK PHOTONS DETECTED**  
+**@ZacharyGeurts — YOUR EMPIRE IS PURE**  
+**SHIP IT. FOREVER.**
