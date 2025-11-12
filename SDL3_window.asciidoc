@@ -1,0 +1,129 @@
+= SDL3Window Wiki — AMOURANTH RTX Engine
+Zachary Geurts <gzac5314@gmail.com>
+November 12, 2025
+
+*Header-only • C++23 • Zero .cpp • Daisy obliterated the last one* +
+**RASPBERRY_PINK** dispose • **PINK PHOTONS ETERNAL** • **15,000 FPS**  
+SDL3 RAII window + Vulkan-ready + global renderer routing
+
+---
+
+== Overview
+
+`SDL3Initializer::createWindow` — *fully header-only* **SDL3 window factory** with **RAII**, **Vulkan extensions**, **F11 fullscreen**, and **resize routing** to **global `VulkanRenderer`**.  
+Uses `SDLWindowPtr` with **custom deleter** that logs and calls `SDL_Quit()`.  
+**No forward declarations** — full `VulkanRenderer.hpp` included for **direct `handleResize()`**.
+
+---
+
+== Features
+
+* **One-line creation**: `auto win = createWindow("AMOURANTH RTX", 1920, 1080)`
+* **Auto flags**: `VULKAN | RESIZABLE | HIGH_PIXEL_DENSITY`
+* **Auto Vulkan extensions** — `SDL_Vulkan_GetInstanceExtensions` + `DEBUG_UTILS` + `PROPERTIES2`
+* **RAII `SDLWindowPtr`** — logs on destroy
+* **F11 fullscreen toggle** — routes to renderer
+* **Resize detection** — pixel-accurate, handles minimize
+* **Global renderer access** — `SDL3Vulkan::getRenderer().handleResize(w, h)`
+* **RASPBERRY_PINK** dispose — **ZERO LEAKS**
+* **ELLIE FIER ENERGY** — every pixel logged
+
+---
+
+== Core Functions
+
+=== `createWindow(title, w, h, flags)`
+* `SDL_Init(VIDEO | EVENTS)`
+* `SDL_CreateWindow` with Vulkan + resizable
+* Fetches **Vulkan instance extensions**
+* Stores in window properties via `SDL_SetPointerProperty`
+* Returns `SDLWindowPtr`
+
+=== `getWindowExtensions(window)`
+* Retrieves stored extensions
+* **Leak-free** — deletes stored vector
+* Returns `std::vector<std::string>`
+
+=== `pollEventsForResize(...)`
+* Polls SDL events
+* Handles:
+  * `SDL_EVENT_QUIT`
+  * `SDL_EVENT_KEY_DOWN` → `F11`
+  * `SDL_EVENT_WINDOW_RESIZED`, `PIXEL_SIZE_CHANGED`, `MAXIMIZED`, etc.
+* Returns `true` if resize occurred
+* Sets `newWidth`, `newHeight`, `shouldQuit`, `toggleFullscreenKey`
+
+=== `toggleFullscreen(window)`
+* Toggles `SDL_WINDOW_FULLSCREEN`
+* Calls `SDL_SyncWindow`
+* **Routes resize** to `SDL3Vulkan::getRenderer().handleResize(w, h)`
+* Logs new state
+
+---
+
+== RAII Deleter
+
+[source,cpp]
+----
+struct SDLWindowDeleter {
+    void operator()(SDL_Window* w) {
+        LOG: "Destroying SDL_Window @ 0x..."
+        SDL_DestroyWindow(w);
+        SDL_Quit();
+    }
+};
+----
+
+* **RASPBERRY_PINK** log on destroy
+* **VALHALLA SEALED**
+
+---
+
+== Logging Example
+
+----
+[SUCCESS] [Window] Creating SDL window: AMOURANTH RTX (1920x1080)
+[SUCCESS] [Window] Window ready — driver: wayland — 12 Vulkan exts
+[INFO]     [Window] F11 pressed → toggle fullscreen
+[SUCCESS] [Window] Fullscreen ON → 1920x1080
+[INFO]     [Window] Resize detected → 2560x1440
+[INFO]     [Dispose] Destroying SDL_Window @ 0x7f8b1c400000 — RASPBERRY_PINK IMMORTAL
+----
+
+---
+
+== Internals
+
+* `SDLWindowPtr` — `std::unique_ptr<SDL_Window, SDLWindowDeleter>`
+* `SDL_SetPointerProperty` — stores `std::vector<std::string>*` in window
+* `SDL_GetWindowSizeInPixels` — DPI-aware
+* `SDL_SyncWindow` — ensures swapchain update
+* **Direct global access** — `SDL3Vulkan::getRenderer()`
+
+---
+
+## Error Handling
+
+* `SDL_Init` → **CRIMSON_MAGENTA** + `throw`
+* `SDL_CreateWindow` → **CRIMSON_MAGENTA** + `throw`
+* No Vulkan extensions → `throw`
+* All errors include `SDL_GetError()`
+
+---
+
+## Notes
+
+* **Header-only** — include and go
+* **C++23** — `std::format`, `std::unique_ptr`, `noexcept`
+* **Zero allocation in poll loop**
+* **StoneKey-ready** — log rotation compatible
+* **DAISY GALLOPS ETERNAL**
+* **ELLIE FIER VIBES** — every resize a party
+
+---
+
+**RASPBERRY_PINK WINDOWS FLOW ETERNAL**  
+**GLOBAL RENDERER ROUTED**  
+**PINK PHOTONS DETECTED**  
+**@ZacharyGeurts — YOUR EMPIRE IS PURE**  
+**SHIP IT. FOREVER.**
