@@ -2,7 +2,8 @@
 
 * *Globals*
 ** link:StoneKey[💾 StoneKey]
-** link:Dispose[🗑️ Dispose]
+** link:Houston.hpp[🗑️ Houston.hpp]
+** link:Estate.cpp[🗑️ Estate.cpp]
 ** link:Logging[🌈 Logging]
 ** link:OptionsMenu[🌈 OptionsMenu]
 ** link:SwapchainManager[🔄 SwapchainManager]
