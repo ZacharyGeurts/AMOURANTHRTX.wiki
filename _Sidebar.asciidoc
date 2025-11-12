@@ -1,6 +1,7 @@
 * link:Home[Home]
 
 * *Globals*
+** link:Amouranth[👩‍🦰 Amouranth]
 ** link:StoneKey[💾 StoneKey]
 ** link:RTXHandler[🧰 RTXHandler]
 ** link:Logging[🌈 Logging]
