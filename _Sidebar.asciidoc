@@ -1,9 +1,9 @@
 * link:Home[Home]
 
 * *Globals*
-** link:Amouranth[👩‍🦰 Amouranth]
-** link:StoneKey[💾 StoneKey]
 ** link:RTXHandler[🧰 RTXHandler]
+** link:StoneKey[💾 StoneKey]
+** link:Amouranth[👩‍🦰 Amouranth]
 ** link:Logging[🌈 Logging]
 ** link:OptionsMenu[🌈 OptionsMenu]
 ** link:SwapchainManager[🔄 SwapchainManager]
@@ -14,6 +14,8 @@
 * *Vulkan*
 ** link:PipelineManager[🚀 PipelineManager]
 ** link:Renderer[🚀 Renderer]
+** link:VulkanCore[🚀 VulkanCore]
+
 
 * *SDL3*
 ** link:SDL3_audio[🎶 SDL3_audio]
