@@ -1,8 +1,6 @@
 # Full-Size Image Gallery
 
-<div style="text-align: center; margin: 20px;">
-  <a href="/images/previous-full.jpg" target="_blank">
-<img width="4096" height="2160" alt="Screenshot from 2025-11-15 19-43-13" src="https://github.com/user-attachments/assets/3866a32f-a93f-46ab-a36e-e779ff4e0a11" />
+<img width="1712" height="2160" alt="Screenshot from 2025-11-15 19-43-13" src="https://github.com/user-attachments/assets/ca74767b-3270-485b-874f-0263996c4959" />
 
     <strong>&larr;   Previous Image   </strong>
   </a>
