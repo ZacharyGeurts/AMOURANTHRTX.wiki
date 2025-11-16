@@ -1,5 +1,4 @@
 * link:Home[Home]
-* link:Info[Info]
 
 * *Globals*
 ** link:Amouranth[👩‍🦰 Amouranth]
