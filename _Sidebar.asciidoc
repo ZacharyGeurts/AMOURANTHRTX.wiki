@@ -1,7 +1,10 @@
 * link:Home[Home]
 
-* *Globals*
+* *Main*
+** link:main.cpp[🧰 main.cpp]
 ** link:RTXHandler[🧰 RTXHandler]
+
+* *Globals*
 ** link:StoneKey[💾 StoneKey]
 ** link:Amouranth[👩‍🦰 Amouranth]
 ** link:Logging[🌈 Logging]
