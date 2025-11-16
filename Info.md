@@ -1,6 +1,7 @@
 # Full-Size Image Gallery
+<img width="1719" height="2160" alt="Screenshot from 2025-11-15 19-42-17" src="https://github.com/user-attachments/assets/53468a58-348f-434e-8306-62a8f48bdf8c" />
 
-<img width="1712" height="2160" alt="Screenshot from 2025-11-15 19-43-13" src="https://github.com/user-attachments/assets/ca74767b-3270-485b-874f-0263996c4959" />
+
 
     <strong>&larr;   Previous Image   </strong>
   </a>
