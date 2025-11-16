@@ -2,6 +2,8 @@
 
 <div style="text-align: center; margin: 20px;">
   <a href="/images/previous-full.jpg" target="_blank">
+<img width="4096" height="2160" alt="Screenshot from 2025-11-15 19-43-13" src="https://github.com/user-attachments/assets/3866a32f-a93f-46ab-a36e-e779ff4e0a11" />
+
     <strong>&larr;   Previous Image   </strong>
   </a>
   
