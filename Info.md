@@ -2,7 +2,7 @@
 
 <div style="text-align: center; margin: 20px;">
   <a href="/images/previous-full.jpg" target="_blank">
-    <strong>&larr; Previous Image</strong>
+    <strong>&larr;   Previous Image   </strong>
   </a>
   
   <!-- Full-size clickable image linking to next -->
@@ -11,7 +11,7 @@
   </a>
   
   <a href="/images/next-full.jpg" target="_blank">
-    <strong>Next Image &rarr;</strong>
+    <strong>   Next Image    &rarr;</strong>
   </a>
 </div>
 
