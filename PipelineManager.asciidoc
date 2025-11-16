@@ -1,4 +1,4 @@
-= PipelineManager: Pink Photons Fully Armed – The Only 2025-Ready RT Pipeline That Actually Works™
+= PipelineManager: Pink Photons Fully Armed
 
 One header. One source. Zero VUIDs.  
 This is the Vulkan ray-tracing pipeline + SBT implementation that finally shuts the validation layers up — permanently.
