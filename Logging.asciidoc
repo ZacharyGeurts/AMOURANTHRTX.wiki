@@ -49,15 +49,6 @@ LOG_VOID_CAT("Init");    // In category "Init"
 LOG_VOID_TRACE_CAT("RTX");
 ----
 
-== VK_CHECK
-[source,cpp]
-----
-VK_CHECK(vkCreateSwapchainKHR(device, &info, nullptr, &swapchain),
-         "Failed to create swapchain");
-
-VK_CHECK_NOMSG(vkAllocateCommandBuffers(...));
-----
-
 == Colors (50+!)
 * General → DIAMOND_SPARKLE
 * Vulkan → SAPPHIRE_BLUE
