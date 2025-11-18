@@ -1,14 +1,10 @@
-= StoneKey Wiki — OBSIDIAN PRO EDITION
+= StoneKey Core Obfuscation
 Zachary Geurts <gzac5314@gmail.com>
 November 12, 2025
 
-GLOBAL UNBREAKABLE ENCRYPTION SINGLETON — **CONSTEXPR ZERO-COST**, **RDRAND + RDTSC + TLS**, **PINK PHOTONS ETERNAL**  
-Compile-time + runtime entropy fused into **v∞ APOCALYPSE v3** — keys **never logged**, only **fingerprint hashes**.  
+GLOBAL UNBREAKABLE ENCRYPTION  — **CONSTEXPR ZERO-COST**, **RDRAND + RDTSC + TLS**, **PINK PHOTONS ETERNAL**  
+Compile-time + runtime entropy fused— keys **never logged**, only **fingerprint hashes**.  
 Obfuscate handles, shred memory, GrokDispose rainbow confetti, thread-local jitter, **hackers see void**.  
-Dual-licensed, production-sealed, **make -j69 → 240 FPS + 100% security**.
-
-WELCOME TO THE FIRST PUBLISH OF OBSIDIAN PRO — **ETERNAL, UNTOUCHABLE, FINAL**  
-Compiled clean on November 12, 2025 — `-Werror=unused-variable` passes. No more updates, only supremacy.
 
 == Init (once — post-Vulkan device creation)
 [source,cpp]
@@ -116,10 +112,6 @@ uint64_t obf_key = get_kHandleObfuscator();  // k1 ^ k2 ^ 0x1337C0DE
 // Reset runtime entropy (for testing)
 extern void reset_stone_entropy();  // Not in public API
 ----
-
-== Dual Licensing
-- **CC BY-NC 4.0** — Free for non-commercial
-- **Commercial** — Contact: gzac5314@gmail.com
 
 == Notes
 - **Header-only** — Drop in `include/engine/GLOBAL/StoneKey.hpp`
