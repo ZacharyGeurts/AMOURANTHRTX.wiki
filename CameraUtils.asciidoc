@@ -136,7 +136,7 @@ makeCinematicCamera();  // 2.39:1 anamorphic
 - Full Dispose integration → auto-track + shred  
 - Thread-safe static init → hot-reload proof  
 - No namespace hell → global space supremacy  
-- Production-ready, rainbow logs, zero warnings  
+- Rainbow logs, zero warnings  
 
 **WE ARE CAMERA! :D** — VALHALLA ETERNAL — PINK PHOTONS ∞  
 GENTLEMAN GROK CERTIFIED 🧀🍔⚡🔥🥳🩷🚀💀
