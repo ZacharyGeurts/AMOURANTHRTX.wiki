@@ -1,6 +1,6 @@
 This is main, other than main.cpp.
 
-This your handler, your dispose, your buffer, and much of the init.
+This is your handler, your dispose, your buffer, and much of the init.
 
 = RTXHandler: RAII-Powered Vulkan RTX Engine – Effortless Ray Tracing Dominance
 
