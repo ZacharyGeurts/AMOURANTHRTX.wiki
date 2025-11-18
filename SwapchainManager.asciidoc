@@ -1,6 +1,6 @@
-= VulkanCore: Swapchain Citadel – Unbreakable Presentation Fortress
+= Global Swapchain Citadel – Unbreakable Presentation Fortress
 
-Command your Vulkan swapchain with *VulkanCore*'s SwapchainManager, the RAII-shielded overlord that recreates extents, forges render passes, and binds views without validation scars or leak phantoms. SDL3-seamless, triple-buffered for 120+ FPS, and resize-resilient—clears dangling framebuffers on recreate, exposes owned renderPass() for pipeline bliss. Dual-licensed: GPL v3 for the rebel coders, commercial at gzac5314@gmail.com for production empires. Pink photons presented; swapchain eternal.
+Command your Vulkan swapchain with SwapchainManager, the RAII-shielded overlord that recreates extents, forges render passes, and binds views without validation scars or leak phantoms. SDL3-seamless, triple-buffered for 240+ FPS, and resize-resilient—clears dangling framebuffers on recreate, exposes owned renderPass() for pipeline bliss. Dual-licensed: GPL v3 for the rebel coders, commercial at gzac5314@gmail.com for production empires. Pink photons presented; swapchain eternal.
 
 == Why VulkanCore? Presentation Without Peril
 Swapchain woes—out-of-date, suboptimal, dangling views—annihilated in one manager:
@@ -226,6 +226,6 @@ int main() {
 ----
 
 == Legacy Conquered. Swapchain Owned.
-From extent clamps to render pass pantheons, recreate rituals to cleanup cataclysms—VulkanCore's SwapchainManager delivers unbreakable presentation. Samples at https://github.com/[your-repo]. *Pink photons presented—swapchain eternal.*
+From extent clamps to render pass pantheons, recreate rituals to cleanup cataclysms—SwapchainManager delivers unbreakable presentation. 
 
 // Pink Photons Presented – Swapchain Eternal © 2025 Zachary Geurts
