@@ -1,6 +1,5 @@
 = PipelineManager: Pink Photons Fully Armed
 
-One header. One source. Zero VUIDs.  
 This is the Vulkan ray-tracing pipeline + SBT implementation that finally shuts the validation layers up — permanently.
 
 No more:
