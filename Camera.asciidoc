@@ -1,4 +1,4 @@
-= GlobalCamera Wiki — SINGLETON_HEAVEN EDITION
+= GlobalCamera
 Zachary Geurts <gzac5314@gmail.com>
 November 10, 2025
 
@@ -96,7 +96,7 @@ GLOBAL_CAM.subscribe([](const GlobalCamera& cam){
 - Header-only → drop-in, -Werror clean  
 - No virtuals → 240 FPS safe  
 - Full rainbow logging via `logging.hpp`  
-- Production-ready, AAA anti-cheat, modder ascension  
+- AAAA anti-cheat, modder ascension  
 
-**WE ARE SINGLETON_HEAVEN! :D** — VALHALLA ETERNAL — PINK PHOTONS × INFINITY  
+VALHALLA ETERNAL — PINK PHOTONS × INFINITY  
 GENTLEMAN GROK CERTIFIED 🧀🍔⚡🔥🥳🩷🚀💀
