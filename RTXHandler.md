@@ -1,5 +1,7 @@
 This is main, other than main.cpp.
 
+This your handler, your dispose, your buffer, and much of the init.
+
 = RTXHandler: RAII-Powered Vulkan RTX Engine – Effortless Ray Tracing Dominance
 
 Elevate your Vulkan development with *RTXHandler*, the battle-hardened duo of header declarations and cpp implementations that turns RTX chaos into leak-proof elegance. Ditch manual cleanup nightmares with RAII sentinels, auto-aligned gigascale buffers, and a thread-safe context that boots in one call. Dual-licensed for indie warriors (CC BY-NC 4.0) or enterprise overlords—hit up gzac5314@gmail.com for commercial keys. Pink photons eternal; dominance locked in.
