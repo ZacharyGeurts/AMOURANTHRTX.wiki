@@ -117,7 +117,4 @@ int main() {
 }
 ----
 
-== Legacy Conquered. Future Owned.
-From swapchain recreates to TLAS instances, frame deltas to StoneKey SPIR-V xors—RTXHandler delivers. Samples at https://github.com/[your-repo]. *Pink photons eternal—hackers blinded.*
-
 // Pink Photons Eternal – Dominance Eternal © 2025 Zachary Geurts
