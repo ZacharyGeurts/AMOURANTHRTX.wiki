@@ -1,5 +1,8 @@
 = Main: Empire Ignition – From CLI Probes to Render Loop Dominion
 
+I would rather read the main than edit this.  
+It is a main. Calls on the bottom, callie on the top section.  
+
 Ignite your Vulkan RTX saga with *Main*, the unyielding overlord that orchestrates phases from StoneKey security to infinite render loops, stealing windows RAII-style and purging leaks in sacred order. CLI toggles for vsync/HDR, splash screens with audio bliss, and bulletproof try-catch for fatal errors—zero crashes, zero dangling handles. Dual-licensed: GPL v3 for the open legions, commercial at gzac5314@gmail.com for fortress fleets. Pink photons ignited; empire eternal.
 
 == Why Main? Orchestration Without Ordeal
