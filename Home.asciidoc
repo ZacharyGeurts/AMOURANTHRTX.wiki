@@ -7,6 +7,7 @@ Zachary Geurts <gzac5314@gmail.com>
 November 13, 2025
 
 Welcome to **AMOURANTH RTX** — a modern, production-grade Vulkan path tracer built in C++23.  
+
 The ease of SDL3 with the power of Vulkan with RTX.
 
 ---
