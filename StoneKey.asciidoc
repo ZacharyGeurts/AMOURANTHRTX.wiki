@@ -7,7 +7,7 @@ November 19, 2025
 **PINK PHOTONS ETERNAL — VALHALLA LOCKED — FIRST LIGHT ACHIEVED**
 
 == Golden Rule — NEVER #include IN .hpp FILES, FORWARD DECLARE
-== ALWAYS .cpp files
+== ALWAYS #include IN .cpp files
 StoneKey.hpp is **forbidden** in any header. Only forward declarations are allowed.
 
 [source,cpp]
