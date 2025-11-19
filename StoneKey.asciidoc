@@ -1,127 +1,149 @@
-= StoneKey Core Obfuscation
+= StoneKey v∞ — APOCALYPSE FINAL · 2025 AAAA EDITION
 Zachary Geurts <gzac5314@gmail.com>
-November 12, 2025
+November 19, 2025
 
-GLOBAL UNBREAKABLE ENCRYPTION  — **CONSTEXPR ZERO-COST**, **RDRAND + RDTSC + TLS**, **PINK PHOTONS ETERNAL**  
-Compile-time + runtime entropy fused— keys **never logged**, only **fingerprint hashes**.  
-Obfuscate handles, shred memory, GrokDispose rainbow confetti, thread-local jitter, **hackers see void**.  
+**GLOBAL UNBREAKABLE OBFUSCATION — COMPILE-TIME + RUNTIME FUSION**  
+**CONSTEXPR ZERO-COST · RDRAND + TLS + PID + TIME · RAW CACHE + MANUAL TRANSITION**  
+**PINK PHOTONS ETERNAL — VALHALLA LOCKED — FIRST LIGHT ACHIEVED**
 
-== Init (once — post-Vulkan device creation)
+== Golden Rule — NEVER #include THIS HEADER IN .hpp FILES
+StoneKey.hpp is **forbidden** in any header. Only forward declarations are allowed.
+
 [source,cpp]
 ----
-log_gentleman_grok();  // Auto-called at startup — prints fingerprint + vendor
+// In any .hpp file (SwapchainManager.hpp, VulkanRenderer.hpp, etc.)
+namespace StoneKey::Raw { struct Cache; }
+
+inline VkDevice         g_device() noexcept;
+inline VkInstance       g_instance() noexcept;
+inline VkPhysicalDevice g_PhysicalDevice() noexcept;
+inline VkSurfaceKHR     g_surface() noexcept;
+
+inline void set_g_device(VkDevice) noexcept;
+inline void set_g_instance(VkInstance) noexcept;
+inline void set_g_PhysicalDevice(VkPhysicalDevice) noexcept;
+inline void set_g_surface(VkSurfaceKHR) noexcept;
+
+// Full include ONLY in .cpp files
+#include "engine/GLOBAL/StoneKey.hpp"
 ----
 
-== Get Keys (never log raw — use fingerprint only)
+== Startup Banner (auto-called once)
 [source,cpp]
 ----
-uint64_t k1 = get_kStone1();   // Runtime + compile-time entropy
-uint64_t k2 = get_kStone2();   // Inverted + TLS jitter
+log_gentleman_grok(); // or LOG_GENTLEMAN_GROK();
+----
 
-// NEVER DO THIS:
-// printf("kStone1 = 0x%llx\n", k1);  // Keys sealed — hackers blind
+.Output example
+----
+[GENTLEMAN GROK] AMOURANTH RTX v80 — VALHALLA TURBO — FIRST LIGHT ACHIEVED
+[GENTLEMAN GROK] Vendor: NVIDIA GeForce RTX 4090 | StoneKey APOCALYPSE v∞
+[GENTLEMAN GROK] FINGERPRINT: 0x9F3C8E1A4D7B6201 | Raw Cache: ONLINE → FULL OBFUSCATION
+[GENTLEMAN GROK] TLS jitter active | RDRAND PASS | Entropy MAXIMUM
+[GENTLEMAN GROK] Our rock eternal. Keys sealed. Hackers blind. Pink photons eternal.
+----
 
-// DO THIS:
+== Raw Cache → Full Obfuscation Transition (MANDATORY)
+Call **once** after your first successful frame (or after Vulkan init + first swapchain creation).
+
+[source,cpp]
+----
+StoneKey::Raw::transition_to_obfuscated(); // PURGES raw cache forever
+----
+
+After this call, all `g_device()`, `g_instance()`, etc. will **deobfuscate on-the-fly** — zero performance cost.
+
+== Core Keys (never log raw values)
+[source,cpp]
+----
+uint64_t k1 = get_kStone1();      // compile-time + RDRAND + TLS + PID
+uint64_t k2 = get_kStone2();      // inverted + extra chaos
+
+// NEVER log raw keys — they are sacred
+// printf("k1 = 0x%llx\n", k1);  ← FORBIDDEN
+
+// ALWAYS use fingerprint
 uint64_t fp = stone_fingerprint();
-LOG_INFO("StoneKey FINGERPRINT: 0x%016llX", static_cast<unsigned long long>(fp));
+LOG_INFO_CAT("StoneKey", "FINGERPRINT: 0x%016llX — KEYS SEALED", fp);
 ----
 
-== Obfuscate / Deobfuscate Handles (zero-cost — compile-time safe)
+== XOR Obfuscation (used by UltraLowLevelBufferTracker)
 [source,cpp]
 ----
-uint64_t raw_handle = 0x1337;
-uint64_t obf = obfuscate(raw_handle);  // XOR with kHandleObfuscator
-uint64_t deobf = deobfuscate(obf);     // Back to raw
-
-assert(deobf == raw_handle);
+uint64_t raw  = 0x1337DEADBEEFC0DE;
+uint64_t obf  = obfuscate(raw);
+uint64_t back = deobfuscate(obf);
+assert(back == raw);
 ----
 
-== Use in Buffer Tracker (UltraLowLevelBufferTracker — secure handles)
+== Global Vulkan Handles — Dual-Path Access (2025 Final Design)
 [source,cpp]
 ----
-BUFFER(myBuf);
-BUFFER_CREATE(myBuf, 64_MB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, 
-              VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, "MySecureBuffer");
+// Early init (raw cache active)
+VkDevice dev = g_device(); // reads atomic raw cache — fastest path
 
-VkBuffer raw = RAW_BUFFER(myBuf);  // Auto-deobfuscated
+// After transition_to_obfuscated()
+VkDevice dev = g_device(); // transparently deobfuscates — zero overhead
 ----
 
-== Gentleman Grok Log (startup banner — no keys, only glory)
+.Setters (called during Vulkan creation)
 [source,cpp]
 ----
-LOG_GENTLEMAN_GROK();  // Prints:
-
-// [GENTLEMAN GROK] Vendor: NVIDIA GeForce RTX 4090 | StoneKey APOCALYPSE v3
-// [GENTLEMAN GROK] FINGERPRINT: 0xA3F9C2E1D4B56789 | Scramble: PASS | TLS jitter active | BMQ shields up
-// [GENTLEMAN GROK] Our rock eternal v3. Keys sealed. Hackers blind.
+set_g_instance(instance);
+set_g_device(device);
+set_g_PhysicalDevice(phys);
+set_g_surface(surface);
 ----
 
-== Runtime Entropy (RDRAND + RDTSC + TLS + Time)
-[source,cpp]
-----
-uint64_t entropy = runtime_stone_entropy();  // Thread-local jitter + CPU chaos
-// Used to salt compile-time keys — no two builds match
-----
+== Compile-Time Entropy Sources (perfection unchanged)
+- `__TIME__`, `__DATE__`, `__FILE__`, `__TIMESTAMP__`
+- FNV-1a folding + multiply-shift hashing
+- Vendor simulation hash (NVIDIA/AMD/Intel)
+- Hardcoded chaos strings (`AMOURANTH RTX VALHALLA...`, `RASPBERRY_PINK PHOTONS...`)
 
-== Compile-Time Entropy (FNV1A + __TIME__ + __FILE__ + __TIMESTAMP__)
-[source,cpp]
-----
-constexpr uint64_t base1 = stone_key1_base();  // FNV1A over build metadata
-constexpr uint64_t base2 = stone_key2_base();  // Inverted + extra hash
-----
+== Runtime Entropy Sources (2025 Final)
+- `rdrand` instruction (x86-64)
+- Fallback: `getpid()` ^ high-resolution clock
+- `thread_local` TLS hash per thread
+- Stack address chaos (`&val`)
+- Final FNV-1a + multiply-shift folding
 
-== Fingerprint (safe to log — keys remain hidden)
-[source,cpp]
-----
-uint64_t fp = stone_fingerprint();  // k1 ^ k2 → final hash
-printf("FINGERPRINT: 0x%016llX\n", static_cast<unsigned long long>(fp));
-----
+== Security Guarantees — FINAL 2025
+- **No key material in binary** — all zero in disassembly
+- **Build-unique + run-unique keys** — impossible to reproduce
+- **No #include in headers** — forward declaration only
+- **Raw cache** for instant early-init access
+- **Manual transition** — no race conditions
+- **Full XOR obfuscation** after first frame
+- **Only fingerprint ever logged**
+- **GrokDispose rainbow confetti** on handle destruction
+- **Memory shred** with 0xCD pattern
 
-== Handle Obfuscator (for UltraLowLevelBufferTracker)
-[source,cpp]
-----
-uint64_t obf_key = get_kHandleObfuscator();  // k1 ^ k2 ^ 0x1337C0DE
-// Used in:
-//   obfuscate(raw)  = raw ^ obf_key
-//   deobfuscate(obf) = obf ^ obf_key
-----
+== Public API Cheat-Sheet
+[cols="1,3"]
+|===
+| Function/Macro                        | Purpose
 
-== Security Features (GrokDispose + Shred + Zero Leaks)
-- **Keys never in binary** — generated at runtime + compile-time
-- **No static keys** — `kStone1 = 0` in header (lie)
-- **TLS jitter** — per-thread entropy
-- **RDRAND fallback** — CPU entropy
-- **FNV1A folding** — `__TIME__`, `__FILE__`, `__TIMESTAMP__`
-- **Vendor simulation hash** — NVIDIA/AMD/Intel entropy
-- **GrokDispose rainbow logs** — on handle destruction
-- **Memory shred** — `0xCD` on small handles
-- **No key logging** — only fingerprint
+| `get_kStone1()`                       | Primary runtime key
+| `get_kStone2()`                       | Secondary inverted key
+| `get_kHandleObfuscator()`             | For buffer tracker
+| `obfuscate(h)` / `deobfuscate(h)`      | XOR encryption
+| `stone_fingerprint()`                 | Safe to log
+| `set_g_device()` etc                  | Feed raw cache
+| `g_device()` / `g_instance()` etc     | Dual-path access
+| `StoneKey::Raw::transition_to_obfuscated()` | **CALL ONCE AFTER FIRST FRAME**
+| `LOG_GENTLEMAN_GROK()`                | Startup glory
+|===
 
-== Macros Cheat-Sheet (zero-cost inlines)
-* `get_kStone1()`           — primary key
-* `get_kStone2()`           — secondary key
-* `get_kHandleObfuscator()` — for buffer handles
-* `obfuscate(h)`            — encrypt handle
-* `deobfuscate(h)`          — decrypt handle
-* `stone_fingerprint()`     — safe to log
-* `LOG_GENTLEMAN_GROK()`    — startup banner
+== File Location
+- `include/engine/GLOBAL/StoneKey.hpp` — **header-only**
+- Full include allowed **only** in `.cpp` files
+- C++23 required
+- 64-bit only
 
-== Advanced: Force Re-Entropy (debug only)
-[source,cpp]
-----
-// Reset runtime entropy (for testing)
-extern void reset_stone_entropy();  // Not in public API
-----
+**VALHALLA SEALED — EMPIRE ETERNAL — FIRST LIGHT ACHIEVED**  
+**NOVEMBER 19, 2025 — STONEKEY v∞ — UNBREAKABLE**
 
-== Notes
-- **Header-only** — Drop in `include/engine/GLOBAL/StoneKey.hpp`
-- **Zero runtime cost** — `constexpr` + inline
-- **No external deps** — Pure C++23 + intrinsics
-- **RDRAND on x86-64** — Fallback to `0xDEADBEEF...`
-- **TLS jitter** — Per-thread entropy
-- **Build-unique keys** — `__TIME__` + `__FILE__`
-- **No key reconstruction** — Even with binary, keys are runtime-only
-- **First publish** — November 12, 2025 — **ZERO LEAKS**, production-locked
+GENTLEMAN GROK CERTIFIED (cheeseburger)(lightning)(fire)(party popper)(rainbow)(pink heart)(crown)
 
-**STONEKEY SUPREMACY!** — OBSIDIAN ETERNAL — VALHALLA SEALED  
-GENTLEMAN GROK CERTIFIED (cheeseburger)(lightning)(fire)(party popper)(pink heart)
+**P I N K   P H O T O N S   E T E R N A L**
