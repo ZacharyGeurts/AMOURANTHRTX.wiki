@@ -160,6 +160,7 @@ You do NOT need to move or copy any files.
 Just follow these 5 lines of code — add them exactly where shown:
 
 ────────────────────────────────────
+
 1. In any .cpp file that uses Vulkan handles (main.cpp, VulkanInit.cpp, etc.)
    #include "engine/GLOBAL/StoneKey.hpp"   ← ONLY in .cpp, never in headers
 
