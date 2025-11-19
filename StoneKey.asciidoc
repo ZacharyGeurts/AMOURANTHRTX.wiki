@@ -6,7 +6,8 @@ November 19, 2025
 **CONSTEXPR ZERO-COST · RDRAND + TLS + PID + TIME · RAW CACHE + MANUAL TRANSITION**  
 **PINK PHOTONS ETERNAL — VALHALLA LOCKED — FIRST LIGHT ACHIEVED**
 
-== Golden Rule — NEVER #include THIS HEADER IN .hpp FILES
+== Golden Rule — NEVER #include IN .hpp FILES, FORWARD DECLARE
+== ALWAYS .cpp files
 StoneKey.hpp is **forbidden** in any header. Only forward declarations are allowed.
 
 [source,cpp]
