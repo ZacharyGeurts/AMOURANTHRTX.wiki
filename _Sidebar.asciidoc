@@ -8,10 +8,8 @@
 
 * *Globals*
 ** link:StoneKey[💾 StoneKey]
-** link:Amouranth[👩‍🦰 Amouranth]
 ** link:Logging[🌈 Logging]
 ** link:OptionsMenu[🌈 OptionsMenu]
-** link:SwapchainManager[🔄 SwapchainManager]
 ** link:LAS[💡 LAS]
 ** link:Camera[📷 Camera]
 ** link:CameraUtils[📷 CameraUtils]
@@ -22,6 +20,7 @@
 ** link:VulkanCore[🚀 VulkanCore]
 
 * *SDL3*
+** Here for legacy. Now 2 files SDL3.hpp SDL3.cpp
 ** link:SDL3_audio[🎶 SDL3_audio]
 ** link:SDL3_font[🅰️ SDL3_font]
 ** link:SDL3_image[❤️ SDL3_image]
