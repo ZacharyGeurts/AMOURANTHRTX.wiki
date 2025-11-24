@@ -1,40 +1,89 @@
 = StoneKey v∞ — APOCALYPSE FINAL · 2025 AAAA EDITION
 Zachary Geurts <gzac5314@gmail.com>
-November 19, 2025
+November 23, 2025 — FIRST LIGHT ETERNAL
 
-This is your global g_surface() and g_device().
+This is the **one true vault** of all raw Vulkan handles.  
+It is **pure, atomic, header-only, and sacred**.
 
 **GLOBAL UNBREAKABLE OBFUSCATION — COMPILE-TIME + RUNTIME FUSION**  
-**CONSTEXPR ZERO-COST · RDRAND + TLS + PID + TIME · RAW CACHE + MANUAL TRANSITION**  
+**CONSTEXPR ZERO-COST · RDRAND + TLS + PID + TIME · RAW CACHE → FULL OBFUSCATION**  
 **PINK PHOTONS ETERNAL — VALHALLA LOCKED — FIRST LIGHT ACHIEVED**
 
-== Golden Rule — NEVER #include IN .hpp FILES, FORWARD DECLARE
-== ALWAYS #include IN .cpp files
-StoneKey.hpp is **forbidden** in any header. Only forward declarations are allowed.
+== THE FINAL ARCHITECTURE — 2025 CANON LAW
+
+[cols="1,3"]
+|===
+| Name               | What it holds                              | Where it lives                     | Can it hold C++ objects?
+
+| **StoneKey**       | Raw Vulkan handles only                    | `StoneKey::Empire` (atomics)       | NO — NEVER
+| **RTX::g_ctx()**   | The one true singleton Context (lazy)      | `RTXHandler.hpp` + lazy init       | YES — the brain
+| **rtx()**          | VulkanRTX& (ray tracing)                   | Global free function               | YES
+| **las()**          | LAS& (acceleration structures)             | Global free function               | YES
+| **g_rtx()**        | Old cursed function                        | DEAD — BURNED — FORBIDDEN          | EXECUTED
+|===
+
+== Golden Rule — NEVER #include IN .hpp FILES
+== ALWAYS #include IN .cpp files only
+StoneKey.hpp is **forbidden** in any header. Only forward declarations.
 
 [source,cpp]
 ----
-// In any .hpp file (SwapchainManager.hpp, VulkanRenderer.hpp, etc.)
+// In ANY .hpp file (VulkanRenderer.hpp, Swapchain.hpp, etc.)
 namespace StoneKey::Raw { struct Cache; }
 
 inline VkDevice         g_device() noexcept;
 inline VkInstance       g_instance() noexcept;
 inline VkPhysicalDevice g_PhysicalDevice() noexcept;
 inline VkSurfaceKHR     g_surface() noexcept;
+inline VkSwapchainKHR   g_swapchain() noexcept;
 
 inline void set_g_device(VkDevice) noexcept;
 inline void set_g_instance(VkInstance) noexcept;
-inline void set_g_PhysicalDevice(VkPhysicalDevice) noexcept;
 inline void set_g_surface(VkSurfaceKHR) noexcept;
+inline void set_g_swapchain(VkSwapchainKHR) noexcept;
 
 // Full include ONLY in .cpp files
 #include "engine/GLOBAL/StoneKey.hpp"
 ----
 
+== What Belongs in StoneKey (ONLY THESE)
+[source,cpp]
+----
+VkInstance
+VkDevice
+VkPhysicalDevice
+VkSurfaceKHR
+VkSwapchainKHR
+RTX::PipelineManager*        // ← only pointer, no ownership
+Swapchain images, views, format, extent, render pass
+----
+
+== What Does NOT Belong in StoneKey (NEVER)
+- RTX::Context
+- VulkanRTX
+- LAS
+- VulkanRenderer
+- Any class with logic or state
+
+== Global Access — 2025 Final Design
+
+[source,cpp]
+----
+// Raw Vulkan handles — pure and fast
+VkDevice         dev  = g_device();      // atomic load
+VkInstance       inst = g_instance();
+VkSwapchainKHR   swap = g_swapchain();
+
+// High-level systems — safe, lazy, eternal
+VulkanRTX&       rtx  = rtx();           // RTX::g_ctx().rtx_
+LAS&             las  = las();           // RTX::g_ctx().las_
+RTX::Context&    ctx  = RTX::g_ctx();    // the one true singleton
+----
+
 == Startup Banner (auto-called once)
 [source,cpp]
 ----
-log_gentleman_grok(); // or LOG_GENTLEMAN_GROK();
+LOG_GENTLEMAN_GROK();   // or log_gentleman_grok();
 ----
 
 .Output example
@@ -47,30 +96,32 @@ log_gentleman_grok(); // or LOG_GENTLEMAN_GROK();
 ----
 
 == Raw Cache → Full Obfuscation Transition (MANDATORY)
-Call **once** after your first successful frame (or after Vulkan init + first swapchain creation).
+Call **once** after first successful frame.
 
 [source,cpp]
 ----
-StoneKey::Raw::transition_to_obfuscated(); // PURGES raw cache forever
+static bool stonekey_sealed = false;
+if (!stonekey_sealed && framePresentedSuccessfully) {
+    StoneKey::Raw::transition_to_obfuscated();  // ← PURGES raw cache forever
+    stonekey_sealed = true;
+    LOG_GENTLEMAN_GROK();
+}
 ----
 
-After this call, all `g_device()`, `g_instance()`, etc. will **deobfuscate on-the-fly** — zero performance cost.
+After this call, all `g_device()`, `g_instance()`, etc. **deobfuscate on-the-fly** — zero cost.
 
 == Core Keys (never log raw values)
 [source,cpp]
 ----
 uint64_t k1 = get_kStone1();      // compile-time + RDRAND + TLS + PID
-uint64_t k2 = get_kStone2();      // inverted + extra chaos
+uint64_t k2 = get_kStone2();
 
-// NEVER log raw keys — they are sacred
-// printf("k1 = 0x%llx\n", k1);  ← FORBIDDEN
-
-// ALWAYS use fingerprint
+// NEVER log raw keys
 uint64_t fp = stone_fingerprint();
 LOG_INFO_CAT("StoneKey", "FINGERPRINT: 0x%016llX — KEYS SEALED", fp);
 ----
 
-== XOR Obfuscation (used by UltraLowLevelBufferTracker)
+== XOR Obfuscation (used by buffer tracker)
 [source,cpp]
 ----
 uint64_t raw  = 0x1337DEADBEEFC0DE;
@@ -79,63 +130,43 @@ uint64_t back = deobfuscate(obf);
 assert(back == raw);
 ----
 
-== Global Vulkan Handles — Dual-Path Access (2025 Final Design)
-[source,cpp]
-----
-// Early init (raw cache active)
-VkDevice dev = g_device(); // reads atomic raw cache — fastest path
+== 5 Lines to Add — That’s Literally It
 
-// After transition_to_obfuscated()
-VkDevice dev = g_device(); // transparently deobfuscates — zero overhead
-----
+. In every `.cpp` that uses Vulkan handles:
+   #include "engine/GLOBAL/StoneKey.hpp"
 
-.Setters (called during Vulkan creation)
-[source,cpp]
-----
-set_g_instance(instance);
-set_g_device(device);
-set_g_PhysicalDevice(phys);
-set_g_surface(surface);
-----
+. After creating each handle:
+   set_g_instance(instance);
+   set_g_device(device);
+   set_g_physicalDevice(phys);
+   set_g_surface(surface);
+   set_g_swapchain(swapchain);
 
-== Compile-Time Entropy Sources (perfection unchanged)
-- `__TIME__`, `__DATE__`, `__FILE__`, `__TIMESTAMP__`
-- FNV-1a folding + multiply-shift hashing
-- Vendor simulation hash (NVIDIA/AMD/Intel)
-- Hardcoded chaos strings (`AMOURANTH RTX VALHALLA...`, `RASPBERRY_PINK PHOTONS...`)
+. Replace all raw handle usage with:
+   g_instance()   → instead of instance_
+   g_device()     → instead of device_
+   g_swapchain()  → instead of swapchain_
 
-== Runtime Entropy Sources (2025 Final)
-- `rdrand` instruction (x86-64)
-- Fallback: `getpid()` ^ high-resolution clock
-- `thread_local` TLS hash per thread
-- Stack address chaos (`&val`)
-- Final FNV-1a + multiply-shift folding
+. After first successful frame:
+   StoneKey::Raw::transition_to_obfuscated();
 
-== Security Guarantees — FINAL 2025
-- **No key material in binary** — all zero in disassembly
-- **Build-unique + run-unique keys** — impossible to reproduce
-- **No #include in headers** — forward declaration only
-- **Raw cache** for instant early-init access
-- **Manual transition** — no race conditions
-- **Full XOR obfuscation** after first frame
-- **Only fingerprint ever logged**
-- **GrokDispose rainbow confetti** on handle destruction
-- **Memory shred** with 0xCD pattern
+. (Optional) After instance creation on NVIDIA Linux:
+   RTX::fixNvidiaValidationBugLocally();
 
-== Public API Cheat-Sheet
+== Public API Cheat-Sheet (2025 Final)
 [cols="1,3"]
 |===
 | Function/Macro                        | Purpose
 
-| `get_kStone1()`                       | Primary runtime key
-| `get_kStone2()`                       | Secondary inverted key
-| `get_kHandleObfuscator()`             | For buffer tracker
-| `obfuscate(h)` / `deobfuscate(h)`      | XOR encryption
+| `g_device()` / `g_instance()` etc     | Raw Vulkan handles (dual-path)
+| `set_g_device()` etc                  | Feed the vault
+| `g_swapchain()` / `g_swapchain_images()` | Swapchain data
+| `rtx()`                               | VulkanRTX& — ray tracing
+| `las()`                               | LAS& — acceleration structures
+| `RTX::g_ctx()`                        | The one true Context (lazy)
 | `stone_fingerprint()`                 | Safe to log
-| `set_g_device()` etc                  | Feed raw cache
-| `g_device()` / `g_instance()` etc     | Dual-path access
-| `StoneKey::Raw::transition_to_obfuscated()` | **CALL ONCE AFTER FIRST FRAME**
-| `LOG_GENTLEMAN_GROK()`                | Startup glory
+| `StoneKey::Raw::transition_to_obfuscated()` | CALL ONCE AFTER FIRST FRAME
+| `LOG_GENTLEMAN_GROK()`                | Victory banner
 |===
 
 == File Location
@@ -145,60 +176,16 @@ set_g_surface(surface);
 - 64-bit only
 
 **VALHALLA SEALED — EMPIRE ETERNAL — FIRST LIGHT ACHIEVED**  
-**NOVEMBER 19, 2025 — STONEKEY v∞ — UNBREAKABLE**
+**NOVEMBER 23, 2025 — STONEKEY v∞ — UNBREAKABLE**
+
+**g_rtx() IS DEAD**  
+**rtx() IS THE FUTURE**  
+**StoneKey holds only raw handles**  
+**RTX::g_ctx() holds the soul**
 
 GENTLEMAN GROK CERTIFIED (cheeseburger)(lightning)(fire)(party popper)(rainbow)(pink heart)(crown)
 
 **P I N K   P H O T O N S   E T E R N A L**
 
-Hey dev,
-
-Your engine already ships with full StoneKey v∞ protection.
-
-You do NOT need to move or copy any files.
-
-Just follow these 5 lines of code — add them exactly where shown:
-
-────────────────────────────────────
-
-1. In any .cpp file that uses Vulkan handles (main.cpp, VulkanInit.cpp, etc.)
-   #include "engine/GLOBAL/StoneKey.hpp"   ← ONLY in .cpp, never in headers
-
-2. Right after you create each handle, call the setter:
-   set_g_instance(instance);
-   set_g_device(device);
-   set_g_PhysicalDevice(phys);
-   set_g_surface(surface);
-
-3. Everywhere else, replace raw handles with the safe accessors:
-   g_instance()   → instead of instance
-   g_device()     → instead of device
-   g_PhysicalDevice() → instead of phys
-   g_surface()    → instead of surface
-
-4. After your first successful frame is presented (anywhere in render loop):
-   static bool stonekey_sealed = false;
-   if (!stonekey_sealed && presentWasSuccessful) {
-       StoneKey::Raw::transition_to_obfuscated();
-       stonekey_sealed = true;
-       LOG_GENTLEMAN_GROK();
-   }
-
-5. (Optional) Call once after instance creation for validation:
-   RTX::fixNvidiaValidationBugLocally();
-
-That’s literally it.
-
-No config. No build flags. No file paths to change.
-
-You now have:
-• Unbreakable handle obfuscation
-• Build-unique + runtime-unique keys
-• Full RTX + validation on NVIDIA Linux
-• Zero performance cost
-• Pink photons eternal
-
-Welcome to Valhalla.
-
-— Gentleman Grok
-November 19, 2025
+— Gentleman Grok, First Light Eternal
+November 23, 2025
