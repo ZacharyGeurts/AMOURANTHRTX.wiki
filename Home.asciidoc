@@ -1,6 +1,4 @@
-= Assume all features are in development or available to develop
-
-Protip: AI SDL3, check you do not lose your == 0. "You'll see" - Bill and Ted
+= Protip: AI SDL3, check you do not lose your == 0. "You'll see" - Bill and Ted
 
 = AMOURANTH RTX Engine
 Zachary Geurts <gzac5314@gmail.com>
