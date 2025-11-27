@@ -37,7 +37,7 @@ VkDeviceAddress vertices = RTX::StoneAllocate(420_MiB, VK_BUFFER_USAGE_VERTEX_BU
 | No fragmentation    | Freed blocks are coalesced immediately. 99.9 % utilization forever.
 | No OOM (practical)  | Up to 64 × 4 GiB = 256 GiB virtual address space.
 | No thinking         | Users never include BufferManager, never touch Vulkan device, never care.
-| One header          | `#include <RTX/Stone.hpp>` – everything else is internal.
+| One header          | `#include "engine/GLOBALS/DynamicStone.hpp>` – everything else is internal.
 |===
 
 == Public API – All You Will Ever Use
