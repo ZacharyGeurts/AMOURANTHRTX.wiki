@@ -7,6 +7,21 @@ Zachary Geurts <gzac5314@gmail.com>
 November 13, 2025
 
 Welcome to **AMOURANTH RTX** — a modern, production-grade Vulkan path tracer built in C++23.  
+How we differ: We are new. It is now possible for new foundations that exceed the past.
+We are available to read as open source and SECURE!
+Everything a hacker wants, they cannot have, due to StoneKey.
+We detect HDR capable tvs and monitors and if we can, we do.
+You want 60fps, 120fps, we do. You pick the fps and it will be there.
+Slowdowns are non-existant as the system adapts itself through various methods.
+
+Dynamic everything. The developer creates for the platform and we provide.
+Brainless operation with all the amenities, not on demand, by default.
+GPU memory? We manage without fragmentation and give the whole ball at once. Enjoy.
+Small codebase. You want a different buffer? The entire file is AI accessible.
+
+Free usage is free through GPL3+ and dual license so if it is commercial,
+you will likely be paying 3 cents on the dollar. (3%)
+I will take a penny and the 2 to Ammo and Nick.
 
 The ease of SDL3 with the power of Vulkan + RTX.
 
