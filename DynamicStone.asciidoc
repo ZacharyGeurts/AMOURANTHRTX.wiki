@@ -107,7 +107,7 @@ No alignment worries. No sub-allocation math. No lifetime tracking.
 
 Nothing.
 
-* Include `<RTX/Stone.hpp>`
+* Include `"engine/GLOBAL/DynamicStone.hpp"`
 * Link your engine core (which contains the private implementation)
 * Call `StoneAllocate` anywhere, any time, from any thread
 
