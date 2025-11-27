@@ -45,7 +45,6 @@ The ease of SDL3 with the power of Vulkan + RTX.
 * **Temporal accumulation** — noise reduces over time when the camera is still.
 * **SVGF denoising** — clean, stable results without fireflies.
 * **Dynamic frame buffering** — configurable `MAX_FRAMES_IN_FLIGHT` (2–4).
-* **ImGui integration** — live stats, graphs, and full options menu.
 * **GPU timestamps** — precise frame timing and bottleneck detection.
 * **VRAM budget monitoring** — warns when usage exceeds 90%.
 
@@ -66,7 +65,6 @@ The ease of SDL3 with the power of Vulkan + RTX.
 * Vulkan 1.4 + Ray Tracing Pipeline
 * SDL3 for window, input, audio, imaging, fonts, etc.
 * GLM for math
-* Dear ImGui for Console UI
 * C++23, `-Werror`, zero-cost abstractions
 
 ---
