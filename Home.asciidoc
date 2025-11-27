@@ -13,7 +13,7 @@ Dynamic everything. The developer creates for the platform and we provide. Brain
 Small codebase. You want a different buffer? The entire file is AI accessible.
 
 
-Free usage is free through GPL3+ and dual license so if it is commercial, you will likely be paying 3 cents on the dollar. (3%) I will take a penny and the 2 to Ammo and Nick.
+Free usage is free through GPL3+ and it is dual licensed, so if it is commercial, you will likely be paying 3 cents on the dollar. (3%) I will take a penny and the 2 to Ammo and Nick.
 
 
 The ease of SDL3 with the power of Vulkan + RTX.
