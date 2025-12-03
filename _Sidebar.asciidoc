@@ -19,7 +19,6 @@
 * *Vulkan*
 ** link:PipelineManager[🚀 PipelineManager]
 ** link:Renderer[🚀 Renderer]
-** link:VulkanCore[🚀 VulkanCore]
 
 * *SDL3*
 ** Here for legacy. Now 2 files SDL3.hpp SDL3.cpp
