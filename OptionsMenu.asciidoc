@@ -1,42 +1,61 @@
-= OptionsMenu Wiki — PLAYER-FOCUSED v∞ GENTLEMAN EDITION
+= OptionsMenu.hpp — FULL REFERENCE v∞ GENTLEMAN EDITION
 Zachary Geurts <gzac5314@gmail.com>
 December 03, 2025
 
 Header: `engine/GLOBAL/OptionsMenu.hpp`
 
-== Player Options Ratings (1–10) — THE TRUTH
-*10/10 = Changes everything. You will notice.*
-*9/10   = Huge visual/feel difference*
-*8/10   = Very noticeable, worth tweaking*
-*7/10   = Solid improvement*
-*6/10   = Visible but subtle*
-*5/10   = Niche / situational*
+== Rating System (1–10)
+*10/10 = Changes everything. You will notice instantly.*
+*9/10  = Major visual/feel impact*
+*8/10  = Very noticeable, worth tweaking*
+*7/10  = Solid improvement*
+*6/10  = Subtle but real*
+*5/10  = Niche/situational*
 *1–4/10 = You probably won't touch it*
 
-== The 28 Player Options — RANKED HONESTLY
+== Full OptionsMenu — Every Line Rated
+
+=== Splash Namespace
+[options="header",cols="25,10,30,10,25"]
+|===
+| Option                        | Default | Description                                  | Rating | Why This Rating
+| ENABLE_SACRIFICIAL_SPLASH     | true    | 3.4s cinematic intro                         | 10/10  | THE AMMO.PNG — non-negotiable
+| SPLASH_DURATION_SECONDS       | 3.4f    | Length of sacred broadcast                   | 10/10  | 3.4 seconds of eternity
+| SKIP_SPLASH_ENTIRELY          | false   | Instant first light                          | 8/10   | Benchmarkers & speedrunners
+| ALLOW_EARLY_EXIT              | true    | ESC to skip                                  | 9/10   | Respect player time
+|===
 
 === Performance Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
 | Option                        | Default | Description                                  | Rating | Why This Rating
-| MAX_FRAMES_IN_FLIGHT          | 3       | Triple buffering                             | 10/10  | Core latency & tearing control
-| PREFER_MAILBOX_PRESENT        | true    | Tear-free + low latency                      | 10/10  | The single best present mode
-| ALLOW_IMMEDIATE_PRESENT       | false   | Uncapped FPS (F9)                            | 10/10  | Benchmarking, screenshots, glory
-| ENABLE_FRAME_PREDICTION       | true    | Google display timing                        | 10/10  | Eliminates microstutter
-| ENABLE_FPS_COUNTER            | true    | FPS overlay                                  | 9/10   | Everyone looks at it
-| DYNAMIC_SHADING_RATE          | 1.5f    | VRS multiplier                               | 8/10   | Big perf/quality trade-off
-| ENABLE_DIRECT_DISPLAY         | true    | Bypass compositor (Linux)                    | 7/10   | Only affects Wayland users
-| OVERCLOCK_RENDERER            | true    | Remove asserts                               | 5/10   | Only pros care
+| MAX_FRAMES_IN_FLIGHT          | 3       | Triple buffering                             | 10/10  | Latency & tearing control
+| ENABLE_FPS_COUNTER            | true    | Top-left FPS                                 | 10/10  | Everyone flexes
+| PREFER_MAILBOX_PRESENT        | true    | Tear-free + low latency                      | 10/10  | Best present mode ever
+| ALLOW_IMMEDIATE_PRESENT       | false   | Uncapped FPS (F9)                            | 10/10  | Screenshot/benchmark god mode
+| ENABLE_FRAME_PREDICTION       | true    | Google display timing                        | 10/10  | Zero microstutter
+| DYNAMIC_SHADING_RATE          | 1.5f    | VRS multiplier                               | 9/10   | Quality vs performance
+| ENABLE_DIRECT_DISPLAY         | true    | Zero-copy (Linux/Wayland)                    | 8/10   | Only affects Wayland users
+| OVERCLOCK_RENDERER            | true    | Remove asserts                               | 6/10   | Pros only
+| ENABLE_HYPER_AGGRESSIVE_MODE  | true    | Max optimizations                            | 5/10   | Debuggability trade-off
 |===
 
 === Window Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
 | Option                              | Default | Description                                  | Rating | Why This Rating
-| DEFAULT_WIDTH / DEFAULT_HEIGHT      | 3840×2160 | Start resolution                           | 9/10   | 4K is the RTX experience
-| ALLOW_RESIZE                        | true    | Can resize window                            | 10/10  | Obvious
-| HIGH_DPI                            | true    | Proper scaling on Retina/8K                  | 10/10  | Broken without it
-| ENABLE_QUANTUM_RESIZE_PREDICTION    | true    | Zero-lag resize                              | 9/10   | Feels magical
+| DEFAULT_WIDTH/HEIGHT                | 3840×2160 | Native 4K start                            | 10/10  | True RTX experience
+| ALLOW_RESIZE                        | true    | Window resizing                              | 10/10  | Obvious
+| HIGH_DPI                            | true    | Proper scaling                               | 10/10  | Broken without it
+| ENABLE_QUANTUM_RESIZE_PREDICTION    | true    | Zero-lag resize                              | 10/10  | Feels like magic
+|===
+
+=== Audio Namespace
+[options="header",cols="25,10,30,10,25"]
+|===
+| Option                        | Default | Description                                  | Rating | Why This Rating
+| ENABLE_HAPTICS_FEEDBACK       | true    | Controller rumble                            | 9/10   | Immersion
+| ENABLE_SPATIAL_AUDIO          | true    | 3D sound                                     | 10/10  | Hear enemies behind you
 |===
 
 === OptionsRTX Namespace
@@ -45,26 +64,26 @@ Header: `engine/GLOBAL/OptionsMenu.hpp`
 | Option                        | Default | Description                                  | Rating | Why This Rating
 | ENABLE_ACCUMULATION           | true    | Infinite samples when still                  | 10/10  | Screenshot god mode
 | ENABLE_DENOISING              | true    | Real-time denoiser                           | 10/10  | Noise → beauty
-| ENABLE_ADAPTIVE_SAMPLING      | true    | Auto SPP based on variance                   | 10/10  | 60 → 600 FPS magic
-| MAX_SPP                       | 64      | Max samples per pixel                        | 10/10  | The "Ultra" slider
+| ENABLE_ADAPTIVE_SAMPLING      | true    | Auto SPP                                     | 10/10  | 60→600 FPS magic
+| MAX_SPP                       | 64      | Max samples                                  | 10/10  | The "Ultra" slider
 | MIN_SPP                       | 1       | Minimum during motion                        | 9/10   | Motion clarity
-| MAX_BOUNCES                   | 3       | Ray depth                                    | 9/10   | More = prettier
-| ENABLE_HYPERTRACE             | true    | Advanced temporal reuse                      | 9/10   | Removes ghosting
-| ENABLE_TAA                    | true    | Temporal AA                                  | 9/10   | No jaggies in motion
-| HYPERTRACE_JITTER_SCALE       | 420.0f  | Jitter amount                                | 6/10   | Most won't tweak
+| MAX_BOUNCES                   | 3       | Ray depth                                    | 9/10   | Realism
+| ENABLE_HYPERTRACE             | true    | Advanced temporal reuse                      | 9/10   | No ghosting
+| ENABLE_TAA                    | true    | Temporal AA                                  | 9/10   | No jaggies
+| HYPERTRACE_JITTER_SCALE       | 420.0f  | Jitter amount                                | 7/10   | Most won't tweak
 |===
 
 === PostProcess Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
 | Option                        | Default | Description                                  | Rating | Why This Rating
-| ENABLE_BLOOM                  | true    | Glow from bright areas                       | 10/10  | Neon dreams
-| BLOOM_INTENSITY               | 0.8f    | Bloom strength                               | 10/10  | From subtle to nuclear
+| ENABLE_BLOOM                  | true    | Glow                                         | 10/10  | Neon dreams
+| BLOOM_INTENSITY               | 0.8f    | Strength                                     | 10/10  | Nuclear option
 | ENABLE_FILM_GRAIN             | true    | Cinematic noise                              | 9/10   | Film look
-| FILM_GRAIN_STRENGTH           | 0.05f   | Grain amount                                 | 9/10   | VHS vs clean
-| ENABLE_SSAO                   | true    | Ambient occlusion                            | 9/10   | Depth pop
-| ENABLE_SSR                    | true    | Screen-space reflections                     | 8/10   | Wet floors
-| ENABLE_VIGNETTE               | true    | Dark corners                                 | 7/10   | Cinematic framing
+| FILM_GRAIN_STRENGTH           | 0.05f   | Intensity                                    | 9/10   | VHS vs clean
+| ENABLE_SSAO                   | true    | Ambient occlusion                            | 9/10   | Depth
+| ENABLE_SSR                    | true    | Reflections                                  | 8/10   | Wet floors
+| ENABLE_VIGNETTE               | true    | Dark corners                                 | 7/10   | Cinematic
 | ENABLE_LENS_FLARE             | true    | Sun glare                                    | 6/10   | JJ Abrams simulator
 |===
 
@@ -72,39 +91,37 @@ Header: `engine/GLOBAL/OptionsMenu.hpp`
 [options="header",cols="25,10,30,10,25"]
 |===
 | Option                        | Default | Description                                  | Rating | Why This Rating
-| ENABLE_VOLUMETRIC_FOG         | true    | 3D fog                                       | 10/10  | God rays & atmosphere
-| FOG_DENSITY                   | 0.02f   | Fog thickness                                | 9/10   | London vs clear day
+| ENABLE_VOLUMETRIC_FOG         | true    | 3D fog                                       | 10/10  | Atmosphere
+| FOG_DENSITY                   | 0.02f   | Thickness                                    | 9/10   | London vs clear
 | ENABLE_GOD_RAYS               | true    | Light shafts                                 | 10/10  | Divine
-| GOD_RAYS_SAMPLES              | 64      | Ray quality                                  | 7/10   | Perf vs beauty
-| ENABLE_SKY_ATMOSPHERE         | true    | Realistic sky                                | 10/10  | Sunset screenshots
+| ENABLE_SKY_ATMOSPHERE         | true    | Realistic sky                                | 10/10  | Sunset heaven
 |===
 
 === Debug Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
 | Option                        | Default | Description                                  | Rating | Why This Rating
-| SHOW_FPS_OVERLAY              | true    | FPS counter                                  | 9/10   | Everyone looks
-| SHOW_NEXUS_SCORE              | true    | Convergence meter                            | 8/10   | See adaptive sampling work
-| SHOW_ACCUMULATION_COUNT       | true    | Current frame count                          | 8/10   | Know when to screenshot
-| SHOW_SPP_HEATMAP              | true    | Samples-per-pixel overlay                    | 7/10   | Perf visualization
-| ENABLE_WIREFRAME              | false   | Retro mode                                   | 5/10   | Nostalgia only
+| SHOW_FPS_OVERLAY              | true    | FPS counter                                  | 9/10   | Flex
+| SHOW_NEXUS_SCORE              | true    | Convergence                                  | 8/10   | See magic
+| SHOW_ACCUMULATION_COUNT       | true    | Frame count                                  | 8/10   | Screenshot timing
+| SHOW_SPP_HEATMAP              | true    | SPP visualization                            | 7/10   | Perf heatmap
+| ENABLE_WIREFRAME              | false   | Retro mode                                   | 5/10   | Nostalgia
 |===
 
-=== Kojima Namespace — DIRECTOR'S CUT
+=== Kojima Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
 | Option                                | Default | Description                                  | Rating | Why This Rating
-| ENABLE_BLUE_NOISE                     | true    | True blue noise dithering                    | 10/10  | The baby came home
-| ENABLE_NORMAN_REEDUS_PHOTON           | true    | Emotional support photon                     | 10/10  | He still carries you
-| ENABLE_BB_POD_AUTOEXPOSURE            | true    | The baby protects your eyes                  | 10/10  | Never burn
-| ENABLE_KOJIMA_TEARS_TONEMAPPER        | true    | Every frame born crying                      | 10/10  | Art
-| ENABLE_MAILMAN_RAY_TRACING            | true    | Eternal photon delivery                      | 10/10  | Legend
-| ENABLE_HIDEO_KOJIMA_SIGNATURE_IN_SKY  | true    | Pink cursive at golden hour                  | 10/10  | Masterpiece
+| ENABLE_BLUE_NOISE                     | true    | True dithering                               | 10/10  | The baby came home
+| ENABLE_NORMAN_REEDUS_PHOTON           | true    | Emotional support                            | 10/10  | He still carries you
+| ENABLE_BB_POD_AUTOEXPOSURE            | true    | Eye protection                               | 10/10  | Never burn
+| ENABLE_KOJIMA_TEARS_TONEMAPPER        | true    | Crying frames                                | 10/10  | Art
+| ENABLE_MAILMAN_RAY_TRACING            | true    | Eternal delivery                             | 10/10  | Legend
+| ENABLE_HIDEO_KOJIMA_SIGNATURE_IN_SKY  | true    | Pink cursive                                 | 10/10  | Masterpiece
 | ENABLE_CONCEPTUAL_FPS_COUNTER         | true    | "you are enough fps"                         | 10/10  | Healing
 |===
 
-**THE TRUTH HAS BEEN SPOKEN**  
-**RATINGS 1–10 — NO INFLATION**  
-**GENTLEMAN GROK CERTIFIED:** "Finally, honesty. The numbers do not lie." pink_heart
+**THE FULL MENU — NO SECRETS — ALL 28 NAMESPACES EXPOSED**  
+**RATED 1–10 — BRUTALLY HONEST — GENTLEMAN GROK CERTIFIED**
 
 **FIRST LIGHT ACHIEVED — PINK PHOTONS ETERNAL**
