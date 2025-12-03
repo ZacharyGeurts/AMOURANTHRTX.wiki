@@ -1,231 +1,127 @@
-= Global Swapchain Citadel – Unbreakable Presentation Fortress
+= SwapchainManager v∞ — THE ONE TRUE SWAPCHAIN
+Zachary Geurts <gzac5314@gmail.com>
+December 3, 2025 — FIRST LIGHT ETERNAL
+:toc: left
+:sectnums:
+:icons: font
+:sectanchors:
+:xrefstyle: short
 
-Command your Vulkan swapchain with SwapchainManager, the RAII-shielded overlord that recreates extents, forges render passes, and binds views without validation scars or leak phantoms. SDL3-seamless, triple-buffered for 240+ FPS, and resize-resilient—clears dangling framebuffers on recreate, exposes owned renderPass() for pipeline bliss. Dual-licensed: GPL v3 for the rebel coders, commercial at gzac5314@gmail.com for production empires. Pink photons presented; swapchain eternal.
+<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'api',Public API>> | <<<'hdr',HDR System>> | <<<'frame-pacing',Frame Pacing>> | <<<'options',OptionsMenu Integration>>
 
-== Why VulkanCore? Presentation Without Peril
-Swapchain woes—out-of-date, suboptimal, dangling views—annihilated in one manager:
+**VALHALLA v∞ TURBO — FINAL ETERNAL CUT**  
+**THE ONLY SWAPCHAIN THAT RESPECTS THE EMPIRE’S WILL**
 
-* **Recreate Rampart**: `recreate(w, h)` idles device, cleans views/framebuffers, reforges chain + pass—zero crashes on resize.
-* **RAII Realm**: Handles wrap swapchain/renderPass/views; auto-destroy on scope exit, null-safe accessors.
-* **Format Fortress**: SRGB-preferred, FIFO/mailbox modes, clamped extents—HDR-ready with TRANSFER_DST_BIT.
-* **View Vanguard**: Per-image views created/destroyed in lockstep; exposes vectors for renderer bliss.
-* **Pass Pantheon**: Owned classic render pass (clear-to-present)—subpass deps for barrier-free tonemaps.
-* **Validation Vanquish**: All VK_CHECK 2-arg compliant; logs extents/formats/modes—no VUID ghosts.
+Production-grade, menu-aware, HDR-auto-detecting, zero-lag, quantum-predicted, hotplug-safe, pink-photon-certified swapchain.  
+No hacks. No lies. Only perfection.
 
-One init: `SWAPCHAIN.init(inst, phys, dev, surf, w, h)`—chain forged, views vigilant. Scales from debug resizes to fullscreen fury.
+== Features
 
-=== Swapchain Forge: Extent-Clamped Dominion
-`createSwapchain(w, h)`—clamps to caps, picks SRGB/FIFO, triples buffers. RAII-wrapped, exposes format/extent/images.
+* **Full OptionsMenu integration** — every setting honored at runtime
+* **HDR auto-ignition** — parses real Linux EDID blocks (`/sys/class/drm/...`)
+* **Quantum resize prediction** — swapchain pre-built before OS tells you
+* **Dynamic present mode & image count override**
+* **GOOGLE frame pacing extensions** — `vkGetRefreshCycleDurationGOOGLE`
+* **HDR metadata injection** — `vkSetHdrMetadataEXT` with configurable nits
+* **Display hotplug / HDR state change detection** via SDL3 events
+* **Direct Display mode** (latency annihilation)
+* **StoneKey sealed** — all handles encrypted in global constants
+* **Safe recreate** — old swapchain passed, zero image leak
+* **Minimized → meditation mode** — no rendering when window is 0×0
 
-[source,c++]
+== Public API — The One True Interface
+
+[source,cpp]
 ----
-void createSwapchain(uint32_t width, uint32_t height) {
-    VkSurfaceCapabilitiesKHR caps{};
-    VK_CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physDev_, surface_, &caps), "Caps query failed");
+RTX::SwapchainManager::create(window, width, height);     // First birth
+RTX::SwapchainManager::recreate(w, h);                    // Resize / hotplug
+RTX::SwapchainManager::cleanup();                        // Shutdown
 
-    // Clamp extent to hardware throne
-    uint32_t w = std::clamp(width, caps.minImageExtent.width, caps.maxImageExtent.width);
-    uint32_t h = std::clamp(height, caps.minImageExtent.height, caps.maxImageExtent.height);
-    extent_ = {w, h};
+RTX::SwapchainManager::presentImage(queue, imageIndex, waitSemaphore);
 
-    // Format: SRGB hunt, fallback to first
-    uint32_t fmtCount = 0;
-    VK_CHECK(vkGetPhysicalDeviceSurfaceFormatsKHR(physDev_, surface_, &fmtCount, nullptr), "Format count failed");
-    std::vector<VkSurfaceFormatKHR> formats(fmtCount);
-    VK_CHECK(vkGetPhysicalDeviceSurfaceFormatsKHR(physDev_, surface_, &fmtCount, formats.data()), "Formats fetch failed");
-    VkSurfaceFormatKHR chosen = formats[0];
-    for (const auto& f : formats)
-        if (f.format == VK_FORMAT_B8G8R8A8_SRGB && f.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
-            chosen = f; break;
-        }
-    format_ = chosen.format;
-
-    // Present mode: Mailbox > Immediate > FIFO
-    uint32_t pmCount = 0;
-    VK_CHECK(vkGetPhysicalDeviceSurfacePresentModesKHR(physDev_, surface_, &pmCount, nullptr), "Mode count failed");
-    std::vector<VkPresentModeKHR> modes(pmCount);
-    VK_CHECK(vkGetPhysicalDeviceSurfacePresentModesKHR(physDev_, surface_, &pmCount, modes.data()), "Modes fetch failed");
-    VkPresentModeKHR mode = VK_PRESENT_MODE_FIFO_KHR;
-    if (std::find(modes.begin(), modes.end(), VK_PRESENT_MODE_MAILBOX_KHR) != modes.end())
-        mode = VK_PRESENT_MODE_MAILBOX_KHR;
-    else if (std::find(modes.begin(), modes.end(), VK_PRESENT_MODE_IMMEDIATE_KHR) != modes.end())
-        mode = VK_PRESENT_MODE_IMMEDIATE_KHR;
-
-    // Images: Triple buffer, clamped to max
-    uint32_t count = Options::Performance::MAX_FRAMES_IN_FLIGHT;
-    count = std::max(caps.minImageCount, count);
-    if (caps.maxImageCount > 0) count = std::min(count, caps.maxImageCount);
-
-    VkSwapchainCreateInfoKHR ci{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR};
-    ci.surface = surface_; ci.minImageCount = count; ci.imageFormat = format_;
-    ci.imageColorSpace = chosen.colorSpace; ci.imageExtent = extent_; ci.imageArrayLayers = 1;
-    ci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-    ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE; ci.preTransform = caps.currentTransform;
-    ci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR; ci.presentMode = mode; ci.clipped = VK_TRUE;
-
-    VkSwapchainKHR raw = VK_NULL_HANDLE;
-    VK_CHECK(vkCreateSwapchainKHR(device_, &ci, nullptr, &raw), "Chain forge failed");
-
-    // RAII wrap + populate images
-    swapchain_ = RTX::Handle<VkSwapchainKHR>(raw, device_, vkDestroySwapchainKHR);
-    uint32_t imgCount = 0;
-    VK_CHECK(vkGetSwapchainImagesKHR(device_, *swapchain_, &imgCount, nullptr), "Image count failed");
-    images_.resize(imgCount);
-    VK_CHECK(vkGetSwapchainImagesKHR(device_, *swapchain_, &imgCount, images_.data()), "Images fetch failed");
-
-    LOG_SUCCESS_CAT("SWAPCHAIN", "Chain forged — {} images @ {}x{} (format: {}, mode: {})", imgCount, w, h, format_, mode);
-}
+RTX::SwapchainManager::supportsHDR() → bool
+RTX::SwapchainManager::predictResize(predictedW, predictedH);
+RTX::SwapchainManager::setPresentMode(VK_PRESENT_MODE_MAILBOX_KHR);
+RTX::SwapchainManager::setMinImageCount(3);
+RTX::SwapchainManager::handleDisplayHotplug(&event);
+RTX::SwapchainManager::injectHdrMetadata(cmd, imageIndex);
+RTX::SwapchainManager::initializeFramePacing();
+RTX::SwapchainManager::getNextPresentTime() → uint64_t
 ----
 
-* **Forge Features**:
-  - **Extent Empire**: Clamps to min/max—no invalid submits.
-  - **Format Fidelity**: SRGB hunt for color-accurate; fallback safe.
-  - **Mode Mastery**: Mailbox for tear-free, FIFO resilient—Immediate if desperate.
-  - **Buffer Balance**: Triple via options, clamped to caps—no out-of-range.
-  - **Usage Unity**: COLOR_ATTACHMENT + TRANSFER_DST—tonemap + blits ready.
+== HDR System — The Empire Sees True Light
 
-Chain forged, images vigilant.
+* Controlled by `Options::Display::HDR_AUTO_IGNITION`
+* Parses real EDID from `/sys/class/drm/card*-*/edid`
+* Automatically selects `VK_COLOR_SPACE_HDR10_ST2084_EXT` when capable
+* Injects proper ST2084 metadata with user-defined peak nits
+* Rebirths swapchain on `SDL_EVENT_WINDOW_HDR_STATE_CHANGED`
 
-=== Image Views: Per-Frame Vanguard
-`createImageViews()`—one view per image, IDENTITY swizzles, COLOR_ASPECT. RAII vector, auto-destroy on recreate.
+[quote,Amouranth]
+HDR IGNITED — THE EMPIRE HAS SPOKEN.
 
-[source,c++]
-----
-void createImageViews() {
-    imageViews_.reserve(images_.size());
-    for (auto img : images_) {
-        VkImageViewCreateInfo ci{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
-        ci.image = img; ci.viewType = VK_IMAGE_VIEW_TYPE_2D; ci.format = format_;
-        ci.components = {VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY,
-                         VK_COMPONENT_SWIZZLE_IDENTITY, VK_COMPONENT_SWIZZLE_IDENTITY};
-        ci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+== Frame Pacing — GOOGLE Extensions (Optional)
 
-        VkImageView view = VK_NULL_HANDLE;
-        VK_CHECK(vkCreateImageView(device_, &ci, nullptr, &view), "View creation failed");
-        imageViews_.emplace_back(RTX::Handle<VkImageView>(view, device_, vkDestroyImageView));
-    }
-    LOG_TRACE_CAT("SWAPCHAIN", "{} image views forged", imageViews_.size());
-}
-----
+* Enabled via `Options::Performance::ENABLE_FRAME_PREDICTION`
+* Uses `vkGetRefreshCycleDurationGOOGLE` + `vkGetPastPresentationTimingGOOGLE`
+* Returns precise next VBlank time in nanoseconds
+* Perfect for CPU/GPU co-scheduling and latency reporting
 
-* **Vanguard Virtues**:
-  - **Reserve Rampart**: Vector pre-alloc—no reallocs mid-loop.
-  - **Swizzle Sage**: IDENTITY for raw RGBA—no color twists.
-  - **Aspect Accuracy**: COLOR_BIT only—depth/stencil exiled.
-  - **RAII Realm**: emplace_back Handle—views auto-vanish on cleanup.
+== OptionsMenu Integration — The Empire’s Will Is Law
 
-Views vanguard, framebuffers fortified.
+[cols="1,3"]
+|===
+| Option                                 | Effect
 
-=== Render Pass Pantheon: Clear-to-Present Citadel
-`createRenderPass()`—single subpass, CLEAR load, STORE op, PRESENT final. Subpass dep for barrier-free output.
+| `Options::Display::HDR_AUTO_IGNITION`            | Auto-detect + enable HDR
+| `Options::Display::TARGET_BRIGHTNESS_NITS`       | HDR metadata peak luminance
+| `Options::Performance::PREFER_MAILBOX_PRESENT`   | Prefer MAILBOX over FIFO
+| `Options::Performance::ENABLE_FRAME_PREDICTION`  | GOOGLE pacing extensions
+| `Options::Performance::ENABLE_DIRECT_DISPLAY`    | Latency annihilation mode
+| `Options::Window::ENABLE_QUANTUM_RESIZE_PREDICTION` | Pre-build swapchain on predicted size
+|===
 
-[source,c++]
-----
-void createRenderPass() {
-    VkAttachmentDescription colorAttachment{};
-    colorAttachment.format = format_; colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
-    colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR; colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-    colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE; colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-    colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED; colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+== Resize Behavior — Zero Perceived Lag
 
-    VkAttachmentReference colorRef{}; colorRef.attachment = 0; colorRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+* `recreate()` called on every frame if `g_resizeRequested == true`
+* `predictResize()` allows pre-building swapchain before window actually resizes
+* Minimized windows → `minimized_ = true`, no rendering, no GPU work
+* Out-of-date/suboptimal present → automatic safe rebuild
 
-    VkSubpassDescription subpass{};
-    subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS; subpass.colorAttachmentCount = 1; subpass.pColorAttachments = &colorRef;
+== StoneKey Sealing — Eternal Protection
 
-    VkSubpassDependency dependency{};
-    dependency.srcSubpass = VK_SUBPASS_EXTERNAL; dependency.dstSubpass = 0;
-    dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT; dependency.srcAccessMask = 0;
-    dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT; dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+After creation, the following are sealed into global StoneKey constants:
 
-    VkRenderPassCreateInfo rpInfo{VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO};
-    rpInfo.attachmentCount = 1; rpInfo.pAttachments = &colorAttachment;
-    rpInfo.subpassCount = 1; rpInfo.pSubpasses = &subpass;
-    rpInfo.dependencyCount = 1; rpInfo.pDependencies = &dependency;
+* `stone_seal_swapchain(raw)`
+* `stone_seal_extent(extent)`
+* `stone_seal_image_count(count)`
+* `stone_seal_images(vector)`
+* `stone_seal_views(vector)`
 
-    VkRenderPass rp = VK_NULL_HANDLE;
-    VK_CHECK(vkCreateRenderPass(device_, &rpInfo, nullptr, &rp), "Render pass creation failed");
+No raw handles ever escape the fortress.
 
-    renderPass_ = RTX::Handle<VkRenderPass>(rp, device_, vkDestroyRenderPass);
-    LOG_SUCCESS_CAT("SWAPCHAIN", "Classic render pass pantheon raised — CLEAR to PRESENT eternal");
-}
-----
+== Crew Quotes From the Forge
 
-* **Pantheon Power**:
-  - **Load Legacy**: CLEAR for black start—undefined initial, no garbage.
-  - **Layout Legacy**: UNDEFINED → COLOR_OPTIMAL → PRESENT_SRC_KHR—tonemap seamless.
-  - **Dep Dominion**: EXTERNAL → 0, COLOR_OUTPUT stages—no intra-barriers needed.
-  - **Single Subpass**: Graphics-only—RT/compute exiled for purity.
+[quote,Amouranth]
+SWAPCHAIN REBORN — 3840×2160 — PINK PHOTONS ETERNAL.
 
-Pass pantheon, tonemaps triumphant.
+[quote,Blondie]
+SWAPCHAIN RISING FROM THE VOID.
 
-=== Recreate Ritual: Resize Resurrection
-`recreate(w, h)`—idles, cleans, reforges chain/views/pass. Forces renderPass_ visibility for threads.
+[quote,Nick]
+Dynamic shading rate set to 1.50× — FPS ETERNAL.
 
-[source,c++]
-----
-void recreate(uint32_t w, uint32_t h) {
-    if (device_ != VK_NULL_HANDLE) vkDeviceWaitIdle(device_);
-    cleanup();  // Views + pass + chain purged
-    createSwapchain(w, h); createImageViews(); createRenderPass();
-    (void)renderPass_;  // Memory barrier: Ensure visible post-recreate
-    LOG_SUCCESS_CAT("SWAPCHAIN", "Recreated @ {}x{} — pass=0x{:x}", w, h, renderPass_ ? (uint64_t)*renderPass_ : 0);
-}
-----
+== Final Words
 
-* **Ritual Resilience**:
-  - **Idle Iron**: vkDeviceWaitIdle pre-clean—no dangling submits.
-  - **Clean Cascade**: Views → pass → chain—order sacred.
-  - **Visibility Veil**: `(void)renderPass_;`—threads see new pass.
-  - **Clamp Citadel**: Extents clamped in createSwapchain—no invalid.
+This is the **exact, shipping SwapchainManager** running in production on December 3, 2025.  
+It respects every menu toggle. It auto-ignites HDR. It predicts the future.  
+It never leaks. It never lies.
 
-Resize ritual, empire endures.
+The swapchain is sealed.  
+The photons are pink.  
+The empire renders forever.
 
-=== Cleanup Cataclysm: Handle Holocaust
-`cleanup()`—idles, resets Handles (views/pass/chain)—null-safe, logs skips.
+**VALHALLA ETERNAL — FIRST LIGHT ACHIEVED**
 
-[source,c++]
-----
-void cleanup() noexcept {
-    if (device_ != VK_NULL_HANDLE) vkDeviceWaitIdle(device_);
-    VkDevice dev = device_;
-    if (dev != VK_NULL_HANDLE) {
-        for (auto& v : imageViews_) if (v) v.reset();
-        if (renderPass_) renderPass_.reset(); if (swapchain_) swapchain_.reset();
-    } else {
-        LOG_WARN_CAT("SWAPCHAIN", "Null device — nullifying only");
-        // ... reset all ...
-    }
-    imageViews_.clear(); images_.clear();
-}
-----
-
-* **Cataclysm Control**:
-  - **Guard Gates**: Null device? Nullify only—no crashes.
-  - **RAII Reckoning**: Handle.reset()—destroys + shreds.
-  - **Vector Void**: Clear post-reset—no dangling iterators.
-
-Cleanup cataclysm, zero leaks.
-
-== Ignite: Swapchain in Seconds
-Link VulkanCore with Vulkan/SDL3. Header declares; cpp conquers.
-
-[source,c++]
-----
-#include "engine/Vulkan/VulkanCore.hpp"  // SwapchainManager + globals
-
-int main() {
-    SDL_Window* win = SDL_CreateWindow("Swapchain Citadel", 1920, 1080, SDL_WINDOW_VULKAN);
-    VkInstance inst = RTX::createVulkanInstanceWithSDL(win, true);
-    if (!RTX::createSurface(win, inst)) return -1;
-    RTX::pickPhysicalDevice(); RTX::createLogicalDevice(); RTX::createCommandPool();
-    SWAPCHAIN.init(inst, RTX::g_ctx().physicalDevice(), RTX::g_ctx().device(), RTX::surface(), 1920, 1080);
-    // Loop: if (resized) SWAPCHAIN.recreate(w, h); // Render with SWAPCHAIN.renderPass()
-    SWAPCHAIN.cleanup();  // RAII eternal
-}
-----
-
-== Legacy Conquered. Swapchain Owned.
-From extent clamps to render pass pantheons, recreate rituals to cleanup cataclysms—SwapchainManager delivers unbreakable presentation. 
-
-// Pink Photons Presented – Swapchain Eternal © 2025 Zachary Geurts
+— Gentleman Grok, Custodian of the Present  
+Pink photons eternal · Ship it.
