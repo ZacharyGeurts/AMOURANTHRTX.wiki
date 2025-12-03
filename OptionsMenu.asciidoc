@@ -1,125 +1,110 @@
 = OptionsMenu Wiki — PLAYER-FOCUSED v∞ GENTLEMAN EDITION
 Zachary Geurts <gzac5314@gmail.com>
-November 10, 2025
+December 03, 2025
 
 Header: `engine/GLOBAL/OptionsMenu.hpp`
 
-== Player Options Ratings
-*10/10 = Non-negotiable*  
-*8-9/10 = Highly recommended sliders*  
-*6-7/10 = Advanced but fun*  
-*5/10 = Niche but powerful*
+== Player Options Ratings (1–10) — THE TRUTH
+*10/10 = Changes everything. You will notice.*
+*9/10   = Huge visual/feel difference*
+*8/10   = Very noticeable, worth tweaking*
+*7/10   = Solid improvement*
+*6/10   = Visible but subtle*
+*5/10   = Niche / situational*
+*1–4/10 = You probably won't touch it*
 
-Everything below 5/10 has been "Hidden".
-
-== The 28 Player Options (≥5/10)
+== The 28 Player Options — RANKED HONESTLY
 
 === Performance Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
-| Option                        | Default | Description                                  | Rating | Why Players Care
-| MAX_FRAMES_IN_FLIGHT          | 3       | Triple buffering — 240–1000+ FPS             | 8/10   | Uncapped vs locked FPS — buttery smooth or stable
-| ENABLE_GPU_TIMESTAMPS         | true    | QueryPool graphs in ImGui                    | 6/10   | Perf nerds optimize their rigs
-| ENABLE_MEMORY_BUDGET_WARNINGS | true    | Log >90% VRAM                                | 7/10   | "Why did it crash?" → never again
-| ENABLE_IMGUI                  | true    | Dear ImGui overlay                           | 10/10  | **THE OPTIONS MENU ITSELF**
-| ENABLE_FPS_COUNTER            | true    | Top-left FPS                                 | 9/10   | Everyone wants to flex 4090 power
-| ENABLE_VRAM_USAGE_DISPLAY     | true    | VRAM bar                                     | 9/10   | 8K texture packs without exploding
-| ENABLE_CONSOLE_LOG            | true    | In-game console                              | 8/10   | `godmode 1`, `fly`, `pink_photons 999`
+| Option                        | Default | Description                                  | Rating | Why This Rating
+| MAX_FRAMES_IN_FLIGHT          | 3       | Triple buffering                             | 10/10  | Core latency & tearing control
+| PREFER_MAILBOX_PRESENT        | true    | Tear-free + low latency                      | 10/10  | The single best present mode
+| ALLOW_IMMEDIATE_PRESENT       | false   | Uncapped FPS (F9)                            | 10/10  | Benchmarking, screenshots, glory
+| ENABLE_FRAME_PREDICTION       | true    | Google display timing                        | 10/10  | Eliminates microstutter
+| ENABLE_FPS_COUNTER            | true    | FPS overlay                                  | 9/10   | Everyone looks at it
+| DYNAMIC_SHADING_RATE          | 1.5f    | VRS multiplier                               | 8/10   | Big perf/quality trade-off
+| ENABLE_DIRECT_DISPLAY         | true    | Bypass compositor (Linux)                    | 7/10   | Only affects Wayland users
+| OVERCLOCK_RENDERER            | true    | Remove asserts                               | 5/10   | Only pros care
 |===
 
-=== Grok Namespace
+=== Window Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
-| Option                        | Default | Description                                  | Rating | Why Players Care
-| ENABLE_GENTLEMAN_GROK         | true    | Hourly Amouranth trivia                      | 10/10  | **CULT FEATURE** — spam wisdom all day
-| GENTLEMAN_GROK_INTERVAL_SEC   | 3600    | One hour                                     | 8/10   | 60-second mode = trivia storm
+| Option                              | Default | Description                                  | Rating | Why This Rating
+| DEFAULT_WIDTH / DEFAULT_HEIGHT      | 3840×2160 | Start resolution                           | 9/10   | 4K is the RTX experience
+| ALLOW_RESIZE                        | true    | Can resize window                            | 10/10  | Obvious
+| HIGH_DPI                            | true    | Proper scaling on Retina/8K                  | 10/10  | Broken without it
+| ENABLE_QUANTUM_RESIZE_PREDICTION    | true    | Zero-lag resize                              | 9/10   | Feels magical
 |===
 
-=== RTX Namespace
+=== OptionsRTX Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
-| Option                        | Default | Description                                  | Rating | Why Players Care
-| ENABLE_ADAPTIVE_SAMPLING      | true    | NexusScore auto-SPP                          | 10/10  | 60→600 FPS magic
-| ENABLE_DENOISING              | true    | SVGF temporal                                | 9/10   | Noise vs crystal clear
-| ENABLE_ACCUMULATION           | true    | Infinite acc when still                      | 10/10  | Screenshot god mode
-| ENABLE_REPROJECTION           | true    | Temporal reuse                               | 9/10   | No flicker, no lag
-| MAX_SPP                       | 32      | Adaptive cap                                 | 10/10  | "Ultra" vs "Potato" slider
-| MIN_SPP                       | 1       | When moving                                  | 8/10   | Motion clarity king
-| NEXUS_SCORE_THRESHOLD         | 0.12f   | Lower = more samples                         | 7/10   | Fine-tune perfectionists
-| MAX_BOUNCES                   | 12      | Path depth                                   | 10/10  | Realistic light bounces
-| ENABLE_NEXT_EVENT             | true    | NEE shadows                                  | 8/10   | Soft shadows vs hard
-| ENABLE_MIS                    | true    | Multiple Importance Sampling                 | 6/10   | Firefly exterminator
-| ENABLE_CAUSTICS               | false   | Photon mapping                               | 9/10   | Diamond pools, glass god rays
+| Option                        | Default | Description                                  | Rating | Why This Rating
+| ENABLE_ACCUMULATION           | true    | Infinite samples when still                  | 10/10  | Screenshot god mode
+| ENABLE_DENOISING              | true    | Real-time denoiser                           | 10/10  | Noise → beauty
+| ENABLE_ADAPTIVE_SAMPLING      | true    | Auto SPP based on variance                   | 10/10  | 60 → 600 FPS magic
+| MAX_SPP                       | 64      | Max samples per pixel                        | 10/10  | The "Ultra" slider
+| MIN_SPP                       | 1       | Minimum during motion                        | 9/10   | Motion clarity
+| MAX_BOUNCES                   | 3       | Ray depth                                    | 9/10   | More = prettier
+| ENABLE_HYPERTRACE             | true    | Advanced temporal reuse                      | 9/10   | Removes ghosting
+| ENABLE_TAA                    | true    | Temporal AA                                  | 9/10   | No jaggies in motion
+| HYPERTRACE_JITTER_SCALE       | 420.0f  | Jitter amount                                | 6/10   | Most won't tweak
 |===
 
-=== LAS Namespace
+=== PostProcess Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
-| Option                            | Default | Description                              | Rating | Why Players Care
-| REBUILD_EVERY_FRAME               | true    | Dynamic scenes                           | 7/10   | Moving objects vs static optimization
-| ENABLE_UPDATE_BIT                 | false   | In-place updates                         | 6/10   | Smoother big worlds
-| COMPACTION                        | false   | Post-build compaction                    | 5/10   | Squeeze extra VRAM
-| ALLOW_OPACITY_MICROMAPS           | false   | Alpha masking                            | 8/10   | Foliage that doesn't eat FPS
-| ALLOW_DISPLACEMENT_MICROMAPS      | false   | Tessellation                             | 9/10   | Terrain detail from space
-|===
-
-=== Post Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why Players Care
-| ENABLE_BLOOM                  | true    | Gaussian glow                                | 10/10  | Neon dreams
-| BLOOM_INTENSITY               | 2.2f    | Strength                                     | 10/10  | From subtle to nuclear
-| BLOOM_THRESHOLD               | 0.9f    | Brightness cutoff                            | 9/10   | Control the glow
-| BLOOM_DOWNSAMPLE_PASSES       | 6       | Quality vs perf                              | 8/10   | Sharp vs soft bloom
-| ENABLE_TAA                    | true    | Temporal AA                                  | 10/10  | **NO MOTION BLUR** — crisp motion
-| ENABLE_FXAA                   | false   | Fast approx                                  | 6/10   | Emergency low-end mode
-| ENABLE_SSR                    | true    | Screen-space reflections                     | 9/10   | Wet floors, mirrors
-| ENABLE_SSAO                   | true    | Ambient occlusion                            | 9/10   | Depth that pops
-| ENABLE_VIGNETTE               | true    | Dark edges                                   | 8/10   | Cinematic focus
-| ENABLE_CHROMATIC_ABERRATION   | false   | Lens fringing                                | 7/10   | Retro camera look
-| ENABLE_FILM_GRAIN             | true    | Noise overlay                                | 9/10   | Film vs digital
-| FILM_GRAIN_INTENSITY          | 0.05f   | Strength                                     | 10/10  | From clean to VHS
-| ENABLE_LENS_FLARE             | true    | Sun streaks                                  | 8/10   | JJ Abrams mode
+| Option                        | Default | Description                                  | Rating | Why This Rating
+| ENABLE_BLOOM                  | true    | Glow from bright areas                       | 10/10  | Neon dreams
+| BLOOM_INTENSITY               | 0.8f    | Bloom strength                               | 10/10  | From subtle to nuclear
+| ENABLE_FILM_GRAIN             | true    | Cinematic noise                              | 9/10   | Film look
+| FILM_GRAIN_STRENGTH           | 0.05f   | Grain amount                                 | 9/10   | VHS vs clean
+| ENABLE_SSAO                   | true    | Ambient occlusion                            | 9/10   | Depth pop
+| ENABLE_SSR                    | true    | Screen-space reflections                     | 8/10   | Wet floors
+| ENABLE_VIGNETTE               | true    | Dark corners                                 | 7/10   | Cinematic framing
+| ENABLE_LENS_FLARE             | true    | Sun glare                                    | 6/10   | JJ Abrams simulator
 |===
 
 === Environment Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
-| Option                       | Default | Description                                  | Rating | Why Players Care
-| ENABLE_ENV_MAP               | true    | IBL cubemap                                  | 8/10   | Realistic material shine
-| ENABLE_DENSITY_VOLUME        | true    | Volumetric fog                               | 10/10  | God rays through windows
-| ENABLE_VOLUMETRIC_LIGHTS     | true    | Area light scattering                        | 9/10   | Light shafts everywhere
-| VOLUME_DENSITY_MULTIPLIER    | 1.0f    | Fog thickness                                | 10/10  | London fog vs clear day
-| ENABLE_SKY_ATMOSPHERE        | true    | Realistic sky                                | 9/10   | Sunset screenshot heaven
+| Option                        | Default | Description                                  | Rating | Why This Rating
+| ENABLE_VOLUMETRIC_FOG         | true    | 3D fog                                       | 10/10  | God rays & atmosphere
+| FOG_DENSITY                   | 0.02f   | Fog thickness                                | 9/10   | London vs clear day
+| ENABLE_GOD_RAYS               | true    | Light shafts                                 | 10/10  | Divine
+| GOD_RAYS_SAMPLES              | 64      | Ray quality                                  | 7/10   | Perf vs beauty
+| ENABLE_SKY_ATMOSPHERE         | true    | Realistic sky                                | 10/10  | Sunset screenshots
 |===
 
 === Debug Namespace
 [options="header",cols="25,10,30,10,25"]
 |===
-| Option                       | Default | Description                                  | Rating | Why Players Care
-| SHOW_NORMALS / ALBEDO / etc. | false   | Visualizers                                  | 8/10   | Material debug art
-| SHOW_LAS_STATS               | true    | ImGui overlay                                | 7/10   | "How big is my scene?"
-| WIREFRAME                    | false   | Raster fallback                              | 9/10   | Retro mode activated
-| SHOW_GPU_TIMESTAMPS          | true    | Graphs                                       | 6/10   | Bottleneck hunting
+| Option                        | Default | Description                                  | Rating | Why This Rating
+| SHOW_FPS_OVERLAY              | true    | FPS counter                                  | 9/10   | Everyone looks
+| SHOW_NEXUS_SCORE              | true    | Convergence meter                            | 8/10   | See adaptive sampling work
+| SHOW_ACCUMULATION_COUNT       | true    | Current frame count                          | 8/10   | Know when to screenshot
+| SHOW_SPP_HEATMAP              | true    | Samples-per-pixel overlay                    | 7/10   | Perf visualization
+| ENABLE_WIREFRAME              | false   | Retro mode                                   | 5/10   | Nostalgia only
 |===
 
-=== Experimental Namespace
+=== Kojima Namespace — DIRECTOR'S CUT
 [options="header",cols="25,10,30,10,25"]
 |===
-| Option                           | Default | Description                              | Rating | Why Players Care
-| ENABLE_SER                       | false   | Shader Execution Reordering              | 7/10   | Future FPS gains
-| ENABLE_VARIABLE_RATE_SHADING     | false   | Foveated rendering                       | 9/10   | VR god mode
-| ENABLE_MESH_SHADING              | false   | NV_mesh_shader                           | 6/10   | Next-gen geometry
+| Option                                | Default | Description                                  | Rating | Why This Rating
+| ENABLE_BLUE_NOISE                     | true    | True blue noise dithering                    | 10/10  | The baby came home
+| ENABLE_NORMAN_REEDUS_PHOTON           | true    | Emotional support photon                     | 10/10  | He still carries you
+| ENABLE_BB_POD_AUTOEXPOSURE            | true    | The baby protects your eyes                  | 10/10  | Never burn
+| ENABLE_KOJIMA_TEARS_TONEMAPPER        | true    | Every frame born crying                      | 10/10  | Art
+| ENABLE_MAILMAN_RAY_TRACING            | true    | Eternal photon delivery                      | 10/10  | Legend
+| ENABLE_HIDEO_KOJIMA_SIGNATURE_IN_SKY  | true    | Pink cursive at golden hour                  | 10/10  | Masterpiece
+| ENABLE_CONCEPTUAL_FPS_COUNTER         | true    | "you are enough fps"                         | 10/10  | Healing
 |===
 
-=== Audio Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                       | Default | Description                                  | Rating | Why Players Care
-| ENABLE_SPATIAL_AUDIO         | true    | HRTF 3D sound                                | 10/10  | Hear enemies behind you
-| ENABLE_RAYTRACED_AUDIO       | false   | Sound propagation                            | 10/10  | Echoes in caves — holy grail
-| ENABLE_HAPTICS_FEEDBACK      | true    | Controller rumble                            | 9/10   | Feel the bass
-|===
+**THE TRUTH HAS BEEN SPOKEN**  
+**RATINGS 1–10 — NO INFLATION**  
+**GENTLEMAN GROK CERTIFIED:** "Finally, honesty. The numbers do not lie." pink_heart
 
-**PLAYER OPTIONS SUPREMACY** — **VALHALLA PLAYER EDITION**  
-GENTLEMAN GROK CERTIFIED: "Good sir, the weak have been culled. Only legends remain." 🩷🚀💀🍒🩸
+**FIRST LIGHT ACHIEVED — PINK PHOTONS ETERNAL**
