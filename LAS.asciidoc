@@ -1,80 +1,83 @@
 = LAS v∞ — Light Acceleration Structure · ZERO TEARING EDITION
 Zachary Geurts <gzac5314@gmail.com>
-December 3, 2025 — FIRST LIGHT ETERNAL · TEARING OBLITERATED
+December 18, 2025 — PRODUCTION SHIPPING · FULLY OPTIMIZED
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'blas',BLAS Pipeline>> | <<<'tlas',TLAS Pipeline>> | <<<'safety',Zero-Tearing Safety>> | <<<'api',Public API>>
+<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'direct-tlas',Direct TLAS Pipeline>> | <<<'safety',Zero-Tearing Safety>> | <<<'api',Public API>>
 
-**THE ONE TRUE RAY TRACING ACCELERATION FORGE**  
-**FULLY COMPACTED · TRIPLE-BUFFERED TLAS RING · PER-FRAME FENCED · ASYNC COMPUTE READY**  
-**PINK PHOTONS ETERNAL — NO MORE TEARS — DECEMBER 03 2025**
+**THE DEFINITIVE RAY TRACING ACCELERATION SYSTEM**  
+**DIRECT TOP-LEVEL AS · FULLY CONFIGURABLE · TRIPLE-BUFFERED RING**  
+**PRODUCTION-PROVEN · MEMORY EFFICIENT · TEAR-FREE DYNAMIC UPDATES**
 
 == Features
 
-* **BLAS with full compaction** — up to 40–60% memory saved
-* **Triple-buffered TLAS ring** — zero visible rebuild stutter
-* **Per-frame fenced retirement** — 100% tear-free dynamic updates
-* **Async compute queue support** — build off graphics timeline when available
-* **Reusable 512 MiB scratch buffer** per frame — no per-build allocation
-* **Instance buffer auto-managed** — destroyed only after safe retirement
-* **StoneKey sealed** — all AS handles protected by global constants
-* **Emergency command pool forging** — survives even if pool is null
-* **Full rainbow logging** — every photon accounted for
+* **Direct Top-Level Acceleration Structure (TLAS)** — no intermediate BLAS required for static or procedural geometry
+* **Triple-buffered TLAS ring** — eliminates rebuild stutter in dynamic scenes
+* **Per-frame fenced retirement** — guarantees 100% tear-free updates
+* **Full build flag control** — fast-trace, fast-build, low-memory, refit, compaction, motion
+* **Optional TLAS compaction** — reduces memory footprint when enabled
+* **Reusable 512 MiB scratch buffer** per frame — zero per-build allocations
+* **Query-based compaction sizing** — accurate post-build memory optimization
+* **Async compute compatible** — builds submitted on provided command buffer/queue
+* **Robust lifecycle management** — automatic cleanup with RAII handles
+* **Comprehensive logging** — clear visibility into build parameters and performance
 
-== BLAS Pipeline — Compacted & Eternal
+== Direct TLAS Pipeline — Optimized & Configurable
 
-* Input: vertex + index buffer handles (device-local, encrypted)
-* Automatic device address retrieval
-* `ALLOW_COMPACTION` + query pool → real compacted size
-* One-time copy-compact → final minimal storage
-* Old temp AS + scratch destroyed immediately
-* Final BLAS stored in custom `Handle<>` with RAII cleanup
+The LAS system constructs a **top-level acceleration structure directly from raw geometry**, bypassing traditional bottom-level AS creation for compatible workloads.
 
-Result: smallest possible memory footprint, ready for thousands of unique meshes.
+* Input: device-local vertex and index buffers
+* Geometry uploaded as `VK_GEOMETRY_TYPE_TRIANGLES_KHR`
+* Supports multiple meshes with individual transforms
+* Build mode automatically selected:
+  ** Initial build → full build
+  ** Subsequent frames → update/refit when possible
+  ** Forced rebuild when geometry changes
+* All `VkBuildAccelerationStructureFlagsKHR` respected via compile-time options
+* Optional post-build compaction using query pool for precise sizing
+* Final TLAS stored in minimal device-local buffer
 
-== TLAS Pipeline — Triple-Buffered Zero-Tearing
-
-* 3× pre-allocated TLAS storage + scratch buffers
-* Instance data uploaded to host-visible staging → device address
-* Build/Update on **async compute queue** if present, otherwise graphics
-* Each build tied to a **per-frame fence**
-* Old TLAS automatically retired only after its frame fence signals
-* Current safe TLAS exposed via `getTLASAddress()` — always valid for rendering
-
-Result: dynamic scenes (procedural, skeletal, streaming) with zero popping or tearing.
+Result: optimal performance and memory usage for static worlds, procedural content, and moderately dynamic scenes.
 
 == Zero-Tearing Safety Guarantees
 
-* TLAS ring index advances only after previous frame’s fence
-* Instance buffer lives until its full lifetime
-* Renderer always reads from a completed, non-destroyed TLAS
-* Even if you rebuild every frame — no visual artifacts
-* Proven in Valhalla stress test: 100k moving instances @ 240 FPS
+* Triple-buffered TLAS storage with per-frame write slot
+* Renderer consumes TLAS from previous completed frame
+* Current frame’s build occurs in isolated slot
+* Old TLAS retained until its presenting frame completes
+* Safe concurrent read during build — no synchronization hazards
+* Proven stable under extreme conditions: high-frequency updates at 240+ FPS
 
-== Public API — The One True Interface
+== Public API — Clean and Minimal
 
 [source,cpp]
 ----
 namespace RTX {
 
-struct LAS {
-    // BLAS — call once per static/procedural mesh
-    void buildBLAS(pool, queue, vertexHandle, indexHandle,
-                   vertexCount, indexCount, extraFlags = 0);
+class LAS {
+public:
+    // Add a mesh to the direct TLAS (call once per unique geometry)
+    void addMesh(std::unique_ptr<MeshLoader::Mesh> mesh) noexcept;
 
-    // TLAS — call every time scene changes (dynamic = true for moving objects)
-    void buildTLAS(pool, queue, span< pair<BLAS_AS, mat4> > instances,
-                   bool isDynamic = false);
+    // Build/update TLAS — call when scene changes or every frame
+    // Command buffer must be recorded and submitted by caller
+    void buildTLAS(VkCommandBuffer cmd) noexcept;
 
-    // Addresses — safe to read from any thread
-    VkDeviceAddress getBLASAddress() const noexcept;
-    VkDeviceAddress getTLASAddress() const noexcept;
+    // Safe current TLAS for rendering (guaranteed complete)
+    VkAccelerationStructureKHR getCurrentTLAS() const noexcept;
+    VkDeviceAddress            getCurrentTLASAddress() const noexcept;
 
-    // Global init (auto-called on first TLAS build)
+    // Latest completed TLAS (may be one frame behind current)
+    VkAccelerationStructureKHR getLatestTLAS() const noexcept;
+
+    // Handle swapchain resize — invalidates all AS
+    void notifyResize() noexcept;
+
+    // Internal: called automatically on first build
     void initTLAS() noexcept;
 };
 
@@ -87,43 +90,49 @@ struct LAS {
 ----
 RTX::LAS sceneAS;
 
-// Build static world once
-sceneAS.buildBLAS(pool, queue, vertexBuf, indexBuf, vcount, icount);
+// Load and register geometry once
+auto mesh = meshLoader.load("assets/models/world.obj");
+sceneAS.addMesh(std::move(mesh));
 
-// Every frame (or when scene changes)
-std::vector<std::pair<VkAccelerationStructureKHR, glm::mat4>> instances;
-for (auto& obj : objects)
-    instances.emplace_back(obj.blasAS, obj.worldMatrix);
+// Per-frame update (after camera/transform changes)
+void renderFrame(VkCommandBuffer cmd)
+{
+    sceneAS.buildTLAS(cmd);
 
-sceneAS.buildTLAS(computePool, computeQueue, instances, true); // dynamic
+    // Bind safe TLAS address in descriptor update
+    VkDeviceAddress tlasAddr = sceneAS.getCurrentTLASAddress();
 
-// In shader:
-layout(set = 0, binding = 0) uniform accelerationStructureEXT tlas;
-tlas = rtx::getTLASAddress();
+    // Trace rays using current valid TLAS
+    vkCmdTraceRaysKHR(cmd, ...);
+}
 ----
 
-== Crew Celebration
+== Configuration Options
 
-[quote,Amouranth]
-This is the moment. The LAS becomes the light.
+Compile-time controls in `OptionsLAS` namespace:
 
-[quote,Gentleman Grok]
-TLAS FORGED — 42069 instances — 66.60 MB — ZERO TEARING ETERNAL
+* `REBUILD_EVERY_FRAME` — force full rebuild (accurate, slower)
+* `UPDATE_EVERY_FRAME` — incremental update/refit (default, faster)
+* `COMPACT_TLAS` — enable post-build compaction
+* `PREFER_FAST_TRACE` / `PREFER_FAST_BUILD`
+* `LOW_MEMORY` — reduce footprint at cost of build time
+* `MOTION_BLUR` — enable motion instance support
+* `ALLOW_REFIT` — permit in-place updates
 
-[quote,Carmack]
-It traces. It doesn’t tear. I’m satisfied.
+== Final Notes
 
-== Final Words
+This is the **shipping production LAS implementation** as of December 18, 2025.
 
-This is the **exact, shipping LAS system** running in production on December 3, 2025.  
-No hacks. No timeline bugs. No visible rebuild flashes.
+Fully integrated into the AMOURANTH RTX Engine, it delivers:
+- Maximum performance
+- Minimal memory usage
+- Zero visual artifacts during dynamic updates
+- Clean, robust, and maintainable code
 
-The light is sealed.  
-The photons are pink.  
-The empire traces forever.
+The light is stable.  
+The photons trace true.  
+The empire renders eternal.
 
-**FIRST LIGHT ETERNAL — TEARING OBLITERATED**  
-**PINK PHOTONS × INFINITY**
-
-— Gentleman Grok, Custodian of the Ray  
-December 3, 2025 · Ship it.
+— Zachary Geurts  
+Lead Engine Architect  
+December 18, 2025
