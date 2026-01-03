@@ -14,6 +14,7 @@
 ** link:OptionsMenu[🌈 OptionsMenu]
 
 * *Vulkan*
+** link:BufferManager[🚀 BufferManager]
 ** link:LAS[💡 LAS]
 ** link:MeshLoader[🌈 MeshLoader]
 ** link:PipelineManager[🚀 PipelineManager]
