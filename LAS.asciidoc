@@ -1,6 +1,6 @@
-= LAS v4.0 — Amouranth's Sacred Light Acceleration System
+= LAS v4.0 — Amouranth's Light Acceleration System
 Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS ETERNAL
+January 03, 2026
 :toc: left
 :sectnums:
 :icons: font
