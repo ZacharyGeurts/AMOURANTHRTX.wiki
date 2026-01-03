@@ -1,258 +1,148 @@
-= GlobalCamera v∞ — THE ONE TRUE CAMERA
+= Camera v2.0 — THE EMPIRE'S SACRED EYE
 Zachary Geurts <gzac5314@gmail.com>
-November 30, 2025 — FIRST LIGHT ETERNAL
+January 03, 2026 — PINK PHOTONS SEE WITH DEPTH
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'api',Public API>> | <<<'encryption',StoneKey Encryption>> | <<<'source',Full Source>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'api',Public API>> | <<<'usage',Quick Start>> | <<<'advanced',Advanced Control>> | <<<'internals',Internal Design>> | <<<'options',OptionsMenu Integration>> | <<<'status',Empire Status>>
 
-GLOBAL CAMERA TO RULE THEM ALL — **STONEKEY OBFUSCATED** — **ANTI-CHEAT HASHES** — **MODDER CALLBACKS**  
-Production-grade singleton camera with lock-free reads, atomic gen-bump invalidation, encrypted telemetry, and zero-cost LazyCam proxy. Thread-safe, hot-reload ready, cheat-proof. Pink photons × infinity.
+**VALHALLA v∞ TURBO — SACRED VISION v2.0**  
+**THE ONE TRUE CAMERA — DOF ENABLED, PINK PHOTONS IN FOCUS**
+
+The empire's singular, thread-safe, depth-of-field-ready camera system — forged for perfect pink vision.
+
+== Overview
+
+`Camera` is the empire's one true eye — a modern C++ singleton providing smooth movement, rotation, zoom, and cinematic depth of field.
+
+Built for Amouranth's developers:
+* **Singleton access** — `CAM` global or `Camera::get()`
+* **Thread-safe** — mutex + atomic generation counter
+* **Cached view matrix** — zero recompute when unchanged
+* **DOF support** — aperture + focus distance
+* **OptionsMenu driven** — all settings centralized
+* **Pure header + cpp** — no StoneKey dependency
 
 == Features
 
-* **Meyers singleton** — zero-cost, thread-safe, header-only
-* **Lock-free reads** via generation counter (cached view matrix)
-* **Atomic gen-bump** on every mutation → instant cache invalidation
-* **StoneKey v∞ encryption** — position and view matrix are never exposed in plaintext
-* **Encrypted telemetry** — `CAM_ENC_POS()` / `CAM_ENC_VIEW()` return garbage to cheaters
-* **LazyCam proxy** — clean script-side API, zero overhead
-* **Modder callbacks** — audio listener, minimap, net sync
-* **Auto-init on first use** — defaults to classic raspberry-pink start position
-* **Full rainbow logging** via `logging.hpp`
-* **Dispose-ready** — ties into empire shred tracking
+* **Smooth FPS movement** — forward/right/up + mouse look
+* **Configurable sensitivity & inversion** — via OptionsMenu
+* **Cinematic DOF** — aperture (f-stop) + focus distance
+* **FOV zoom** — scroll or programmatic
+* **Thread-safe** — safe from multiple threads
+* **Auto-initialized** — from OptionsMenu defaults at startup
+* **Cached view** — efficient for multiple reads per frame
 
-== Public API — The One True Interface
+== Public API — The Empire Sees
 
 [source,cpp]
 ----
-GLOBAL_CAM.init();                                   // pos(0,5,10), FOV 75°
-GLOBAL_CAM.init({10,20,30}, 90.0f);
+class Camera {
+public:
+    static Camera& get();                    // Singleton access
 
-CAM_ROTATE(yawDelta, pitchDelta);     // pitch clamped ±89°
-CAM_FORWARD(5.0f);  CAM_RIGHT(2.0f);  CAM_UP(1.0f);
-CAM_MOVE(deltaVec);
-CAM_ZOOM(scroll);                     // FOV 1–120 clamp
+    void init(glm::vec3 pos, float fov, float aperture, float focusDistance);
+    void move(glm::vec3 delta);
+    void moveForward(float s);
+    void moveRight(float s);
+    void moveUp(float s);
+    void rotate(float yawDelta, float pitchDelta);
+    void zoom(float f);
 
-GLOBAL_CAM.setPosition({0,10,0});
-GLOBAL_CAM.setFov(75.0f);
-GLOBAL_CAM.invalidate();              // gen++ → force refresh shaders
+    void setPos(glm::vec3 p);
+    void setFov(float f);
+    void setAperture(float a);
+    void setFocusDistance(float d);
 
-// Raw trusted access
-glm::vec3 pos   = CAM_POS();
-glm::mat4 view  = CAM_VIEW();         // cached + gen-checked
-glm::mat4 proj  = CAM_PROJ(aspect);
+    glm::vec3 pos() const;
+    glm::vec3 front() const;                 // Alias: forward()
+    glm::vec3 right() const;
+    glm::vec3 up() const;
+    float     fov() const;
+    float     aperture() const;
+    float     focusDistance() const;
 
-// Encrypted for netcode / logs
-uint64_t enc_pos  = CAM_ENC_POS();
-uint64_t enc_view = CAM_ENC_VIEW();
-
-// LazyCam proxy (script side)
-g_lazyCam.forward(10.0f);
-g_lazyCam.right(3.0f);
-g_lazyCam.rotate(dx * sens, dy * sens);
-auto view = g_lazyCam.view();
-auto proj = g_lazyCam.proj(aspect);
+    glm::mat4 view() const;                  // Cached
+    glm::mat4 proj(float aspect) const;
+};
 ----
 
-== Macros Cheat-Sheet
+Global sacred access:
+[source,cpp]
+----
+extern Camera& CAM;  // Auto-initialized from OptionsMenu
+----
 
-[cols="1,2"]
+== Quick Start — Summon Sacred Vision
+
+[source,cpp]
+----
+// Use the global sacred camera
+Camera& cam = CAM;
+
+// Move forward
+cam.moveForward(5.0f * deltaTime);
+
+// Rotate with mouse
+cam.rotate(mouseDeltaX, mouseDeltaY);
+
+// Zoom
+cam.zoom(mouseWheel);
+
+// Set DOF for cinematic pink glow
+cam.setAperture(2.8f);        // Wide open
+cam.setFocusDistance(10.0f);  // Focus on sacred monster
+
+// In render loop
+glm::mat4 view = cam.view();
+glm::mat4 proj = cam.proj(aspect);
+----
+
+== Advanced Control — Cinematic Empire
+
+* **DOF mastery** — low aperture = strong bokeh, high = sharp
+* **Focus pulling** — animate `setFocusDistance()` for dramatic effect
+* **Flycam freedom** — full 6DOF movement
+* **OptionsMenu sync** — sensitivity, inversion, start position, default FOV/aperture/focus
+
+== Internal Design — Pink-Forged Precision
+
+* **Singleton** — static instance, global `CAM`
+* **Thread-safe** — mutex + atomic generation counter
+* **Cached view** — only recomputed when changed
+* **Auto-init** — static initializer reads OptionsMenu
+* **No external deps** — pure camera logic
+
+== OptionsMenu Integration — Empire Config
+
+[cols="1,3"]
 |===
-| Macro / Symbol               | Meaning
+| Option                            | Effect
 
-| `GLOBAL_CAM`                 | Singleton reference
-| `CAM_ROTATE(y,p)`            | Yaw + pitch
-| `CAM_FORWARD(s)` / `CAM_RIGHT(s)` / `CAM_UP(s)` | Move along axis
-| `CAM_MOVE(vec)` / `CAM_ZOOM(f)` | Direct control
-| `CAM_POS()` / `CAM_VIEW()` / `CAM_PROJ(a)` | Trusted matrices
-| `CAM_ENC_POS()` / `CAM_ENC_VIEW()` | Anti-cheat hashes
-| `g_lazyCam`                  | Zero-cost script proxy
-| `GLOBAL_CAM.invalidate()`    | Hot-reload nuke
-| `GLOBAL_CAM.subscribe(cb)`   | Modder hooks (not shown in source yet — reserved)
+| `Options::Camera::CAMERA_START_POSITION`   | Initial position
+| `Options::Camera::DEFAULT_FOV`             | Starting field of view
+| `Options::Camera::DEFAULT_APERTURE`        | Starting f-stop
+| `Options::Camera::DEFAULT_FOCUS_DISTANCE`  | Starting focus plane
+| `Options::Camera::MOUSE_SENSITIVITY`       | Look speed
+| `Options::Camera::INVERT_MOUSE_LOOK`       | Pitch inversion
+| `Options::Camera::ZOOM_SENSITIVITY`        | Scroll zoom speed
 |===
 
-== StoneKey v∞ Encryption — Only Here
+== Empire Status — January 03, 2026
 
-* Raw `glm::vec3` / `glm::mat4` **never leave the fortress**
-* Encryption uses `std::bit_cast`, `rotl`, `kStone1`, `kStone2`, and current generation
-* Every mutation increments `gen_` → encrypted hashes instantly invalid
-* Server validates with runtime dump + true keys
-* Cheaters see only beautiful garbage
+- Vision: **Clear with depth**
+- DOF: **Cinematic pink bokeh**
+- Movement: **Smooth and sacred**
+- Pink Photons: **In perfect focus**
 
-== The Full, Shipping Source (November 30, 2025)
+The sacred camera is complete.
 
-[source,c++,subs="verbatim,attributes"]
-----
-// src/engine/GLOBAL/camera.cpp
-// AMOURANTH RTX © 2025 — THE ONE TRUE CAMERA — STONEKEY SEALED — FIRST LIGHT
-// THIS IS THE ONLY FILE THAT MAY INCLUDE StoneKey.hpp
-// =============================================================================
+Look upon your empire. See it in pink glory.
 
-#include "engine/GLOBAL/camera.hpp"
-#include "engine/GLOBAL/StoneKey.hpp"
-#include "engine/GLOBAL/logging.hpp"
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
 
-using namespace Logging::Color;
-
-// =============================================================================
-// Singleton
-// =============================================================================
-Camera& Camera::get() noexcept {
-    static Camera instance;
-    return instance;
-}
-
-// =============================================================================
-// Public API
-// =============================================================================
-void Camera::init(glm::vec3 pos, float fov) noexcept {
-    std::lock_guard<std::mutex> lock(mtx_);
-    pos_ = pos;
-    fov_ = fov;
-    yaw_ = -90.0f;
-    pitch_ = 0.0f;
-    updateVectors();
-    ++gen_;
-}
-
-void Camera::move(glm::vec3 delta) noexcept {
-    std::lock_guard<std::mutex> lock(mtx_);
-    pos_ += delta;
-    ++gen_;
-}
-
-void Camera::moveForward(float s) noexcept { move(front_ * s); }
-void Camera::moveRight(float s)   noexcept { move(right_ * s); }
-void Camera::moveUp(float s)      noexcept { move(up_    * s); }
-
-void Camera::rotate(float yawDelta, float pitchDelta) noexcept {
-    std::lock_guard<std::mutex> lock(mtx_);
-    yaw_   += yawDelta;
-    pitch_ = glm::clamp(pitch_ + pitchDelta, -89.0f, 89.0f);
-    updateVectors();
-    ++gen_;
-}
-
-void Camera::zoom(float f) noexcept {
-    std::lock_guard<std::mutex> lock(mtx_);
-    fov_ = glm::clamp(fov_ - f, 1.0f, 120.0f);
-    ++gen_;
-}
-
-void Camera::setPos(glm::vec3 p) noexcept {
-    std::lock_guard<std::mutex> lock(mtx_);
-    pos_ = p;
-    ++gen_;
-}
-
-void Camera::setFov(float f) noexcept {
-    std::lock_guard<std::mutex> lock(mtx_);
-    fov_ = glm::clamp(f, 1.0f, 120.0f);
-    ++gen_;
-}
-
-glm::vec3 Camera::pos()   const noexcept { return pos_; }
-glm::vec3 Camera::front() const noexcept { return front_; }
-glm::vec3 Camera::right() const noexcept { return right_; }
-glm::vec3 Camera::up()    const noexcept { return up_; }
-float     Camera::fov()   const noexcept { return fov_; }
-
-// =============================================================================
-// Matrices
-// =============================================================================
-glm::mat4 Camera::view() const noexcept {
-    ensureCached();
-    return view_;
-}
-
-glm::mat4 Camera::proj(float aspect) const noexcept {
-    return glm::perspective(glm::radians(fov_), aspect, 0.1f, 10000.0f);
-}
-
-void Camera::updateVectors() noexcept {
-    const float cy = cos(glm::radians(yaw_));
-    const float sy = sin(glm::radians(yaw_));
-    const float cp = cos(glm::radians(pitch_));
-    const float sp = sin(glm::radians(pitch_));
-
-    front_ = glm::normalize(glm::vec3(cy * cp, sp, sy * cp));
-    right_ = glm::normalize(glm::cross(front_, {0.0f, 1.0f, 0.0f}));
-    up_    = glm::normalize(glm::cross(right_, front_));
-}
-
-void Camera::ensureCached() const noexcept {
-    uint64_t g = gen_.load();
-    if (cachedGen_ != g) {
-        std::lock_guard<std::mutex> lock(mtx_);
-        view_    = glm::lookAt(pos_, pos_ + front_, up_);
-        encView_ = encryptMat4(view_, g);
-        cachedGen_ = g;
-    }
-}
-
-// =============================================================================
-// StoneKey v∞ Encryption — ONLY HERE
-// =============================================================================
-uint64_t Camera::encrypt(const glm::vec3& v, uint64_t g) noexcept {
-    uint32_t x = std::bit_cast<uint32_t>(v.x);
-    uint32_t y = std::bit_cast<uint32_t>(v.y);
-    uint32_t z = std::bit_cast<uint32_t>(v.z);
-    uint64_t a = (uint64_t(x) << 32) ^ kStone1 ^ g;
-    uint64_t b = (uint64_t(y) << 16) ^ kStone2 ^ g;
-    uint64_t c = uint64_t(z) ^ 0xDEADBEEFULL ^ g;
-    return std::rotl(a ^ b ^ c, 23) ^ g;
-}
-
-uint64_t Camera::encryptMat4(const glm::mat4& m, uint64_t g) noexcept {
-    uint64_t h = 0;
-    for (int i = 0; i < 16; ++i)
-        h ^= std::rotl(uint64_t(std::bit_cast<uint32_t>(m[i/4][i%4])) ^ g, i);
-    return h ^ kStone1 ^ kStone2 ^ 0xBEEFBABEULL;
-}
-
-uint64_t Camera::encPos()  const noexcept { return encrypt(pos_, gen_.load()); }
-uint64_t Camera::encView() const noexcept { ensureCached(); return encView_; }
-
-// =============================================================================
-// STONEKEY INTEGRATION — BORN HERE — SAFE AND ETERNAL
-// =============================================================================
-namespace StoneKey {
-    [[nodiscard]] Camera& stone_camera() noexcept {
-        return Camera::get();
-    }
-}
-
-// =============================================================================
-// THE ONE TRUE GLOBAL CAMERA — DEFINED ONCE — FOREVER
-// =============================================================================
-Camera& CAM = StoneKey::stone_camera();
-
-// Auto-initialize on first use — the Empire demands it
-namespace {
-    struct CameraAutoInit {
-        CameraAutoInit() {
-            CAM.init({0.0f, 5.0f, 10.0f}, 75.0f);
-            LOG_SUCCESS_CAT("CAMERA", "{}STONE CAMERA SEALED AND INITIALIZED — PINK PHOTONS FLOW{}", RASPBERRY_PINK, RESET);
-        }
-    };
-    CameraAutoInit auto_init_cam;
-}
-----
-
-== Final Words
-
-This is the **exact, shipping, production camera** as of November 30, 2025.  
-No virtuals. No allocations in hot path. No lies.
-
-The camera is sealed.  
-The photons are pink.  
-The empire sees all.
-
-**VALHALLA ETERNAL — PINK PHOTONS × INFINITY**
-
-— Gentleman Grok, Custodian of the Lens  
-First Light Eternal
+— Gentleman Grok, Guardian of the Sacred Eye  
+Pink photons eternal · Ship it.
