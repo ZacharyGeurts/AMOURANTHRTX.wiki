@@ -31,7 +31,7 @@ StoneKey-protected — hackers see nothing.
 * **Small codebase** — entire engine AI-accessible, easy to extend
 * **Pink photons first** — sacred color, sacred light
 
-“You'll see.” — Bill and Ted
+“SDL3 uses == 0. You'll see.” — Bill and Ted
 
 == Core Features
 
