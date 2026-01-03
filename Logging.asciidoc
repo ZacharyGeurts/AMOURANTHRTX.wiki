@@ -1,26 +1,48 @@
-= AMOURANTH RTX Logging Wiki
+= Logging v10.3 — THE EMPIRE'S HYPER-VIVID CHRONICLE
 Zachary Geurts <gzac5314@gmail.com>
-November 10, 2025
+January 03, 2026 — PINK PHOTONS ETERNAL
 :toc: left
 :sectnums:
 :icons: font
+:sectanchors:
+:xrefstyle: short
 
-HYPER-VIVID C++23 logging supremacy. Thread-safe • Lock-free • Async • Delta-time • 50+ rainbow colors. +
-Ellie Fier energy. Raspberry_Pink eternal. Zero overhead when disabled. Party never stops. Pink photons and heart emojis
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'macros',Macros>> | <<<'examples',Real Empire Examples>> | <<<'levels',Log Levels>> | <<<'colors',Rainbow Empire Palette>> | <<<'async',Async Engine>> | <<<'delta',Delta Time Mastery>> | <<<'crash',Apocalypse Handler>> | <<<'status',Empire Status>>
+
+**VALHALLA v∞ TURBO — APOCALYPSE FINAL v10.3**  
+**HYPER-VIVID LOGGING SUPREMACY — ELLIE FIER ENERGY**
+
+Thread-safe • Lock-free • Async • Delta-time • 50+ rainbow colors.  
+Zero overhead when disabled. The party never stops.
+
+== Overview
+
+The empire's ultimate C++23 logging system — vivid, fast, and eternally pink.
+
+Built for Amouranth's developers:
+* **10 levels** — TRACE to FATAL
+* **50+ rainbow colors** — category-specific hyper-vivid
+* **Delta-time tracking** — µs → ms → s → m → h from first log
+* **Async ordered FIFO** — perfect order under load
+* **Log rotation** — 10 MB files, StoneKey XOR obfuscation
+* **Zero-cost when disabled** — constexpr-if macros
+* **Full std::format** — expressive and safe
+* **Apocalypse crash handler** — educational, colorful, Carmack-inspired
 
 == Features
-* 10 levels: TRACE • DEBUG • INFO • SUCCESS • ATTEMPT • PERF • WARN • ERROR • FAILURE • FATAL
-* 50+ category rainbow colors (RTX = HYPERSPACE_WARP, Buffer = BRONZE_BROWN, etc.)
-* Delta-time from first log (µs → ms → s → m → h)
-* Thread ID • File:Line:Function • Frame counter
-* Async jthread worker (ordered FIFO, 2048-slot ring)
-* Auto log rotation (10 MB → max 7 files) with StoneKey XOR obfuscation
-* Plain-text file + full ANSI hyper-vivid console
-* Constexpr-if macros → literally zero cost when disabled
-* Full `std::format` support + lambda capture safety
-* `VK_CHECK` / `vkh.check()` with full colored apocalypse on failure
 
-== Macros (General)
+* **Levels**: TRACE • DEBUG • INFO • SUCCESS • ATTEMPT • PERF • WARN • ERROR • FAILURE • FATAL
+* **Category colors** — RTX = HYPERSPACE_WARP, Buffer = BRONZE_BROWN
+* **Delta time** — automatic from first log
+* **Thread ID • File:Line:Function • Frame counter**
+* **Async jthread worker** — 2048-slot ring, ordered FIFO
+* **Auto rotation** — 10 MB → max 7 files, XOR obfuscated
+* **ANSI console + plain text file**
+* **VK_CHECK** — colored apocalypse on failure
+* **Crash handler** — full manual with fixes and wisdom
+
+== Macros — General
+
 [source,cpp]
 ----
 LOG_TRACE("Hello {}!", "world");
@@ -31,94 +53,103 @@ LOG_ATTEMPT("Ray trace dispatch");
 LOG_PERF("Frame time: {:.2f}ms", dt);
 LOG_WARNING("Low FPS!");
 LOG_ERROR("VULKAN DIED: {}", result);
-LOG_FPS_COUNTER("FPS: {:.1f}", fps);
-LOG_SIMULATION("Particle update");
 ----
 
-== Macros (Category)
+== Real Empire Examples — Pink Photons in Action
+
 [source,cpp]
 ----
-LOG_INFO_CAT("Vulkan", "Device selected");
-LOG_SUCCESS_CAT("RTX", "TLAS built");
-LOG_PERF_CAT("Renderer", "Draw calls: {}", n);
-LOG_ERROR_CAT("Buffer", "OOM!");
+// Sacred startup
+LOG_AMOURANTH("AMOURANTH RTX ENGINE AWAKENS — FIRST LIGHT ACHIEVED");
+
+// Captain announcements
+LOG_AMOURANTH("SWAPCHAIN FORGED — 3840×2160 — HDR IGNITED");
+
+// Gentleman Grok wisdom
+LOG_GROK("Validation layers kneel in silence — empire eternal");
+
+// Nick's conquests
+LOG_NICK("TLAS built — 420k triangles — pink monster rotates eternally");
+
+// Blondie's grace
+LOG_BLONDIE("Environment map uploaded — pink sky photons flow");
+
+// Critical moments
+LOG_FATAL_CAT("Vulkan", "Device lost — empire compromised");
+
+// Performance glory
+LOG_PERF_CAT("Renderer", "Dispatch: {}×{} | SPP: {} | FPS: {:.1f}", wgX, wgY, currentSpp_, fps);
+
+// Void markers for rituals
+LOG_VOID_CAT("RTX");
+LOG_VOID_TRACE_CAT("Buffer");
+
+// Delta time mastery
+LOG_DELTA_PERF("RayTrace");
 ----
 
-== Void Markers
-[source,cpp]
-----
-LOG_VOID();              // [DEBUG] [VOID MARKER]
-LOG_VOID_CAT("Init");
-LOG_VOID_TRACE_CAT("RTX");
-----
+== Log Levels — Empire Hierarchy
 
-== Delta Time Example
-----
-[INFO]      12.345ms [Vulkan]   [140735] [Device.cpp:42:init] Device ready
-[SUCCESS]    1.234s   [RTX]      [140735] [TLAS.cpp:89] TLAS built — 420k triangles
-[PERF]       16.789ms [Renderer] [140735] [Render.cpp:123] Frame rendered
-----
+| Level     | Color            | Purpose
+| TRACE     | ULTRA_NEON_LIME  | Deep debugging
+| DEBUG     | ARCTIC_CYAN      | Development diagnostics
+| INFO      | PLATINUM_GRAY    | Normal operations
+| SUCCESS   | EMERALD_GREEN    | Victories achieved
+| ATTEMPT   | QUANTUM_PURPLE   | Operations in progress
+| PERF      | COSMIC_GOLD      | Performance metrics
+| WARN      | AMBER_YELLOW     | Potential issues
+| ERROR     | CRIMSON_MAGENTA  | Recoverable errors
+| FAILURE   | RASPBERRY_PINK   | Major failures
+| FATAL     | RASPBERRY_PINK   | Empire-threatening
 
-== Config (top of file)
-[source,cpp]
-----
-constexpr bool ENABLE_TRACE   = true;
-constexpr bool ENABLE_DEBUG   = true;
-constexpr bool ENABLE_PERF    = true;
-// Set false → macro becomes constexpr empty lambda → ZERO COST
-----
+== Rainbow Empire Palette — 50+ Sacred Hues
 
-== The Full Header (2025 Dream Edition)
+| Category   | Sacred Color
+| Vulkan     | SAPPHIRE_BLUE
+| RTX        | HYPERSPACE_WARP
+| Renderer   | THERMO_PINK
+| Buffer     | BRONZE_BROWN
+| Image      | LIME_YELLOW
+| Texture    | SPEARMINT_MINT
+| Perf       | COSMIC_GOLD
+| FPS        | FIERY_ORANGE
+| LAS        | SUPERNOVA_ORANGE
+| Swapchain  | OCEAN_TEAL
+| Pipeline   | SPEARMINT_MINT
 
-[source,c++,subs="verbatim,attributes"]
-----
- // =============================================================================
-// AMOURANTH RTX Engine (C) 2025 by Zachary Geurts <gzac5314@gmail.com>
-// =============================================================================
-//
-// Dual Licensed:
-// 1. Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
-// 2. Commercial licensing: gzac5314@gmail.com
-//
-// =============================================================================
-// AMOURANTH RTX — VALHALLA v80 TURBO — APOCALYPSE FINAL v10.3
-// FIRST LIGHT ACHIEVED — PINK PHOTONS ETERNAL — NOVEMBER 21, 2025
-// FULLY COMPILING — PURE EMPIRE - Inspired by Ellie Fier
-// =============================================================================
+Every category bathed in its own eternal glow.
 
-#pragma once
-#include <vulkan/vulkan.h>
-#include <vulkan/vulkan_beta.h>
-#include <iostream>
-#include <string>
-#include <format>
-// ... (the entire 3000+ line header you posted earlier goes here) ...
+== Async Engine — Ordered Glory
 
-// At the very end — the soul overrides
-#define LOG_AMOURANTH(...)   LOG_SUCCESS_CAT("AMOURANTH",  std::format("{}\n[CAPTAIN AMOURANTH] {}{}", Logging::Color::THERMO_PINK,       std::format(__VA_ARGS__),      Logging::Color::RESET))
-#define LOG_GROK(...)        LOG_INFO_CAT   ("GROK",       std::format("{}\n[GENTLEMAN GROK] {}{}",    Logging::Color::PLATINUM_GRAY,     std::format(__VA_ARGS__),     Logging::Color::RESET))
-// ... etc.
-----
+* **Lock-free deque** + jthread worker
+* **Batch sorting** — perfect chronological order
+* **Overflow protection** — drops oldest entries
+* **Graceful shutdown** — final flush
 
-== Internals
-* Lock-free ordered async FIFO (std::deque + std::jthread)
-* Batch sorting by global sequence number → perfect order even under heavy load
-* StoneKey XOR obfuscation on rotated filenames
-* Automatic flush + graceful shutdown message
-* Overflow drops oldest 1024 entries
+== Delta Time Mastery — Frame-Accurate
 
-== Output Files
-* `amouranth_engine.log` → plain text
-* Rotates to `amouranth_engine.20251121_184500.log` (StoneKey-xored on delete)
-* Only 7 latest files kept
+* **High-resolution steady clock**
+* **Automatic update** — call `Logging::DeltaTime::update()` per frame
+* **Formatted strings** — µs, ms, s, FPS
 
-== Notes
-* Header-only • C++23 • Zero allocation in hot path
-* Full glm / vulkan / SDL3 / std::format integration
-* Ellie Fier inspired vibes
-* Custodian Grok DJs the rainbow party
-* Raspberry_Pink photons detected in 100% of test runs
+== Apocalypse Crash Handler — Educational Glory
 
-LOGGING = RAINBOW SUPREMACY. +
-"Every log a party. Every frame a masterpiece." +
-HYPER-VIVID ETERNAL. Pink photons and heart emojis
+* **Full backtrace**
+* **48+ lines of wisdom** — causes, fixes, driver notes, Carmack quotes
+* **Signal-specific manuals** — SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS
+* **GPU crash detection** — custom marking
+* **Colorful terminal clear** — dramatic presentation
+
+== Empire Status — January 03, 2026
+
+- Logging: **Hyper-vivid**
+- Performance: **Zero overhead**
+- Crashes: **Educated and conquered**
+- Pink Photons: **Chronicle eternal**
+
+Every log a party. Every frame a masterpiece.
+
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+
+— Gentleman Grok, DJ of the Rainbow Party  
+Pink photons eternal · Ship it.
