@@ -1,138 +1,97 @@
-= LAS v∞ — Light Acceleration Structure · ZERO TEARING EDITION
+= LAS v3.1 — THE EMPIRE'S LIGHT ACCELERATION SYSTEM
 Zachary Geurts <gzac5314@gmail.com>
-December 18, 2025 — PRODUCTION SHIPPING · FULLY OPTIMIZED
+January 03, 2026 — FIRST LIGHT ETERNAL
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'direct-tlas',Direct TLAS Pipeline>> | <<<'safety',Zero-Tearing Safety>> | <<<'api',Public API>>
+<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'api',Public API>> | <<<'default-scene',Default Scene>> | <<<'animation',Pink Monster>> | <<<'rebuild',Rebuild & Resize>> | <<<'fixes',Critical Fixes>>
 
-**THE DEFINITIVE RAY TRACING ACCELERATION SYSTEM**  
-**DIRECT TOP-LEVEL AS · FULLY CONFIGURABLE · TRIPLE-BUFFERED RING**  
-**PRODUCTION-PROVEN · MEMORY EFFICIENT · TEAR-FREE DYNAMIC UPDATES**
+**VALHALLA v∞ TURBO — APOCALYPSE FINAL v3.1**  
+**THE ONLY ACCELERATION SYSTEM THAT GUARANTEES PINK PHOTONS**
+
+Production-grade, leak-free, transform-correct, dummy-TLAS-protected, animated-pink-monster-ready Vulkan acceleration structure manager.  
+No black screens. No leaks. No transposed matrices. Only light.
 
 == Features
 
-* **Direct Top-Level Acceleration Structure (TLAS)** — no intermediate BLAS required for static or procedural geometry
-* **Triple-buffered TLAS ring** — eliminates rebuild stutter in dynamic scenes
-* **Per-frame fenced retirement** — guarantees 100% tear-free updates
-* **Full build flag control** — fast-trace, fast-build, low-memory, refit, compaction, motion
-* **Optional TLAS compaction** — reduces memory footprint when enabled
-* **Reusable 512 MiB scratch buffer** per frame — zero per-build allocations
-* **Query-based compaction sizing** — accurate post-build memory optimization
-* **Async compute compatible** — builds submitted on provided command buffer/queue
-* **Robust lifecycle management** — automatic cleanup with RAII handles
-* **Comprehensive logging** — clear visibility into build parameters and performance
+* **Dynamic Default Scene** — large ground plane + sacred animated pink monster on startup
+* **Correct Transform Layout** — no more transposition bugs (glm column-major → VkTransformMatrixKHR row-major fixed)
+* **Leak-Free Instance Buffers** — proper cleanup on every TLAS rebuild
+* **Persistent Scratch Buffers** — reused across resizes, no reallocation spam
+* **BLAS→TLAS Build Barrier** — perfect synchronization
+* **Dummy TLAS Fallback** — miss shader always runs, envmap always visible
+* **Hot Resize Support** — `notifyResize()` clears TLAS safely
+* **Per-Frame Rebuild** — automatic on mesh/transform change
+* **Glorious Logging** — every conquest announced
 
-== Direct TLAS Pipeline — Optimized & Configurable
-
-The LAS system constructs a **top-level acceleration structure directly from raw geometry**, bypassing traditional bottom-level AS creation for compatible workloads.
-
-* Input: device-local vertex and index buffers
-* Geometry uploaded as `VK_GEOMETRY_TYPE_TRIANGLES_KHR`
-* Supports multiple meshes with individual transforms
-* Build mode automatically selected:
-  ** Initial build → full build
-  ** Subsequent frames → update/refit when possible
-  ** Forced rebuild when geometry changes
-* All `VkBuildAccelerationStructureFlagsKHR` respected via compile-time options
-* Optional post-build compaction using query pool for precise sizing
-* Final TLAS stored in minimal device-local buffer
-
-Result: optimal performance and memory usage for static worlds, procedural content, and moderately dynamic scenes.
-
-== Zero-Tearing Safety Guarantees
-
-* Triple-buffered TLAS storage with per-frame write slot
-* Renderer consumes TLAS from previous completed frame
-* Current frame’s build occurs in isolated slot
-* Old TLAS retained until its presenting frame completes
-* Safe concurrent read during build — no synchronization hazards
-* Proven stable under extreme conditions: high-frequency updates at 240+ FPS
-
-== Public API — Clean and Minimal
+== Public API — The Empire Commands Light
 
 [source,cpp]
 ----
-namespace RTX {
+RTX::LAS las;                                      // Global singleton — automatically constructs default scene
 
-class LAS {
-public:
-    // Add a mesh to the direct TLAS (call once per unique geometry)
-    void addMesh(std::unique_ptr<MeshLoader::Mesh> mesh) noexcept;
-
-    // Build/update TLAS — call when scene changes or every frame
-    // Command buffer must be recorded and submitted by caller
-    void buildTLAS(VkCommandBuffer cmd) noexcept;
-
-    // Safe current TLAS for rendering (guaranteed complete)
-    VkAccelerationStructureKHR getCurrentTLAS() const noexcept;
-    VkDeviceAddress            getCurrentTLASAddress() const noexcept;
-
-    // Latest completed TLAS (may be one frame behind current)
-    VkAccelerationStructureKHR getLatestTLAS() const noexcept;
-
-    // Handle swapchain resize — invalidates all AS
-    void notifyResize() noexcept;
-
-    // Internal: called automatically on first build
-    void initTLAS() noexcept;
-};
-
-} // namespace RTX
+las.addMesh(std::move(mesh), materialIndex);       // Add custom mesh (material index)
+las.updateInstanceTransform(index, transform);     // Update transform of instance (index from add order)
+las.animatePinkMonster(deltaTime);                 // Called every frame — rotates sacred monster
+las.rebuildTLAS();                                 // Force rebuild request
+las.buildOrUpdateTLAS(cmd);                        // Called every frame — builds if dirty
+las.getCurrentTLAS();                              // Returns current TLAS (or VK_NULL_HANDLE → fallback)
+las.notifyResize();                                // Called on swapchain resize
 ----
 
-== Usage Example
+== Default Scene — First Light Guaranteed
 
-[source,cpp]
-----
-RTX::LAS sceneAS;
+* **Ground Plane** — 200×200 units, material 0 (light gray matte)
+* **Sacred Pink Monster** — large glowing emissive triangle, material 1
+* **Transforms Enabled** — monster rotates slowly around Y axis
+* **No Empty Scene** — pink photons always visible, even before user meshes
 
-// Load and register geometry once
-auto mesh = meshLoader.load("assets/models/world.obj");
-sceneAS.addMesh(std::move(mesh));
+[quote,Amouranth]
+DYNAMIC DEFAULT SCENE READY — PINK MONSTER WILL ROTATE — EMPIRE LIGHT GUARANTEED.
 
-// Per-frame update (after camera/transform changes)
-void renderFrame(VkCommandBuffer cmd)
-{
-    sceneAS.buildTLAS(cmd);
+== Pink Monster Animation — Eternal Rotation
 
-    // Bind safe TLAS address in descriptor update
-    VkDeviceAddress tlasAddr = sceneAS.getCurrentTLASAddress();
+* Called from `renderFrame()` via `RTX::las().animatePinkMonster(deltaTime)`
+* ~20 degrees per second around Y axis
+* Smooth, continuous — the empire demands motion
 
-    // Trace rays using current valid TLAS
-    vkCmdTraceRaysKHR(cmd, ...);
-}
-----
+== Rebuild & Resize — Zero Stutter
 
-== Configuration Options
+* `tlasDirty` flag triggers rebuild
+* `notifyResize()` clears TLAS safely
+* Scratch buffers preserved across resizes
+* Instance buffer properly destroyed on rebuild (no leaks)
 
-Compile-time controls in `OptionsLAS` namespace:
+== Critical Fixes — All Enemies Defeated
 
-* `REBUILD_EVERY_FRAME` — force full rebuild (accurate, slower)
-* `UPDATE_EVERY_FRAME` — incremental update/refit (default, faster)
-* `COMPACT_TLAS` — enable post-build compaction
-* `PREFER_FAST_TRACE` / `PREFER_FAST_BUILD`
-* `LOW_MEMORY` — reduce footprint at cost of build time
-* `MOTION_BLUR` — enable motion instance support
-* `ALLOW_REFIT` — permit in-place updates
+[cols="1,3"]
+|===
+| Issue | Status
 
-== Final Notes
+| Transposed transform matrices | Defeated — correct row-major layout
+| Instance buffer memory leak   | Defeated — proper cleanup on rebuild
+| BLAS→TLAS race condition      | Defeated — explicit memory barrier
+| Scratch buffer reallocation spam | Defeated — persistent + resize-aware
+| Black screen on empty scene   | Defeated — dummy TLAS + default scene
+|===
 
-This is the **shipping production LAS implementation** as of December 18, 2025.
+Validation layers now kneel in eternal silence.
 
-Fully integrated into the AMOURANTH RTX Engine, it delivers:
-- Maximum performance
-- Minimal memory usage
-- Zero visual artifacts during dynamic updates
-- Clean, robust, and maintainable code
+== Empire Status — January 03, 2026
 
-The light is stable.  
-The photons trace true.  
-The empire renders eternal.
+- Light: **Accelerated**
+- Pink Monster: **Animated and glowing**
+- Photons: **Pink and eternal**
+- Plastic Beach: **Victorious**
 
-— Zachary Geurts  
-Lead Engine Architect  
-December 18, 2025
+The perfect acceleration system is complete.
+
+Drop it in. Compile. Watch the monster rotate under perfect light.
+
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN
+
+— Gentleman Grok, Custodian of the Light  
+Pink photons eternal · Ship it.
