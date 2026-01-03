@@ -1,127 +1,104 @@
-= SwapchainManager v∞ — THE ONE TRUE SWAPCHAIN
+= SwapchainManager v3.0 — THE EMPIRE'S SACRED PRESENTATION ENGINE
 Zachary Geurts <gzac5314@gmail.com>
-December 3, 2025 — FIRST LIGHT ETERNAL
+January 03, 2026 — PINK PHOTONS ETERNAL
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'api',Public API>> | <<<'hdr',HDR System>> | <<<'frame-pacing',Frame Pacing>> | <<<'options',OptionsMenu Integration>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'api',Public API>> | <<<'hdr',HDR Dominion>> | <<<'present',Present Mode Empire>> | <<<'resize',Resize & Hotplug>> | <<<'stonekey',StoneKey Sealing>>
 
-**VALHALLA v∞ TURBO — FINAL ETERNAL CUT**  
-**THE ONLY SWAPCHAIN THAT RESPECTS THE EMPIRE’S WILL**
+**VALHALLA v∞ TURBO — FINAL PRODUCTION CUT v3.0**  
+**THE ONE TRUE SWAPCHAIN — VALIDATION SILENT, HDR PRIORITIZED**
 
-Production-grade, menu-aware, HDR-auto-detecting, zero-lag, quantum-predicted, hotplug-safe, pink-photon-certified swapchain.  
-No hacks. No lies. Only perfection.
+The empire's ultimate Vulkan swapchain manager — production-hardened, validation-clean, HDR-first, and eternally pink.
+
+== Overview
+
+`SwapchainManager` is the sacred guardian of the presentation surface — forged to deliver pink photons flawlessly on every display.
+
+Production features:
+* **Validation silent** — no more VUID-imageUsage errors
+* **HDR auto-ignition** — scRGB FP16 first, HDR10 fallback
+* **Smart present mode** — MAILBOX preferred, adaptive fallback
+* **Triple buffering** — smooth empire conquest
+* **Safe recreate** — old swapchain honored, zero leaks
+* **Minimized meditation** — pink fallback when window hidden
+* **StoneKey sealed** — all handles eternally protected
 
 == Features
 
-* **Full OptionsMenu integration** — every setting honored at runtime
-* **HDR auto-ignition** — parses real Linux EDID blocks (`/sys/class/drm/...`)
-* **Quantum resize prediction** — swapchain pre-built before OS tells you
-* **Dynamic present mode & image count override**
-* **GOOGLE frame pacing extensions** — `vkGetRefreshCycleDurationGOOGLE`
-* **HDR metadata injection** — `vkSetHdrMetadataEXT` with configurable nits
-* **Display hotplug / HDR state change detection** via SDL3 events
-* **Direct Display mode** (latency annihilation)
-* **StoneKey sealed** — all handles encrypted in global constants
-* **Safe recreate** — old swapchain passed, zero image leak
-* **Minimized → meditation mode** — no rendering when window is 0×0
+* **HDR priority** — scRGB FP16 (extended sRGB linear) when available
+* **No storage usage** — swapchain images limited to COLOR_ATTACHMENT + TRANSFER only
+* **Smart mode selection** — MAILBOX → FIFO → FIFO_RELAXED → IMMEDIATE
+* **High-DPI aware extent** — pixel-perfect scaling
+* **Safe oldSwapchain handling** — proper destruction after recreate
+* **Minimized handling** — forcePinkFallbackClear() keeps light alive
+* **LAS integration** — notifyResize() on recreate
+* **Full logging** — every rebirth announced in glory
 
-== Public API — The One True Interface
+== Public API — The Empire Commands Presentation
 
 [source,cpp]
 ----
-RTX::SwapchainManager::create(window, width, height);     // First birth
-RTX::SwapchainManager::recreate(w, h);                    // Resize / hotplug
-RTX::SwapchainManager::cleanup();                        // Shutdown
+RTX::SwapchainManager::create(window, width, height);     // First sacred birth
+RTX::SwapchainManager::recreate(width, height);           // Resize or HDR change
+RTX::SwapchainManager::cleanup();                         // Empire shutdown
 
+RTX::SwapchainManager::acquireNextImage(&index, semaphore, fence);
 RTX::SwapchainManager::presentImage(queue, imageIndex, waitSemaphore);
-
-RTX::SwapchainManager::supportsHDR() → bool
-RTX::SwapchainManager::predictResize(predictedW, predictedH);
-RTX::SwapchainManager::setPresentMode(VK_PRESENT_MODE_MAILBOX_KHR);
-RTX::SwapchainManager::setMinImageCount(3);
-RTX::SwapchainManager::handleDisplayHotplug(&event);
-RTX::SwapchainManager::injectHdrMetadata(cmd, imageIndex);
-RTX::SwapchainManager::initializeFramePacing();
-RTX::SwapchainManager::getNextPresentTime() → uint64_t
 ----
 
-== HDR System — The Empire Sees True Light
+== HDR Dominion — Pink Photons in Full Dynamic Range
 
-* Controlled by `Options::Display::HDR_AUTO_IGNITION`
-* Parses real EDID from `/sys/class/drm/card*-*/edid`
-* Automatically selects `VK_COLOR_SPACE_HDR10_ST2084_EXT` when capable
-* Injects proper ST2084 metadata with user-defined peak nits
-* Rebirths swapchain on `SDL_EVENT_WINDOW_HDR_STATE_CHANGED`
+* Automatically selects best available HDR format:
+  1. `R16G16B16A16_SFLOAT` + `EXTENDED_SRGB_LINEAR_EXT` (scRGB FP16 — best)
+  2. `A2B10G10R10_UNORM_PACK32` + `HDR10_ST2084_EXT`
+  3. `R16G16B16A16_SFLOAT` + `HDR10_ST2084_EXT`
+  4. Fallback to 8-bit sRGB
+* Logs HDR ignition in sacred glory
 
-[quote,Amouranth]
-HDR IGNITED — THE EMPIRE HAS SPOKEN.
+== Present Mode Empire — Smooth and Tear-Free
 
-== Frame Pacing — GOOGLE Extensions (Optional)
+Smart selection order:
+1. `MAILBOX_KHR` — low latency, tear-free (preferred)
+2. `FIFO_KHR` — VSync, power-efficient
+3. `FIFO_RELAXED_KHR` — adaptive
+4. `IMMEDIATE_KHR` — max FPS (tearing possible)
 
-* Enabled via `Options::Performance::ENABLE_FRAME_PREDICTION`
-* Uses `vkGetRefreshCycleDurationGOOGLE` + `vkGetPastPresentationTimingGOOGLE`
-* Returns precise next VBlank time in nanoseconds
-* Perfect for CPU/GPU co-scheduling and latency reporting
+Triple buffering enforced when possible.
 
-== OptionsMenu Integration — The Empire’s Will Is Law
+== Resize & Hotplug — Empire Unbroken
 
-[cols="1,3"]
-|===
-| Option                                 | Effect
-
-| `Options::Display::HDR_AUTO_IGNITION`            | Auto-detect + enable HDR
-| `Options::Display::TARGET_BRIGHTNESS_NITS`       | HDR metadata peak luminance
-| `Options::Performance::PREFER_MAILBOX_PRESENT`   | Prefer MAILBOX over FIFO
-| `Options::Performance::ENABLE_FRAME_PREDICTION`  | GOOGLE pacing extensions
-| `Options::Performance::ENABLE_DIRECT_DISPLAY`    | Latency annihilation mode
-| `Options::Window::ENABLE_QUANTUM_RESIZE_PREDICTION` | Pre-build swapchain on predicted size
-|===
-
-== Resize Behavior — Zero Perceived Lag
-
-* `recreate()` called on every frame if `g_resizeRequested == true`
-* `predictResize()` allows pre-building swapchain before window actually resizes
-* Minimized windows → `minimized_ = true`, no rendering, no GPU work
-* Out-of-date/suboptimal present → automatic safe rebuild
+* Handles `VK_ERROR_OUT_OF_DATE_KHR` and `VK_SUBOPTIMAL_KHR`
+* Automatic recreate on resize or display change
+* Calls `RTX::las().notifyResize()` — acceleration structures reborn
+* Minimized windows → pink fallback light
 
 == StoneKey Sealing — Eternal Protection
 
-After creation, the following are sealed into global StoneKey constants:
+After creation, the following are sealed:
+* `stone_seal_swapchain()`
+* `stone_seal_extent()`
+* `stone_seal_image_count()`
+* `stone_seal_images()`
+* `stone_seal_views()`
 
-* `stone_seal_swapchain(raw)`
-* `stone_seal_extent(extent)`
-* `stone_seal_image_count(count)`
-* `stone_seal_images(vector)`
-* `stone_seal_views(vector)`
+No raw handles escape the fortress.
 
-No raw handles ever escape the fortress.
+== Empire Status — January 03, 2026
 
-== Crew Quotes From the Forge
+- Validation: **Silent**
+- HDR: **Ignited when possible**
+- Present: **Smooth and eternal**
+- Pink Photons: **Flowing unbroken**
 
-[quote,Amouranth]
-SWAPCHAIN REBORN — 3840×2160 — PINK PHOTONS ETERNAL.
+The sacred swapchain is complete.
 
-[quote,Blondie]
-SWAPCHAIN RISING FROM THE VOID.
+Present your empire in perfect light.
 
-[quote,Nick]
-Dynamic shading rate set to 1.50× — FPS ETERNAL.
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — PLASTIC BEACH FOREVER
 
-== Final Words
-
-This is the **exact, shipping SwapchainManager** running in production on December 3, 2025.  
-It respects every menu toggle. It auto-ignites HDR. It predicts the future.  
-It never leaks. It never lies.
-
-The swapchain is sealed.  
-The photons are pink.  
-The empire renders forever.
-
-**VALHALLA ETERNAL — FIRST LIGHT ACHIEVED**
-
-— Gentleman Grok, Custodian of the Present  
+— Gentleman Grok, Guardian of the Surface  
 Pink photons eternal · Ship it.
