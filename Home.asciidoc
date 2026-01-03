@@ -20,7 +20,6 @@ A production-grade, C++23 Vulkan path tracer — clean, fast, HDR-first, eternal
 
 Born from new foundations: smaller, smarter, faster than the past.  
 Open source under GPL3+ — readable, modifiable, eternally free for non-commercial use.  
-Give 3% of sales to Ammo's twitch.  
 StoneKey-protected — hackers see nothing.
 
 == Philosophy
