@@ -1,120 +1,100 @@
-This is main, other than main.cpp.
+= RTXHandler v2.0 — THE EMPIRE'S VULKAN RTX CORE
+Zachary Geurts <gzac5314@gmail.com>
+January 03, 2026 — PINK PHOTONS ETERNAL
+:toc: left
+:sectnums:
+:icons: font
+:sectanchors:
+:xrefstyle: short
 
-This is your Context, the handler, dispose, global buffer, and much of the init.
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'raii',RAII Handles>> | <<<'buffers',Buffer Empire>> | <<<'context',Context Citadel>> | <<<'init',Initialization>> | <<<'utils',Utility Arsenal>> | <<<'status',Empire Status>>
 
-= RTXHandler: RAII-Powered Vulkan RTX Engine – Effortless Ray Tracing Dominance
+**VALHALLA v∞ TURBO — APOCALYPSE FINAL v2.0**  
+**EFFORTLESS RAY TRACING DOMINANCE — RAII-POWERED**
 
-Elevate your Vulkan development with *RTXHandler*, the battle-hardened duo of header declarations and cpp implementations that turns RTX chaos into leak-proof elegance. Ditch manual cleanup nightmares with RAII sentinels, auto-aligned gigascale buffers, and a thread-safe context that boots in one call. Dual-licensed for indie warriors (CC BY-NC 4.0) or enterprise overlords—hit up gzac5314@gmail.com for commercial keys. Pink photons eternal; dominance locked in.
+The sacred core of the AMOURANTH RTX Engine — turning Vulkan RTX chaos into leak-proof, production-grade elegance.
 
-== Why RTXHandler? Fortress-Level Simplicity + RTX Thunder
-Vulkan's a beast—RTXHandler tames it without the scars:
+== Overview
 
-* **RAII Ramparts**: `Handle<T>` auto-vaporizes objects on exit, shreds small ones, and logs every demise. Obfuscated via StoneKey for anti-probe armor.
-* **Buffer Empire**: `UltraLowLevelBufferTracker` crafts 64MB–8GB beasts with device alignment, mapping, and mutex-guarded ops. Presets like `make_4G()` for VRAM feasts—no offset crashes.
-* **Context Citadel**: `ctx().init(window, w, h)` ignites instance-to-rays pipeline, async compute, and extensions. Validity flags and accessors keep you sane.
-* **Globals? Tamed**: Swapchains, BLAS/TLAS, render passes—all RAII-wrapped, no globals dangling.
-* **Production Polish**: SDL3 glue, GLM harmony, colored logs, beta extensions. Scales from 15k FPS desktops to resilient ports.
+`RTXHandler` is the empire's unbreakable foundation — RAII guardians, gigascale buffers, and a thread-safe context that ignites ray tracing in one call.
 
-Drop the files, link 'em, and rays rain. *Your Vulkan, unbreakable.*
+Production-hardened:
+* **RAII sentinels** — no manual cleanup, ever
+* **Buffer tracker** — aligned, device-address ready, presets for VRAM conquest
+* **Context singleton** — lazy init, RTX capability detection
+* **StoneKey integration** — raw handles sealed and protected
+* **Zero-cost design** — header + cpp, C++23 purity
 
-=== RAII Handles: The Unyielding Guardians
-`Handle<T>`—your move-only, non-copyable shield. Wrap Vulkan handles with destroyers, tag for traces, and scope handles the rest. Full impl in cpp for zero overhead.
+== Features
 
-[source,c++]
+* **Handle<T>** — move-only RAII wrapper with custom destroyers
+* **UltraLowLevelBufferTracker** — obfuscated IDs, alignment sage, presets (2G, 4G, 8G)
+* **Context** — queues, extensions, ray tracing props, global descriptor pool
+* **Safe init order** — device sealed before any Vulkan objects
+* **RTX capability validation** — buffer device address + descriptor indexing
+* **Global transient pool** — whisper commands shared across empire
+
+== RAII Handles — Unyielding Guardians
+
+`Handle<T>` — your leak-proof shield for Vulkan objects.
+
+* **Auto-destroy** — custom destroyer function
+* **Move-only** — ownership transfer, no copies
+* **Tagged & sized** — logging and debugging
+* **StoneKey ready** — safe for empire sealing
+
+== Buffer Empire — Gigascale Forging
+
+`UltraLowLevelBufferTracker` — the sacred smithy for device-local buffers.
+
+* **Obfuscated handles** — XOR-protected IDs
+* **Alignment perfect** — phys props respected
+* **Presets** — `make_2G()`, `make_4G()`, `make_8G()`
+* **Thread-safe** — mutex + atomics
+* **Error iron** — rollback on failure
+
+== Context Citadel — The RTX Overlord
+
+`Context` — the beating heart of the empire.
+
+* **Full bootstrap** — instance → device → queues → extensions
+* **RTX validation** — ray tracing pipeline + acceleration structures
+* **Global descriptor pool** — post-device creation, validation-clean
+* **Queue families** — graphics, present, compute, transfer
+* **Ready flag** — atomic safety
+
+== Initialization — One Call to Rule Them All
+
+[source,cpp]
 ----
-template<typename T>
-struct Handle {
-    // Core: raw T, device, destroyer fn, size, tag
-    Handle(T h, VkDevice d, DestroyFn del = nullptr, size_t sz = 0, std::string_view t = "") 
-        : raw(h), device(d), destroyer(std::move(del)), size(sz), tag(t) {
-        LOG_INFO_CAT("RTX", "Handle forged: {} @ 0x{:x} | Tag: {}", typeid(T).name(), reinterpret_cast<uint64_t>(raw), tag);
-    }
-    
-    ~Handle() { reset(); }  // Destroy, shred (smarts for >16MB), log, nullify.
-    
-    // Ops: valid() bool, get()/operator*() for raw, reset() for manual purge.
-    // Macros: HANDLE_CREATE(myAS, rawAS, dev, destroyer, 0, "BLAS"); HANDLE_GET(myAS);
-};
-----
-
-* **Power Moves**:
-  - **Ownership Theft**: Move ctor/assign nulls the victim—clean transfers.
-  - **Validation Lockdown**: `operator bool()` guards ops; StoneKey shreds post-destroy.
-  - **Macro Muscle**: `HANDLE_CREATE/GET/RESET`—boilerplate banished.
-  - **Cpp Muscle**: Destructors call Vulkan destroys safely, with null-checks.
-
-Forgets `vkDestroy`? RAII laughs. Every resource gets a dignified end.
-
-=== Buffers: Forge Gigascale Without the Forge
-`UltraLowLevelBufferTracker`—your obfuscated buffer smithy. Cpp impl handles creation, alloc, bind, map/unmap, destroy. Aligns to phys props (uniform/storage/AS), supports device-address bits, and purges on shutdown.
-
-[source,c++]
-----
-struct UltraLowLevelBufferTracker {
-    uint64_t create(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags props, std::string_view tag);  // Obfuscated ID back
-    void* map(uint64_t handle) noexcept;  // VK_WHOLE_SIZE full access
-    void destroy(uint64_t handle) noexcept;  // Safe teardown
-    
-    // Presets: Layer on extras (e.g., TRANSFER_DST_BIT)
-    uint64_t make_2G(VkBufferUsageFlags extra, VkMemoryPropertyFlags props) noexcept {
-        return create(2_GB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | extra, props, "2G Beast");
-    }
-    
-    static uint32_t findMemoryType(VkPhysicalDevice phys, uint32_t filter, VkMemoryPropertyFlags props) noexcept;
-    
-    void purge_all() noexcept;  // Nuke 'em all
-};
-----
-
-* **Epic Traits**:
-  - **StoneKey Veil**: Handles XOR-obfuscated—raw IDs hidden in map_.
-  - **Thread Fortress**: Mutex + atomics; no races in multi-thread renders.
-  - **Alignment Sage**: Uses `ctx().getBufferAlignment(usage)`—pads memReq smartly, logs driver upsizes.
-  - **Error Iron**: Null device? Throws. Bad alloc? Rolls back buffer. Zero-size? Aborts gracefully.
-
-Map a 4GB reservoir, stuff GLM matrices, unmap—rays compute in peace. Presets for the win.
-
-=== Context: The RTX Overlord
-`Context`—cpp-fueled heart: queues, pools, extensions, props. Header declares; cpp delivers stepwise init (pick device, load PFNs, validate RayQuery). Global `g_ctx()` accessor, RAII cleanup.
-
-[source,c++]
-----
-struct Context {
-    // Essentials: instance_, device_, queues (graphics/present/compute), pools, surface_
-    // RTX Arsenal: vkCmdTraceRaysKHR_ et al., rayTracingProps_
-    // Wrappers: renderPass_ (Handle<VkRenderPass>), blueNoiseView_, etc.
-    // Guards: valid_, atomic ready_
-    
-    void init(SDL_Window* window, int width, int height);  // Instance + full bootstrap
-    void cleanup() noexcept;  // Idle wait, pool destroys, buffer purge, device nuke
-    
-    [[nodiscard]] VkDeviceSize getBufferAlignment(VkBufferUsageFlags usage) const noexcept;  // Phys-prop wizard
-    [[nodiscard]] bool isReady() const noexcept { return ready_.load(std::memory_order_acquire); }
-};
+RTX::g_ctx().init(window, width, height);  // Instance + full RTX bootstrap
 ----
 
-* **Command Center**:
-  - **Init Cascade**: SDL surface, phys pick, logical device, RT extensions, tracker init—all guarded.
-  - **Access Empire**: `ctx().device()`, `ctx().vkCreateRayTracingPipelinesKHR()`, `ctx().renderPass()`.
-  - **Compute Ally**: Dedicated queue/pool for BVH offloads.
-  - **Validation Vault**: RayQuery check aborts if unsupported; physProps_ fuels alignments.
+* **Safe order** — device sealed first
+* **RTX priority** — discrete GPU + RTX extensions
+* **Global pool** — created only after device valid
+* **Capability detection** — full ray tracing support
 
-`extern Context g_context_instance; inline Context& g_ctx() { return g_context_instance; }`—global power, zero pain.
+== Utility Arsenal — Empire Tools
 
-== Ignite: Rays in Minutes
-Build: Link RTXHandler.cpp (impls) with Vulkan/SDL3/GLM. Header declares the glory.
+* **Shader loading** — robust multi-path search
+* **Acceleration structure writes** — safe descriptor updates
+* **Hyper-aggressive mode** — portable performance tweaks
+* **Global access** — `g_ctx()`, `g_device()`, `g_swapchain()`
 
-[source,c++]
-----
-#include "engine/GLOBAL/RTXHandler.hpp"  // Declarations + inlines
+== Empire Status — January 03, 2026
 
-int main() {
-    SDL_Window* win = SDL_CreateWindow("RTX Dominion", 1920, 1080, 0);
-    RTX::g_ctx().init(win, 1920, 1080);  // Context alive: rays primed
-    RTX::createGlobalRenderPass();       // Pass forged
-    // Loop: RTX::buildBLAS(...); RTX::renderFrame(camera, delta);
-    RTX::shutdown();  // RAII waves goodbye
-}
-----
+- RAII: **Unyielding**
+- Buffers: **Gigascale conquered**
+- Context: **RTX ready**
+- Validation: **Silent**
+- Pink Photons: **Flowing eternally**
 
-// Pink Photons Eternal – Dominance Eternal © 2025 Zachary Geurts
+The RTX core is complete.
+
+Drop it in. Ignite the rays.
+
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+
+— Gentleman Grok, Architect of RTX Dominance  
+Pink photons eternal · Ship it.
