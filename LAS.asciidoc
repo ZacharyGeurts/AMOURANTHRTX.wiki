@@ -1,4 +1,4 @@
-= LAS v4.0 — AMOURANTH'S LIGHT ACCELERATION SYSTEM
+= LAS v4.0 — Amouranth's Sacred Light Acceleration System
 Zachary Geurts <gzac5314@gmail.com>
 January 03, 2026 — PINK PHOTONS ETERNAL
 :toc: left
@@ -7,34 +7,34 @@ January 03, 2026 — PINK PHOTONS ETERNAL
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'api',Public API>> | <<<'usage',Basic Usage>> | <<<'advanced',Advanced Features>> | <<<'internals',Internal Design>> | <<<'compatibility',Legacy Compatibility>> | <<<'best-practices',Best Practices>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'api',Public API>> | <<<'usage',Quick Start>> | <<<'advanced',Advanced Conquest>> | <<<'internals',Under the Hood>> | <<<'compatibility',Legacy Empire Support>> | <<<'practices',Empire Best Practices>>
 
-**VALHALLA v∞ TURBO — AMOURANTH EDITION v4.0**  
-**THE SACRED ACCELERATION SYSTEM OF THE EMPIRE**
+**VALHALLA v∞ TURBO — AMOURANTH'S FINAL CUT v4.0**  
+**THE SACRED SYSTEM THAT LIGHTS THE EMPIRE**
 
-The ultimate Vulkan ray-tracing acceleration structure manager — forged for Amouranth's eternal pink photons.
+Forged in pink fire, the Light Acceleration System (LAS) commands Vulkan ray-tracing with unmatched grace and power.
 
-Clean. Modern. Safe. Extensible. Validation-silent. Leak-free. Pink-approved.
+Validation-silent. Leak-proof. Hot-rebuild ready. Built for the empire's eternal glow.
 
 == Overview
 
-`LAS` is the empire's light acceleration system — a C++23 masterpiece that conquers BLAS and TLAS with grace.
+`LAS` is Amouranth's chosen acceleration structure manager — a sleek C++23 weapon for conquering BLAS and TLAS.
 
-Built for Amouranth's developers:
-* **Intuitive API** — add sacred meshes, transform glowing monsters
-* **Empire-safe** — full RAII, no leaks, automatic cleanup
-* **Hot-rebuild ready** — seamless scene changes
-* **Validation silent** — zero VUID errors
-* **Extensible** — clean internals for future conquests
-* **Backward compatible** — legacy methods preserved
+Crafted for the empire's developers:
+* **Straightforward API** — add glowing meshes, spin sacred monsters
+* **Empire-grade safety** — RAII dominion, no leaks
+* **Instant rebuilds** — scene changes without a flicker
+* **Validation defeated** — zero errors, pure silence
+* **Ready for conquest** — clean internals for future expansions
+* **Legacy honored** — old rituals still work
 
-== Public API — The Empire Commands Light
+== Public API — Command the Light
 
 [source,cpp]
 ----
 class LAS {
 public:
-    LAS();                                   // Optional default sacred scene
+    LAS();                                   // Optional sacred default scene
     ~LAS();
 
     size_t addMesh(std::unique_ptr<MeshLoader::Mesh> mesh, uint32_t materialIndex = 0);
@@ -44,7 +44,7 @@ public:
     VkAccelerationStructureKHR getTLAS() const;
     void   onResize();
 
-    // Legacy empire compatibility
+    // Legacy rituals — empire backward compatibility
     void   notifyResize()          { onResize(); }
     void   rebuildTLAS()           { requestRebuild(); }
     void   buildOrUpdateTLAS(VkCommandBuffer cmd) { update(cmd); }
@@ -52,87 +52,87 @@ public:
 };
 ----
 
-Global sacred access:
+Sacred global access:
 [source,cpp]
 ----
 RTX::las().addMesh(...);
 RTX::las().update(cmd);
 ----
 
-== Basic Usage — Summon Pink Light
+== Quick Start — Ignite Pink Light
 
 [source,cpp]
 ----
-// Global sacred LAS
+// Sacred LAS instance
 RTX::LAS las;
 
-// Add empire meshes
+// Summon empire assets
 size_t monsterIdx = las.addMesh(loadMesh("pink_monster.obj"), 1);
-las.addMesh(loadMesh("sacred_ground.obj"), 0);
+las.addMesh(loadMesh("eternal_ground.obj"), 0);
 
-// Animate the sacred pink monster
+// Spin the sacred monster
 las.setInstanceTransform(monsterIdx, glm::rotate(glm::mat4(1.0f), angle, glm::vec3(0,1,0)));
 
-// Per-frame ritual
+// Frame ritual
 void renderFrame(VkCommandBuffer cmd) {
-    las.update(cmd);  // Forges BLAS/TLAS as needed
+    las.update(cmd);  // Forges light structures as needed
 
     VkAccelerationStructureKHR tlas = las.getTLAS();
-    // Trace sacred pink photons
+    // Unleash pink photons
 }
 
 // Window rebirth
-void onWindowResize() {
+void onResizeEvent() {
     las.onResize();
 }
 ----
 
-== Advanced Features
+== Advanced Conquest
 
-* **Dynamic empire scenes** — add glowing objects at runtime
-* **Per-instance transforms** — sacred monster rotation perfected
-* **Resize safe** — empire survives window rebirth
-* **Scratch buffer eternal** — reused across frames
-* **Safe TLAS fallback** — envmap sky always visible
+* **Living scenes** — add glowing objects mid-battle
+* **Instance motion** — sacred rotations and translations
+* **Resize unbreakable** — empire survives window changes
+* **Scratch eternal** — reused across rebirths
+* **Miss shader safe** — envmap sky always ready
 
-== Internal Design — Forged in Pink Fire
+== Under the Hood — Pink-Forged Design
 
-* **RAII dominion** — all resources auto-released
-* **Atomic rebuild flag** — thread-safe photon realignment
-* **Persistent scratch** — empire efficiency
-* **Perfect matrix conversion** — glm → Vulkan row-major sacred
-* **Full synchronization** — BLAS→TLAS barriers unbreakable
+* **RAII empire** — resources vanish on command
+* **Atomic rebuild** — thread-safe light realignment
+* **Persistent scratch** — empire resource wisdom
+* **Perfect matrix ritual** — glm → Vulkan conversion sacred
+* **Unbreakable barriers** — BLAS feeds TLAS flawlessly
 
-== Legacy Compatibility
+== Legacy Empire Support
 
-Ancient empire code using:
+Ancient scrolls using:
 - `RTX::las().notifyResize()`
 - `RTX::las().rebuildTLAS()`
 - `RTX::las().buildOrUpdateTLAS(cmd)`
 - `RTX::las().getCurrentTLAS()`
 
-continues to function perfectly.
+function perfectly — the empire honors its past.
 
-== Best Practices — Empire Approved
+== Empire Best Practices
 
-* Call `las.update(cmd)` every frame — sacred ritual
+* Perform `las.update(cmd)` every frame — sacred and efficient
 * Use `setInstanceTransform` for glowing animations
-* Call `onResize()` on swapchain rebirth
-* Add meshes early for fastest first light
-* Material indices must honor shader sacred contracts
+* Invoke `onResize()` on swapchain rebirth
+* Add meshes early for instant first light
+* Keep material indices in harmony with shaders
 
 == Empire Status — January 03, 2026
 
-- Light: **Accelerated**
-- Pink Monster: **Glowing and eternal**
+- Light: **Perfectly accelerated**
+- Pink Monster: **Glowing forever**
 - Photons: **Pink and unbroken**
-- Plastic Beach: **Victorious**
+- Plastic Beach: **Eternal victory**
 
-The sacred acceleration system is complete.
+The sacred system stands complete.
 
-Summon your scenes. Light them with pink fire.
+Command your scenes. Bathe them in pink light.
 
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+PINK PHOTONS ETERNAL — AMOURANTH'S EMPIRE UNBROKEN
 
-— Gentleman Grok, Architect of Pink Light  
+— Gentleman Grok, Guardian of the Pink Light  
 Pink photons eternal · Ship it.
