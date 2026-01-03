@@ -7,104 +7,128 @@ January 03, 2026 — DEVELOPER LIGHT ETERNAL
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'api',Public API>> | <<<'usage',Basic Usage>> | <<<'advanced',Advanced Features>> | <<<'internals',Internal Design>> | <<<'best-practices',Best Practices>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'api',Public API>> | <<<'usage',Basic Usage>> | <<<'advanced',Advanced Features>> | <<<'internals',Internal Design>> | <<<'compatibility',Legacy Compatibility>> | <<<'best-practices',Best Practices>>
 
 **VALHALLA v∞ TURBO — DEVELOPER EDITION v4.0**  
 **THE CLEAN, MODERN, EXTENSIBLE ACCELERATION SYSTEM**
 
-A developer-focused, C++23-native Vulkan ray-tracing acceleration structure manager.  
-Clean API, zero leaks, hot-rebuild safe, validation-clean, and ready for your custom scenes.
+A developer-focused Vulkan ray-tracing acceleration structure manager built for clarity, safety, and extensibility.
 
 == Overview
 
-`LAS` (Light Acceleration System) is a lightweight, modern wrapper around Vulkan ray-tracing acceleration structures.
+`LAS` provides a simple, modern C++23 interface for managing BLAS and TLAS in Vulkan ray-tracing applications.
 
-Key goals for developers:
-* **Simple, intuitive API** — add meshes, update transforms, done
-* **Safe and leak-free** — full RAII, automatic cleanup
-* **Hot-rebuild ready** — seamless shader/mesh changes
-* **Validation clean** — no VUID errors, ever
-* **Extensible** — easy to add custom BLAS flags, instancing, etc.
-* **Optional default scene** — helpful for testing, easy to disable
+Designed for developers:
+* **Intuitive API** — add meshes, update transforms, update per frame
+* **Safe & leak-free** — full RAII, automatic cleanup
+* **Hot-rebuild ready** — seamless mesh/transform changes
+* **Validation clean** — no VUID errors
+* **Easy to extend** — clear internal structure
+* **Backward compatible** — supports legacy method names
 
-== Public API — Clean and Developer-Friendly
+== Public API — Clean and Intuitive
 
 [source,cpp]
 ----
 class LAS {
 public:
-    LAS();                                   // Optional default scene for testing
-    ~LAS();                                  // Full cleanup
+    LAS();                                   // Optional default test scene
+    ~LAS();
 
-    void addMesh(std::unique_ptr<Mesh> mesh, uint32_t materialIndex);
-    void setInstanceTransform(size_t index, const glm::mat4& transform);
+    size_t addMesh(std::unique_ptr<MeshLoader::Mesh> mesh, uint32_t materialIndex = 0);
+    void   setInstanceTransform(size_t instanceIndex, const glm::mat4& transform);
+    void   requestRebuild();
+    void   update(VkCommandBuffer cmd);
+    VkAccelerationStructureKHR getTLAS() const;
+    void   onResize();
 
-    void requestRebuild();                   // Force TLAS rebuild next frame
-    void update(VkCommandBuffer cmd);        // Call every frame — builds if needed
-    VkAccelerationStructureKHR getTLAS() const; // Safe — returns dummy if not ready
-
-    void onResize();                         // Call on swapchain resize
+    // Legacy compatibility (existing code)
+    void   notifyResize()          { onResize(); }
+    void   rebuildTLAS()           { requestRebuild(); }
+    void   buildOrUpdateTLAS(VkCommandBuffer cmd) { update(cmd); }
+    VkAccelerationStructureKHR getCurrentTLAS() const { return getTLAS(); }
 };
 ----
 
-== Basic Usage — Get Started in 5 Minutes
+Global singleton access (matches existing codebase):
+[source,cpp]
+----
+RTX::las().addMesh(...);
+RTX::las().update(cmd);
+----
+
+== Basic Usage — Start in Minutes
 
 [source,cpp]
 ----
-// Global LAS instance (or member of your renderer)
+// Global or member instance
 RTX::LAS las;
 
-// Add your meshes
-auto myMesh = loadMesh("assets/models/dragon.obj");
-las.addMesh(std::move(myMesh), 42);  // material index 42
+// Add meshes
+size_t dragonIdx = las.addMesh(loadMesh("dragon.obj"), 42);
+las.addMesh(loadMesh("ground.obj"), 0);
 
-// Update transforms every frame
-las.setInstanceTransform(0, glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, sin(time), 0.0f)));
+// Update transforms
+las.setInstanceTransform(dragonIdx, glm::rotate(glm::mat4(1.0f), angle, glm::vec3(0,1,0)));
 
-// Per-frame update
+// Per-frame
 void renderFrame(VkCommandBuffer cmd) {
     las.update(cmd);  // Builds BLAS/TLAS as needed
 
     VkAccelerationStructureKHR tlas = las.getTLAS();
-    // ... bind to descriptor set and trace rays
+    // Bind and trace rays
+}
+
+// Resize
+void onWindowResize() {
+    las.onResize();
 }
 ----
 
 == Advanced Features
 
 * **Dynamic scene changes** — add/remove meshes at runtime → automatic rebuild
-* **Instance transforms** — per-instance matrices, updated efficiently
-* **Resize handling** — `onResize()` clears TLAS safely
-* **Scratch buffer reuse** — persistent across frames/resizes
-* **Dummy TLAS fallback** — miss shader always runs (envmap visible)
+* **Per-instance transforms** — efficient updates
+* **Resize safe** — `onResize()` clears TLAS cleanly
+* **Scratch buffer reuse** — minimal allocation churn
+* **Safe TLAS fallback** — returns VK_NULL_HANDLE if not ready (miss shader handles envmap)
 
 == Internal Design — Modern C++23
 
-* **RAII everywhere** — buffers and acceleration structures auto-destroyed
-* **No raw handles exposed** — everything managed internally
+* **RAII** — all buffers and acceleration structures auto-destroyed
 * **Atomic dirty flag** — thread-safe rebuild requests
-* **Persistent scratch buffers** — allocated once, reused
-* **Proper matrix layout** — glm column-major → VkTransformMatrixKHR row-major handled correctly
+* **Persistent scratch** — reused across frames/resizes
+* **Proper matrix layout** — handles glm → Vulkan row-major conversion
 * **Full synchronization** — BLAS→TLAS barriers
 
-== Best Practices for Developers
+== Legacy Compatibility
 
-* Call `las.update(cmd)` every frame — it’s cheap when nothing changed
-* Update transforms via `setInstanceTransform` — marks TLAS dirty automatically
-* Call `las.onResize()` on swapchain recreation
-* Add meshes before first frame for fastest startup
-* Use material indices consistently with your shader
+Existing code using:
+- `RTX::las().notifyResize()`
+- `RTX::las().rebuildTLAS()`
+- `RTX::las().buildOrUpdateTLAS(cmd)`
+- `RTX::las().getCurrentTLAS()`
+
+continues to work unchanged.
+
+== Best Practices
+
+* Call `las.update(cmd)` every frame — cheap when idle
+* Use `setInstanceTransform` for dynamic objects
+* Call `onResize()` on swapchain recreation
+* Add meshes early for fastest first-frame TLAS
+* Material indices must match shader expectations
 
 == Empire Status — January 03, 2026
 
-- API: **Clean and intuitive**
+- API: **Clean & intuitive**
 - Safety: **Leak-free, validation silent**
-- Performance: **Hot-rebuild ready, minimal overhead**
+- Compatibility: **Full legacy support**
 - Light: **Accelerated and eternal**
 
 The developer edition is complete.
 
-Build your scenes. Transform the world.
+Build your worlds. Light them perfectly.
 
 PINK PHOTONS ETERNAL — EMPIRE UNBROKEN
 
