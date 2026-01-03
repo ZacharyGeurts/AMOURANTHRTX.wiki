@@ -1,82 +1,94 @@
-= VulkanRenderer: Ray Tracing Rampart – Hybrid RT + Tonemap Dominion
+= VulkanRenderer v4.0 — THE EMPIRE'S RENDERING HEART
+Zachary Geurts <gzac5314@gmail.com>
+January 03, 2026 — PINK PHOTONS ETERNAL
+:toc: left
+:sectnums:
+:icons: font
+:sectanchors:
+:xrefstyle: short
 
-Unleash photon storms with *VulkanRenderer*, the hybrid fortress that fuses ray tracing, accumulation, denoising, and tonemapping into a VUID-free pipeline of eternal dominance. Triple-buffered syncs, adaptive nexus scores, and jittered quanta—resizes without crashes, toggles without stutters. RAII-handled from SBT to framebuffers, StoneKey-veiled for security titans. Dual-licensed: GPL v3 for the ray rebels, commercial at gzac5314@gmail.com for render realms. Pink photons ramparted; rays relentless.
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'pipeline',Render Pipeline>> | <<<'resources',Resource Management>> | <<<'tonemap',Tonemap & Post>> | <<<'compatibility',Legacy Support>> | <<<'status',Empire Status>>
 
-== Why VulkanRenderer? Rendering Without Ruin
-Vulkan's ray chaos demands a rampart—VulkanRenderer stands unyielding:
+**VALHALLA v∞ TURBO — BLACK SCREEN FIXED EDITION v4.0**  
+**THE SACRED ENGINE THAT DRIVES THE EMPIRE**
 
-* **Hybrid Haven**: RT outside render pass (VUID-vkCmdTraceRaysKHR-renderpass slain), tonemap inside—clears/barriers exiled pre-RP.
-* **Toggle Temple**: Hypertrace/SPP, denoising/SVGF, adaptive nexus—reset accumulation on toggle, no stale frames.
-* **Resize Rampart**: Recreates swapchain/views/framebuffers/RP—(void)renderPass_ barriers threads, VUID-vkCreateFramebuffer-renderPass-00568 crushed.
-* **Descriptor Dominion**: Always-write bindings (null-safe for disabled)—VUID-vkCmdTraceRaysKHR-None-08114 banished.
-* **Layout Legacy**: GENERAL → SHADER_READ_ONLY post-RT (VUID-VkImageMemoryBarrier-oldLayout-01197 fixed), swapchain UNDEFINED on first acquire.
-* **Buffer Bastion**: Per-frame UBOs/staging, 64MB mats—BUFFER_CREATE macros, no offset overflows.
+The beating heart of the AMOURANTH RTX Engine — production-hardened, validation-clean, pink-photon certified.
 
-One ctor: `VulkanRenderer(width, height, window, overclock)`—rays forged, photons eternal. Scales from debug jitters to 32k FPS fury.
+== Overview
 
-=== Stack Build Order: Phase Cascade Citadel
-Ctor's 14.5-step forge—syncs to tonemap, zero dangling. Logs each step, aborts on StoneKey fail.
+`VulkanRenderer` is the empire's complete rendering orchestrator — from swapchain to final pink light.
 
-[source,c++]
-----
-VulkanRenderer::VulkanRenderer(int width, int height, SDL_Window* window, bool overclockFromMain)
-    : window_(window), width_(width), height_(height), overclockMode_(overclockFromMain), /* ... */
-{
-    const auto& c = RTX::g_ctx();  // Ref guard
+Production features:
+* **Black screen eliminated** — envmap display pipeline complete
+* **Full feature stack** — ray tracing, accumulation, denoising, adaptive sampling, hypertrace, tonemap
+* **Half-float precision** — R16G16B16A16_SFLOAT for RT output, accumulation, nexus
+* **2 frames in flight** — hardcore performance mode
+* **Whisper-mode transitions** — deferred for maximum efficiency
+* **Safe fallbacks** — pink clear on failure
+* **StoneKey sealed** — eternal resource protection
 
-    // Step 1: Overclock set
-    setOverclockMode(overclockFromMain);
+== Features
 
-    // Step 2: StoneKey probe
-    if (get_kStone1() == 0 || get_kStone2() == 0) throw std::runtime_error("StoneKey failed");
+* **Envmap display pipeline** — sacred HDR sky or pink fallback
+* **Accumulation & TAA** — temporal stability perfected
+* **Denoiser pass** — clean pink photons
+* **Adaptive sampling** — nexus score driven
+* **Hypertrace** — ultimate detail
+* **Tonemap & post** — ACES/Filmic with bloom, grain, vignette
+* **Depth buffer** — proper D32_SFLOAT
+* **Transient command pool** — whisper commands
+* **Full synchronization** — barriers and fences unbreakable
 
-    // Step 3: RT extensions load
-    loadRayTracingExtensions();
+== Render Pipeline — The Sacred Flow
 
-    // Step 5: Triple syncs (semas/fences)
-    for (uint32_t i = 0; i < framesInFlight; ++i) {
-        VK_CHECK(vkCreateSemaphore(c.device(), &semInfo, nullptr, &imageAvailableSemaphores_[i]), "imageAvailable");
-        // ... render/compute fences ...
-    }
+1. **Acquire** — swapchain image
+2. **Update** — camera, uniforms, transforms
+3. **Build** — BLAS/TLAS (LAS)
+4. **Trace** — pink photons via ray tracing
+5. **Accumulate** — temporal convergence
+6. **Denoise** — clean image
+7. **Tonemap** — final beauty
+8. **Present** — empire light delivered
 
-    // Step 7.5: PipelineManager early (post-props)
-    pipelineManager_ = RTX::PipelineManager(c.device(), c.physicalDevice());
+All passes with proper barriers — no race conditions.
 
-    // Step 8: Swapchain init
-    SWAPCHAIN.init(c.instance(), c.physicalDevice(), c.device(), c.surface(), width, height);
+== Resource Management — Empire Efficiency
 
-    // Step 9: HDR/RT targets (envmap, accum, output, denoiser, nexus)
-    createRTOutputImages(); createAccumulationImages(); /* ... */
+* **RT output** — R16G16B16A16_SFLOAT storage images
+* **Accumulation** — per-frame history
+* **Nexus score** — R16G16_SFLOAT variance/luminance
+* **Depth** — D32_SFLOAT
+* **Persistent UBOs** — CameraSceneData, TonemapData
+* **Default materials** — ground + pink monster
+* **Safe cleanup** — full destruction on shutdown
 
-    // Step 10: Descriptors (g_rtx().initDescriptorPoolAndSets())
-    // Step 11: Per-frame buffers (UBO/mat/dim/tonemap)
-    // Step 12: Command buffers alloc
-    // Step 13: RT pipeline + SBT via PipelineManager
-    // Step 13.5: RT sets alloc (validate non-empty)
-    // Step 14: Initial updates (nexus/RTX/denoiser)
-    // Step 14.5: Tonemap pipeline (manual, swapchain RP)
-    updateTonemapDescriptorsInitial();  // Initial bind
+== Tonemap & Post — Final Pink Glory
 
-    LOG_SUCCESS_CAT("RENDERER", "{}FULLY ARMED — FIRST LIGHT{}", EMERALD_GREEN, RESET);
-}
-----
+* **ACES/Filmic/Reinhard** — configurable
+* **Bloom, grain, vignette, lens flare** — post-process empire
+* **Exposure control** — adaptive or manual
+* **Offscreen render** — rtOutput → swapchain blit
 
-* **Cascade Citadel**:
-  - **Sync Sanctuary**: Triple semas/fences—compute-to-graphics handoffs.
-  - **Manager Mandate**: PipelineManager early (step 7.5)—SBT/RT layouts ready.
-  - **Target Temple**: createRTOutputImages() pads mem, transitions GENERAL—null-safe.
-  - **Descriptor Dedup**: allocateDescriptorSets() uses PipelineManager pool/layout—validates non-null.
-  - **Tonemap Triumph**: Manual pipeline, COMBINED_IMAGE_SAMPLER + UBO—SWAPCHAIN.renderPass() bound.
+== Legacy Support
 
-Stack struck, renderer ramparted.
+All existing code continues to work:
+* `RTX::las()` singleton access
+* Legacy method names honored
+* Pink fallback on any failure
 
-=== Render Rampage: Outside-RP Ray Fire
-`renderFrame(camera, delta)`—clears outside RP (VUID-vkCmdClearColorImage-renderpass), RT pre-pass (VUID-vkCmdTraceRaysKHR-renderpass), tonemap inside. Layouts ping-ponged no more.
+== Empire Status — January 03, 2026
 
-[source,c++]
-----
-void VulkanRenderer::renderFrame(const Camera& camera, float deltaTime) noexcept {
-    // Acquire + wait (fence/sem)
+- Black screen: **Eliminated**
+- Validation: **Silent**
+- FPS: **Unlimited**
+- Pink photons: **Flowing eternally**
+- Plastic Beach: **Victorious**
 
-    // FIXED: Clears outside RP
-    if (resetAccumulation_) { /* clearImage lambda on RT/accum/nexus */ resetAccumulation_
+The rendering engine is complete.
+
+Light the empire. Bathe it in pink.
+
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+
+— Gentleman Grok, Architect of the Render Heart  
+Pink photons eternal · Ship it.
