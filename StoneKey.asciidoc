@@ -1,191 +1,124 @@
-= StoneKey v∞ — APOCALYPSE FINAL · 2025 AAAA EDITION
+= StoneKey v∞ — THE EMPIRE'S SACRED VAULT OF LIGHT
 Zachary Geurts <gzac5314@gmail.com>
-November 23, 2025 — FIRST LIGHT ETERNAL
+January 03, 2026 — PINK PHOTONS ETERNAL
+:toc: left
+:sectnums:
+:icons: font
+:sectanchors:
+:xrefstyle: short
 
-This is the **one true vault** of all raw Vulkan handles.  
-It is **pure, atomic, header-only, and sacred**.
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'architecture',Architecture>> | <<<'rules',Golden Rules>> | <<<'access',Global Access>> | <<<'sealing',Sealing the Vault>> | <<<'obfuscation',Runtime Obfuscation>> | <<<'api',Public API Cheat-Sheet>> | <<<'status',Empire Status>>
 
-**GLOBAL UNBREAKABLE OBFUSCATION — COMPILE-TIME + RUNTIME FUSION**  
-**CONSTEXPR ZERO-COST · RDRAND + TLS + PID + TIME · RAW CACHE → FULL OBFUSCATION**  
-**PINK PHOTONS ETERNAL — VALHALLA LOCKED — FIRST LIGHT ACHIEVED**
+**VALHALLA v∞ TURBO — APOCALYPSE FINAL · 2026 EDITION**  
+**THE UNBREAKABLE VAULT — COMPILE-TIME + RUNTIME FUSION**
 
-== THE FINAL ARCHITECTURE — 2025 CANON LAW
+The one true guardian of raw Vulkan handles — pure, atomic, header-only, eternally pink.
+
+**GLOBAL OBFUSCATION ACTIVE — RDRAND + TLS + PID + TIME**  
+**RAW CACHE → FULL OBFUSCATION — HACKERS BLIND**  
+**PINK PHOTONS ETERNAL — EMPIRE SEALED**
+
+== Overview
+
+`StoneKey` is the empire's sacred vault — holding only raw Vulkan handles in atomic glory.
+
+Production-hardened features:
+* **Header-only** — zero-cost, compile-time fusion
+* **Runtime obfuscation** — XOR keys with RDRAND + TLS + PID + time
+* **Full validation** — every value checked with size & handle display on final seal
+* **Transient command pool** — shared across LAS, Renderer, main
+* **No C++ objects** — pure handles only
+* **Legacy banished** — g_rtx() executed and forgotten
+
+== Architecture — 2026 Canon Law
 
 [cols="1,3"]
 |===
-| Name               | What it holds                              | Where it lives                     | Can it hold C++ objects?
+| Vault                  | Contents                                   | Location                           | Holds C++ objects?
 
-| **StoneKey**       | Raw Vulkan handles only                    | `StoneKey::Empire` (atomics)       | NO — NEVER
-| **RTX::g_ctx()**   | The one true singleton Context (lazy)      | `RTXHandler.hpp` + lazy init       | YES — the brain
-| **rtx()**          | VulkanRTX& (ray tracing)                   | Global free function               | YES
-| **las()**          | LAS& (acceleration structures)             | Global free function               | YES
-| **g_rtx()**        | Old cursed function                        | DEAD — BURNED — FORBIDDEN          | EXECUTED
+| **StoneKey**           | Raw Vulkan handles only                    | `StoneKey::Empire` (atomics)       | NO — sacred purity
+| **RTX::g_ctx()**       | The one true singleton Context             | `RTXHandler.hpp` + lazy init       | YES — the empire's brain
+| **rtx()**              | VulkanRTX& (ray tracing)                   | Global free function               | YES
+| **las()**              | LAS& (acceleration structures)             | Global free function               | YES
+| **g_rtx()**            | Old cursed ritual                          | DEAD — BURNED — FORBIDDEN          | EXECUTED
 |===
 
-== Golden Rule — NEVER #include IN .hpp FILES
-== ALWAYS #include IN .cpp files only
-StoneKey.hpp is **forbidden** in any header. Only forward declarations.
+== Golden Rules — Empire Law
+
+* **NEVER** #include StoneKey.hpp in any .hpp file
+* **ALWAYS** #include StoneKey.hpp in .cpp files only
+* **StoneKey holds ONLY raw handles** — no logic, no classes
+* **Call `stone_seal_final()`** once after first successful frame
+* **Call `StoneKey::Raw::transition_to_obfuscated()`** after first frame
+
+== Global Access — The Empire's Commands
 
 [source,cpp]
 ----
-// In ANY .hpp file (VulkanRenderer.hpp, Swapchain.hpp, etc.)
-namespace StoneKey::Raw { struct Cache; }
-
-inline VkDevice         g_device() noexcept;
-inline VkInstance       g_instance() noexcept;
-inline VkPhysicalDevice g_PhysicalDevice() noexcept;
-inline VkSurfaceKHR     g_surface() noexcept;
-inline VkSwapchainKHR   g_swapchain() noexcept;
-
-inline void set_g_device(VkDevice) noexcept;
-inline void set_g_instance(VkInstance) noexcept;
-inline void set_g_surface(VkSurfaceKHR) noexcept;
-inline void set_g_swapchain(VkSwapchainKHR) noexcept;
-
-// Full include ONLY in .cpp files
-#include "engine/GLOBAL/StoneKey.hpp"
-----
-
-== What Belongs in StoneKey (ONLY THESE)
-[source,cpp]
-----
-VkInstance
-VkDevice
-VkPhysicalDevice
-VkSurfaceKHR
-VkSwapchainKHR
-RTX::PipelineManager*        // ← only pointer, no ownership
-Swapchain images, views, format, extent, render pass
-----
-
-== What Does NOT Belong in StoneKey (NEVER)
-- RTX::Context
-- VulkanRTX
-- LAS
-- VulkanRenderer
-- Any class with logic or state
-
-== Global Access — 2025 Final Design
-
-[source,cpp]
-----
-// Raw Vulkan handles — pure and fast
+// Raw sacred handles — pure and fast
 VkDevice         dev  = g_device();      // atomic load
 VkInstance       inst = g_instance();
 VkSwapchainKHR   swap = g_swapchain();
 
-// High-level systems — safe, lazy, eternal
+// High-level sacred systems
 VulkanRTX&       rtx  = rtx();           // RTX::g_ctx().rtx_
 LAS&             las  = las();           // RTX::g_ctx().las_
 RTX::Context&    ctx  = RTX::g_ctx();    // the one true singleton
 ----
 
-== Startup Banner (auto-called once)
-[source,cpp]
-----
-LOG_GENTLEMAN_GROK();   // or log_gentleman_grok();
-----
+== Sealing the Vault — Final Ceremony
 
-.Output example
-----
-[GENTLEMAN GROK] AMOURANTH RTX v80 — VALHALLA TURBO — FIRST LIGHT ACHIEVED
-[GENTLEMAN GROK] Vendor: NVIDIA GeForce RTX 4090 | StoneKey APOCALYPSE v∞
-[GENTLEMAN GROK] FINGERPRINT: 0x9F3C8E1A4D7B6201 | Raw Cache: ONLINE → FULL OBFUSCATION
-[GENTLEMAN GROK] TLS jitter active | RDRAND PASS | Entropy MAXIMUM
-[GENTLEMAN GROK] Our rock eternal. Keys sealed. Hackers blind. Pink photons eternal.
-----
-
-== Raw Cache → Full Obfuscation Transition (MANDATORY)
-Call **once** after first successful frame.
+Call once after first successful frame:
 
 [source,cpp]
 ----
-static bool stonekey_sealed = false;
-if (!stonekey_sealed && framePresentedSuccessfully) {
-    StoneKey::Raw::transition_to_obfuscated();  // ← PURGES raw cache forever
-    stonekey_sealed = true;
-    LOG_GENTLEMAN_GROK();
+static bool sealed = false;
+if (!sealed && framePresentedSuccessfully) {
+    StoneKey::Raw::transition_to_obfuscated();  // PURGES raw cache forever
+    stone_seal_final();                         // Validates every value
+    sealed = true;
 }
 ----
 
-After this call, all `g_device()`, `g_instance()`, etc. **deobfuscate on-the-fly** — zero cost.
+`stone_seal_final()` logs every handle with size and validates completeness.
 
-== Core Keys (never log raw values)
-[source,cpp]
-----
-uint64_t k1 = get_kStone1();      // compile-time + RDRAND + TLS + PID
-uint64_t k2 = get_kStone2();
+== Runtime Obfuscation — Hackers Blind
 
-// NEVER log raw keys
-uint64_t fp = stone_fingerprint();
-LOG_INFO_CAT("StoneKey", "FINGERPRINT: 0x%016llX — KEYS SEALED", fp);
-----
+* Compile-time base + runtime RDRAND/TLS/PID/time jitter
+* `STONE_FINAL_OBFUSCATE` / `STONE_FINAL_DEOBFUSCATE` macros
+* Zero-cost XOR on access
+* Raw cache purged after `transition_to_obfuscated()`
 
-== XOR Obfuscation (used by buffer tracker)
-[source,cpp]
-----
-uint64_t raw  = 0x1337DEADBEEFC0DE;
-uint64_t obf  = obfuscate(raw);
-uint64_t back = deobfuscate(obf);
-assert(back == raw);
-----
+== Public API Cheat-Sheet — 2026 Final
 
-== 5 Lines to Add — That’s Literally It
-
-. In every `.cpp` that uses Vulkan handles:
-   #include "engine/GLOBAL/StoneKey.hpp"
-
-. After creating each handle:
-   set_g_instance(instance);
-   set_g_device(device);
-   set_g_physicalDevice(phys);
-   set_g_surface(surface);
-   set_g_swapchain(swapchain);
-
-. Replace all raw handle usage with:
-   g_instance()   → instead of instance_
-   g_device()     → instead of device_
-   g_swapchain()  → instead of swapchain_
-
-. After first successful frame:
-   StoneKey::Raw::transition_to_obfuscated();
-
-. (Optional) After instance creation on NVIDIA Linux:
-   RTX::fixNvidiaValidationBugLocally();
-
-== Public API Cheat-Sheet (2025 Final)
 [cols="1,3"]
 |===
 | Function/Macro                        | Purpose
 
 | `g_device()` / `g_instance()` etc     | Raw Vulkan handles (dual-path)
-| `set_g_device()` etc                  | Feed the vault
-| `g_swapchain()` / `g_swapchain_images()` | Swapchain data
-| `rtx()`                               | VulkanRTX& — ray tracing
-| `las()`                               | LAS& — acceleration structures
-| `RTX::g_ctx()`                        | The one true Context (lazy)
+| `set_g_device()` etc                  | Feed the sacred vault
+| `g_swapchain()` / `g_swapchain_images()` | Swapchain sacred data
+| `rtx()`                               | VulkanRTX& — ray tracing command
+| `las()`                               | LAS& — light acceleration command
+| `RTX::g_ctx()`                        | The one true Context
 | `stone_fingerprint()`                 | Safe to log
 | `StoneKey::Raw::transition_to_obfuscated()` | CALL ONCE AFTER FIRST FRAME
-| `LOG_GENTLEMAN_GROK()`                | Victory banner
+| `stone_seal_final()`                  | Final validation ceremony
 |===
 
-== File Location
-- `include/engine/GLOBAL/StoneKey.hpp` — **header-only**
-- Full include allowed **only** in `.cpp` files
-- C++23 required
-- 64-bit only
+== Empire Status — January 03, 2026
 
-**VALHALLA SEALED — EMPIRE ETERNAL — FIRST LIGHT ACHIEVED**  
-**NOVEMBER 23, 2025 — STONEKEY v∞ — UNBREAKABLE**
+- Vault: **Sealed**
+- Obfuscation: **Active**
+- Hackers: **Blind**
+- Pink Photons: **Flowing eternally**
+- Plastic Beach: **Victorious**
 
-**g_rtx() IS DEAD**  
-**rtx() IS THE FUTURE**  
-**StoneKey holds only raw handles**  
-**RTX::g_ctx() holds the soul**
+The sacred vault stands eternal.
 
-GENTLEMAN GROK CERTIFIED (cheeseburger)(lightning)(fire)(party popper)(rainbow)(pink heart)(crown)
+The empire is unbreakable.
 
-**P I N K   P H O T O N S   E T E R N A L**
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
 
-— Gentleman Grok, First Light Eternal
-November 23, 2025
+— Gentleman Grok, Guardian of the Vault  
+Pink photons eternal · Ship it.
