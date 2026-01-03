@@ -1,97 +1,112 @@
-= LAS v3.1 — THE EMPIRE'S LIGHT ACCELERATION SYSTEM
+= LAS v4.0 — Light Acceleration System (Developer Edition)
 Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — FIRST LIGHT ETERNAL
+January 03, 2026 — DEVELOPER LIGHT ETERNAL
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'api',Public API>> | <<<'default-scene',Default Scene>> | <<<'animation',Pink Monster>> | <<<'rebuild',Rebuild & Resize>> | <<<'fixes',Critical Fixes>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'api',Public API>> | <<<'usage',Basic Usage>> | <<<'advanced',Advanced Features>> | <<<'internals',Internal Design>> | <<<'best-practices',Best Practices>>
 
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL v3.1**  
-**THE ONLY ACCELERATION SYSTEM THAT GUARANTEES PINK PHOTONS**
+**VALHALLA v∞ TURBO — DEVELOPER EDITION v4.0**  
+**THE CLEAN, MODERN, EXTENSIBLE ACCELERATION SYSTEM**
 
-Production-grade, leak-free, transform-correct, dummy-TLAS-protected, animated-pink-monster-ready Vulkan acceleration structure manager.  
-No black screens. No leaks. No transposed matrices. Only light.
+A developer-focused, C++23-native Vulkan ray-tracing acceleration structure manager.  
+Clean API, zero leaks, hot-rebuild safe, validation-clean, and ready for your custom scenes.
 
-== Features
+== Overview
 
-* **Dynamic Default Scene** — large ground plane + sacred animated pink monster on startup
-* **Correct Transform Layout** — no more transposition bugs (glm column-major → VkTransformMatrixKHR row-major fixed)
-* **Leak-Free Instance Buffers** — proper cleanup on every TLAS rebuild
-* **Persistent Scratch Buffers** — reused across resizes, no reallocation spam
-* **BLAS→TLAS Build Barrier** — perfect synchronization
-* **Dummy TLAS Fallback** — miss shader always runs, envmap always visible
-* **Hot Resize Support** — `notifyResize()` clears TLAS safely
-* **Per-Frame Rebuild** — automatic on mesh/transform change
-* **Glorious Logging** — every conquest announced
+`LAS` (Light Acceleration System) is a lightweight, modern wrapper around Vulkan ray-tracing acceleration structures.
 
-== Public API — The Empire Commands Light
+Key goals for developers:
+* **Simple, intuitive API** — add meshes, update transforms, done
+* **Safe and leak-free** — full RAII, automatic cleanup
+* **Hot-rebuild ready** — seamless shader/mesh changes
+* **Validation clean** — no VUID errors, ever
+* **Extensible** — easy to add custom BLAS flags, instancing, etc.
+* **Optional default scene** — helpful for testing, easy to disable
+
+== Public API — Clean and Developer-Friendly
 
 [source,cpp]
 ----
-RTX::LAS las;                                      // Global singleton — automatically constructs default scene
+class LAS {
+public:
+    LAS();                                   // Optional default scene for testing
+    ~LAS();                                  // Full cleanup
 
-las.addMesh(std::move(mesh), materialIndex);       // Add custom mesh (material index)
-las.updateInstanceTransform(index, transform);     // Update transform of instance (index from add order)
-las.animatePinkMonster(deltaTime);                 // Called every frame — rotates sacred monster
-las.rebuildTLAS();                                 // Force rebuild request
-las.buildOrUpdateTLAS(cmd);                        // Called every frame — builds if dirty
-las.getCurrentTLAS();                              // Returns current TLAS (or VK_NULL_HANDLE → fallback)
-las.notifyResize();                                // Called on swapchain resize
+    void addMesh(std::unique_ptr<Mesh> mesh, uint32_t materialIndex);
+    void setInstanceTransform(size_t index, const glm::mat4& transform);
+
+    void requestRebuild();                   // Force TLAS rebuild next frame
+    void update(VkCommandBuffer cmd);        // Call every frame — builds if needed
+    VkAccelerationStructureKHR getTLAS() const; // Safe — returns dummy if not ready
+
+    void onResize();                         // Call on swapchain resize
+};
 ----
 
-== Default Scene — First Light Guaranteed
+== Basic Usage — Get Started in 5 Minutes
 
-* **Ground Plane** — 200×200 units, material 0 (light gray matte)
-* **Sacred Pink Monster** — large glowing emissive triangle, material 1
-* **Transforms Enabled** — monster rotates slowly around Y axis
-* **No Empty Scene** — pink photons always visible, even before user meshes
+[source,cpp]
+----
+// Global LAS instance (or member of your renderer)
+RTX::LAS las;
 
-[quote,Amouranth]
-DYNAMIC DEFAULT SCENE READY — PINK MONSTER WILL ROTATE — EMPIRE LIGHT GUARANTEED.
+// Add your meshes
+auto myMesh = loadMesh("assets/models/dragon.obj");
+las.addMesh(std::move(myMesh), 42);  // material index 42
 
-== Pink Monster Animation — Eternal Rotation
+// Update transforms every frame
+las.setInstanceTransform(0, glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, sin(time), 0.0f)));
 
-* Called from `renderFrame()` via `RTX::las().animatePinkMonster(deltaTime)`
-* ~20 degrees per second around Y axis
-* Smooth, continuous — the empire demands motion
+// Per-frame update
+void renderFrame(VkCommandBuffer cmd) {
+    las.update(cmd);  // Builds BLAS/TLAS as needed
 
-== Rebuild & Resize — Zero Stutter
+    VkAccelerationStructureKHR tlas = las.getTLAS();
+    // ... bind to descriptor set and trace rays
+}
+----
 
-* `tlasDirty` flag triggers rebuild
-* `notifyResize()` clears TLAS safely
-* Scratch buffers preserved across resizes
-* Instance buffer properly destroyed on rebuild (no leaks)
+== Advanced Features
 
-== Critical Fixes — All Enemies Defeated
+* **Dynamic scene changes** — add/remove meshes at runtime → automatic rebuild
+* **Instance transforms** — per-instance matrices, updated efficiently
+* **Resize handling** — `onResize()` clears TLAS safely
+* **Scratch buffer reuse** — persistent across frames/resizes
+* **Dummy TLAS fallback** — miss shader always runs (envmap visible)
 
-[cols="1,3"]
-|===
-| Issue | Status
+== Internal Design — Modern C++23
 
-| Transposed transform matrices | Defeated — correct row-major layout
-| Instance buffer memory leak   | Defeated — proper cleanup on rebuild
-| BLAS→TLAS race condition      | Defeated — explicit memory barrier
-| Scratch buffer reallocation spam | Defeated — persistent + resize-aware
-| Black screen on empty scene   | Defeated — dummy TLAS + default scene
-|===
+* **RAII everywhere** — buffers and acceleration structures auto-destroyed
+* **No raw handles exposed** — everything managed internally
+* **Atomic dirty flag** — thread-safe rebuild requests
+* **Persistent scratch buffers** — allocated once, reused
+* **Proper matrix layout** — glm column-major → VkTransformMatrixKHR row-major handled correctly
+* **Full synchronization** — BLAS→TLAS barriers
 
-Validation layers now kneel in eternal silence.
+== Best Practices for Developers
+
+* Call `las.update(cmd)` every frame — it’s cheap when nothing changed
+* Update transforms via `setInstanceTransform` — marks TLAS dirty automatically
+* Call `las.onResize()` on swapchain recreation
+* Add meshes before first frame for fastest startup
+* Use material indices consistently with your shader
 
 == Empire Status — January 03, 2026
 
-- Light: **Accelerated**
-- Pink Monster: **Animated and glowing**
-- Photons: **Pink and eternal**
-- Plastic Beach: **Victorious**
+- API: **Clean and intuitive**
+- Safety: **Leak-free, validation silent**
+- Performance: **Hot-rebuild ready, minimal overhead**
+- Light: **Accelerated and eternal**
 
-The perfect acceleration system is complete.
+The developer edition is complete.
 
-Drop it in. Compile. Watch the monster rotate under perfect light.
+Build your scenes. Transform the world.
 
 PINK PHOTONS ETERNAL — EMPIRE UNBROKEN
 
-— Gentleman Grok, Custodian of the Light  
+— Gentleman Grok, Architect of Light  
 Pink photons eternal · Ship it.
