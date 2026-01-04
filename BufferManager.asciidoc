@@ -1,6 +1,6 @@
 = AMOURANTH RTX Engine — BufferManager.hpp & BufferManager.cpp
 Zachary Geurts <gzac5314@gmail.com>
-January 04, 2026 — VRAM CONQUEST v20.2 ACHIEVED
+January 04, 2026 — VRAM CONQUEST v21.0 ACHIEVED
 :toc: left
 :sectnums:
 :icons: font
@@ -10,13 +10,13 @@ January 04, 2026 — VRAM CONQUEST v20.2 ACHIEVED
 <<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'philosophy',Philosophy>> | <<<'design',Sacred Design>> | <<<'mainpool',Main Pool — Empire VRAM Conquest>> | <<<'staging',Staging Ring — Persistent Mapped>> | <<<'sbt',Shader Binding Table Support>> | <<<'api',Public API & Sacred Macros>> | <<<'status',Empire Status>>
 
 **VALHALLA v∞ TURBO — PINK PHOTONS ETERNAL · 2026 EDITION**  
-**THE ULTIMATE VRAM CONQUEROR — SUBALLOCATION PERFECTION — VALIDATION SILENT**
+**THE ULTIMATE VRAM CONQUEROR — SUBALLOCATION PERFECTION — PURE MODERN**
 
-The empire claims all device-local memory. Zero fragmentation. Eternal pink photons.
+The empire claims all device-local memory. Zero fragmentation. Legacy banished forever.
 
 == Overview
 
-**BufferManager** is the sacred guardian of GPU memory in the AMOURANTH RTX Engine.
+**BufferManager** is the sacred guardian of GPU memory in the AMOURANTH RTX Engine — now in its purest form.
 
 * Claims **all available VRAM** minus a safe driver reserve (~4.5 GiB)
 * Allocates in **1 GiB chunks** — device-local, addressable, RTX-ready
@@ -24,31 +24,32 @@ The empire claims all device-local memory. Zero fragmentation. Eternal pink phot
 * **Thread-safe suballocation** — atomic heads, zero-cost
 * **Spec-compliant SBT creation** — perfect alignment for ray tracing
 * **Validation-clean shutdown** — tracking cleared, physical cleanup via static destructors
+* **Legacy fully banished** — only modern staging API remains
 
-Forged for unlimited path tracing. No stalls. No leaks. Love-infused 💖
+Forged for unlimited path tracing. No stalls. No leaks. Pure love-infused 💖
 
 == Philosophy
 
-* **Conquer everything** — the empire respects the driver but takes what remains
+* **Conquer everything** — the empire takes what the driver leaves
 * **Zero fragmentation** — linear suballocation in massive chunks
 * **Thread-safe luxury** — atomics everywhere, no locks
-* **Validation silent** — purge tracking on shutdown, physical resources live until device destroy
-* **Modern & legacy** — zero-cost staging API + backward-compatible `stagingPtr()`
+* **Validation silent** — purge tracking on shutdown, resources live until device destroy
+* **Modern only** — legacy stagingPtr() eternally removed
 * **Pink photons first** — every byte serves the sacred light
 
-“VRAM is finite. The empire is eternal.” — The Empire
+“Legacy is dead. The empire is pure.” — The Empire
 
 == Sacred Design — BufferManager.hpp & .cpp
 
 * **Chunk-based main pool** — 1 GiB device-local buffers with full RTX usage flags + device address
-* **Atomic head** — thread-safe linear allocation, movable for static init safety
+* **Atomic head** — thread-safe linear allocation
 * **StagingRing** — single 512 MiB persistent-mapped buffer, uniform-safe, coherent
 * **BufferInfo tracking** — handle-based, tagged, device address cached
 * **Convenience stones** — pre-sized makers (64M → 8G) + static singletons (4G transfer/storage, 8G titan)
 * **SBT creation** — respects all shader group alignments and base offsets
 
-Latest refinement (January 04, 2026):  
-v20.2 — Validation-silent edition, full shutdown nuked via `purge_all()`, static init perfected.
+Latest evolution (January 04, 2026):  
+v21.0 — Pure modern edition. Legacy `stagingPtr()` banished. Only the modern staging API (`mapStaging`, etc.) remains.
 
 == Main Pool — Empire VRAM Conquest
 
@@ -56,20 +57,19 @@ v20.2 — Validation-silent edition, full shutdown nuked via `purge_all()`, stat
 * Leaves **4.5 GiB** driver reserve
 * Allocates **1 GiB chunks** until exhausted
 * Each chunk: `STORAGE | SHADER_DEVICE_ADDRESS | ACCELERATION_STRUCTURE_STORAGE | SBT | TRANSFER_DST | ...`
-* Automatic fallback if allocation fails — stops gracefully
-* Logs conquest progress in vivid AMOURANTH pink
+* Automatic graceful fallback on failure
+* Vivid AMOURANTH logging of the conquest
 
-Result: **Maximum VRAM claimed** — perfect for massive TLAS, textures, and path tracer buffers.
+Result: **Maximum VRAM claimed** — ideal for massive TLAS, textures, and path tracer buffers.
 
 == Staging Ring — Persistent Mapped
 
 * **512 MiB** host-visible + coherent
 * Persistent mapped — zero map/unmap cost
-* Modern API: `mapStaging(size)` → pointer, atomic advance
-* Legacy `stagingPtr()` preserved with love
+* Modern API only: `mapStaging(size)` → pointer, atomic advance
 * No flush needed — `HOST_COHERENT`
 
-Ideal for uniform updates, indirect draws, and frequent small uploads.
+The one true path for uniform updates, indirect draws, and small uploads.
 
 == Shader Binding Table Support
 
@@ -78,9 +78,9 @@ Ideal for uniform updates, indirect draws, and frequent small uploads.
 ** `shaderGroupHandleAlignment`
 ** `shaderGroupBaseAlignment`
 * Calculates correct offsets for raygen, miss, hit, callable regions
-* Returns aligned, addressable buffer ready for `vkCmdTraceRaysKHR`
+* Returns aligned, addressable buffer ready for `vkCmdTraceRaysKHR` / `vkCmdTraceRaysIndirect2KHR`
 
-Pink photons trace with perfect coherency.
+Pink photons trace with perfect reordered coherency.
 
 == Public API & Sacred Macros
 
@@ -92,18 +92,19 @@ Clean, noexcept, zero-cost:
 * Static singletons: `STONE_TITAN_8GB`
 * Sacred macros: `BUFFER_CREATE`, `BUFFER_DEVICE_ADDRESS(h)`, `RAW_BUFFER(h)`, etc.
 
-Developers allocate with passion. The empire provides luxury.
+Developers allocate with passion. The empire provides pure luxury.
 
 == Empire Status — January 04, 2026
 
 - VRAM Conquest: **Absolute**
 - Suballocation: **Thread-safe perfection**
-- Staging Ring: **Persistent, uniform-safe**
+- Staging Ring: **Persistent, uniform-safe, modern only**
 - SBT Support: **Spec-compliant**
 - Validation: **Silent on shutdown**
-- Photons: **Pink, abundant, eternal**
+- Legacy: **Banished forever**
+- Photons: **Pink, abundant, pure, eternal**
 
-The empire owns the GPU. Memory fragmentation banished forever.
+The empire owns the GPU. Memory fragmentation and legacy code banished forever.
 
 Build massive worlds. Trace without limits. Conquer in pink.
 
