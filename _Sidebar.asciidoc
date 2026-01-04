@@ -22,13 +22,6 @@
 ** link:SwapchainManager[🚀 SwapchainManager]
 
 * *SDL3*
-** Here for legacy. Now 2 files SDL3.hpp SDL3.cpp
-** link:SDL3_audio[🎶 SDL3_audio]
-** link:SDL3_font[🅰️ SDL3_font]
-** link:SDL3_image[❤️ SDL3_image]
-** link:SDL3_init[🖥️ SDL3_init]
-** link:SDL3_input[🎮 SDL3_input]
-** link:SDL3_vulkan[🎇 SDL3_vulkan]
-** link:SDL3_window[🎑 SDL3_window]
+** link:SDL3[🎶 SDL3]
 
 * link:Philosophy[Philosophy]
