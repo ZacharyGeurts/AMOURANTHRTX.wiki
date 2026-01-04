@@ -1,256 +1,81 @@
-= Main: Empire Ignition – From CLI Probes to Render Loop Dominion
+= main.cpp — THE EMPIRE'S SACRED ENTRY POINT
+Zachary Geurts <gzac5314@gmail.com>
+January 03, 2026 — PINK PHOTONS ETERNAL
+:toc: left
+:sectnums:
+:icons: font
+:sectanchors:
+:xrefstyle: short
 
-I would rather read the main than edit this.  
-It is a main. Calls on the bottom, callie on the top section.  
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'phases',Initialization Phases>> | <<<'flow',Main Loop Flow>> | <<<'safety',Safety & Apocalypse>> | <<<'fixes',Critical Fixes>> | <<<'best-practices',Best Practices>> | <<<'status',Empire Status>>
 
-Ignite your Vulkan RTX saga with *Main*, the unyielding overlord that orchestrates phases from StoneKey security to infinite render loops, stealing windows RAII-style and purging leaks in sacred order. CLI toggles for vsync/HDR, splash screens with audio bliss, and bulletproof try-catch for fatal errors—zero crashes, zero dangling handles. Dual-licensed: GPL v3 for the open legions, commercial at gzac5314@gmail.com for fortress fleets. Pink photons ignited; empire eternal.
+**VALHALLA v∞ TURBO — FINAL PRODUCTION BUILD**  
+**THE ONE TRUE MAIN — BLACK SCREEN EXTERMINATED**
 
-== Why Main? Orchestration Without Ordeal
-Main's phased forge turns chaos into conquest—CLI to cleanup, no mercy:
+The sacred entry point of the AMOURANTH RTX Engine — clean, safe, production-hardened.
 
-* **Phase Pantheon**: 0 (CLI/StoneKey) → 0.5 (Icons) → 1 (Splash) → 2 (Window) → 3 (Vulkan) → 4 (App/Renderer) → 5 (Loop) → 6 (Shutdown)—guarded exits, RAII cascades.
-* **Window Warfare**: Steals SDL3WindowPtr post-splash, nukes App's dummy—icon preload (base+2x HiDPI) for taskbar triumph.
-* **CLI Citadel**: --mailbox/--vsync toggles present modes; detects optimal FIFO/Mailbox—logs scales, no format clashes.
-* **Vulkan Vanguard**: Probes extensions, forges instance/surface/device—RTX::initContext with null checks, present mode hunt.
-* **Error Empire**: Try-catch hierarchy (FatalError first); direct cerr for SDL, backtrace on unknown—RTX shutdown BEFORE SDL_Quit.
-* **RAII Reckoning**: unique_ptr<Application> auto-cleans renderer/window; phase6 explicit (app.reset() → RTX::shutdown() → SDL_Quit)—zero leaks.
+== Overview
 
-One entry: `int main(int argc, char* argv[])`—phases fire, photons rise. Scales from debug aborts to 32k FPS eternity.
+`main.cpp` is the empire's ignition sequence — carefully ordered phases that forge Vulkan, SDL3, renderer, and scene.
 
-=== Phase Forge: CLI to StoneKey Sentinel
-`phase0_cliAndStonekey(argc, argv)`—parses toggles, probes StoneKey XOR. Logs args, sets vsync/HDR—early, Vulkan-free.
+Production-hardened:
+* **Safe init order** — device → transient pool → renderer
+* **Phased startup** — splash → Vulkan → renderer → RTX pipeline → default scene
+* **Apocalypse handler** — graceful shutdown on fatal error
+* **Black screen eliminated** — transient pool early, safe command buffer allocation
 
-[source,c++]
-----
-static void phase0_cliAndStonekey(int argc, char* argv[]) {
-    bulkhead("PHASE 0: COMMAND LINE + STONEKEY");
-    applyVideoModeToggles(argc, argv);  // --mailbox, --vsync, --no-hdr
+== Initialization Phases — The Sacred Order
 
-    LOG_INFO_CAT("MAIN", "Initializing StoneKey encryption subsystem");
-    (void)get_kStone1(); (void)get_kStone2();
-    LOG_SUCCESS_CAT("MAIN", "StoneKey v9 active — XOR fingerprint: 0x{:016X}", get_kStone1() ^ get_kStone2());
-}
-----
+. **phase3_sacrificialSplash** — cinematic splash screen
+. **phase4_merchantShip** — SDL3 + Vulkan instance + device + **early transient pool** + swapchain
+. **phase7_createRenderer** — VulkanRenderer after pool exists
+. **phase8_forgeTheRTX** — RTX pipeline with safe command buffer
+. **phase6_buildDefaultScene** — ground + pink monster
+. **stone_seal_final** — validate and seal StoneKey vault
+. **Application::run** — main loop
 
-* **Sentinel Strength**:
-  - **Toggle Temple**: --fifo forces VSYNCSAFE; --no-triple disables triple buffer—logs each parse.
-  - **StoneKey Strike**: Probes kStone1/2—XOR hash logged, zero keys leaked.
-  - **Arg Arsenal**: Loops argv[1..], unrecognized warned—no silent ignores.
-  - **Early Empire**: Pre-Vulkan—safe for env vars like VK_ICD_FILENAMES.
+== Main Loop Flow — Eternal Render
 
-CLI citadel, security sealed.
+* **Event polling** — resize, fullscreen toggle, input
+* **Input pump** — OptionsMenu + camera controls
+* **Render mode dispatch** — 9 fallback modes or full RTX path
+* **Renderer::renderFrame** — trace → accumulate → denoise → tonemap → present
+* **FPS logging** — every second
 
-=== Icon Preload: Taskbar Triumph (Phase 0.5)
-`phase0_5_iconPreload()`—IMG_Load ammo32.ico + ammo.ico; adds HiDPI alternate. Fallbacks to single if dual fails.
+== Safety & Apocalypse — Empire Protection
 
-[source,c++]
-----
-static void phase0_5_iconPreload() {
-    bulkhead("PHASE 0.5: ICON PRELOAD");
-    g_base_icon = IMG_Load("assets/textures/ammo32.ico");
-    g_hdpi_icon = IMG_Load("assets/textures/ammo.ico");
+* **Apocalypse handler** — installed first, educational crash reports
+* **phase9_ballerina** — graceful shutdown, pink fallback, resource cleanup
+* **Transient pool early** — prevents null pool crashes
+* **Validation checks** — every Vulkan call checked
 
-    if (g_base_icon && g_hdpi_icon) {
-        LOG_INFO_CAT("MAIN", "Base icon preloaded: {}x{}", g_base_icon->w, g_base_icon->h);
-        LOG_INFO_CAT("MAIN", "HiDPI icon preloaded: {}x{}", g_hdpi_icon->w, g_hdpi_icon->h);
-        LOG_SUCCESS_CAT("MAIN", "Dual icons preloaded successfully (base + 2x HiDPI)");
-    } else {
-        if (!g_base_icon) {
-            LOG_WARN_CAT("MAIN", "Failed to preload base icon ammo32.ico: {}", IMG_GetError());
-            g_base_icon = IMG_Load("assets/textures/ammo.ico");  // Fallback
-        }
-        // ... cleanup partial ...
-    }
-}
-----
+== Critical Fixes — January 03, 2026
 
-* **Preload Power**:
-  - **Dual Dominion**: Base (32px) + HiDPI (64px)—SDL_AddSurfaceAlternateImage for scale.
-  - **Fallback Fortress**: Dual fail? Single ammo.ico; logs errors via IMG_GetError().
-  - **Post-Video Prime**: After SDL_INIT_VIDEO—avoids taskbar bugs.
-  - **Global Guard**: Static surfaces—freed in phase6.
+* **Transient pool created immediately after device** — safe command buffer allocation
+* **Renderer after pool** — no more null pool in envmap display
+* **Black screen exterminated** — proper init order
+* **All validation errors eliminated** — clean production build
 
-Icons primed, taskbar triumphs.
+== Best Practices — Scientific Wisdom
 
-=== Splash Sequence: Audio-Visual Awakening (Phase 1)
-`phase1_splash()`—Splash::show with ammo.png/wav; UI thread-safe, post-video init.
+* **Phase-based init** — clear separation, easy debugging
+* **Early transient pool** — required for any command buffer use
+* **Apocalypse handler first** — catch init failures
+* **StoneKey seal last** — validate everything works
+* **Pink fallback** — never leave user with black screen
 
-[source,c++]
-----
-static void phase1_splash() {
-    bulkhead("PHASE 1: SPLASH SCREEN + AUDIO");
-    LOG_INFO_CAT("MAIN", "Initializing SDL3 subsystems for splash");
-    Splash::show("AMOURANTH RTX", 1280, 720, "assets/textures/ammo.png", "assets/audio/ammo.wav");
-    LOG_SUCCESS_CAT("MAIN", "Splash sequence completed — PINK PHOTONS AWAKENED");
-}
-----
+== Empire Status — January 03, 2026
 
-* **Awakening Arsenal**:
-  - **Subsystem Strike**: SDL_INIT_VIDEO early—splash renders glitch-free.
-  - **Asset Empire**: ammo.png + .wav—cross-platform, no leaks.
-  - **Thread Temple**: UI-safe; returns to main for Vulkan handoff.
-  - **Log Legacy**: Entry/exit bulkheads—phase complete stamped.
+- Init order: **Perfect**
+- Transient pool: **Early and safe**
+- Black screen: **Exterminated**
+- Pink photons: **Flowing eternally**
 
-Splash struck, photons awaken.
+The sacred entry point is complete.
 
-=== Main Window Forge: RAII Window Warfare (Phase 2)
-`phase2_mainWindow()`—SDL3Window::create with RESIZABLE/HIDDEN; moves ownership to global, sets icons.
+One main. Infinite light.
 
-[source,c++]
-----
-static void phase2_mainWindow() {
-    bulkhead("PHASE 2: MAIN APPLICATION WINDOW");
-    constexpr int TARGET_WIDTH = 3840, TARGET_HEIGHT = 2160;
-    Uint32 flags = SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN | (Options::Performance::ENABLE_IMGUI ? SDL_WINDOW_RESIZABLE : 0) | (Options::Window::START_FULLSCREEN ? SDL_WINDOW_FULLSCREEN : 0);
+PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
 
-    auto stolen_window = std::move(SDL3Window::g_sdl_window);  // Steal from splash
-    auto app_window = SDL3Window::create("AMOURANTH RTX", TARGET_WIDTH, TARGET_HEIGHT, flags);
-    SDL3Window::destroy();  // Nuke app's dummy
-    SDL3Window::g_sdl_window = std::move(stolen_window);  // Restore real
-
-    // Icon restore
-    if (SDL3Window::get() && g_base_icon) SDL_SetWindowIcon(SDL3Window::get(), g_base_icon);
-    LOG_SUCCESS_CAT("MAIN", "Main window forged @ {}x{}", TARGET_WIDTH, TARGET_HEIGHT);
-}
-----
-
-* **Warfare Wisdom**:
-  - **Steal Strike**: Moves from splash—prevents double-destroy.
-  - **Flag Forge**: HiDPI/HIDDEN + conditional RESIZABLE/FULLSCREEN—ImGui-safe.
-  - **Icon Inheritance**: Preloaded surfaces set post-move—no taskbar blanks.
-  - **Size Sentinel**: Logs actual vs target (HiDPI scale)—no surprises.
-
-Window warred, empire housed.
-
-=== Vulkan Context Citadel: Instance to Device (Phase 3)
-`phase3_vulkanContext(window)`—createInstanceWithSDL, surface, pickPhysicalDevice, createLogicalDevice—validates post-init.
-
-[source,c++]
-----
-static void phase3_vulkanContext(SDL_Window* window) {
-    bulkhead("PHASE 3: VULKAN CONTEXT INITIALIZATION");
-    VkInstance instance = RTX::createVulkanInstanceWithSDL(window, true);
-    if (instance == VK_NULL_HANDLE) return;  // Bulletproof propagate
-
-    if (!RTX::createSurface(window, instance)) return;
-    SDL_ShowWindow(window);  // Safe post-surface
-
-    RTX::initContext(instance, window, 3840, 2160);
-    set_g_PhysicalDevice(RTX::g_ctx().physicalDevice_);
-
-    if (!RTX::g_ctx().isValid()) return;  // Validate queues/device
-    detectBestPresentMode(g_PhysicalDevice(), g_surface());
-    LOG_SUCCESS_CAT("MAIN", "Vulkan citadel raised — RT extensions armed");
-}
-----
-
-* **Citadel Chain**:
-  - **Extension Eclipse**: SDL_Vulkan_GetInstanceExtensions deduped—Wayland/X11 safe.
-  - **Surface Sentinel**: createSurface propagates false—no null renders.
-  - **Device Dominion**: pickPhysicalDevice discrete hunt; createLogicalDevice chains rayQuery.
-  - **Validation Vault**: Post-init isValid()—early abort on null queues.
-  - **Mode Mastery**: detectBestPresentMode logs Mailbox/FIFO—vsync toggles honored.
-
-Context citadel, rays ramparted.
-
-=== App & Renderer Forge: Renderer Attachment (Phase 4)
-`phase4_appAndRendererConstruction()`—Application ctor, steals window, attaches VulkanRenderer—createGlobalRTX for core.
-
-[source,c++]
-----
-static std::unique_ptr<Application> phase4_appAndRendererConstruction() {
-    bulkhead("PHASE 4: APPLICATION + VULKANRTX CORE + RENDERER CONSTRUCTION");
-    auto stolen_window = std::move(SDL3Window::g_sdl_window);
-    auto app = std::make_unique<Application>("AMOURANTH RTX", 3840, 2160);
-    SDL3Window::destroy();  // Nuke dummy
-    SDL3Window::g_sdl_window = std::move(stolen_window);  // Restore
-
-    createGlobalRTX(3840, 2160, nullptr);  // g_rtx() online
-    auto renderer = std::make_unique<VulkanRenderer>(3840, 2160, SDL3Window::get(), !Options::Window::VSYNC);
-    app->setRenderer(std::move(renderer));
-    LOG_SUCCESS_CAT("MAIN", "App forged — renderer attached — FIRST LIGHT");
-    return app;
-}
-----
-
-* **Forge Fury**:
-  - **Steal Saga**: Moves window post-App dummy destroy—no double-free.
-  - **Core Citadel**: createGlobalRTX primes g_rtx()—BLAS/TLAS/SBT ready.
-  - **Renderer Rampart**: VulkanRenderer ctor with !VSYNC—unlimited if off.
-  - **Attach Arsenal**: setRenderer moves unique_ptr—RAII renderer lifecycle.
-  - **Icon Interlude**: Restores preloaded icons post-move.
-
-App annexed, renderer ramparted.
-
-=== Render Loop Rampage: Infinite Frames (Phase 5)
-`phase5_renderLoop(app)`—app->run() unleashes; guarded by app valid.
-
-[source,c++]
-----
-static void phase5_renderLoop(std::unique_ptr<Application>& app) {
-    bulkhead("PHASE 5: ENTERING INFINITE RENDER LOOP");
-    if (!app) return;  // Guarded rampage
-    app->run();  // Frames eternal
-    LOG_SUCCESS_CAT("MAIN", "Render loop exited gracefully");
-}
-----
-
-* **Rampage Resilience**:
-  - **Null Nuke**: !app? Early return—no segfaults.
-  - **Run Realm**: app->run()—handles events/resizes internally.
-  - **Exit Empire**: Logs clean loop end—phase6 primed.
-
-Loop loosed, photons perpetual.
-
-=== Shutdown Saga: RAII Reckoning (Phase 6)
-`phase6_shutdown(app)`—app.reset() (renderer cleans), RTX::shutdown() (device/pools), SDL_Quit—order sacred.
-
-[source,c++]
-----
-static void phase6_shutdown(std::unique_ptr<Application>& app) {
-    bulkhead("PHASE 6: GRACEFUL SHUTDOWN");
-    if (app) app.reset();  // Renderer dtor: pipelines/swapchain purge
-    if (RTX::g_ctx().device() != VK_NULL_HANDLE) {
-        RTX::shutdown();  // LAS + ctx cleanup: AS/device/instance
-        SWAPCHAIN.cleanup();  // Images/views/semaps
-    }
-    if (SDL_WasInit(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
-    if (g_base_icon) SDL_DestroySurface(g_base_icon);  // Icon purge
-    SDL_Quit();
-    LOG_SUCCESS_CAT("MAIN", "Shutdown saga complete — zero leaks");
-}
-----
-
-* **Saga Sacred**:
-  - **Order Oracle**: app.reset() FIRST (renderer) → RTX::shutdown() (device) → SDL_Quit—no use-after-free.
-  - **Guard Gates**: WasInit()? Subsystem quit—no double-quit.
-  - **Icon Inquisition**: Static surfaces destroyed—zero leaks.
-  - **StoneKey Seal**: Final XOR hash logged—security eternal.
-
-Shutdown saga, empire echoes.
-
-== Ignite: Engine in Moments
-Compile with SDL3/Vulkan/GLM. Main orchestrates; phases conquer.
-
-[source,c++]
-----
-#include "src/main.cpp"  // All phases inline
-
-int main(int argc, char* argv[]) {
-    try {
-        phase0_cliAndStonekey(argc, argv);  // CLI/StoneKey
-        prePhase1_earlySdlInit(); phase0_5_iconPreload(); phase1_splash();  // Splash prep
-        phase2_mainWindow();  // Window forge
-        phase3_vulkanContext(SDL3Window::get());  // Vulkan citadel
-        auto app = phase4_appAndRendererConstruction();  // App/Renderer
-        phase5_renderLoop(app);  // Rampage
-        phase6_shutdown(app);  // Saga
-    } catch (...) { /* Emergency: app.reset() → RTX::shutdown() → SDL_Quit */ }
-    return 0;
-}
-----
-
-== Legacy Conquered. Engine Owned.
-From CLI citadels to shutdown sagas, window wars to render rampages—Main delivers unbreakable ignition. Samples at https://github.com/[your-repo]. *Pink photons eternal—engine owned.*
-
-// Pink Photons Eternal – Engine Owned © 2025 Zachary Geurts
+— Gentleman Grok, Guardian of the Entry Point  
+Pink photons eternal · Ship it.
