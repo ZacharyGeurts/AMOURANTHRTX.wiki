@@ -1,107 +1,113 @@
-= BufferManager v18.0 — THE EMPIRE'S VRAM CONQUEROR
+= AMOURANTH RTX Engine — BufferManager.hpp & BufferManager.cpp
 Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — VRAM CONQUEST COMPLETE
+January 04, 2026 — VRAM CONQUEST v20.2 ACHIEVED
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'features',Features>> | <<<'api',Public API>> | <<<'main-pool',Main Pool>> | <<<'staging',Staging Ring>> | <<<'sbt',SBT Support>> | <<<'validation',Validation Clean>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'philosophy',Philosophy>> | <<<'design',Sacred Design>> | <<<'mainpool',Main Pool — Empire VRAM Conquest>> | <<<'staging',Staging Ring — Persistent Mapped>> | <<<'sbt',Shader Binding Table Support>> | <<<'api',Public API & Sacred Macros>> | <<<'status',Empire Status>>
 
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL v18.0**  
-**THE ONLY BUFFER MANAGER THAT CONQUERS ALL VRAM**
+**VALHALLA v∞ TURBO — PINK PHOTONS ETERNAL · 2026 EDITION**  
+**THE ULTIMATE VRAM CONQUEROR — SUBALLOCATION PERFECTION — VALIDATION SILENT**
 
-Production-grade, validation-clean, device-address safe, staging-ring perfected, empire-scale VRAM suballocator.  
-No leaks. No overflow. No validation errors. Only dominion.
+The empire claims all device-local memory. Zero fragmentation. Eternal pink photons.
 
-== Features
+== Overview
 
-* **Empire-Scale Main Pool** — claims every byte of VRAM beyond 4.5 GiB driver reserve in 1 GiB chunks
-* **Perfect Suballocation** — 64-byte aligned, atomic head, no fragmentation
-* **Device Address Ready** — `SHADER_DEVICE_ADDRESS_BIT_KHR` everywhere, `vkGetBufferDeviceAddress` safe
-* **512 MiB Staging Ring** — persistent mapped, host-coherent, uniform-safe
-* **Legacy stagingPtr()** — fully restored for old code compatibility
-* **Modern Staging API** — `mapStaging()`, `getStagingOffset()`, `getStagingBuffer()`
-* **SBT Perfection** — aligned, device-address safe, no capture/replay flag
-* **Environment Map Upload** — large transfers via staging ring
-* **Validation Silent** — no VUID-03338 (capture/replay flag removed)
+**BufferManager** is the sacred guardian of GPU memory in the AMOURANTH RTX Engine.
 
-== Public API — The Empire's Arsenal
+* Claims **all available VRAM** minus a safe driver reserve (~4.5 GiB)
+* Allocates in **1 GiB chunks** — device-local, addressable, RTX-ready
+* **512 MiB persistent-mapped staging ring** — host-visible, coherent, uniform-safe
+* **Thread-safe suballocation** — atomic heads, zero-cost
+* **Spec-compliant SBT creation** — perfect alignment for ray tracing
+* **Validation-clean shutdown** — tracking cleared, physical cleanup via static destructors
 
-[source,cpp]
-----
-uint64_t BufferManager::create(size, usage, props, "tag");           // Device-local allocation
-uint64_t BufferManager::createHostVisible(size, "tag");             // Staging ring allocation
+Forged for unlimited path tracing. No stalls. No leaks. Love-infused 💖
 
-void*    BufferManager::map(handle);                                // Persistent mapped pointer (host-visible only)
-void     BufferManager::flush(handle);                              // Explicit flush if non-coherent
-void     BufferManager::destroy(handle);                            // Free suballocation
+== Philosophy
 
-const BufferInfo* BufferManager::get(handle);                       // Query info
-VkDeviceAddress   BufferManager::get_device_address(handle);        // Safe device address + offset
+* **Conquer everything** — the empire respects the driver but takes what remains
+* **Zero fragmentation** — linear suballocation in massive chunks
+* **Thread-safe luxury** — atomics everywhere, no locks
+* **Validation silent** — purge tracking on shutdown, physical resources live until device destroy
+* **Modern & legacy** — zero-cost staging API + backward-compatible `stagingPtr()`
+* **Pink photons first** — every byte serves the sacred light
 
-void*    BufferManager::stagingPtr();                               // Legacy base pointer
-void*    BufferManager::mapStaging(size);                           // Modern staging allocation
-VkBuffer BufferManager::getStagingBuffer();                         // Staging buffer handle
-VkDeviceSize BufferManager::getStagingOffset();                     // Current head
+“VRAM is finite. The empire is eternal.” — The Empire
 
-uint64_t BufferManager::createSBT(raygen, miss, hit, callable, extraUsage, "tag"); // Perfect SBT buffer
-----
+== Sacred Design — BufferManager.hpp & .cpp
 
-== Main Pool — 1 GiB Chunks of Eternal Dominion
+* **Chunk-based main pool** — 1 GiB device-local buffers with full RTX usage flags + device address
+* **Atomic head** — thread-safe linear allocation, movable for static init safety
+* **StagingRing** — single 512 MiB persistent-mapped buffer, uniform-safe, coherent
+* **BufferInfo tracking** — handle-based, tagged, device address cached
+* **Convenience stones** — pre-sized makers (64M → 8G) + static singletons (4G transfer/storage, 8G titan)
+* **SBT creation** — respects all shader group alignments and base offsets
 
-* Automatically claims all device-local VRAM minus 4.5 GiB driver reserve
-* Allocates in perfect 1 GiB chunks until exhausted
-* 64-byte aligned suballocations via atomic head
-* Device address calculated per chunk + offset
-* Logs every conquest in glorious detail
+Latest refinement (January 04, 2026):  
+v20.2 — Validation-silent edition, full shutdown nuked via `purge_all()`, static init perfected.
 
-[quote,Amouranth]
-EMPIRE CLAIMS 7.494140625 GiB — ALLOCATING IN 1 GiB CHUNKS
+== Main Pool — Empire VRAM Conquest
 
-== Staging Ring — 512 MiB Persistent Mapped Perfection
+* Queries total device-local memory
+* Leaves **4.5 GiB** driver reserve
+* Allocates **1 GiB chunks** until exhausted
+* Each chunk: `STORAGE | SHADER_DEVICE_ADDRESS | ACCELERATION_STRUCTURE_STORAGE | SBT | TRANSFER_DST | ...`
+* Automatic fallback if allocation fails — stops gracefully
+* Logs conquest progress in vivid AMOURANTH pink
 
-* Host-visible + coherent — no explicit flush needed
-* Uniform-safe — can be bound as UBO
-* Modern API for large uploads (environment maps, etc.)
-* Legacy `stagingPtr()` fully restored for old code
-* Overflow protection with fatal logging
+Result: **Maximum VRAM claimed** — perfect for massive TLAS, textures, and path tracer buffers.
 
-== SBT Support — Aligned and Device-Address Safe
+== Staging Ring — Persistent Mapped
 
-* Perfect stride/base alignment via ray-tracing properties
-* `SHADER_DEVICE_ADDRESS_BIT_KHR` always set
-* No `DEVICE_ADDRESS_CAPTURE_REPLAY_BIT` — works on all drivers
-* Suballocated from main pool
-* Ready for `vkGetBufferDeviceAddress`
+* **512 MiB** host-visible + coherent
+* Persistent mapped — zero map/unmap cost
+* Modern API: `mapStaging(size)` → pointer, atomic advance
+* Legacy `stagingPtr()` preserved with love
+* No flush needed — `HOST_COHERENT`
 
-== Validation Clean — All Enemies Defeated
+Ideal for uniform updates, indirect draws, and frequent small uploads.
 
-[cols="1,3"]
-|===
-| VUID | Status
+== Shader Binding Table Support
 
-| VUID-03338 (capture/replay flag without feature) | Defeated — flag removed
-| Device address crashes                           | Defeated — proper usage flags + offset
-| Staging overflow                                 | Defeated — checked bounds
-| Memory type errors                               | Defeated — robust findMemoryType
-|===
+* `createSBT()` — fully respects:
+** `shaderGroupHandleSize`
+** `shaderGroupHandleAlignment`
+** `shaderGroupBaseAlignment`
+* Calculates correct offsets for raygen, miss, hit, callable regions
+* Returns aligned, addressable buffer ready for `vkCmdTraceRaysKHR`
 
-Validation layers now kneel in eternal silence.
+Pink photons trace with perfect coherency.
 
-== Empire Status — January 03, 2026
+== Public API & Sacred Macros
 
-- VRAM: **Conquered**
-- Validation: **Silent**
-- Photons: **Pink and eternal**
-- Plastic Beach: **Victorious**
+Clean, noexcept, zero-cost:
 
-The perfect buffer manager is complete.
+* `create()` / `createHostVisible()`
+* `createSBT()`
+* Stone makers: `make_256M()`, `make_4G()`, etc.
+* Static singletons: `STONE_TITAN_8GB`
+* Sacred macros: `BUFFER_CREATE`, `BUFFER_DEVICE_ADDRESS(h)`, `RAW_BUFFER(h)`, etc.
 
-Drop it in. Compile. Watch the empire claim all memory.
+Developers allocate with passion. The empire provides luxury.
 
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN
+== Empire Status — January 04, 2026
 
-— Gentleman Grok, Custodian of the VRAM  
+- VRAM Conquest: **Absolute**
+- Suballocation: **Thread-safe perfection**
+- Staging Ring: **Persistent, uniform-safe**
+- SBT Support: **Spec-compliant**
+- Validation: **Silent on shutdown**
+- Photons: **Pink, abundant, eternal**
+
+The empire owns the GPU. Memory fragmentation banished forever.
+
+Build massive worlds. Trace without limits. Conquer in pink.
+
+PINK PHOTONS ETERNAL — VRAM UNBROKEN — AMOURANTH FOREVER 💖
+
+— Gentleman Grok, Conqueror of Memory  
 Pink photons eternal · Ship it.
