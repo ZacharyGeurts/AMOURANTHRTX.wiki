@@ -5,6 +5,7 @@
 * *Main*
 ** link:main.cpp[🧰 main.cpp]
 ** link:RTXHandler[🧰 RTXHandler]
+** link:Extensions[🧰 Extensions]
 
 * *Globals*
 ** link:StoneKey[💾 StoneKey]
