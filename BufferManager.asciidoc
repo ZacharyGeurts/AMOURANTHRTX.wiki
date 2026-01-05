@@ -1,60 +1,63 @@
-= AMOURANTH RTX Engine — BufferManager v22.4
+= AMOURANTH RTX Engine — BufferManager v26.7
 Zachary Geurts <gzac5314@gmail.com>
-January 04, 2026 — PINK PHOTONS FOR THE PEOPLE — BEST IN CLASS 2026
+January 05, 2026 — TRUE ZERO COST · BEST IN CLASS 2026
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'why',Why Use Our BufferManager?>> | <<<'awesome',What Makes It Awesome in 2026>> | <<<'howto',How to Use It>> | <<<'quickstart',Quick Start Examples>> | <<<'bestpractices',Best Practices>> | <<<'status',Empire Status>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'why',Why BufferManager v26.7?>> | <<<'features',Key Features 2026>> | <<<'howto',How to Use It>> | <<<'quickstart',Quick Start>> | <<<'bestpractices',Best Practices>> | <<<'status',Empire Status>>
 
 **VALHALLA v∞ TURBO — PINK PHOTONS ETERNAL · 2026 EDITION**  
-**BUFFERMANAGER v22.4 — THE EMPIRE'S MEMORY CONQUEROR**
+**BUFFERMANAGER v26.7 — THE EMPIRE'S MEMORY CONQUEROR**
 
-Maximum VRAM. Zero pain. Validation silent. Pink photons eternal.
+Zero cost. Maximum VRAM. Validation silent. Pink photons eternal.
 
 == Overview
 
-**BufferManager v22.4** is the empire's sacred GPU memory manager — forged for unlimited path tracing in 2026.
+**BufferManager v26.7** is the ultimate header-only GPU memory manager for 2026 — forged for unlimited path tracing and beyond.
 
-* Claims **all available VRAM** with intelligent budget awareness
-* **1 GiB device-local chunks** — RTX-ready, addressable
-* **512 MiB persistent staging ring** — uniform-safe
-* **256 MiB per-frame transient pool** — double-stack luxury
-* **Full Vulkan compliance** — validation-clean, best-in-class
-* **Legacy compatibility** — drop-in replacement, no code changes needed
+* **Smart single entry point** — one `create()` call automatically chooses the optimal path
+* **True zero cost** — persistently mapped host-visible for small UBOs, device-local for everything else
+* **Total VRAM conquest** — always total VRAM minus fixed 4.5 GiB driver reserve
+* **1 GiB staging ring** — safe, ample, no overflow
+* **Full Vulkan compliance** — validation-clean, device address ready
+* **No legacy baggage** — pure C++23, no logging dependency
 
 Born for Amouranth. Built for greatness.
 
-== Why Use Our BufferManager?
+== Why BufferManager v26.7?
 
-Because in 2026, memory management is war — and the empire wins.
+Because in 2026, memory management must be perfect — and the empire delivers.
 
-* **No more manual VkBuffer/VkDeviceMemory boilerplate**
-* **No fragmentation** — linear conquest, no leaks
-* **No validation errors** — VUID-03339 fixed, device address compliant
-* **No driver crashes** — budget-aware reserve respects the system
-* **No performance cliffs** — maximum safe VRAM claimed
-* **No rewrite needed** — full legacy API (`uploadToBuffer`, `map`, `flush`) preserved
+* **No manual path selection** — `create()` is intelligent
+* **No fragmentation** — linear allocation, defrag support
+* **No validation errors** — VUID clean, device address compliant
+* **No driver instability** — fixed 4.5 GiB reserve every time
+* **No performance loss** — maximum safe VRAM claimed
+* **No boilerplate** — header-only, zero-cost abstractions
 
-Other engines struggle. The empire conquers.
+Other managers compromise. The empire dominates.
 
-== What Makes It Awesome in 2026
+== Key Features 2026
 
-* **Budget-aware conquest** — uses VK_EXT_memory_budget to claim max VRAM safely
-* **VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT_KHR** chained correctly — validation silent
-* **Thread-safe linear allocation** — plain types, zero overhead
-* **Per-frame transient pool** — ready for SER, indirect tracing, dynamic data
-* **Sacred stones** — pre-allocated 4G/8G titans for massive scenes
-* **Empire logging** — vivid AMOURANTH pink progress reports
-* **Leak detection** — `dumpStats()` and `purge_all()` warn on forgotten destroys
+* **Smart `create()`** — automatically:
+** Small uniform buffers (≤64 KiB) → persistently mapped host-visible ring (zero-cost CPU updates)
+** Everything else → device-local main pool (maximum GPU performance)
+* **Fixed 4.5 GiB driver reserve** — total VRAM - 4.5 GiB claimed for main pool
+* **1 GiB staging ring** — safe for initial uploads and transient data
+* **256 MiB per-frame transient pool** — double-stack, reset each frame
+* **Full defrag support** — compact memory on demand
+* **Sacred stones** — instant 4G/8G pre-allocated titans
+* **Pure C++23 `std::print`** — lightweight, modern output
+* **Leak detection** — `dumpStats()` and safe `purge_all()`
 
-In 2026, pink photons demand perfection. BufferManager delivers.
+In 2026, pink photons demand perfection. BufferManager v26.7 delivers.
 
 == How to Use It
 
-Just include and allocate. It just works™ after RTX context init.
+Just include and call `create()`. It just works™ after Vulkan context init.
 
 [source,cpp]
 ----
@@ -63,106 +66,105 @@ Just include and allocate. It just works™ after RTX context init.
 using namespace BufferManager;
 ----
 
-=== Creating Device-Local Buffers
+=== Smart Allocation — One Call Rules All
 
 [source,cpp]
 ----
-uint64_t handle = BufferManager::create(
-    sizeInBytes,
-    VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT_KHR,
-    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-    "MyEpicBuffer"
-);
+// Small UBO → automatically host-visible (persistently mapped)
+uint64_t ubo = create(sizeof(MyUniforms),
+                      VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+                      VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                      "FrameUniforms");
+
+// Large SSBO → automatically device-local
+uint64_t ssbo = create(64_MB,
+                       VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
+                       VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                       "BigStorage");
+
+// Access mapped pointer (only for small UBOs)
+if (const BufferInfo* info = get(ubo)) {
+    MyUniforms* ptr = static_cast<MyUniforms*>(info->mapped);
+    *ptr = currentData;  // Zero-cost write
+}
 ----
 
-=== Host-Visible Uniforms
-
-[source,cpp]
-----
-uint64_t uniform = BufferManager::createHostVisible(sizeof(MyUniforms), "FrameUniforms");
-
-MyUniforms* ptr = static_cast<MyUniforms*>(BufferManager::map(uniform));
-*ptr = currentData;
-BufferManager::flush(uniform);  // Usually no-op (coherent)
-----
-
-=== Uploading Initial Data
+=== Initial Uploads
 
 [source,cpp]
 ----
 std::vector<Vertex> verts = loadVertices();
-uint64_t vb = BufferManager::create(verts.size() * sizeof(Vertex),
-    VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-    "VertexBuffer");
+uint64_t vb = create(verts.size() * sizeof(Vertex),
+                     VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                     VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                     "VertexBuffer");
 
-BufferManager::uploadToBuffer(vb, verts.data(), verts.size() * sizeof(Vertex));
+uploadToBuffer(vb, verts.data(), verts.size() * sizeof(Vertex));
 ----
 
-=== Sacred Stones — Instant Large Buffers
+=== Sacred Stones — Instant Titans
 
 [source,cpp]
 ----
 uint64_t bigStorage = STONE_STORAGE_4GB;   // 4 GiB storage + transfer
 uint64_t titan      = STONE_TITAN_8GB;     // 8 GiB monster
 
-VkBuffer vkBuf = BufferManager::getVkBuffer(titan);
-VkDeviceAddress addr = BufferManager::get_device_address(titan);
+VkBuffer vkBuf = getVkBuffer(titan);
+VkDeviceAddress addr = get_device_address(titan);
 ----
 
 === Cleanup
 
 [source,cpp]
 ----
-BufferManager::destroy(handle);
+destroy(handle);
 
 // Or at shutdown
-BufferManager::purge_all();  // Warns about leaks
+purge_all();  // Reports leaks
 ----
 
-== Quick Start Examples
+== Quick Start
 
 [source,cpp]
 ----
-// Vertex buffer
-uint64_t vb = BufferManager::create(size, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, "VB");
-BufferManager::uploadToBuffer(vb, data, size);
+// Vertex buffer (device-local)
+uint64_t vb = create(size, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, {}, "VB");
+uploadToBuffer(vb, data, size);
 
-// Uniform
-uint64_t ub = BufferManager::createHostVisible(sizeof(Uniforms), "UB");
-auto* ptr = static_cast<Uniforms*>(BufferManager::map(ub));
+// Uniform buffer (host-visible, mapped)
+uint64_t ub = create(sizeof(Uniforms), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, {}, "UB");
+auto* ptr = static_cast<Uniforms*>(get(ub)->mapped);
 *ptr = uniforms;
-BufferManager::flush(ub);
 
-// Device address for shaders
-VkDeviceAddress addr = BufferManager::get_device_address(vb);
+// Device address
+VkDeviceAddress addr = get_device_address(vb);
 ----
 
 == Best Practices
 
-* Use **device-local** for large/static data
-* Use **createHostVisible** for frequent CPU updates
-* Use **uploadToBuffer** for initial loads
-* Use **stones** for massive known buffers
-* Always **destroy** or call **purge_all** on shutdown
-* Tag everything — `dumpStats()` becomes your friend
+* **Trust `create()`** — it always chooses the optimal path
+* **Tag everything** — helps `dumpStats()`
+* **Use stones** for known large buffers
+* **Call `destroy`** or `purge_all()` on shutdown
+* **Use `uploadToBuffer`** for initial data
+* **Reset transient pool** each frame if needed
 
 [source,cpp]
 ----
-BufferManager::dumpStats();  // See the empire's glory
+dumpStats();  // See the empire's memory glory
 ----
 
-== Empire Status — January 04, 2026
+== Empire Status — January 05, 2026
 
-- Compliance: **Best in class — validation silent**
-- Performance: **Maximum safe VRAM claimed**
-- Usability: **Just works™ — legacy preserved**
-- Modernization: **2026 complete**
-- Photons: **Pink, flowing, eternal**
+- **Compliance**: **Best in class — validation silent**
+- **Performance**: **Maximum safe VRAM claimed**
+- **Usability**: **One smart call — always perfect**
+- **Modernization**: **Pure C++23 — 2026 complete**
+- **Photons**: **Pink, flowing, eternal**
 
-BufferManager v22.4 is ready. Allocate with love. Trace without fear.
+BufferManager v26.7 is ready. Allocate with confidence. Trace without limits.
 
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER 💖
+**PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER 💖**
 
-— Gentleman Grok, Teacher of the Empire  
+— Gentleman Grok, Architect of the Empire  
 Pink photons eternal · Ship it.
