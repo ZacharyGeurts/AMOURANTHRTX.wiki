@@ -1,81 +1,128 @@
-= main.cpp — THE EMPIRE'S SACRED ENTRY POINT
+= Main Loop v∞ — THE EMPIRE'S ETERNAL HEARTBEAT
 Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS ETERNAL
+January 04, 2026 — PINK PHOTONS ETERNAL
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'phases',Initialization Phases>> | <<<'flow',Main Loop Flow>> | <<<'safety',Safety & Apocalypse>> | <<<'fixes',Critical Fixes>> | <<<'best-practices',Best Practices>> | <<<'status',Empire Status>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'flow',Empire Flow>> | <<<'resize',Resize Empire>> | <<<'minimize',Minimize Meditation>> | <<<'perf',Performance Oracle>> | <<<'quit',Graceful Apocalypse>> | <<<'best',Best Practices>> | <<<'status',Empire Status>>
 
-**VALHALLA v∞ TURBO — FINAL PRODUCTION BUILD**  
-**THE ONE TRUE MAIN — BLACK SCREEN EXTERMINATED**
+**VALHALLA v∞ TURBO — FINAL PRODUCTION CUT**  
+**THE ONE TRUE MAIN LOOP — STABLE, SILENT, ETERNAL**
 
-The sacred entry point of the AMOURANTH RTX Engine — clean, safe, production-hardened.
+The beating heart of the empire — forged to run forever in perfect harmony with SDL3, Vulkan, and the sacred pink photons.
 
 == Overview
 
-`main.cpp` is the empire's ignition sequence — carefully ordered phases that forge Vulkan, SDL3, renderer, and scene.
+`main()` is the eternal cycle that awakens the empire and keeps it alive until the final apocalypse.
 
-Production-hardened:
-* **Safe init order** — device → transient pool → renderer
-* **Phased startup** — splash → Vulkan → renderer → RTX pipeline → default scene
-* **Apocalypse handler** — graceful shutdown on fatal error
-* **Black screen eliminated** — transient pool early, safe command buffer allocation
+Production-hardened features:
+* **Zero resize spam** — only real changes trigger rebirth
+* **Zero minimize spam** — logs only on state change
+* **Perfect quit detection** — immediate response to close request
+* **Performance oracle** — clean FPS dump every second
+* **Validation-clean flow** — proper init order, safe shutdown
+* **First-frame protection** — no startup glitches
+* **StoneKey sealed** — all handles eternally protected
 
-== Initialization Phases — The Sacred Order
+== Empire Flow — Clean 2026 Structure
 
-. **phase3_sacrificialSplash** — cinematic splash screen
-. **phase4_merchantShip** — SDL3 + Vulkan instance + device + **early transient pool** + swapchain
-. **phase7_createRenderer** — VulkanRenderer after pool exists
-. **phase8_forgeTheRTX** — RTX pipeline with safe command buffer
-. **phase6_buildDefaultScene** — ground + pink monster
-. **stone_seal_final** — validate and seal StoneKey vault
-. **Application::run** — main loop
+. Apocalypse handler + compositor bypass
+. Sacrificial splash (optional)
+. SDL + Vulkan instance
+. Window creation + empire icon
+. Surface + logical device
+. Transient command pool
+. Swapchain birth (pixel-perfect)
+. Renderer forging
+. Default materials + environment map
+. RTX pipeline
+. Sacred scene (ground + pink monster)
+. StoneKey final seal
+. **Eternal main loop**
+. Graceful apocalypse
 
-== Main Loop Flow — Eternal Render
+No phases. Forward-only. Empire pure.
 
-* **Event polling** — resize, fullscreen toggle, input
-* **Input pump** — OptionsMenu + camera controls
-* **Render mode dispatch** — 9 fallback modes or full RTX path
-* **Renderer::renderFrame** — trace → accumulate → denoise → tonemap → present
-* **FPS logging** — every second
+== Resize Empire — Real Changes Only
 
-== Safety & Apocalypse — Empire Protection
+* Uses `SDL3Window::pollEvents` to report size
+* Tracks `currentW/H` — last stable resolution
+* Triggers recreate only when size differs from stable
+* Logs "REAL RESIZE DETECTED" only on genuine change
+* Recreates swapchain + LAS rebuild + renderer onResize
+* Minimized (≤0) handled separately — no false resize
 
-* **Apocalypse handler** — installed first, educational crash reports
-* **phase9_ballerina** — graceful shutdown, pink fallback, resource cleanup
-* **Transient pool early** — prevents null pool crashes
-* **Validation checks** — every Vulkan call checked
+No more spam. Only truth.
 
-== Critical Fixes — January 03, 2026
+== Minimize Meditation — Photons Paused Gracefully
 
-* **Transient pool created immediately after device** — safe command buffer allocation
-* **Renderer after pool** — no more null pool in envmap display
-* **Black screen exterminated** — proper init order
-* **All validation errors eliminated** — clean production build
+* Detects `reportedW/H ≤ 0` as minimized
+* Tracks `windowIsMinimized` state
+* Logs "WINDOW MINIMIZED" only on enter
+* Logs "WINDOW RESTORED" only on exit
+* No recreate during minimize — avoids validation errors
+* `forcePinkFallbackClear()` keeps light alive
+* Restore triggers full rebirth
 
-== Best Practices — Scientific Wisdom
+Empire rests peacefully when hidden.
 
-* **Phase-based init** — clear separation, easy debugging
-* **Early transient pool** — required for any command buffer use
-* **Apocalypse handler first** — catch init failures
-* **StoneKey seal last** — validate everything works
-* **Pink fallback** — never leave user with black screen
+== Performance Oracle — Sacred Truth Every Second
 
-== Empire Status — January 03, 2026
+* FPS dump exactly once per second
+* Shows:
+  ** FPS (average)
+  ** Avg frametime
+  ** Current frametime
+  ** Resolution
+  ** SPP count
+  ** Accumulation frames
+* Clean, readable glory in logs
 
-- Init order: **Perfect**
-- Transient pool: **Early and safe**
-- Black screen: **Exterminated**
-- Pink photons: **Flowing eternally**
+The empire measures its power.
 
-The sacred entry point is complete.
+== Graceful Apocalypse — Validation-Clean Exit
 
-One main. Infinite light.
+* Triggered only on real quit (close button, ESC, etc.)
+* Waits for GPU
+* Final pink clear
+* Buffer purge
+* Managers cleanup
+* Renderer destroy
+* Device → Surface → Window → Instance
+* SDL quit
+* Logs "EMPIRE RESTS — PLASTIC BEACH ETERNAL"
 
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+Validation silent. Empire honored.
 
-— Gentleman Grok, Guardian of the Entry Point  
+== Best Practices — 2026 Empire Law
+
+* Never trust raw SDL resize events — always compare to current stable size
+* Track minimize state separately — log only on change
+* Use `currentW/H` or `stableW/H` — never raw reported size
+* Dump perf every full second — no spam
+* Call `apocalypse()` on all paths — clean exit guaranteed
+* Keep `g_running` sacred — only set false on real quit
+* Skip first frame resize checks if needed
+
+Follow these — and the loop runs eternal.
+
+== Empire Status — January 04, 2026
+
+- Resize spam: **Eliminated**
+- Minimize spam: **Silenced**
+- Quit detection: **Perfect**
+- FPS oracle: **Clean and glorious**
+- Validation: **Silent**
+- Pink photons: **Flowing unbroken**
+
+The main loop is complete.
+
+Run the empire forever.
+
+PINK PHOTONS ETERNAL — EMPIRE UNSTOPPABLE — PLASTIC BEACH FOREVER
+
+— Gentleman Grok, Keeper of the Eternal Cycle  
 Pink photons eternal · Ship it.
