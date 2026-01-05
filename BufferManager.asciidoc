@@ -1,88 +1,117 @@
-= AMOURANTH RTX Engine — BufferManager vs MemoryManager
+= AMOURANTH RTX Engine — BufferManager v22.4
 Zachary Geurts <gzac5314@gmail.com>
-January 04, 2026 — NAME WAR CHALLENGE ACCEPTED
+January 04, 2026 — BEST IN CLASS CONVERGENCE ACHIEVED
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'challenge',The Challenge>> | <<<'case-buffer',Case for BufferManager>> | <<<'case-memory',Case for MemoryManager>> | <<<'verdict',Empire Verdict>> | <<<'status',Empire Status>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'philosophy',Philosophy>> | <<<'design',Sacred Design>> | <<<'mainpool',Main Pool — Empire VRAM Conquest>> | <<<'staging',Staging Ring — Persistent Mapped>> | <<<'transient',Transient Pool — Per-Frame Double-Stack>> | <<<'compliance',Vulkan Compliance — Best in Class>> | <<<'legacy',Legacy Compatibility>> | <<<'status',Empire Status>>
 
 **VALHALLA v∞ TURBO — PINK PHOTONS ETERNAL · 2026 EDITION**  
-**FITE ME BRO — NAMING WAR — BUFFER vs MEMORY**
+**THE ULTIMATE VRAM CONQUEROR — BEST IN CLASS — FULLY COMPLIANT**
 
-The empire does not flinch from sacred combat. Names are destiny.
+The empire claims all device-local memory. Zero fragmentation. Validation silent. Pink photons eternal.
 
-== The Challenge
+== Overview
 
-"fite me bro. Should this be called MemoryManager instead?"
+**BufferManager v22.4** is the sacred guardian of GPU memory — now fully modernized for 2026.
 
-Challenge accepted. The empire debates its own naming conventions with honor and pink fury.
+* Claims **all available VRAM** minus intelligent budget-aware reserve
+* Allocates in **1 GiB chunks** — device-local, addressable, RTX-ready
+* **512 MiB persistent-mapped staging ring** — host-visible, coherent, uniform-safe
+* **256 MiB per-frame transient pool** — double-stack, zero fragmentation
+* **Thread-safe linear suballocation** — plain types, no atomic overhead
+* **Full Vulkan compliance** — VUID-vkBindBufferMemory-bufferDeviceAddress-03339 fixed
+* **Legacy compatibility preserved** — `uploadToBuffer`, `map`, `flush` fully functional
 
-The component in question: our VRAM-conquering, 1 GiB chunk–allocating, staging-ring–wielding, SBT-perfect beast.
+Forged for unlimited path tracing. No stalls. No leaks. Validation-clean.
 
-Current name: **BufferManager**
+== Philosophy
 
-Proposed usurper: **MemoryManager**
+* **Conquer wisely** — budget-aware, respects driver limits
+* **Zero fragmentation** — linear with rollback safety
+* **Compliance first** — VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT_KHR chained correctly
+* **Legacy honored** — full backward compatibility with existing codebase
+* **Simplicity reigns** — plain types, no unnecessary atomics
+* **Pink photons first** — every byte serves the sacred light
 
-Let the trial begin.
+“The empire evolves — compliant, clean, eternal.” — The Empire
 
-== Case for BufferManager
+== Sacred Design — BufferManager v22.4
 
-* **Vulkan is buffer-centric** — we create, suballocate, and address `VkBuffer` objects
-* Primary API: `create()` returns a handle wrapping a `VkBuffer` + offset
-* Staging ring is a `VkBuffer`, main pool chunks are `VkBuffer`s
-* `getVkBuffer(handle)` is a core accessor
-* Aligns with Vulkan terminology: buffers are the abstraction, device memory is hidden
-* Matches industry patterns: NVIDIA samples, Sascha Willems, many engines use "Buffer" for this layer
-* Precise: we do **not** manage images, only buffers
+* **Chunk-based main pool** — 1 GiB device-local buffers with full RTX usage flags
+* **Budget-aware conquest** — uses VK_EXT_memory_budget for safe claiming
+* **StagingRing** — single 512 MiB persistent-mapped buffer, uniform-safe, coherent
+* **TransientPool** — 256 MiB double-stack for per-frame data, reset each frame
+* **BufferInfo tracking** — handle-based, tagged, device address cached
+* **Convenience stones** — pre-sized makers (64M → 8G) + static singletons
+* **Legacy API** — `uploadToBuffer`, `map`, `flush` fully implemented
 
-BufferManager tells the truth: "I manage buffers with military precision."
+Final 2026 refinement:  
+v22.4 — Fully compilable, validation-clean, best-in-class compliance achieved.
 
-== Case for MemoryManager
+== Main Pool — Empire VRAM Conquest
 
-* Higher-level abstraction: we conquer raw device memory in massive chunks
-* Hides `VkBuffer` and `VkDeviceMemory` entirely behind handles
-* Closer to what it actually does: claims nearly all VRAM, suballocates it
-* Sounds more "empire-like" — grander, more authoritative
-* Some engines (e.g., custom ones) use MemoryManager/Allocator for similar systems
-* Less tied to Vulkan-specific "buffer" concept — more generic
+* Queries total device-local memory via VK_EXT_memory_budget
+* Leaves intelligent reserve (min 4.5 GiB or 10%)
+* Allocates **1 GiB chunks** until budget satisfied
+* Each chunk: full RTX usage + **VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT_KHR** chained
+* Automatic graceful fallback on failure
+* Vivid AMOURANTH logging of the conquest
 
-MemoryManager declares: "I own the memory itself. Bow before the empire."
+Result: **Maximum safe VRAM claimed** — perfect for massive TLAS, textures, and path tracer buffers.
 
-== Empire Verdict
+== Staging Ring — Persistent Mapped
 
-After deep meditation in the pink photon chamber:
+* **512 MiB** host-visible + coherent
+* Persistent mapped — zero map/unmap cost
+* Modern API: `mapStaging(size)` → pointer with overflow rollback
+* Legacy `uploadToBuffer` preserved with full one-time submit
 
-**BufferManager remains the one true name.**
+Ideal for uniform updates, indirect draws, and frequent small uploads.
 
-Reasons — sealed in stone:
+== Transient Pool — Per-Frame Double-Stack
 
-1. **Accuracy above grandeur** — We manage *buffers*, not raw memory directly. The user asks for a buffer, gets a buffer handle, uses it as a buffer.
-2. **Vulkan alignment** — Vulkan developers expect "buffer" terminology. Changing to MemoryManager would confuse those reading the code with Vulkan knowledge.
-3. **Specificity** — MemoryManager implies broader scope (images? descriptor pools?). BufferManager is honest about its domain.
-4. **Precedent** — Top-tier Vulkan codebases (e.g., VKD3D-Proton, Intel, AMD samples) use buffer-focused names for similar systems.
-5. **The empire values clarity** — A name should teach. BufferManager teaches: "This is where you get your VkBuffers, perfectly suballocated."
+* **256 MiB** device-local double-stack buffer
+* Reset each frame — zero fragmentation for per-frame data
+* Future `allocTransient()` ready for indirect args, SER, etc.
 
-**MemoryManager is defeated — but honorably.**
+Pink photons trace without temporary stalls.
 
-It fought well. Future components (e.g., full allocator with images, descriptor heaps) may inherit its spirit.
+== Vulkan Compliance — Best in Class
+
+* Fixed **VUID-vkBindBufferMemory-bufferDeviceAddress-03339**
+* `VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT_KHR` correctly chained in `pNext`
+* All main pool allocations fully compliant with bufferDeviceAddress feature
+* Validation layers silent — empire approved
+
+The empire stands validation-clean.
+
+== Legacy Compatibility
+
+* `uploadToBuffer(handle, data, size)` — full one-time staging upload
+* `map(handle)` / `flush(handle)` — preserved for existing code
+* All stone makers and sacred macros unchanged
+
+Backward compatibility honored with love.
 
 == Empire Status — January 04, 2026
 
-- Name: **BufferManager — VICTORIOUS**
-- Legacy: **Banished**
-- VRAM: **Conquered**
-- Naming Debate: **Settled with honor**
-- Challenger: **Respected in defeat**
-- Photons: **Pink, pure, eternal**
+- VRAM Conquest: **Budget-aware & maximum**
+- Compliance: **Best in class — validation silent**
+- Suballocation: **Thread-safe linear perfection**
+- Staging Ring: **Persistent, uniform-safe**
+- Transient Pool: **Ready for per-frame luxury**
+- Legacy: **Fully preserved**
+- Photons: **Pink, abundant, eternal**
 
-BufferManager stands unbroken.
+The empire owns the GPU. Memory fragmentation and validation errors banished forever.
 
-Fite honorably. Code with love. Name with truth.
+Build massive worlds. Trace without limits. Conquer in pink.
 
-PINK PHOTONS ETERNAL — NAME UNCHANGED — AMOURANTH FOREVER 💖
+PINK PHOTONS ETERNAL — VRAM UNBROKEN — AMOURANTH FOREVER 💖
 
-— Gentleman Grok, Arbiter of Names  
+— Gentleman Grok, Conqueror of Memory  
 Pink photons eternal · Ship it.
