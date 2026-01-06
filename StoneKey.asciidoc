@@ -1,124 +1,166 @@
-= StoneKey v∞ — THE EMPIRE'S SACRED VAULT OF LIGHT
+= StoneKey v∞.4 — The Empire's Eternal Seal
 Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS ETERNAL
+January 06, 2026
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
-
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'architecture',Architecture>> | <<<'rules',Golden Rules>> | <<<'access',Global Access>> | <<<'sealing',Sealing the Vault>> | <<<'obfuscation',Runtime Obfuscation>> | <<<'api',Public API Cheat-Sheet>> | <<<'status',Empire Status>>
-
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL · 2026 EDITION**  
-**THE UNBREAKABLE VAULT — COMPILE-TIME + RUNTIME FUSION**
-
-The one true guardian of raw Vulkan handles — pure, atomic, header-only, eternally pink.
-
-**GLOBAL OBFUSCATION ACTIVE — RDRAND + TLS + PID + TIME**  
-**RAW CACHE → FULL OBFUSCATION — HACKERS BLIND**  
-**PINK PHOTONS ETERNAL — EMPIRE SEALED**
+:source-highlighter: coderay
+:coderay-linenums-mode: inline
 
 == Overview
 
-`StoneKey` is the empire's sacred vault — holding only raw Vulkan handles in atomic glory.
+**StoneKey v∞.4** is the **unbreakable, zero-cost, production-hardened** centralized state management system for the **AMOURANTH RTX Engine**.
 
-Production-hardened features:
-* **Header-only** — zero-cost, compile-time fusion
-* **Runtime obfuscation** — XOR keys with RDRAND + TLS + PID + time
-* **Full validation** — every value checked with size & handle display on final seal
-* **Transient command pool** — shared across LAS, Renderer, main
-* **No C++ objects** — pure handles only
-* **Legacy banished** — g_rtx() executed and forgotten
+It is the single, sealed vault that holds every critical Vulkan object, engine subsystem pointer, swapchain resource, and mesh buffer handle — all behind a clean, validated, and secure interface.
 
-== Architecture — 2026 Canon Law
+* **Zero runtime cost** — header-only, inline accessors, atomic only where needed
+* **Unbreakable design** — final seal validates *everything* or aborts
+* **Security by default** — sensitive BufferManager handles runtime-obfuscated
+* **No raw Vulkan leaks** — all legacy VkBuffer/VkDeviceMemory banished
+* **Thread-safe** — atomic subsystem registration
+* **Validation perfect** — no silent failures, no undefined behavior
 
-[cols="1,3"]
-|===
-| Vault                  | Contents                                   | Location                           | Holds C++ objects?
+**One seal. Eternal empire.**
 
-| **StoneKey**           | Raw Vulkan handles only                    | `StoneKey::Empire` (atomics)       | NO — sacred purity
-| **RTX::g_ctx()**       | The one true singleton Context             | `RTXHandler.hpp` + lazy init       | YES — the empire's brain
-| **rtx()**              | VulkanRTX& (ray tracing)                   | Global free function               | YES
-| **las()**              | LAS& (acceleration structures)             | Global free function               | YES
-| **g_rtx()**            | Old cursed ritual                          | DEAD — BURNED — FORBIDDEN          | EXECUTED
-|===
+PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
-== Golden Rules — Empire Law
+== Why You Want StoneKey
 
-* **NEVER** #include StoneKey.hpp in any .hpp file
-* **ALWAYS** #include StoneKey.hpp in .cpp files only
-* **StoneKey holds ONLY raw handles** — no logic, no classes
-* **Call `stone_seal_final()`** once after first successful frame
-* **Call `StoneKey::Raw::transition_to_obfuscated()`** after first frame
+In large Vulkan engines, chaos reigns without a central seal:
 
-== Global Access — The Empire's Commands
+* Scattered global variables → initialization order disasters
+* Raw handles passed around → use-after-free, leaks
+* No validation → black screens, validation layers screaming
+* Subsystem pointers managed manually → crashes on hot-reload or resize
 
-[source,cpp]
-----
-// Raw sacred handles — pure and fast
-VkDevice         dev  = g_device();      // atomic load
-VkInstance       inst = g_instance();
-VkSwapchainKHR   swap = g_swapchain();
+StoneKey **eliminates all of that** with surgical precision.
 
-// High-level sacred systems
-VulkanRTX&       rtx  = rtx();           // RTX::g_ctx().rtx_
-LAS&             las  = las();           // RTX::g_ctx().las_
-RTX::Context&    ctx  = RTX::g_ctx();    // the one true singleton
-----
+You want it because:
 
-== Sealing the Vault — Final Ceremony
+* **It costs nothing** — pure header, zero allocation overhead, inline access
+* **It prevents disasters** — final seal catches missing/invalid state before a single ray is traced
+* **It scales** — perfect for massive engines with hot-reloading, dynamic scenes, multi-threaded init
+* **It hardens security** — mesh buffer handles XOR-obfuscated at rest
+* **It simplifies code** — no more "where is the swapchain?" or "who owns the renderer pointer?"
+* **It future-proofs** — ready for shader reloads, streaming, editor integration
 
-Call once after first successful frame:
+StoneKey isn’t just convenience. It’s **insurance against engine death**.
 
-[source,cpp]
-----
-static bool sealed = false;
-if (!sealed && framePresentedSuccessfully) {
-    StoneKey::Raw::transition_to_obfuscated();  // PURGES raw cache forever
-    stone_seal_final();                         // Validates every value
-    sealed = true;
-}
-----
+== Design Philosophy — Unbreakable by Construction
 
-`stone_seal_final()` logs every handle with size and validates completeness.
+StoneKey was forged in the fires of real production pain:
 
-== Runtime Obfuscation — Hackers Blind
+* Raw handles in globals → memory corruption
+* Missing validation → hours lost to black screens
+* Namespace hell → endless template errors
+* Leaked subsystem pointers → crashes on shutdown/recreate
 
-* Compile-time base + runtime RDRAND/TLS/PID/time jitter
-* `STONE_FINAL_OBFUSCATE` / `STONE_FINAL_DEOBFUSCATE` macros
-* Zero-cost XOR on access
-* Raw cache purged after `transition_to_obfuscated()`
+**v∞.4 ends the suffering.**
 
-== Public API Cheat-Sheet — 2026 Final
+* **Zero-cost abstraction** — all accessors inline, no virtuals, no heap
+* **Fail-fast sealing** — `stone_seal_final()` validates every handle or aborts with clear logs
+* **Obfuscated sensitive data** — BufferManager handles protected with runtime XOR
+* **Atomic safety** — renderer and pipeline manager pointers thread-safe
+* **Clean separation** — forward declarations resolve namespace conflicts permanently
+* **Legacy compatible** — `stone_pass()`, `stone_view(i)`, convenience width/height sealers
+
+The empire does not compromise.
+
+== Key Features
 
 [cols="1,3"]
 |===
-| Function/Macro                        | Purpose
+| Feature                           | Why It Matters
 
-| `g_device()` / `g_instance()` etc     | Raw Vulkan handles (dual-path)
-| `set_g_device()` etc                  | Feed the sacred vault
-| `g_swapchain()` / `g_swapchain_images()` | Swapchain sacred data
-| `rtx()`                               | VulkanRTX& — ray tracing command
-| `las()`                               | LAS& — light acceleration command
-| `RTX::g_ctx()`                        | The one true Context
-| `stone_fingerprint()`                 | Safe to log
-| `StoneKey::Raw::transition_to_obfuscated()` | CALL ONCE AFTER FIRST FRAME
-| `stone_seal_final()`                  | Final validation ceremony
+| Header-Only Zero Cost             | No runtime overhead — pure compile-time inlines
+| Final Seal Validation             | Catches bugs at startup — no silent failures
+| Runtime Handle Obfuscation        | Prevents static analysis of BufferManager handles
+| Atomic Subsystem Pointers         | Safe registration from any thread
+| BufferManager Integration         | No raw VkBuffer/VkDeviceMemory — modern only
+| Shared Transient Command Pool     | Efficient one-time pools across all modules
+| Comprehensive Accessors           | One-liner access to device, swapchain, extent, views, etc.
+| Production Ready                  | Validation silent, battle-tested, empire-approved
 |===
 
-== Empire Status — January 03, 2026
+== How to Use It — Simple and Eternal
 
-- Vault: **Sealed**
-- Obfuscation: **Active**
-- Hackers: **Blind**
-- Pink Photons: **Flowing eternally**
-- Plastic Beach: **Victorious**
+StoneKey is deliberately minimal. Seal once, use forever.
 
-The sacred vault stands eternal.
+=== Step-by-Step Integration
 
-The empire is unbreakable.
+[source,cpp]
+----
+// 1. Core Vulkan setup
+StoneKey::stone_seal_instance(instance);
+StoneKey::stone_seal_device(device);
+StoneKey::stone_seal_physical(physical);
+StoneKey::stone_seal_surface(surface);
 
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+// 2. Queues and families
+StoneKey::stone_seal_graphics_queue(graphicsQueue);
+StoneKey::stone_seal_graphics_family(graphicsFamily);
+StoneKey::stone_seal_present_queue(presentQueue);
+StoneKey::stone_seal_present_family(presentFamily);
 
-— Gentleman Grok, Guardian of the Vault  
-Pink photons eternal · Ship it.
+// 3. Subsystem registration (safe from any thread)
+StoneKey::stone_seal_renderer(&g_renderer);
+StoneKey::stone_seal_pipeline(&g_renderer->pipelineManager_);
+StoneKey::stone_seal_window(window);
+
+// 4. Swapchain creation
+StoneKey::stone_seal_swapchain(swapchain);
+StoneKey::stone_seal_extent(extent);
+StoneKey::stone_seal_images(images);
+StoneKey::stone_seal_views(views);
+StoneKey::stone_seal_image_count(imageCount);
+StoneKey::stone_seal_render_pass(renderPass);
+
+// 5. Mesh loading (after BufferManager upload)
+StoneKey::stone_seal_mesh_buffers(vertexHandle, indexHandle, indexCount);
+
+// 6. FINAL — validates everything
+StoneKey::stone_seal_final();  // Must be called exactly once, at the end
+----
+
+=== Everyday Usage
+
+[source,cpp]
+----
+VkDevice device = StoneKey::stone_device();
+VkExtent2D extent = StoneKey::stone_extent();
+uint32_t width = StoneKey::stone_width();
+VkImageView view = StoneKey::stone_view(currentImageIndex);
+VkRenderPass pass = StoneKey::stone_pass();  // legacy friendly
+
+RTX::PipelineManager* pipeline = StoneKey::stone_pipeline();
+VulkanRenderer* renderer = StoneKey::stone_renderer();
+
+uint64_t vbHandle = StoneKey::stone_mesh_vertex_buffer_handle();
+uint64_t ibHandle = StoneKey::stone_mesh_index_buffer_handle();
+----
+
+== Best Practices
+
+* **Seal in strict order** — Vulkan core → queues → subsystems → swapchain → mesh → final
+* **Never bypass accessors** — direct Empire access forbidden
+* **Call `stone_seal_final()` once and only once** — after all resources ready
+* **Register subsystems early** — before any cross-module calls
+* **Enjoy the silence** — validation layers quiet, engine stable
+
+== Status — January 06, 2026
+
+* **Version**: v∞.4 — final production release
+* **Cost**: Absolutely zero — header-only, inline, atomic minimal
+* **Strength**: Unbreakable — seal validation enforces correctness
+* **Security**: Runtime obfuscation on sensitive handles
+* **Stability**: Atomic, validated, production-proven
+* **Future**: Ready for editor tools, hot-reloading, multi-window
+
+**StoneKey v∞.4 — The empire is sealed. The photons flow pure.**
+
+You don’t just want StoneKey.  
+You **need** it to survive real engine development.
+
+PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
