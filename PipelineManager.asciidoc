@@ -1,6 +1,6 @@
-= PipelineManager v27.2 — The Eternal Ray Tracing Crown
+= StoneKey v∞.4 — The Empire's Eternal Seal
 Zachary Geurts <gzac5314@gmail.com>
-January 05, 2026
+January 06, 2026
 :toc: left
 :sectnums:
 :icons: font
@@ -11,114 +11,180 @@ January 05, 2026
 
 == Overview
 
-**PipelineManager v27.2** is the **definitive** ray tracing pipeline manager for the **AMOURANTH RTX Engine**.
+**StoneKey v∞.4** is the **centralized, validated, and secure** runtime state management system for the **AMOURANTH RTX Engine**.
 
-It is the culmination of countless battles against Vulkan validation, SBT races, descriptor set nightmares, and initialization order demons.
+It serves as the single source of truth for all critical Vulkan objects, engine subsystems, and sealed resources.
 
-* Single global descriptor pool — maximum efficiency
-* 4-set layout with empty sets 1 & 3 — validation perfect
-* Eternal SBT — created **once and only once**, never recreated
-* Dummy TLAS fallback — black void banished forever
-* Hot-rebuild capable (shaders, geometry)
-* LAS-integrated — seamless TLAS updates
+* Global singleton pattern with atomic safety
+* Comprehensive final seal validation
+* BufferManager-integrated mesh sealing (obfuscated handles)
+* Runtime XOR obfuscation for sensitive handles
+* Transient command pool shared across modules
+* Production-ready — zero raw Vulkan leaks, clean accessors
 
-**One PipelineManager to rule them all.**
+**One seal to rule the empire.**
 
 PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
 == Design Philosophy
 
-We learned the hard way:
+StoneKey was forged from hard lessons:
 
-* Multiple SBTs → handle collision → fatal
-* SBT created during memory init → missing BufferInfo
-* Manual descriptor set management → VUID hell
-* No fallback TLAS → black screen on empty scene
+* Raw Vulkan handles scattered → initialization order chaos
+* Direct memory exposure → legacy patterns and leaks
+* No validation → silent invalid states
+* Namespace conflicts → endless compilation battles
 
-**v27.2 eliminates all of that.**
+**v∞.4 eliminates all of that.**
 
-* Eternal SBT guard — `s_eternalSbtForged`
-* Persistent direct upload — no staging map failures
-* Dummy TLAS — always valid acceleration structure
-* Single global pool — no fragmentation, no leaks
-* Rebuild-safe — pipeline can be recreated without destroying SBT
+* All critical state sealed behind validated interface
+* BufferManager handles only — no raw VkBuffer/VkDeviceMemory
+* Runtime obfuscation for sealed mesh handles
+* Atomic pointers for thread-safe subsystem access
+* Final seal ceremony with full state validation
+* Clean, namespaced accessors and sealers
 
 == Key Features
 
 [cols="1,3"]
 |===
-| Feature                        | Description                                         
+| Feature                           | Description
 
-| 4-Set Layout                   | Set 0: Main RT, Set 1 & 3: Empty, Set 2: 1024 textures
-| Eternal SBT                    | Created once, persistent direct write, never recreated
-| Dummy TLAS                     | Eternal fallback — prevents black void
-| Single Global Pool             | Maximum descriptor efficiency
-| Hot Rebuild Support            | Shaders/geometry changes → rebuild pipeline only
-| LAS Integration                | Seamless TLAS binding and rebuild requests
-| Validation Perfect             | No VUID errors, no crashes
+| Centralized Empire Struct         | All core Vulkan and engine state in one place
+| Atomic Subsystem Pointers         | Safe access to VulkanRenderer and PipelineManager
+| BufferManager Mesh Sealing        | Obfuscated vertex/index buffer handles
+| Runtime XOR Obfuscation           | Sensitive handles protected at rest
+| Final Seal Validation             | Comprehensive runtime checks with logging
+| Transient Command Pool            | Shared across LAS, Renderer, and subsystems
+| Extent-Based Width/Height          | Atomic extent sealing with convenience accessors
+| Validation Perfect                | No invalid states reach production
 |===
 
 == Core Concepts
 
-=== The Four Descriptor Sets
+=== The Empire Struct
 
-* **Set 0** — Main ray tracing bindings (TLAS, output, UBOs, materials, envmap)
-* **Set 1** — Empty (required for validation)
-* **Set 2** — Texture array (1024 combined image samplers)
-* **Set 3** — Empty (required for validation)
+Central container for all sealed resources:
 
-=== Eternal SBT
+* Core Vulkan objects (instance, device, swapchain, queues)
+* Queue family indices
+* Atomic pointers to renderer, pipeline manager, and window
+* Swapchain images, views, render pass, extent
+* Ray tracing properties
+* Obfuscated BufferManager mesh handles
+* Seal state tracking
 
-* Created **once** after main pool initialization
-* Uses **persistent direct upload buffer** — no staging allocation
-* Guarded by `s_eternalSbtForged`
-* Never recreated on pipeline rebuild
+=== Runtime Obfuscation
 
-=== Dummy TLAS
+Sealed BufferManager handles are XOR-encrypted using a runtime key:
 
-* Always valid acceleration structure
-* Used when real TLAS not ready
-* Prevents black screen on startup/resize
+* Prevents static analysis of handles
+* `STONE_OBFUSCATE` / `STONE_DEOBFUSCATE` macros
+* Base key derived from compile-time constants
+* Optional runtime key override
+
+=== Final Seal Ceremony
+
+`stone_seal_final()` performs comprehensive validation:
+
+* Checks all core Vulkan handles
+* Validates queue and family indices
+* Ensures subsystem pointers are set
+* Verifies swapchain resources
+* Confirms ray tracing support
+* Logs success/failure with detailed handle values
+* Aborts on failure — empire cannot run compromised
+
+== Accessors & Sealers
+
+=== Primary Accessors
+
+[source,cpp]
+----
+StoneKey::stone_device()          // VkDevice&
+StoneKey::stone_swapchain()       // VkSwapchainKHR&
+StoneKey::stone_extent()          // VkExtent2D&
+StoneKey::stone_width()           // uint32_t
+StoneKey::stone_height()          // uint32_t
+StoneKey::stone_view(i)           // VkImageView
+StoneKey::stone_pass()            // VkRenderPass& (legacy)
+StoneKey::stone_render_pass()     // VkRenderPass&
+StoneKey::stone_renderer()        // VulkanRenderer*
+StoneKey::stone_pipeline()        // RTX::PipelineManager*
+----
+
+=== Mesh Buffer Access
+
+[source,cpp]
+----
+StoneKey::stone_mesh_vertex_buffer_handle()  // uint64_t (deobfuscated)
+StoneKey::stone_mesh_index_buffer_handle()   // uint64_t (deobfuscated)
+StoneKey::stone_mesh_index_count()           // uint32_t
+----
+
+=== Key Sealers
+
+[source,cpp]
+----
+StoneKey::stone_seal_device(dev);
+StoneKey::stone_seal_swapchain(sc);
+StoneKey::stone_seal_extent(ext);
+StoneKey::stone_seal_width(w);
+StoneKey::stone_seal_height(h);
+StoneKey::stone_seal_renderer(&renderer);
+StoneKey::stone_seal_pipeline(&pipelineManager);
+StoneKey::stone_seal_mesh_buffers(vbHandle, ibHandle, indexCount);
+StoneKey::stone_seal_final();  // Must be last
+----
 
 == Usage Pattern
 
 [source,cpp]
 ----
-// In main — build once
-pipelineManager.createPipelineLayout();
-pipelineManager.allocateDescriptorSets();
-pipelineManager.createRayTracingPipeline();
+// Early initialization
+StoneKey::stone_seal_instance(instance);
+StoneKey::stone_seal_device(device);
+StoneKey::stone_seal_physical(physical);
+StoneKey::stone_seal_surface(surface);
 
-// Scene load forces main pool init
-renderer.addDefaultScene();
+// Queue setup
+StoneKey::stone_seal_graphics_queue(graphicsQueue);
+StoneKey::stone_seal_graphics_family(graphicsFamily);
 
-// NOW safe to create SBT
-pipelineManager.createShaderBindingTable(pool, queue, nullptr);
-----
+// Subsystem registration
+StoneKey::stone_seal_renderer(&g_renderer);
+StoneKey::stone_seal_pipeline(&g_renderer->pipelineManager_);
 
-=== Hot Rebuild (Shader Change)
+// Swapchain creation
+StoneKey::stone_seal_swapchain(swapchain);
+StoneKey::stone_seal_extent(extent);
+StoneKey::stone_seal_images(images);
+StoneKey::stone_seal_views(views);
+StoneKey::stone_seal_image_count(count);
 
-[source,cpp]
-----
-pipelineManager.createRayTracingPipeline();  // Recreates pipeline only
-// SBT remains valid — no recreation needed
+// Mesh loading (after BufferManager upload)
+StoneKey::stone_seal_mesh_buffers(vertexHandle, indexHandle, indexCount);
+
+// FINAL STEP — validates everything
+StoneKey::stone_seal_final();
 ----
 
 == Best Practices
 
-* **Never recreate SBT** — it's eternal
-* **Always have a scene** — forces main pool init before SBT
-* **Use dummy TLAS path** — safe fallback
-* **Call `allocateDescriptorSets()` after swapchain recreation**
+* **Seal in correct order** — Vulkan core → queues → subsystems → swapchain → mesh → final
+* **Never access before seal** — validation will catch it
+* **Call `stone_seal_final()` exactly once** — after all resources ready
+* **Use accessors only** — never touch Empire struct directly
+* **Mesh sealing after upload** — ensures valid BufferManager handles
 
-== Status — January 05, 2026
+== Status — January 06, 2026
 
-* **Version**: v27.2 — final production
-* **State**: Battle-tested, validation silent
-* **Performance**: Maximum efficiency
-* **Stability**: Eternal SBT, no races, no crashes
-* **Future-ready**: Supports shader hot-reload, geometry streaming
+* **Version**: v∞.4 — final production release
+* **State**: Compilation clean, validation silent
+* **Security**: Runtime handle obfuscation
+* **Stability**: Atomic safety, comprehensive validation
+* **Future-ready**: Ready for multi-threaded initialization, hot-reload
 
-**PipelineManager v27.2 — The crown is unbreakable.**
+**StoneKey v∞.4 — The seal is eternal. The empire is complete.**
 
 PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
