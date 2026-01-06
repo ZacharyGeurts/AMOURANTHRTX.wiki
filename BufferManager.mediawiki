@@ -1,0 +1,183 @@
+{{Infobox software
+| name         = BufferManager
+| logo         = 
+| developer    = Zachary Geurts
+| released     = 2026
+| latest_release_version = v26.7
+| latest_release_date = January 05, 2026
+| written_in   = C++23
+| operating_system = Cross-platform (Windows, Linux)
+| genre        = Vulkan Memory Manager
+| license      = Dual: GPL v3 / Commercial
+| website      = 
+}}
+
+'''BufferManager v26.7 — The Ultimate Vulkan Memory Manager'''
+
+'''Zachary Geurts''' <gzac5314@gmail.com>  
+'''January 05, 2026'''
+
+== Overview ==
+
+'''BufferManager v26.7''' is a '''header-only''', '''zero-overhead''' Vulkan memory manager for the '''AMOURANTH RTX Engine'''.
+
+It is designed to be '''dead simple''' to use while delivering '''maximum performance''' and '''maximum VRAM utilization'''.
+
+* One single <code>create()</code> call — it automatically chooses the optimal path
+* Small uniform buffers (≤64 KiB) → persistently mapped host-visible (zero-cost CPU writes)
+* Everything else → device-local main pool (fastest GPU access)
+* Fixed 4.5 GiB driver reserve — empire gets total VRAM minus 4.5 GiB
+* No manual decisions. No fragmentation. Validation clean.
+
+'''Just call <code>create()</code>. It does the right thing. Always.'''
+
+== Why v26.7? ==
+
+Because memory management should not be hard.
+
+{| class="wikitable" style="text-align:center;"
+! Problem in other engines
+! BufferManager v26.7 solution
+|-
+| Manual host-visible vs device-local choice
+| '''Smart <code>create()</code>''' — automatic, always optimal
+|-
+| VRAM waste or driver crashes
+| Fixed 4.5 GiB reserve — safe maximum utilization
+|-
+| Fragmentation and leaks
+| Linear allocation + defrag support
+|-
+| Validation errors
+| Device address compliant — silent
+|-
+| Boilerplate and complexity
+| Header-only, one call, zero overhead
+|}
+
+== Key Features ==
+
+{| class="wikitable" style="text-align:center;"
+! Feature
+! Details
+! Size / Threshold
+|-
+| Main Pool
+| Total device-local VRAM - 4.5 GiB
+| 7.5 GiB on 12 GiB GPU
+|-
+| Staging Ring
+| Persistent host-mapped for uploads & small UBOs
+| 1 GiB
+|-
+| Transient Pool
+| Per-frame double-stack for dynamic data
+| 256 MiB
+|-
+| Host-Visible Threshold
+| Small UBOs automatically mapped
+| ≤64 KiB
+|-
+| Sacred Stones
+| Instant large pre-allocated buffers
+| 4 GiB / 8 GiB
+|-
+| Defrag
+| Full memory compaction on demand
+| Runtime
+|}
+
+== How to Use — KISS Edition ==
+
+Just include and allocate.
+
+<syntaxhighlight lang="cpp">
+#include "engine/GLOBAL/BufferManager.hpp"
+using namespace BufferManager;
+</syntaxhighlight>
+
+=== The One True Call ===
+
+<syntaxhighlight lang="cpp">
+// Works for everything — smart routing inside
+uint64_t handle = create(
+    sizeInBytes,
+    usageFlags,                 // e.g. VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT
+    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,  // optional hint, usually ignored
+    "MyBufferTag"
+);
+</syntaxhighlight>
+
+That's it. No more decisions.
+
+=== Writing to Small UBOs (Zero Cost) ===
+
+<syntaxhighlight lang="cpp">
+if (const BufferInfo* info = get(handle)) {
+    if (info->mapped) {
+        MyData* ptr = static_cast<MyData*>(info->mapped);
+        *ptr = currentData;  // Instant write — no map/unmap/flush
+    }
+}
+</syntaxhighlight>
+
+=== Initial Uploads ===
+
+<syntaxhighlight lang="cpp">
+uploadToBuffer(handle, dataPtr, dataSize);
+</syntaxhighlight>
+
+=== Sacred Stones — Instant Titans ===
+
+<syntaxhighlight lang="cpp">
+uint64_t fourGB  = STONE_STORAGE_4GB;
+uint64_t eightGB = STONE_TITAN_8GB;
+</syntaxhighlight>
+
+=== Cleanup ===
+
+<syntaxhighlight lang="cpp">
+destroy(handle);
+
+// Or at shutdown
+purge_all();  // Reports any leaks
+</syntaxhighlight>
+
+== Quick Examples ==
+
+<syntaxhighlight lang="cpp">
+// Uniform buffer — automatically host-visible
+uint64_t ubo = create(sizeof(FrameData), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, {}, "FrameUBO");
+
+// Large storage — automatically device-local
+uint64_t ssbo = create(100_MB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, {}, "BigSSBO");
+
+// Vertex buffer with initial data
+uint64_t vb = create(vertexData.size() * sizeof(Vertex),
+                     VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                     {}, "VB");
+uploadToBuffer(vb, vertexData.data(), vertexData.size() * sizeof(Vertex));
+</syntaxhighlight>
+
+== Best Practices ==
+
+* '''Just use <code>create()</code>''' — trust it
+* '''Tag your buffers''' — helps debugging with <code>dumpStats()</code>
+* '''Use stones''' for known large allocations
+* '''Call <code>destroy</code>''' or <code>purge_all()</code> on shutdown
+
+<syntaxhighlight lang="cpp">
+dumpStats();  // See what's allocated
+</syntaxhighlight>
+
+== Status — January 05, 2026 ==
+
+* '''Version''': v26.7 — final production
+* '''Compliance''': Validation silent
+* '''Performance''': Maximum safe VRAM
+* '''Usability''': One call, zero thought
+* '''State''': Ready to ship
+
+'''BufferManager v26.7 — Allocate once. Win forever.'''
+
+<span style="font-size:1.2em; color:#ff69b4;">'''PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖'''</span>
