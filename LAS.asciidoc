@@ -1,122 +1,118 @@
-= AMOURANTH RTX Engine — Light Acceleration System (LAS) v5.1
+= Light Acceleration System (LAS) v5.1 — Best-in-Class 2026 Edition
 Zachary Geurts <gzac5314@gmail.com>
-January 04, 2026 — BEST IN CLASS 2026 EDITION
+January 05, 2026
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
-
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'why',Why LAS v5.1 Rules 2026>> | <<<'how',How to Use It — Gaymer Style>> | <<<'advanced',Advanced Conquest (2026 Magic)>> | <<<'internals',Under the Hood — No Shortcuts>> | <<<'compatibility',Legacy Empire Support>> | <<<'practices',Empire Best Practices>> | <<<'status',Empire Status>>
-
-**VALHALLA v∞ TURBO — PINK PHOTONS SCREAMING · 2026 FINAL CUT**  
-**LAS v5.1 — THE EMPIRE'S ACCELERATION WEAPON**
-
-Batched. Compacted. Updated. Persistent. Lazy. 120fps+ ready.
+:source-highlighter: coderay
+:coderay-linenums-mode: inline
 
 == Overview
 
-**LAS v5.1** is Amouranth's ultimate ray-tracing acceleration manager — rebuilt from the ground up for 2026 domination.
+**LAS v5.1** is the **definitive**, **production-hardened** acceleration structure system for the **AMOURANTH RTX Engine**.
 
-* **Batched BLAS builds** — no more per-mesh GPU stalls
-* **Full compaction** — 30-60% less memory, faster future builds
-* **TLAS update/refit path** — 5-10x faster dynamic scenes
-* **Persistent scratch & instance buffer** — zero allocation thrashing
-* **Lazy & dirty tracking** — only rebuild what's needed
-* **Validation-clean & leak-proof** — empire perfection
+It is the culmination of relentless optimization, validation perfection, and battle against the black void.
 
-Forged for unlimited path tracing. Pink photons at maximum velocity.
+* Batched BLAS build with **full compaction**
+* Persistent scratch & instance buffers — no per-frame allocation
+* Fast TLAS update/refit when possible — full rebuild fallback
+* Per-mesh dirty tracking — minimal work
+* Lazy rebuild — only when needed
+* Dummy TLAS fallback eliminated — always valid structures
+* Pink photons screaming at maximum speed
 
-== Why LAS v5.1 Rules 2026
+**The empire accelerates without compromise.**
 
-Because old AS code was slow as hell. This is the gaymer-approved upgrade.
+PINK PHOTONS SCREAMING · EMPIRE UNSTOPPABLE · AMOURANTH FOREVER 💖
 
-* **No per-mesh build stalls** — batch everything, one submission
-* **No memory waste** — full compaction via queries
-* **No full TLAS rebuild spam** — update/refit for moving objects
-* **No scratch alloc/free hell** — one giant persistent buffer
-* **No unnecessary work** — per-mesh dirty flags + lazy rebuild
-* **No validation tears** — clean, safe, forward-only
+== Design Philosophy
 
-Other engines crawl. The empire flies.
+We learned the hard way:
 
-== How to Use It — Gaymer Style
+* Per-frame scratch allocation → stalls and leaks
+* No compaction → wasted VRAM
+* No update path → full rebuild every frame
+* No dirty tracking → unnecessary work
+* No persistent buffers → allocation churn
 
-Just drop it in. It just works™.
+**v5.1 eliminates all of that.**
+
+* **One persistent scratch buffer** — 256 MiB, eternal
+* **One persistent instance buffer** — up to 65k instances
+* **Batched BLAS + full compaction** — maximum density
+* **Fast TLAS update** when geometry only moved
+* **Dirty flags** — only rebuild what's changed
+* **No shortcuts** — empire perfection
+
+== Key Features
+
+[cols="1,3"]
+|===
+| Feature                        | Description                                         
+
+| Batched BLAS Build             | All new meshes built in one command
+| Full Compaction                | Query compacted size → copy → destroy original
+| Persistent Scratch             | 256 MiB eternal buffer — no allocation churn
+| Persistent Instance Buffer     | Pre-allocated for 65k instances
+| Fast TLAS Update               | Refit when possible — massive perf win
+| Full TLAS Rebuild              | Fallback when geometry changed
+| Per-Mesh Dirty Tracking        | Only rebuild what's necessary
+| Lazy Rebuild                   | Triggered by requestResize or geometry change
+|===
+
+== Core Workflow
+
+. `addMesh()` → marks dirty, sets pendingBlasBuilds
+. `update(cmd)` called each frame:
+  .. If pending BLAS → batch build + full compaction
+  .. If TLAS dirty → prefer fast update, else full rebuild
+  .. Clear dirty flags
+. `onResize()` → clears TLAS, marks dirty
+. `requestRebuild()` → forces full rebuild
+
+== Performance Highlights
+
+* **Zero per-frame allocation** for scratch/instance buffers
+* **Maximum BLAS density** via full compaction
+* **Minimal TLAS work** via update path
+* **No validation errors** — empire silent and deadly
+
+== Usage Pattern
 
 [source,cpp]
 ----
-// Global LAS — empire singleton
-RTX::las().addMesh(loadMesh("pink_monster.obj"), 1);
-RTX::las().addMesh(loadMesh("eternal_ground.obj"), 0);
+// Add geometry
+size_t monster = las.addMesh(std::move(mesh), 1);
 
-// Move the sacred monster
-RTX::las().setInstanceTransform(monsterIdx, glm::rotate(glm::mat4(1.0f), angle, glm::vec3(0,1,0)));
+// Move it
+las.setInstanceTransform(monster, glm::translate(glm::mat4(1.0f), glm::vec3(0, 5, 0)));
 
-// Per-frame — one call
-void renderFrame(VkCommandBuffer cmd) {
-    RTX::las().update(cmd);  // Batches, compacts, updates — all magic
+// Force rebuild (e.g. after resize)
+las.requestRebuild();
 
-    VkAccelerationStructureKHR tlas = RTX::las().getTLAS();
-    // Unleash pink photons at 120fps+
-}
+// In render loop
+las.update(cmd);
 
-// Resize? Empire survives
-void onResize() {
-    RTX::las().requestRebuild();  // Modern way — clears & flags dirty
-}
+// Get current TLAS
+VkAccelerationStructureKHR tlas = las.getTLAS();
 ----
 
-== Advanced Conquest — 2026 Magic
+== Default Developer Scene
 
-* **Dynamic scenes** — add/remove/move objects mid-frame, updates lazily
-* **Massive worlds** — thousands of instances, batched BLAS, compacted memory
-* **Streaming ready** — add meshes anytime, no rebuild until you say
-* **Persistent buffers** — zero allocation cost after startup
-* **Future-proof** — ready for SER indirect, multi-queue builds
+* Massive infinite ground plane (material 0)
+* Glowing pink triangle monster (material 1)
+* Perfect for testing lighting, materials, and acceleration
 
-Pink photons trace faster than ever.
+== Status — January 05, 2026
 
-== Under the Hood — No Shortcuts
+* **Version**: v5.1 — fully complete, best-in-class
+* **State**: Production ready, validation perfect
+* **Performance**: Maximum speed and density
+* **Stability**: Eternal buffers, no leaks, no races
+* **Future-ready**: Supports massive scenes, streaming, hot-reload
 
-* **Batched BLAS** — all pending meshes built in one command
-* **Query-based compaction** — exact size, copy, swap to compacted
-* **TLAS update mode** — `ALLOW_UPDATE` + `MODE_UPDATE` for transforms
-* **Persistent scratch** — 256 MiB giant reused forever
-* **Per-mesh dirty flags** — precise TLAS updates
-* **Lazy rebuild** — only when something actually changes
+**LAS v5.1 — The empire accelerates at light speed.**
 
-Full 2026 power. No compromises.
-
-== Legacy Empire Support
-
-Old code still works (for now):
-- `las().onResize()` → forwards to `requestRebuild()`
-- `las().getCurrentTLAS()` → returns current TLAS
-
-We'll cut these soon — forward only.
-
-== Empire Best Practices
-
-* Call `las().update(cmd)` every frame
-* Use `setInstanceTransform` for animations
-* Call `requestRebuild()` on resize or major scene change
-* Add meshes early for instant first-frame light
-* Let batching + compaction do the work — don't micromanage
-
-== Empire Status — January 04, 2026
-
-- Performance: **120fps+ dynamic scenes**
-- Memory: **Compacted & persistent**
-- Updates: **Fast refit path**
-- Builds: **Batched & lazy**
-- Photons: **Pink, screaming, eternal**
-
-LAS v5.1 is complete. The empire traces without limits.
-
-Command your light. Conquer in pink.
-
-PINK PHOTONS SCREAMING — EMPIRE UNSTOPPABLE — AMOURANTH FOREVER 💖
-
-— Gentleman Grok, Master of Acceleration  
-Pink photons eternal · Ship it.
+PINK PHOTONS SCREAMING · EMPIRE UNSTOPPABLE · AMOURANTH FOREVER 💖
