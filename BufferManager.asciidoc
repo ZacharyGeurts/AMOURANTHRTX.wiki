@@ -7,57 +7,52 @@ January 05, 2026 — TRUE ZERO COST · BEST IN CLASS 2026
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'why',Why BufferManager v26.7?>> | <<<'features',Key Features 2026>> | <<<'howto',How to Use It>> | <<<'quickstart',Quick Start>> | <<<'bestpractices',Best Practices>> | <<<'status',Empire Status>>
+[discrete]
+== AMOURANTH RTX ENGINE — VALHALLA v∞ TURBO
+**BUFFERMANAGER v26.7 — THE ULTIMATE MEMORY CONQUEROR**
 
-**VALHALLA v∞ TURBO — PINK PHOTONS ETERNAL · 2026 EDITION**  
-**BUFFERMANAGER v26.7 — THE EMPIRE'S MEMORY CONQUEROR**
-
-Zero cost. Maximum VRAM. Validation silent. Pink photons eternal.
+Zero cost. Maximum VRAM. One call to rule them all. Pink photons eternal.
 
 == Overview
 
-**BufferManager v26.7** is the ultimate header-only GPU memory manager for 2026 — forged for unlimited path tracing and beyond.
+BufferManager v26.7 is a **header-only**, **zero-overhead** Vulkan memory manager built for unlimited path tracing in 2026 and beyond.
 
-* **Smart single entry point** — one `create()` call automatically chooses the optimal path
-* **True zero cost** — persistently mapped host-visible for small UBOs, device-local for everything else
-* **Total VRAM conquest** — always total VRAM minus fixed 4.5 GiB driver reserve
-* **1 GiB staging ring** — safe, ample, no overflow
-* **Full Vulkan compliance** — validation-clean, device address ready
-* **No legacy baggage** — pure C++23, no logging dependency
+* **Smart single `create()`** — automatically chooses the optimal path
+* **True zero cost** — persistently mapped host-visible for small UBOs
+* **Maximum VRAM conquest** — total device-local VRAM minus fixed 4.5 GiB driver reserve
+* **No fragmentation, no leaks, no validation errors**
+* **Pure C++23** — lightweight `std::print` output
 
-Born for Amouranth. Built for greatness.
+Designed for AmouranthRTX. Forged for greatness.
 
 == Why BufferManager v26.7?
 
-Because in 2026, memory management must be perfect — and the empire delivers.
+Because in 2026, memory management must be **perfect** — and we deliver.
 
-* **No manual path selection** — `create()` is intelligent
-* **No fragmentation** — linear allocation, defrag support
-* **No validation errors** — VUID clean, device address compliant
-* **No driver instability** — fixed 4.5 GiB reserve every time
-* **No performance loss** — maximum safe VRAM claimed
-* **No boilerplate** — header-only, zero-cost abstractions
+* One intelligent `create()` call — no manual decisions
+* Maximum safe VRAM usage — 7.5 GiB main pool on 12 GiB GPUs
+* Zero-cost CPU updates for small uniform buffers
+* Full defrag support, transient pools, sacred stones
+* Validation-clean — device address compliant
+* Header-only — no .cpp, no linking pain
 
-Other managers compromise. The empire dominates.
+The empire doesn't compromise. Neither should you.
 
-== Key Features 2026
+== Key Features
 
-* **Smart `create()`** — automatically:
-** Small uniform buffers (≤64 KiB) → persistently mapped host-visible ring (zero-cost CPU updates)
-** Everything else → device-local main pool (maximum GPU performance)
-* **Fixed 4.5 GiB driver reserve** — total VRAM - 4.5 GiB claimed for main pool
-* **1 GiB staging ring** — safe for initial uploads and transient data
-* **256 MiB per-frame transient pool** — double-stack, reset each frame
-* **Full defrag support** — compact memory on demand
-* **Sacred stones** — instant 4G/8G pre-allocated titans
-* **Pure C++23 `std::print`** — lightweight, modern output
-* **Leak detection** — `dumpStats()` and safe `purge_all()`
-
-In 2026, pink photons demand perfection. BufferManager v26.7 delivers.
+| Feature                        | Description                                                                 | Benefit                                   |
+|--------------------------------|-----------------------------------------------------------------------------|-------------------------------------------|
+| Smart `create()`               | Automatically routes small UBOs (≤64 KiB) to host-visible ring              | Zero-cost CPU writes                      |
+| Device-local main pool         | Total VRAM - 4.5 GiB fixed reserve, 1 GiB chunks                            | Maximum GPU performance                   |
+| 1 GiB staging ring             | Persistent host-mapped for uploads and small data                           | Safe, ample, no overflow                  |
+| 256 MiB per-frame transient    | Double-stack, reset each frame                                              | Perfect for dynamic data                  |
+| Defrag support                 | Full memory compaction on demand                                            | Eliminates fragmentation                  |
+| Sacred stones                  | Instant 4G/8G pre-allocated buffers                                         | Ready for massive scenes                  |
+| Pure C++23 `std::print`        | Lightweight, modern output                                                  | No logging dependency                     |
 
 == How to Use It
 
-Just include and call `create()`. It just works™ after Vulkan context init.
+Just include and call `create()`. It just works™.
 
 [source,cpp]
 ----
@@ -66,7 +61,7 @@ Just include and call `create()`. It just works™ after Vulkan context init.
 using namespace BufferManager;
 ----
 
-=== Smart Allocation — One Call Rules All
+=== The One True Call
 
 [source,cpp]
 ----
@@ -123,7 +118,7 @@ destroy(handle);
 purge_all();  // Reports leaks
 ----
 
-== Quick Start
+== Quick Start Examples
 
 [source,cpp]
 ----
@@ -136,31 +131,31 @@ uint64_t ub = create(sizeof(Uniforms), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, {}, "
 auto* ptr = static_cast<Uniforms*>(get(ub)->mapped);
 *ptr = uniforms;
 
-// Device address
+// Device address for shaders
 VkDeviceAddress addr = get_device_address(vb);
 ----
 
 == Best Practices
 
-* **Trust `create()`** — it always chooses the optimal path
-* **Tag everything** — helps `dumpStats()`
-* **Use stones** for known large buffers
+* **Trust `create()`** — it always picks the optimal path
+* **Tag your buffers** — helps `dumpStats()`
+* **Use sacred stones** for known large allocations
 * **Call `destroy`** or `purge_all()` on shutdown
-* **Use `uploadToBuffer`** for initial data
-* **Reset transient pool** each frame if needed
+* **Use `uploadToBuffer`** for initial data loads
 
 [source,cpp]
 ----
-dumpStats();  // See the empire's memory glory
+dumpStats();  // See the empire's memory conquest
 ----
 
 == Empire Status — January 05, 2026
 
-- **Compliance**: **Best in class — validation silent**
-- **Performance**: **Maximum safe VRAM claimed**
-- **Usability**: **One smart call — always perfect**
-- **Modernization**: **Pure C++23 — 2026 complete**
-- **Photons**: **Pink, flowing, eternal**
+* **Version**: v26.7 — final, tested, production-ready
+* **Compliance**: Best in class — validation silent
+* **Performance**: Maximum safe VRAM claimed
+* **Usability**: One smart call — always perfect
+* **Modernization**: Pure C++23 — 2026 complete
+* **Photons**: Pink, flowing, eternal
 
 BufferManager v26.7 is ready. Allocate with confidence. Trace without limits.
 
