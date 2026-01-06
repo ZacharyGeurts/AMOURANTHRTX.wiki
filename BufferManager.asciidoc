@@ -1,0 +1,141 @@
+= BufferManager v27.4 — The One True Vulkan Memory Manager
+Zachary Geurts <gzac5314@gmail.com>
+January 05, 2026
+:toc: left
+:sectnums:
+:icons: font
+:sectanchors:
+:xrefstyle: short
+:source-highlighter: coderay
+:coderay-linenums-mode: inline
+
+== Overview
+
+**BufferManager v27.4** is the **definitive**, **header-only**, **zero-overhead** Vulkan memory manager for the **AMOURANTH RTX Engine**.
+
+Born from battle, forged in fire, perfected through countless hours of debugging the deepest Vulkan initialization races — this is the **final evolution**.
+
+* One call to rule them all: `create()`
+* Intelligent automatic routing — small UBOs go host-visible, everything else goes device-local
+* 256 MiB chunks for maximum VRAM utilization
+* Persistent 1 MiB upload buffer — eternal direct writes, no staging creation, no map failures
+* SBT fully safe — padded, unique handles, no races
+* Validation silent. No leaks. No fragmentation.
+* Ready for RTX 3D and future 2D titles alike.
+
+**One BufferManager to rule them all.**
+
+PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+
+== Design Philosophy
+
+We learned the hard way:
+
+* Staging buffers created on demand → map failures
+* SBT allocation during main pool init → missing BufferInfo fatal
+* Manual checks → false positives and crashes
+
+**v27.4 eliminates all of that.**
+
+* Persistent upload buffer — created once, mapped forever
+* BufferInfo inserted **before** return — `get()` always succeeds
+* No recursion, no sleep, no retry loops
+* Trust the system — if `create()` returns a handle, it works
+
+== Key Features
+
+[cols="1,3,1"]
+|===
+| Feature                        | Description                                          | Size / Threshold
+
+| Main Pool                      | 256 MiB device-local chunks — maximum safe utilization | Total VRAM – 4.5 GiB reserve
+| Persistent Upload Buffer       | Eternal 1 MiB host-visible buffer — direct writes     | 1 MiB
+| Staging Ring                   | 1 GiB persistent mapped for large uploads            | 1 GiB
+| Transient Pool                 | Per-frame dynamic allocation                         | 256 MiB
+| Host-Visible Threshold         | Small UBOs automatically persistently mapped         | ≤64 KiB
+| SBT Safety                     | Minimum 512 byte padding — unique handle guaranteed  | ≥512 bytes
+| Sacred Stones                  | Instant 4/8 GiB pre-allocated buffers                | 4 GiB / 8 GiB
+|===
+
+== Usage — The Eternal Way
+
+[source,cpp]
+----
+#include "engine/GLOBAL/BufferManager.hpp"
+using namespace BufferManager;
+----
+
+=== The One True Call
+
+[source,cpp]
+----
+// Smart — does the right thing every time
+uint64_t handle = create(
+    sizeInBytes,
+    usageFlags,
+    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,  // optional hint
+    "MyBuffer"
+);
+----
+
+=== Zero-Cost CPU Writes (Small UBOs)
+
+[source,cpp]
+----
+if (const BufferInfo* info = get(handle)) {
+    if (info->mapped) {
+        MyData* data = static_cast<MyData*>(info->mapped);
+        *data = currentFrameData;  // Instant, no flush, no barrier
+    }
+}
+----
+
+=== Direct Uploads (Using Persistent Buffer)
+
+[source,cpp]
+----
+// For SBT handles or any small upload — direct write
+void* ptr = BufferManager::getPersistentUploadMapped();
+std::memcpy(ptr, shaderHandles.data(), shaderHandles.size());
+
+VkBufferCopy copy = {0, 0, shaderHandles.size()};
+vkCmdCopyBuffer(cmd, BufferManager::getPersistentUploadBuffer(), sbtBuffer, 1, &copy);
+----
+
+=== Sacred Stones — Instant Titans
+
+[source,cpp]
+----
+uint64_t fourGB  = STONE_STORAGE_4GB;
+uint64_t eightGB = STONE_TITAN_8GB;
+----
+
+=== Cleanup
+
+[source,cpp]
+----
+destroy(handle);
+
+// Full purge at shutdown
+purge_all();
+----
+
+== Best Practices
+
+* **Never think about memory type** — `create()` knows best
+* **Tag everything** — helps debugging
+* **Use persistent upload for SBT and tiny data**
+* **Call `purge_all()` on exit** — catches leaks
+* **Trust the empire**
+
+== Status — January 05, 2026
+
+* **Version**: v27.4 — final, eternal
+* **State**: Battle-tested, validation silent
+* **Performance**: Maximum VRAM, zero overhead
+* **Future-ready**: Supports RTX 3D and upcoming 2D titles
+* **Philosophy**: One BufferManager to rule them all
+
+**Allocate once. Win forever.**
+
+PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
