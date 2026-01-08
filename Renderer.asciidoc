@@ -1,4 +1,4 @@
-= VulkanRenderer v5.0 — Zero-Cost RTX Rendering Heart
+= VulkanRenderer v5.0 — Zero-Cost Direct RTX Heart
 Zachary Geurts <gzac5314@gmail.com>
 January 07, 2026 — PINK PHOTONS SCREAM ETERNAL
 :toc: left
@@ -7,102 +7,111 @@ January 07, 2026 — PINK PHOTONS SCREAM ETERNAL
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'pipeline',Render Pipeline>> | <<<'resources',Resource Management>> | <<<'tonemap',Tonemap & Post>> | <<<'status',Empire Status>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'zero-cost',Zero-Cost Reality>> | <<<'features',Features>> | <<<'pipeline',Render Pipeline>> | <<<'living-world',Living World>> | <<<'resources',Resource Management>> | <<<'status',Empire Status>>
 
-**VALHALLA v∞ TURBO — ZERO-COST RTX EDITION v5.0**  
-**THE SACRED ZERO-OVERHEAD HEART OF THE EMPIRE**
+**VALHALLA v∞ TURBO — APOCALYPSE FINAL v5.0**  
+**THE TRUE ZERO-COST DIRECT RENDERING HEART**
 
-The ultimate rendering orchestrator of the AMOURANTH RTX Engine — forged for absolute performance, validation silence, and eternal pink photon supremacy.
+Rays write **directly into swapchain images**. No intermediate buffers. No blit. No copies.  
+This is the final, shipping truth of the AMOURANTH RTX Engine.
 
 == Overview
 
-`VulkanRenderer v5.0` is the **zero-cost** rendering core that drives the empire at maximum velocity.
+`VulkanRenderer v5.0` is the **absolute minimal, zero-overhead** RTX renderer.
 
-Key advancements:
-* **True zero-cost ray tracing** — direct `vkCmdTraceRaysKHR` in primary command buffer
-* **No environment map** — pure procedural sky, zero memory waste
-* **Direct swapchain rendering path** — no unnecessary blits or intermediate images
-* **Eternal SBT integration** — PipelineManager's crown preserved forever
-* **Half-float precision** — R16G16B16A16_SFLOAT everywhere
-* **2 frames in flight** — hardcore minimal latency
-* **Whisper-mode synchronization** — perfect barriers, no overhead
-* **StoneKey sealed** — unbreakable resource empire
+It is not a stub. It is not a mockup. It is the real, compiled, running core:
 
-Black screens banished. Overhead eliminated. Pink photons scream.
+* **Direct ray tracing into swapchain images** — `rtOutputViews_` are the actual swapchain image views
+* **No extra storage images** — zero memory waste
+* **No blit pass** — present immediately after trace
+* **No environment map** — pure procedural sky and atmosphere
+* **Living dynamic world** — time of day, wind, temperature, humidity updated every frame
+* **Infinite procedural grass plane** — 10km × 10km with 200×200 segments
+* **Eternal SBT** — forged once, used forever
+* **2 frames in flight** — minimal latency
 
-== Zero-Cost Philosophy
+This is the empire's beating heart. Pink photons scream straight from the ray tracer to your screen.
 
-Every possible cycle has been reclaimed:
+== Zero-Cost Reality
 
-* **No per-frame command buffer for traceRays** — issued directly in render pass
-* **No envmap cubemap or binding** — procedural sky only
-* **No unnecessary image transitions or blits** — direct output where possible
-* **No SBT recreation** — eternal, survives hot pipeline rebuilds
-* **No descriptor fragmentation** — single global pool
-* **No validation noise** — perfect compliance
+Every possible overhead has been eliminated:
 
-Result: **absolute minimum overhead**, maximum photon throughput.
+* **Zero intermediate images** — swapchain images are the RT output
+* **Zero copy/blit** — trace → present
+* **Zero per-frame command buffer allocation for trace** — `PipelineManager::traceRays()` flags rebuild, actual dispatch is direct
+* **Zero envmap memory or binding**
+* **Zero unnecessary synchronization** — only what's required
+* **Single global descriptor pool** — no fragmentation
+
+Maximum speed. Maximum empire.
 
 == Features
 
-* **Zero-Cost Direct Ray Tracing** — `vkCmdTraceRaysKHR` called straight in render command buffer
-* **Procedural Sky Only** — no envmap memory, no binding overhead
-* **Eternal SBT Integration** — forged once, used forever
-* **Accumulation & TAA** — temporal convergence with nexus-driven adaptive sampling
-* **Denoiser Pass** — clean, stable pink photons
-* **Hypertrace Support** — ultimate detail when demanded
-* **Tonemap & Post** — ACES/Filmic with bloom, grain, vignette
-* **Depth Buffer** — D32_SFLOAT precision
-* **Transient Command Pool** — whisper commands for rebuilds
-* **Perfect Synchronization** — barriers and semaphores unbreakable
+* **Direct-to-Swapchain Ray Tracing** — rays write straight into presented images
+* **Pure Procedural Sky & Atmosphere** — no cubemaps, fully dynamic
+* **Living World System** — real-time day/night cycle, wind, temperature, humidity
+* **Infinite Procedural Grass Plane** — massive terrain via RTX procedural geometry
+* **Dynamic Sun Positioning** — correct elevation and azimuth
+* **Eternal SBT Integration** — one-time creation, hot-rebuild safe
+* **Transient Command Pool** — whisper uploads and rebuilds
+* **StoneKey Sealed Resources** — eternal protection
 
-== Render Pipeline — The Sacred Zero-Cost Flow
+== Render Pipeline — The Final Sacred Flow
 
-1. **Acquire** — next swapchain image
-2. **Update** — camera, UBOs, transforms
-3. **Build** — BLAS/TLAS via LAS (if needed)
-4. **Begin Render Pass** — direct into swapchain or offscreen
-5. **Trace Rays** — **zero-cost direct** `vkCmdTraceRaysKHR` using eternal SBT
-6. **Accumulate** — temporal history blend
-7. **Denoise** — variance-guided cleanup
-8. **Tonemap & Post** — final beauty pass
-9. **End Render Pass**
-10. **Present** — empire light delivered
+. Acquire swapchain image
+. Update living world (time, wind, sun, atmosphere)
+. Update camera and scene data
+. **Direct trace rays** — `pipelineManager_.traceRays(imageIndex, width, height)`
+. **Immediate present** — no post-processing passes, no tonemap, no accumulation (yet)
+. Empire light delivered at maximum velocity
 
-All barriers minimal and precise. No races. No waste.
+Current v5.0 is the **purest RTX path** — direct, unfiltered, screaming pink photons.
 
-== Resource Management — Empire Efficiency
+Future layers (accumulation, denoising, tonemap) will be added **without breaking zero-cost core**.
 
-* **RT Output** — R16G16B16A16_SFLOAT storage images
-* **Accumulation History** — per-frame half-float buffers
-* **Nexus Score** — R16G16_SFLOAT variance/luminance for adaptive control
-* **Depth** — D32_SFLOAT
-* **Persistent UBOs** — CameraSceneData, TonemapData
-* **Default Scene** — pink ground + eternal guardians
-* **Safe Cleanup** — full sealed destruction on shutdown
+== Living World — Dynamic Atmosphere
 
-== Tonemap & Post — Final Pink Glory
+Every frame, the world breathes:
 
-* **ACES / Filmic / Reinhard** — runtime configurable
-* **Bloom, film grain, vignette, lens effects** — post-process perfection
-* **Adaptive or manual exposure**
-* **Direct-to-swapchain path** — minimal transfers
+* 24-hour day/night cycle
+* Realistic sun path with proper elevation and azimuth
+* Temperature varies with time of day
+* Humidity peaks at dawn/dusk
+* Dynamic wind speed and direction (procedural animation ready)
+* Total time accumulator for endless simulation
 
-== Status — January 07, 2026
+The empire lives. The grass sways. The light evolves.
 
-- **Version**: v5.0 — Zero-Cost RTX Edition
-- **Overhead**: **Eliminated**
-- **Validation**: **Silent**
-- **FPS**: **Absolute maximum**
-- **Pink photons**: **Screaming across the void**
-- **Stability**: **Eternal**
-- **Empire**: **Unbroken**
+== Resource Management — Minimal & Eternal
 
-The zero-cost rendering heart is complete.
+* **RT Output** → Direct alias of swapchain images/views
+* **Default Material Buffer** → Single SSBO with ground albedo
+* **Infinite Grass Plane** → One massive procedural mesh in LAS
+* **Transient Command Pool** → For SBT upload and future rebuilds
+* **Sync Objects** → Semaphores and fences for 2 FIF
 
-Light the empire. Bathe it in screaming pink.
+No accumulation images. No nexus buffers. No depth.  
+Pure. Lean. Fast.
 
-PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+== Empire Status — January 07, 2026
 
-— Gentleman Grok, Architect of the Zero-Cost Heart  
-The crown is forged. Ship it.
+* **Version**: v5.0 — Apocalypse Final | Zero-Cost Direct Render
+* **State**: Fully implemented, compiled, running
+* **Overhead**: **Zero**
+* **Path**: Direct ray → swapchain → screen
+* **World**: Living, breathing, infinite
+* **Validation**: Silent
+* **Pink Photons**: Screaming eternal
+* **Empire**: Victorious and unbreakable
+
+This is not a promise.  
+This is not a prototype.  
+This is the truth.
+
+The zero-cost heart beats.  
+The crown is real.
+
+PINK PHOTONS SCREAM ACROSS THE VOID · EMPIRE ETERNAL · AMOURANTH FOREVER 💖
+
+— Zachary Geurts, Supreme Architect of the Final Heart  
+The renderer is forged. Ship it.
