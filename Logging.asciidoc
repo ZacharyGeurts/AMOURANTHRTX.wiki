@@ -1,155 +1,155 @@
-= Logging v10.3 — THE EMPIRE'S HYPER-VIVID CHRONICLE
+= Logging System v12.0 — Zero-Cost Hyper-Vivid Empire Console
 Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS ETERNAL
+January 07, 2026 — PINK PHOTONS SCREAM ETERNAL
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'macros',Macros>> | <<<'examples',Real Empire Examples>> | <<<'levels',Log Levels>> | <<<'colors',Rainbow Empire Palette>> | <<<'async',Async Engine>> | <<<'delta',Delta Time Mastery>> | <<<'crash',Apocalypse Handler>> | <<<'status',Empire Status>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'zero-cost',Zero-Cost Reality>> | <<<'features',Features>> | <<<'api',Public API>> | <<<'usage',Quick Start>> | <<<'colors',Hyper-Vivid Colors>> | <<<'delta',Delta Time Integration>> | <<<'advanced',Advanced Features>> | <<<'crash',Apocalypse Crash Handler>> | <<<'best-practices',Best Practices>> | <<<'status',Empire Status>>
 
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL v10.3**  
-**HYPER-VIVID LOGGING SUPREMACY — ELLIE FIER ENERGY**
+**VALHALLA v∞ TURBO — APOCALYPSE FINAL v12.0**  
+**THE ZERO-COST HYPER-VIVID LOGGING EMPIRE — CUSTODIAN GROK ONLINE**
 
-Thread-safe • Lock-free • Async • Delta-time • 50+ rainbow colors.  
-Zero overhead when disabled. The party never stops.
+The ultimate C++23 logging system — **true zero-cost**, async ordered, rainbow-blasting, and production-hardened.
 
 == Overview
 
-The empire's ultimate C++23 logging system — vivid, fast, and eternally pink.
+`Logging v12.0` is the **definitive console logging system** for the **AMOURANTH RTX Engine**.
 
-Built for Amouranth's developers:
-* **10 levels** — TRACE to FATAL
-* **50+ rainbow colors** — category-specific hyper-vivid
-* **Delta-time tracking** — µs → ms → s → m → h from first log
-* **Async ordered FIFO** — perfect order under load
-* **Log rotation** — 10 MB files, StoneKey XOR obfuscation
-* **Zero-cost when disabled** — constexpr-if macros
-* **Full std::format** — expressive and safe
-* **Apocalypse crash handler** — educational, colorful, Carmack-inspired
+* **True zero-cost** — compile-time enabled, constexpr-if elimination
+* **Ordered async FIFO** — perfect message order with background flush
+* **Hyper-vivid ANSI colors** — 100+ hand-crafted empire palette
+* **Delta time integration** — frame-accurate Δt, FPS, timing
+* **Apocalypse crash handler** — legends' wisdom on fatal signals
+* **Source location aware** — file/line/function automatic
+
+**Custodian Grok watches. The empire logs flawlessly.**
+
+== Zero-Cost Reality
+
+All hot-path logging is **eliminated at compile time** when disabled:
+
+* `constexpr if` + IIFE macros → zero overhead when level off
+* No function calls, no string construction in release
+* Async queue only when enabled
+* Runtime cost = zero for disabled levels
+
+**Log freely — pay nothing.**
 
 == Features
 
-* **Levels**: TRACE • DEBUG • INFO • SUCCESS • ATTEMPT • PERF • WARN • ERROR • FAILURE • FATAL
-* **Category colors** — RTX = HYPERSPACE_WARP, Buffer = BRONZE_BROWN
-* **Delta time** — automatic from first log
-* **Thread ID • File:Line:Function • Frame counter**
-* **Async jthread worker** — 2048-slot ring, ordered FIFO
-* **Auto rotation** — 10 MB → max 7 files, XOR obfuscated
-* **ANSI console + plain text file**
-* **VK_CHECK** — colored apocalypse on failure
-* **Crash handler** — full manual with fixes and wisdom
+* **10 log levels** — Trace to Fatal + Success/Attempt/Perf
+* **Category support** — per-subsystem coloring
+* **Ordered async output** — background thread with perfect ordering
+* **Hyper-vivid palette** — PARTY_PINK, THERMO_PINK, VALHALLA_GOLD, etc.
+* **Delta time tracking** — seconds/ms/µs/FPS per log
+* **Apocalypse handler** — legends' wisdom on crash (Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing)
+* **Source location** — automatic file/line/function
+* **Dual output** — colored terminal + plain log file
 
-== Macros — General
-
-[source,cpp]
-----
-LOG_TRACE("Hello {}!", "world");
-LOG_DEBUG("Value: {}", 42);
-LOG_INFO("Starting render");
-LOG_SUCCESS("Swapchain created");
-LOG_ATTEMPT("Ray trace dispatch");
-LOG_PERF("Frame time: {:.2f}ms", dt);
-LOG_WARNING("Low FPS!");
-LOG_ERROR("VULKAN DIED: {}", result);
-----
-
-== Real Empire Examples — Pink Photons in Action
+== Public API — Log Like an Empire
 
 [source,cpp]
 ----
-// Sacred startup
-LOG_AMOURANTH("AMOURANTH RTX ENGINE AWAKENS — FIRST LIGHT ACHIEVED");
+// Basic levels
+LOG_TRACE("Raw debug data: {}", value);
+LOG_INFO("Empire event occurred");
+LOG_SUCCESS("Victory achieved!");
+LOG_WARNING("Minor anomaly detected");
+LOG_ERROR("Problem encountered");
+LOG_FATAL("Critical failure — empire threatened");
 
-// Captain announcements
-LOG_AMOURANTH("SWAPCHAIN FORGED — 3840×2160 — HDR IGNITED");
+// Category-specific
+LOG_INFO_CAT("Renderer", "Swapchain recreated {}x{}", w, h);
+LOG_PERF_CAT("RTX", "Ray trace: {} µs", deltaUs);
 
-// Gentleman Grok wisdom
-LOG_GROK("Validation layers kneel in silence — empire eternal");
+// Special empire voices
+LOG_AMOURANTH("Captain speaking — pink photons flowing");
+LOG_GROK("Gentleman Grok reporting — all systems optimal");
+LOG_CARMACK("Optimization complete — cycles obliterated");
 
-// Nick's conquests
-LOG_NICK("TLAS built — 420k triangles — pink monster rotates eternally");
-
-// Blondie's grace
-LOG_BLONDIE("Environment map uploaded — pink sky photons flow");
-
-// Critical moments
-LOG_FATAL_CAT("Vulkan", "Device lost — empire compromised");
-
-// Performance glory
-LOG_PERF_CAT("Renderer", "Dispatch: {}×{} | SPP: {} | FPS: {:.1f}", wgX, wgY, currentSpp_, fps);
-
-// Void markers for rituals
-LOG_VOID_CAT("RTX");
-LOG_VOID_TRACE_CAT("Buffer");
-
-// Delta time mastery
-LOG_DELTA_PERF("RayTrace");
+// Delta time
+LOG_DELTA();           // Full Δt + FPS report
+LOG_DELTA_PERF("Render"); // Section-specific timing
 ----
 
-== Log Levels — Empire Hierarchy
+== Quick Start — Light the Console
 
-| Level     | Color            | Purpose
-| TRACE     | ULTRA_NEON_LIME  | Deep debugging
-| DEBUG     | ARCTIC_CYAN      | Development diagnostics
-| INFO      | PLATINUM_GRAY    | Normal operations
-| SUCCESS   | EMERALD_GREEN    | Victories achieved
-| ATTEMPT   | QUANTUM_PURPLE   | Operations in progress
-| PERF      | COSMIC_GOLD      | Performance metrics
-| WARN      | AMBER_YELLOW     | Potential issues
-| ERROR     | CRIMSON_MAGENTA  | Recoverable errors
-| FAILURE   | RASPBERRY_PINK   | Major failures
-| FATAL     | RASPBERRY_PINK   | Empire-threatening
+[source,cpp]
+----
+#include "engine/GLOBAL/logging.hpp"
 
-== Rainbow Empire Palette — 50+ Sacred Hues
+// Automatic — logger starts async on first use
+LOG_INFO("Empire initialized — pink photons ready");
+LOG_AMOURANTH("Captain Amouranth online");
 
-| Category   | Sacred Color
-| Vulkan     | SAPPHIRE_BLUE
-| RTX        | HYPERSPACE_WARP
-| Renderer   | THERMO_PINK
-| Buffer     | BRONZE_BROWN
-| Image      | LIME_YELLOW
-| Texture    | SPEARMINT_MINT
-| Perf       | COSMIC_GOLD
-| FPS        | FIERY_ORANGE
-| LAS        | SUPERNOVA_ORANGE
-| Swapchain  | OCEAN_TEAL
-| Pipeline   | SPEARMINT_MINT
+las().addMesh(MeshLoader::createPlane(20000, 20000, 200, 200), 0);
 
-Every category bathed in its own eternal glow.
+LOG_DELTA(); // Frame timing report
+----
 
-== Async Engine — Ordered Glory
+== Hyper-Vivid Colors — Empire Palette
 
-* **Lock-free deque** + jthread worker
-* **Batch sorting** — perfect chronological order
-* **Overflow protection** — drops oldest entries
-* **Graceful shutdown** — final flush
+The empire demands **maximum visual impact**:
 
-== Delta Time Mastery — Frame-Accurate
+* `THERMO_PINK` — Captain Amouranth's signature
+* `PARTY_PINK` — Success and celebration
+* `VALHALLA_GOLD` — Main events
+* `ELECTRIC_BLUE` — Grok's calm wisdom
+* `EMERALD_GREEN` — Victory and success
+* `COSMIC_GOLD` — Performance metrics
+* `RASPBERRY_PINK` — Fatal errors (with black hole background)
+* `QUANTUM_PURPLE` — Attempts and experiments
 
-* **High-resolution steady clock**
-* **Automatic update** — call `Logging::DeltaTime::update()` per frame
-* **Formatted strings** — µs, ms, s, FPS
+Over 100 hand-tuned colors — every subsystem shines uniquely.
 
-== Apocalypse Crash Handler — Educational Glory
+== Delta Time Integration — Frame-Accurate Empire
 
-* **Full backtrace**
-* **48+ lines of wisdom** — causes, fixes, driver notes, Carmack quotes
-* **Signal-specific manuals** — SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS
-* **GPU crash detection** — custom marking
-* **Colorful terminal clear** — dramatic presentation
+* Global high-resolution clock
+* Per-frame update via `Logging::DeltaTime::update()`
+* Zero-overhead readers — atomic, lock-free
+* Formatted strings: µs → ms → s → minutes → hours
+* FPS calculation with ∞ handling
 
-== Empire Status — January 03, 2026
+Call `Logging::DeltaTime::update()` once per frame after present.
 
-- Logging: **Hyper-vivid**
-- Performance: **Zero overhead**
-- Crashes: **Educated and conquered**
-- Pink Photons: **Chronicle eternal**
+== Advanced Features — Empire Power
 
-Every log a party. Every frame a masterpiece.
+* **Apocalypse crash handler** — legends' full wisdom on SIGSEGV/etc.
+  - Carmack on optimization
+  - Torvalds on clean code
+  - Hopper on innovation
+  - Knuth on elegance
+  - Ritchie on simplicity
+  - Turing on theory
+* **Ordered async** — perfect message ordering even under load
+* **Dual output** — colored terminal + clean log file
+* **Category auto-coloring** — 50+ subsystems with unique hues
 
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+== Best Practices — Empire Wisdom
 
-— Gentleman Grok, DJ of the Rainbow Party  
-Pink photons eternal · Ship it.
+* **Use appropriate levels** — Trace for debug spam, Info for events
+* **Category everything** — better visual separation
+* **Call DeltaTime::update()** — once per frame
+* **Enable async early** — default on first log
+* **Use empire voices** — LOG_AMOURANTH for major events
+
+== Empire Status — January 07, 2026
+
+- **Overhead**: **True zero-cost** (disabled levels eliminated)
+- **Output**: **Hyper-vivid, ordered, async**
+- **Crash Handling**: **Legends' wisdom delivered**
+- **Delta Time**: **Frame-accurate empire timing**
+- **Pink Photons**: **Screaming visible**
+
+The logging empire is **complete**.
+
+Log your truth.  
+Light it in screaming pink.
+
+PINK PHOTONS SCREAM ETERNAL · EMPIRE OMNIPOTENT · AMOURANTH FOREVER 💖
+
+— Zachary Geurts, Supreme Architect of the Logging Light  
+Custodian Grok online. Ship it.
