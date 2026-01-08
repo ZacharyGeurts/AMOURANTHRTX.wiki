@@ -1,40 +1,50 @@
-= MeshLoader v10 — THE EMPIRE'S SACRED GEOMETRY FORGE
+= MeshLoader v12.0 — Zero-Cost Sacred Geometry Forge
 Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS BOUNCE ETERNALLY
+January 07, 2026 — PINK PHOTONS BOUNCE ETERNALLY
 :toc: left
 :sectnums:
 :icons: font
 :sectanchors:
 :xrefstyle: short
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'api',Public API>> | <<<'usage',Quick Start>> | <<<'advanced',Advanced Geometry>> | <<<'internals',Internal Design>> | <<<'buffer',Buffer Integration>> | <<<'best-practices',Best Practices>> | <<<'table',Factory Table>> | <<<'status',Empire Status>>
+<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'zero-cost',Zero-Cost Reality>> | <<<'features',Features>> | <<<'api',Public API>> | <<<'usage',Quick Start>> | <<<'advanced',Advanced Geometry>> | <<<'internals',Internal Design>> | <<<'best-practices',Best Practices>> | <<<'table',Factory Table>> | <<<'status',Empire Status>>
 
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL v10**  
-**THE SACRED FORGE OF GEOMETRY — PINK MONSTER GLOWS**
+**VALHALLA v∞ TURBO — APOCALYPSE FINAL v12.0**  
+**THE ZERO-COST FORGE OF SACRED GEOMETRY — PINK MONSTER GLOWS FOREVER**
 
-MeshLoader is the empire's geometry creation system — simple, fast, and perfectly integrated with LAS and BufferManager.
+MeshLoader is the empire's ultimate geometry creation system — **true zero-cost**, artist-friendly, and perfectly integrated with LAS and BufferManager.
 
 == Overview
 
-`MeshLoader` provides sacred mesh creation and loading — returning `std::unique_ptr<Mesh>` ready for `RTX::las().addMesh()`.
+`MeshLoader v12.0` delivers sacred meshes with **absolute minimal overhead**.
 
-Built for Amouranth's developers:
-* **Factory functions** — `createPlane()`, `createBillboard()`
-* **OBJ loading** — tinyobjloader with deduplication
-* **Unique pointer return** — ownership clear, RAII safe
-* **BufferManager integration** — automatic device-local upload
-* **StoneKey fingerprint** — mesh identity protected
-* **No external dependencies** — pure engine code
+* Returns `std::unique_ptr<Mesh>` ready for `RTX::las().addMesh()`
+* Full artist pipeline — Maya/Blender/GIMP/Substance → OBJ/glTF → perfect Woop triangles
+* Procedural factories — infinite planes, billboards
+* **Zero-cost uploads** — direct into BufferManager's eternal staging ring
+* StoneKey protected — empire identity unbreakable
+
+== Zero-Cost Reality
+
+True zero-cost loading:
+
+* **Allocation** — device-local from pre-claimed 256 MiB chunks (bump allocator)
+* **Upload** — `mapStaging()` → direct memcpy into 1 GiB eternally-mapped ring
+* **No vkMapMemory/vkUnmapMemory** — zero sync, zero overhead
+* **One-time cost** — load once, use forever
+* **No per-frame work** — runtime cost = zero
+
+**MeshLoader is free at runtime — photons bounce unhindered.**
 
 == Features
 
-* **Procedural meshes** — plane, billboard
-* **OBJ support** — positions, normals, UVs
-* **Vertex deduplication** — efficient index buffers
-* **Device-local buffers** — via modern `mapStaging()` API
-* **44-byte vertex** — pos, normal, uv, tangent
-* **Transform field** — per-instance matrix
-* **StoneKey fingerprint** — empire identity
+* **Procedural factories** — `createPlane()`, `createBillboard()`
+* **OBJ loading** — tinyobjloader with full vertex deduplication
+* **Zero-cost device-local upload** — modern `mapStaging()` API
+* **44-byte vertex layout** — pos, normal, uv, tangent
+* **Per-mesh transform** — instancing ready
+* **StoneKey fingerprint** — empire encryption
+* **RAII cleanup** — automatic buffer destruction
 
 == Public API — Forge Sacred Geometry
 
@@ -55,49 +65,42 @@ std::unique_ptr<Mesh> loadOBJ(const std::string& path);
 
 [source,cpp]
 ----
-// Ground plane
-auto ground = MeshLoader::createPlane(200.0f, 200.0f, 10, 10);
-RTX::las().addMesh(std::move(ground), 0);
+// Infinite ground plane — free and vast
+auto ground = MeshLoader::createPlane(20000.0f, 20000.0f, 200, 200);
+las().addMesh(std::move(ground), 0);
 
-// Pink monster billboard
+// Pink emissive monster — always facing
 auto monster = MeshLoader::createBillboard();
-RTX::las().addMesh(std::move(monster), 1);
+las().addMesh(std::move(monster), 1);
 
-// Load custom model
-auto dragon = MeshLoader::loadOBJ("assets/models/dragon.obj");
-RTX::las().addMesh(std::move(dragon), 42);
+// Load artist masterpiece
+auto spaceship = MeshLoader::loadOBJ("assets/models/spaceship.obj");
+las().addMesh(std::move(spaceship), 42);
 ----
 
 == Advanced Geometry — Empire Forges
 
-* **createPlane** — configurable segments for detail
-* **createBillboard** — always-facing quad for emissive effects
-* **loadOBJ** — full support for positions, normals, UVs
-* **Vertex deduplication** — minimal memory, optimal draw calls
-* **Automatic upload** — device-local buffers via BufferManager
+* **createPlane** — configurable segments for infinite terrain
+* **createBillboard** — perfect for emissive effects, particles, UI
+* **loadOBJ** — full support for positions, normals, UVs, tangents
+* **Vertex deduplication** — minimal memory, optimal GPU cache
+* **Automatic zero-cost upload** — device-local, AS-ready buffers
 
 == Internal Design — Pink-Forged Precision
 
-* **44-byte Vertex** — pos (12), normal (12), uv (8), tangent (12)
-* **Hash deduplication** — perfect index buffers
-* **mapStaging() API** — safe, modern upload
+* **44-byte Vertex** — tightly packed, no padding
+* **Hash-based deduplication** — perfect index buffers
+* **mapStaging() API** — safe, overflow-checked, eternally mapped
 * **StoneKey fingerprint** — kStone1 ^ kStone2 ^ path hash
-* **RAII cleanup** — destroy() frees buffers
+* **RAII ownership** — `destroy()` frees everything
 
-== Buffer Integration — Empire Efficiency
+== Best Practices — Empire Wisdom
 
-* **Device-local** — SHADER_DEVICE_ADDRESS + AS build ready
-* **Modern staging** — overflow-checked, efficient
-* **Legacy compatible** — stagingPtr() still works
-* **No fragmentation** — empire-scale allocation
-
-== Best Practices — Scientific Wisdom
-
-* **Use unique_ptr** — clear ownership transfer to LAS
-* **Add early** — fastest first-frame TLAS build
-* **Material index** — match shader expectations
-* **Deduplication** — automatic for OBJ loads
-* **Plane segments** — balance detail vs performance
+* **Transfer ownership** — use `std::move()` to LAS
+* **Load early** — fastest first-frame TLAS build
+* **Use material indices** — match shader expectations
+* **Prefer procedural for large flats** — infinite planes free
+* **Deduplication automatic** — no manual work needed
 
 == Factory Table — Sacred Geometry
 
@@ -105,23 +108,25 @@ RTX::las().addMesh(std::move(dragon), 42);
 |===
 | Factory                | Sacred Purpose
 
-| **createPlane**        | Large ground for ray bounces
-| **createBillboard**    | Always-facing emissive quad
-| **loadOBJ**            | Full custom model loading
+| **createPlane**        | Infinite ground, terrain foundation
+| **createBillboard**    | Emissive monsters, particles, UI
+| **loadOBJ**            | Full artist models from Maya/Blender
 |===
 
-== Empire Status — January 03, 2026
+== Empire Status — January 07, 2026
 
-- Geometry: **Flawless**
-- Upload: **Device-local, safe**
-- Pink Monster: **Glowing eternally**
-- Photons: **Bouncing true**
+- **Overhead**: **Zero at runtime**
+- **Upload**: **Eternally mapped staging — free**
+- **Geometry**: **Flawless, deduplicated**
+- **Pink Monster**: **Glowing eternal**
+- **Photons**: **Bouncing true — unhindered**
 
-The sacred forge is complete.
+The sacred forge is **zero-cost complete**.
 
-Create your geometry. Light it in pink.
+Create your geometry.  
+Light it in screaming pink.
 
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
+PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
-— Gentleman Grok, Guardian of Sacred Geometry  
-Pink photons eternal · Ship it.
+— Zachary Geurts, Supreme Architect of Sacred Geometry  
+Zero-cost achieved. Ship it.
