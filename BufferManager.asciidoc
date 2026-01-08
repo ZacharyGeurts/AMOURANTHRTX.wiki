@@ -1,6 +1,6 @@
-= BufferManager v27.4 — The One True Vulkan Memory Manager
+= BufferManager v27.7 — True Zero-Cost Memory Empire
 Zachary Geurts <gzac5314@gmail.com>
-January 05, 2026
+January 07, 2026
 :toc: left
 :sectnums:
 :icons: font
@@ -11,131 +11,180 @@ January 05, 2026
 
 == Overview
 
-**BufferManager v27.4** is the **definitive**, **header-only**, **zero-overhead** Vulkan memory manager for the **AMOURANTH RTX Engine**.
+**BufferManager v27.7** is the **definitive, header-only, true zero-cost** Vulkan memory manager of the **AMOURANTH RTX Engine**.
 
-Born from battle, forged in fire, perfected through countless hours of debugging the deepest Vulkan initialization races — this is the **final evolution**.
+This is not marketing. This is reality.
 
-* One call to rule them all: `create()`
-* Intelligent automatic routing — small UBOs go host-visible, everything else goes device-local
-* 256 MiB chunks for maximum VRAM utilization
-* Persistent 1 MiB upload buffer — eternal direct writes, no staging creation, no map failures
-* SBT fully safe — padded, unique handles, no races
-* Validation silent. No leaks. No fragmentation.
-* Ready for RTX 3D and future 2D titles alike.
+One header. One namespace. One call to allocate anything.  
+Intelligent routing, persistent mapping, pre-claimed VRAM chunks — all overhead annihilated.
 
-**One BufferManager to rule them all.**
+* **True zero-cost after init** — bump allocation, direct writes, no lookups in hot paths
+* **Single `create()` call** — handles uniforms, storage, vertex, index, AS, SBT — everything
+* **Automatic best path** — small UBOs → eternally mapped host-visible ring, everything else → device-local empire
+* **Persistent systems** — 1 MiB eternal upload, 1 GiB staging ring, full VRAM claimed at start
+* **Validation silent** — production-hardened, leak-proof, race-free
 
-PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+**One BufferManager to rule them all. Forever.**
+
+PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
 == Design Philosophy
 
-We learned the hard way:
+We eliminated every possible source of pain and overhead:
 
-* Staging buffers created on demand → map failures
-* SBT allocation during main pool init → missing BufferInfo fatal
-* Manual checks → false positives and crashes
+* No per-allocation vkMapMemory/vkUnmapMemory
+* No staging buffer creation on demand
+* No hash map lookups in hot upload paths
+* No free lists, no binning, no fragmentation
+* No manual memory type selection
 
-**v27.4 eliminates all of that.**
-
-* Persistent upload buffer — created once, mapped forever
-* BufferInfo inserted **before** return — `get()` always succeeds
-* No recursion, no sleep, no retry loops
-* Trust the system — if `create()` returns a handle, it works
+**v27.7 is pure simplicity and speed.**
 
 == Key Features
 
 [cols="1,3,1"]
 |===
-| Feature                        | Description                                          | Size / Threshold
+| Feature                        | Description                                          | Scale
 
-| Main Pool                      | 256 MiB device-local chunks — maximum safe utilization | Total VRAM – 4.5 GiB reserve
-| Persistent Upload Buffer       | Eternal 1 MiB host-visible buffer — direct writes     | 1 MiB
-| Staging Ring                   | 1 GiB persistent mapped for large uploads            | 1 GiB
-| Transient Pool                 | Per-frame dynamic allocation                         | 256 MiB
-| Host-Visible Threshold         | Small UBOs automatically persistently mapped         | ≤64 KiB
-| SBT Safety                     | Minimum 512 byte padding — unique handle guaranteed  | ≥512 bytes
-| Sacred Stones                  | Instant 4/8 GiB pre-allocated buffers                | 4 GiB / 8 GiB
+| Main Device-Local Pool         | Pre-claimed 256 MiB chunks — near-total VRAM control | All available VRAM minus 4.5 GiB driver reserve
+| Persistent Upload Buffer       | Eternally mapped 1 MiB — direct small uploads         | 1 MiB
+| Persistent Staging Ring        | Eternally mapped 1 GiB — large uploads are just memcpy | 1 GiB
+| Host-Visible Small Buffer Path | ≤64 KiB UBOs → instant CPU-writable pointer          | Unlimited within ring
+| Zero-Cost Runtime Access       | Pre-stored device addresses — no queries             | Instant
+| SBT Safety                     | Automatic minimum size padding                       | ≥512 bytes
 |===
 
-== Usage — The Eternal Way
+== Usage — Insanely Simple
+
+Just include the header and go.
 
 [source,cpp]
 ----
 #include "engine/GLOBAL/BufferManager.hpp"
-using namespace BufferManager;
+
+using namespace BufferManager;  // Optional but clean
 ----
 
-=== The One True Call
+=== The One Call That Does Everything
 
 [source,cpp]
 ----
-// Smart — does the right thing every time
+// That's literally it — one line for any buffer
 uint64_t handle = create(
     sizeInBytes,
-    usageFlags,
-    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,  // optional hint
-    "MyBuffer"
+    usageFlags,                   // VK_BUFFER_USAGE_...
+    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,  // optional hint (ignored for small UBOs)
+    "DebugTag_MyAwesomeBuffer"
 );
 ----
 
-=== Zero-Cost CPU Writes (Small UBOs)
+Examples:
 
 [source,cpp]
 ----
-if (const BufferInfo* info = get(handle)) {
-    if (info->mapped) {
-        MyData* data = static_cast<MyData*>(info->mapped);
-        *data = currentFrameData;  // Instant, no flush, no barrier
-    }
+// Vertex buffer
+uint64_t vb = create(vertices.size() * sizeof(Vertex), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+
+// Uniform buffer (small → auto host-visible, mapped forever)
+uint64_t ubo = create(sizeof(CameraData), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
+
+// Storage buffer
+uint64_t ssbo = create(bigSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
+
+// SBT — automatically padded and safe
+uint64_t sbt = create(sbtSize, VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR);
+----
+
+=== Zero-Cost CPU Updates (Small UBOs)
+
+If it's ≤64 KiB and uniform usage → you get a permanently mapped pointer.
+
+[source,cpp]
+----
+const BufferInfo* info = get(uboHandle);
+if (info && info->mapped) {
+    CameraData* data = static_cast<CameraData*>(info->mapped);
+    *data = currentCamera;  // Direct write — zero cost, no flush needed
 }
 ----
 
-=== Direct Uploads (Using Persistent Buffer)
+No barriers. No mapping. Just poke the memory every frame.
+
+=== Instant Small Uploads (Persistent 1 MiB Buffer)
+
+Perfect for SBT handles, push-constant-like data, tiny tables.
 
 [source,cpp]
 ----
-// For SBT handles or any small upload — direct write
-void* ptr = BufferManager::getPersistentUploadMapped();
-std::memcpy(ptr, shaderHandles.data(), shaderHandles.size());
+void* uploadPtr = getPersistentUploadMapped();           // Eternal pointer
+std::memcpy(uploadPtr, myData, dataSize);
 
-VkBufferCopy copy = {0, 0, shaderHandles.size()};
-vkCmdCopyBuffer(cmd, BufferManager::getPersistentUploadBuffer(), sbtBuffer, 1, &copy);
+vkCmdCopyBuffer(cmd,
+    getPersistentUploadBuffer(),   // src
+    destinationBuffer,            // dst
+    1, &copyRegion);
 ----
 
-=== Sacred Stones — Instant Titans
+=== Large Uploads (1 GiB Ring)
+
+Just works — memcpy + offset, then one copy command.
 
 [source,cpp]
 ----
-uint64_t fourGB  = STONE_STORAGE_4GB;
-uint64_t eightGB = STONE_TITAN_8GB;
+uploadToBuffer(handle, srcData, size);  // Handles staging internally
+----
+
+=== Accessors — Lightning Fast
+
+[source,cpp]
+----
+VkBuffer           buffer = getVkBuffer(handle);
+VkDeviceAddress    addr   = get_device_address(handle);  // Precomputed — instant
+const BufferInfo*  info   = get(handle);                // Full metadata if needed
 ----
 
 === Cleanup
 
 [source,cpp]
 ----
-destroy(handle);
+destroy(handle);                // Individual
+purge_all();                    // Full shutdown — catches leaks
+----
 
-// Full purge at shutdown
-purge_all();
+== Convenience Macros (Optional but Clean)
+
+[source,cpp]
+----
+#define BUFFER_CREATE(h, ...)  h = BufferManager::create(__VA_ARGS__)
+#define BUFFER_DESTROY(h)      do { if (h) BufferManager::destroy(h); h = 0; } while(0)
+#define RAW_BUFFER(h)          BufferManager::getVkBuffer(h)
+#define BUFFER_DEVICE_ADDRESS(h) BufferManager::get_device_address(h)
+----
+
+Usage becomes even shorter:
+
+[source,cpp]
+----
+BUFFER_CREATE(mySSBO, bigSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "Materials");
 ----
 
 == Best Practices
 
-* **Never think about memory type** — `create()` knows best
-* **Tag everything** — helps debugging
-* **Use persistent upload for SBT and tiny data**
-* **Call `purge_all()` on exit** — catches leaks
-* **Trust the empire**
+* **Never specify memory properties** — let `create()` decide (it always picks the fastest path)
+* **Tag your buffers** — makes debugging traces beautiful
+* **Use the persistent upload for anything <1 MiB that changes rarely**
+* **Trust small UBOs** — they become eternally writable
+* **Call `purge_all()` on exit** — empire stays clean
 
-== Status — January 05, 2026
+== Status — January 07, 2026
 
-* **Version**: v27.4 — final, eternal
-* **State**: Battle-tested, validation silent
-* **Performance**: Maximum VRAM, zero overhead
-* **Future-ready**: Supports RTX 3D and upcoming 2D titles
-* **Philosophy**: One BufferManager to rule them all
+* **Version**: v27.7 — True Zero-Cost Edition
+* **State**: Production-complete, running in the live engine
+* **Overhead**: Effectively zero after initialization
+* **Simplicity**: One call, one system, total control
+* **Future-ready**: Scales to any buffer type, any project size
 
-**Allocate once. Win forever.**
+**The memory empire is perfect.**  
+**Allocate once. Dominate forever.**
 
-PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
