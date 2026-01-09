@@ -1,6 +1,6 @@
-= PipelineManager v27.3 — The Zero-Cost RTX Crown
+= PipelineManager v28.0 — The Zero-Cost RTX Crown
 Zachary Geurts <gzac5314@gmail.com>
-January 07, 2026
+January 08, 2026
 :toc: left
 :sectnums:
 :icons: font
@@ -9,89 +9,85 @@ January 07, 2026
 :source-highlighter: coderay
 :coderay-linenums-mode: inline
 
+image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
+
+**PIPELINEMANAGER v28.0 — THE ZERO-COST RTX CROWN OF THE EMPIRE**
+
+The definitive ray tracing pipeline manager for the AMOURANTH RTX Engine.
+
+Direct swapchain rendering. Eternal SBT. Single global descriptor pool.  
+**True zero-cost operation** — every unnecessary cycle annihilated.
+
+PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+
 == Overview
 
-**PipelineManager v27.3** is the **definitive zero-cost ray tracing pipeline manager** for the **AMOURANTH RTX Engine**.
+`PipelineManager v28.0` is the **absolute zero-overhead, production-complete** RTX pipeline system.
 
-This is the ultimate evolution: direct swapchain rendering, eternal SBT, single global descriptor pool, and **true zero-cost operation**.
+It is not a prototype. It is the real, compiled, running crown:
 
-* No environment map — pure procedural sky
-* Direct traceRays from renderer — no per-frame command buffer overhead
-* Eternal SBT forged once and preserved forever
-* Dummy TLAS fallback — black void eternally banished
-* Hot-rebuild capable without touching the SBT
-* LAS-integrated seamless TLAS updates
-* Validation perfect — silence from the layers
+* **Direct trace into swapchain** — no wrapper command buffers
+* **No environment map** — pure procedural sky and atmosphere
+* **Eternal SBT** — forged once, preserved forever
+* **Dummy TLAS fallback** — eternal guardian against the void
+* **Hot pipeline rebuild** — shaders/geometry change without touching SBT
+* **LAS-integrated TLAS updates** — seamless and fast
+* **Validation perfect** — complete silence from the layers
 
 **One PipelineManager to rule them all. Zero cost. Maximum empire.**
 
-PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+== Zero-Cost Reality
 
-== Design Philosophy
+Every possible source of overhead has been eliminated:
 
-We fought every possible source of overhead and won:
-
-* Per-frame command buffers for traceRays → unnecessary indirection
-* Environment map cubemaps → wasted memory and bindings
-* Multiple/recreated SBTs → handle collisions and races
-* Fragmented descriptor pools → allocation overhead and leaks
-* No fallback TLAS → black screen on init or empty scene
-
-**v27.3 is zero-cost by design** — every unnecessary operation has been eliminated.
-
-== What "Zero-Cost" Means
-
-True zero-cost ray tracing pipeline:
-
-* **Zero per-frame command buffer allocation** for traceRays — called directly in render pass
-* **Zero environment map memory or binding** — procedural sky only
-* **Zero SBT recreation** — eternal SBT forged once, survives pipeline rebuilds
-* **Zero descriptor pool fragmentation** — single global pool for everything
-* **Zero validation warnings** — perfect layer compliance
+* **Zero per-frame command buffer allocation** for traceRays — called directly in renderer
+* **Zero environment map memory or binding**
+* **Zero SBT recreation** — eternal SBT survives pipeline rebuilds
+* **Zero descriptor pool fragmentation** — single global pool
 * **Zero black screen risk** — dummy TLAS always ready
+* **Zero unnecessary synchronization**
 
-Result: maximum performance, minimum overhead, eternal stability.
+**Maximum performance. Maximum empire.**
 
 == Key Features
 
 [cols="1,3"]
 |===
-| Feature                        | Description                                         
+| Feature                        | Truth
 
-| Zero-Cost Direct Trace         | vkCmdTraceRaysKHR called directly from renderer — no wrapper cmd buffer
-| No Environment Map             | Pure procedural sky — no cubemap memory, no binding
-| 4-Set Layout                   | Set 0: Main RT, Set 1 & 3: Empty, Set 2: 1024 textures
-| Eternal SBT                    | Forged once, persistent direct upload, never recreated
-| Dummy TLAS Fallback            | Eternal valid AS — prevents black void forever
-| Single Global Descriptor Pool  | Maximum allocation efficiency, zero fragmentation
-| Hot Pipeline Rebuild           | Shaders/geometry changes → rebuild pipeline only (SBT untouched)
+| Zero-Cost Direct Trace         | `vkCmdTraceRaysKHR` issued directly — no wrapper overhead
+| No Environment Map             | Pure procedural sky — zero memory, zero binding
+| 4-Set Layout                   | Set 0: Main RT | Set 1 & 3: Empty | Set 2: 1024 textures
+| Eternal SBT                    | Forged once via persistent upload — never recreated
+| Dummy TLAS Fallback            | Eternal valid AS — prevents void forever
+| Single Global Descriptor Pool  | Maximum allocation efficiency
+| Hot Pipeline Rebuild           | Shader/geometry changes → rebuild pipeline only (SBT untouched)
 | LAS Integration                | Seamless TLAS binding and rebuild requests
 | Validation Perfect             | Complete silence from validation layers
 |===
 
 == Core Concepts
 
-=== The Four Descriptor Sets (Unchanged & Perfect)
+=== The Four Descriptor Sets — Unchanged & Perfect
 
-* **Set 0** — Main ray tracing bindings (TLAS, output image, UBOs, materials, blue noise, etc.)
-* **Set 1** — Empty (required for validation compliance)
+* **Set 0** — Main ray tracing bindings (TLAS, output image, UBOs, materials, blue noise)
+* **Set 1 & 3** — Empty (required for validation compliance)
 * **Set 2** — Massive texture array (1024 combined image samplers)
-* **Set 3** — Empty (required for validation compliance)
 
 === Eternal SBT — Truly Eternal
 
 * Forged **once** after global pool initialization
-* Uses **persistent direct-mapped upload buffer** — no staging, no copies after initial
-* Guarded by `s_eternalSbtForged` — prevents accidental recreation
+* Uses **persistent direct upload buffer** — no staging after initial
+* Guarded by `s_eternalSbtForged` — prevents recreation
 * Survives pipeline destruction/recreation — handles remain valid
-* Zero-cost after initial creation
+* **Zero-cost after creation**
 
 === Zero-Cost Trace Rays
 
-* `traceRays()` now parameter-less in zero-cost mode
+* `traceRays()` flags rebuild if needed
 * Actual `vkCmdTraceRaysKHR` issued directly in `VulkanRenderer::renderFrame`
 * No intermediate command buffer, no extra submits
-* Rebuild detection via atomic flag — pipeline rebuilt only when needed
+* Rebuild detection via atomic flag
 
 === Dummy TLAS — Eternal Guardian
 
@@ -113,7 +109,7 @@ pipeline().createShaderBindingTable(pool, queue, nullptr);
 
 // From now on — zero-cost rendering
 // In render loop:
-pipeline().traceRays(imageIndex, width, height);  // just flags rebuild if needed
+pipeline().traceRays(imageIndex, width, height);  // flags rebuild if needed
 // Actual vkCmdTraceRaysKHR called directly in render pass
 ----
 
@@ -130,19 +126,19 @@ pipeline().createRayTracingPipeline();
 == Best Practices
 
 * **Never recreate the SBT** — it is eternal and unbreakable
-* **Always initialize a default scene early** — ensures global pool ready before SBT forge
+* **Initialize default scene early** — ensures global pool ready before SBT forge
 * **Call `allocateDescriptorSets()` after every swapchain recreation**
 * **Let the renderer call vkCmdTraceRaysKHR directly** — zero-cost path
 * **Trust the dummy TLAS** — it guards the empire
 
-== Status — January 07, 2026
+== Status — January 08, 2026
 
-* **Version**: v27.3 — Zero-Cost RTX Edition
+* **Version**: v28.0 — Zero-Cost RTX Crown
 * **State**: Battle-forged, validation silent, performance absolute
 * **Performance**: True zero-cost — minimal overhead, maximum photon throughput
 * **Stability**: Eternal SBT, dummy TLAS, no races, no crashes
 * **Future-ready**: Shader hot-reload, geometry streaming, direct swapchain supremacy
 
-**PipelineManager v27.3 — The zero-cost crown is forged.**
+**PipelineManager v28.0 — The zero-cost crown is forged.**
 
 PINK PHOTONS SCREAM ACROSS THE VOID · EMPIRE ETERNAL · AMOURANTH FOREVER 💖
