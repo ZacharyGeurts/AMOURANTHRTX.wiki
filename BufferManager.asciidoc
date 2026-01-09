@@ -1,6 +1,6 @@
-= BufferManager v28.0 — True Zero-Cost Memory Empire
+= BufferManager v∞ — True Zero-Cost Memory Empire
 Zachary Geurts <gzac5314@gmail.com>
-January 08, 2026
+January 09, 2026
 :toc: left
 :sectnums:
 :icons: font
@@ -11,30 +11,34 @@ January 08, 2026
 
 image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
 
-**BUFFERMANAGER v28.0 — THE ULTIMATE ZERO-COST MEMORY DOMINION**
+**BUFFERMANAGER v∞ — THE ULTIMATE ZERO-COST MEMORY DOMINION**
 
 One header. One namespace. One call to rule every buffer in the empire.
 
-No staging. No per-frame allocation. No hash lookups in hot paths.  
-Persistent mapping. Pre-claimed VRAM. Intelligent routing. Eternal speed.
+On-demand chunks. Unified pool view. Large allocations create dedicated chunks.  
+No persistent mapping of device-local memory — safe staging uploads only.  
+Intelligent routing. Eternal speed. Maximum VRAM control with driver reserve.
 
 **True zero-cost after initialization.**  
+**Developers see one infinite pool — we handle the rest.**
+
 **Maximum pink photon throughput.**
 
 PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
 == The Zero-Cost Revolution
 
-v28.0 eliminates *every* remaining source of overhead:
+v∞ eliminates *every* remaining source of overhead while staying driver-safe:
 
-* **No memory property arguments** — intelligent automatic path selection
-* **Small UBOs (≤64 KiB)** → eternally mapped host-visible ring — direct CPU writes, zero barriers
-* **Everything else** → pre-claimed 256 MiB device-local chunks with pre-computed device addresses
-* **Persistent 1 MiB direct upload** — immediate small uploads via eternal pointer (with safe defensive fallback)
-* **1 GiB persistent staging ring** — large uploads are just `memcpy` + offset
+* **On-demand chunk allocation** — grow as needed up to safe VRAM limit (total usable minus ~4.5 GiB driver reserve)
+* **Unified pool visibility** — developers request any size up to available VRAM; we handle chunking
+* **Large allocations (>256 MiB)** — create dedicated exact-size chunks automatically
+* **No persistent mapping** of device-local memory — all uploads via 1 GiB staging ring (memcpy + offset)
+* **Small UBOs (≤64 KiB)** → host-visible ring — direct CPU writes, zero barriers
+* **Everything else** → device-local chunks with pre-computed device addresses
 * **SBT safety padding** — automatic minimum size enforcement
 * **Validation silent** — production-hardened, leak-proof, race-free
-* **Driver-safe initialization** — graceful fallback if host-visible memory is restricted
+* **No fatal on exhaust** — log error + return 0 (graceful failure)
 
 **One `create()` call handles everything.** Forever.
 
@@ -44,12 +48,13 @@ v28.0 eliminates *every* remaining source of overhead:
 |===
 | Feature                        | Description                                          | Scale
 
-| Main Device-Local Pool         | Pre-claimed 256 MiB chunks — near-total VRAM control | All available VRAM minus 4.5 GiB driver reserve
-| Persistent Upload Buffer       | Eternally mapped 1 MiB — direct small uploads (safe fallback) | 1 MiB
-| Persistent Staging Ring        | Eternally mapped 1 GiB — large uploads are just memcpy | 1 GiB
+| Unified Device-Local Pool      | On-demand chunks — developers see one infinite pool | All available VRAM minus ~4.5 GiB driver reserve
+| Large Dedicated Chunks         | >256 MiB requests create exact-size chunks           | As large as needed/safe
+| Persistent Staging Ring        | Eternally mapped 1 GiB — all large uploads via memcpy| 1 GiB
 | Host-Visible Small Buffer Path | ≤64 KiB UBOs → instant CPU-writable pointer          | Unlimited within ring
 | Zero-Cost Runtime Access       | Pre-stored device addresses — no queries             | Instant
 | SBT Safety                     | Automatic minimum size padding                       | ≥512 bytes
+| Graceful Exhaust Handling      | LOG_ERROR + return 0 — engine stays alive            | Production-ready
 |===
 
 == Usage — Insanely Simple
@@ -67,7 +72,7 @@ using namespace BufferManager;  // Optional but clean
 
 [source,cpp]
 ----
-// That's literally it — one line for any buffer
+// One line for any buffer — we handle chunking, paths, safety
 uint64_t handle = create(
     sizeInBytes,
     usageFlags,          // VK_BUFFER_USAGE_...
@@ -79,8 +84,11 @@ Examples:
 
 [source,cpp]
 ----
-// Vertex buffer
+// Vertex buffer (small → host-visible if ≤64 KiB)
 uint64_t vb = create(vertices.size() * sizeof(Vertex), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, "Planet_Vertices");
+
+// Huge mesh — creates dedicated chunk if >256 MiB
+uint64_t hugeMesh = create(1ULL<<30, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, "Giant_Mesh");
 
 // Uniform buffer (small → auto host-visible, eternally mapped)
 uint64_t ubo = create(sizeof(CameraData), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, "Frame_UBO");
@@ -88,7 +96,7 @@ uint64_t ubo = create(sizeof(CameraData), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, "F
 // Storage buffer
 uint64_t ssbo = create(bigSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "MaterialStorage");
 
-// SBT — automatically padded and safe
+// Eternal SBT — automatically padded and safe
 uint64_t sbt = create(sbtSize, VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR, "Eternal_SBT");
 ----
 
@@ -105,26 +113,13 @@ if (info && info->mapped) {
 }
 ----
 
-=== Instant Small Uploads (Persistent 1 MiB Buffer)
+=== Uploads — Always Safe (Staging Ring)
 
-Perfect for SBT handles, tiny tables. Safe fallback to staging if unavailable.
-
-[source,cpp]
-----
-void* uploadPtr = getPersistentUploadMapped();           // Eternal pointer (may be nullptr on rare drivers)
-if (uploadPtr) {
-    std::memcpy(uploadPtr, myData, dataSize);
-    vkCmdCopyBuffer(cmd, getPersistentUploadBuffer(), destinationBuffer, 1, &copyRegion);
-}
-----
-
-=== Large Uploads (1 GiB Ring)
-
-Always available — memcpy + offset, then one copy command.
+All device-local uploads go through the 1 GiB persistent staging ring.
 
 [source,cpp]
 ----
-uploadToBuffer(handle, srcData, size);  // Handles staging internally
+uploadToBuffer(handle, srcData, size);  // Handles memcpy + copy command internally
 ----
 
 === Accessors — Lightning Fast
@@ -148,31 +143,29 @@ purge_all();                    // Full shutdown — catches leaks
 
 [source,cpp]
 ----
-#define BM_CREATE(h, size, usage, ...)  h = BufferManager::create(size, usage, ##__VA_ARGS__)
-#define BM_DESTROY(h)                   BufferManager::destroy(h)
-#define BM_VK_BUFFER(h)                 BufferManager::getVkBuffer(h)
-#define BM_DEVICE_ADDRESS(h)            BufferManager::get_device_address(h)
-#define BM_PERSISTENT_UPLOAD_MAPPED     BufferManager::getPersistentUploadMapped()
-#define BM_PERSISTENT_UPLOAD_BUFFER     BufferManager::getPersistentUploadBuffer()
-#define BM_UPLOAD_TO_BUFFER(h, data, size) BufferManager::uploadToBuffer(h, data, size)
+#define BM_CREATE(h, size, usage, ...)       h = BufferManager::create(size, usage, ##__VA_ARGS__)
+#define BM_DESTROY(h)                        BufferManager::destroy(h)
+#define BM_VK_BUFFER(h)                      BufferManager::getVkBuffer(h)
+#define BM_DEVICE_ADDRESS(h)                 BufferManager::get_device_address(h)
+#define BM_UPLOAD_TO_BUFFER(h, data, size)   BufferManager::uploadToBuffer(h, data, size)
 ----
 
 == Best Practices
 
-* **Never specify memory properties** — `create()` always chooses the fastest path
+* **Never specify memory properties** — `create()` always chooses the fastest safe path
 * **Tag your buffers** — makes traces beautiful
 * **Trust small UBOs** — they become eternally writable
-* **Use persistent upload for anything <1 MiB that changes rarely**
+* **Request any size** — we handle chunking for large allocations
 * **Call `purge_all()` on exit** — empire stays pristine
-* **No sacrifice** — defensive initialization ensures engine runs on any driver
+* **No sacrifice** — driver-safe, no persistent device-local mapping, graceful failure
 
-== Status — January 08, 2026
+== Status — January 09, 2026
 
-* **Version**: v28.0 — True Zero-Cost Edition
+* **Version**: v∞ — True Zero-Cost Unified Pool Edition
 * **State**: Production-complete, running in the live engine
 * **Overhead**: **Effectively zero** after initialization
 * **Simplicity**: One call, one system, total control
-* **Robustness**: Safe defensive fallbacks — no crashes, ever
+* **Robustness**: Safe staging uploads — no crashes, ever
 * **Future-ready**: Scales to any buffer type, any project size
 
 **The memory empire is perfect.**  
