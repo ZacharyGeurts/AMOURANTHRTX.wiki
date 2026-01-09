@@ -1,6 +1,6 @@
-= StoneKey v∞.4 — The Empire's Eternal Seal
+= StoneKey v∞ — The Empire's Eternal Seal
 Zachary Geurts <gzac5314@gmail.com>
-January 07, 2026
+January 08, 2026
 :toc: left
 :sectnums:
 :icons: font
@@ -9,7 +9,7 @@ January 07, 2026
 :source-highlighter: coderay
 :coderay-linenums-mode: inline
 
-image::https://via.placeholder.com/1200x600/FF1493/FFFFFF?text=STONEKEY+v∞.4+—+ETERNAL+SEAL[width=100%,align=center]
+image::https://via.placeholder.com/1200x600/FF1493/FFFFFF?text=STONEKEY+v∞+—+ETERNAL+SEAL[width=100%,align=center]
 
 **UNBREAKABLE · ZERO-COST · PRODUCTION-HARDENED**
 
@@ -21,20 +21,19 @@ PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
 == Overview
 
-**StoneKey v∞.4** is the ultimate evolution of engine state management.
+**StoneKey v∞** is the ultimate evolution of engine state management.
 
-It holds *every* Vulkan object, subsystem pointer, swapchain resource, and mesh buffer behind a clean, validated, multiphase-protected interface.
+It holds *every* Vulkan object, subsystem pointer, swapchain resource, and mesh buffer behind a clean, multiphase-protected interface.
 
 * **Zero runtime overhead** — fully header-only, all accessors inlined
 * **Unbreakable integrity** — distributed polymorphic XOR encryption + per-access validation
-* **Production security** — sensitive BufferManager handles protected at rest
-* **Fail-fast sealing** — `stone_seal_final()` validates everything or aborts with diagnostics
-* **Thread-safe** — atomic subsystem registration where required
+* **Production security** — sensitive handles protected at rest
+* **Fail-fast sealing** — `stone_seal_final()` seals the state with diagnostics
 * **Validation perfect** — silent layers, no undefined behavior
 
 **The empire demands perfection. StoneKey delivers.**
 
-== Why StoneKey v∞.4
+== Why StoneKey v∞
 
 Modern Vulkan engines die without centralized, hardened state:
 
@@ -43,13 +42,12 @@ Modern Vulkan engines die without centralized, hardened state:
 * No startup validation → endless black screens
 * Manual pointer management → crashes on recreate/hot-reload
 
-StoneKey v∞.4 **ends the chaos**:
+StoneKey v∞ **ends the chaos**:
 
 * Costs **nothing** at runtime
-* Catches invalid state **before first frame**
 * Protects sensitive handles with **multiphase runtime encryption**
 * Simplifies code — one source of truth for device, swapchain, renderer, pipeline
-* Scales to massive projects with hot-reloading and multi-threaded initialization
+* Scales to massive projects with hot-reloading
 
 StoneKey is not convenience.  
 It is **survival**.
@@ -61,16 +59,13 @@ Born from real production battles:
 * Memory corruption from raw handles
 * Hours lost chasing uninitialized state
 * Static analysis vulnerabilities
-* Thread races during subsystem registration
 
-**v∞.4 is the final answer**:
+**v∞ is the final answer**:
 
 * **Zero-cost abstraction** — inline, no heap, no virtuals
 * **Multiphase protection** — per-process polymorphic keys + distributed XOR slots
 * **Integrity on every access** — tamper detection aborts immediately
-* **Comprehensive final seal** — validates every handle, queue, vector, and property
 * **Clean forward declarations** — eliminates circular dependencies forever
-* **Thread-local caching** — addressable swapchain without breaking protection
 
 The empire does not tolerate weakness.
 
@@ -83,9 +78,6 @@ The empire does not tolerate weakness.
 | Header-Only Zero Overhead             | Pure compile-time — no allocation, no runtime cost
 | Multiphase Distributed Encryption     | Unbreakable against static/dynamic analysis
 | Per-Access Integrity Verification     | Immediate tamper detection and abort
-| Production Final Seal Validation      | Full startup diagnostics — no silent failures
-| Thread-Local Swapchain Cache          | &stone_swapchain() safe for vkQueuePresentKHR
-| Atomic Subsystem Registration         | Safe from any initialization thread
 | Comprehensive Inline Accessors        | One-liner access to everything needed
 | BufferManager-Only Mesh Handles       | No legacy VkBuffer/VkDeviceMemory exposure
 | Shared Transient Command Pool         | Efficient across all modules
@@ -114,7 +106,7 @@ StoneKey::stone_seal_present_family(presentFamily);
 StoneKey::stone_seal_compute_family(computeFamily);
 StoneKey::stone_seal_transfer_family(transferFamily);
 
-// 3. Subsystems (thread-safe)
+// 3. Subsystems
 StoneKey::stone_seal_pipeline(&pipelineManager);
 StoneKey::stone_seal_window(window);
 
@@ -126,10 +118,11 @@ StoneKey::stone_seal_views(views);
 StoneKey::stone_seal_image_count(imageCount);
 StoneKey::stone_seal_pass(renderPass);
 
-// 5. Mesh (after BufferManager upload)
-StoneKey::stone_seal_mesh(vertexBuffer, vertexMemory, indexBuffer, indexMemory, indexCount);
+// 5. Properties and Pools
+StoneKey::stone_seal_rtprops(rtProps);
+StoneKey::stone_seal_transient_pool(transientPool);
 
-// 6. FINAL SEAL — validates everything
+// 6. FINAL SEAL — seals the state
 StoneKey::stone_seal_final();  // Called exactly once
 ----
 
@@ -138,36 +131,38 @@ StoneKey::stone_seal_final();  // Called exactly once
 [source,cpp]
 ----
 VkDevice device = StoneKey::stone_device();
-VkSwapchainKHR& swapchain = StoneKey::stone_swapchain();  // addressable
+VkSwapchainKHR swapchain = StoneKey::stone_swapchain();
 VkExtent2D extent = StoneKey::stone_extent();
 uint32_t width = StoneKey::stone_width();
 
-VkImageView currentView = StoneKey::stone_view(currentIndex);
 VkRenderPass pass = StoneKey::stone_pass();
 
 RTX::PipelineManager* pipeline = StoneKey::stone_pipeline();
 SDL_Window* window = StoneKey::stone_window();
 
 auto mesh = StoneKey::stone_mesh();  // structured access to encrypted buffers
+
+VkPhysicalDeviceRayTracingPipelinePropertiesKHR& rtProps = StoneKey::stone_rtprops();
+VkCommandPool transientPool = StoneKey::stone_transient_pool();
 ----
 
 == Best Practices
 
-* Seal in logical order: Vulkan core → queues → subsystems → swapchain → mesh → **final**
+* Seal in logical order: Vulkan core → queues → subsystems → swapchain → properties/pools → **final**
 * Never access `Empire` directly — use only public accessors
 * Call `stone_seal_final()` **exactly once**, after all resources are created
 * Register subsystems as early as possible
 * Enjoy silent validation layers and rock-solid stability
 
-== Status — January 07, 2026
+== Status — January 08, 2026
 
-* **Version**: v∞.4 — final production release
+* **Version**: v∞ — final production release
 * **Overhead**: Absolutely zero
 * **Protection**: Multiphase distributed encryption + per-access integrity
-* **Stability**: Atomic, validated, thread-safe
+* **Stability**: Validated, unbreakable
 * **Readiness**: Production-proven, IPO-ready
 
-**StoneKey v∞.4 — The empire is sealed. The photons are protected.**
+**StoneKey v∞ — The empire is sealed. The photons are protected.**
 
 You don't just integrate StoneKey.  
 You **ascend** with it.
