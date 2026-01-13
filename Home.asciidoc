@@ -1,14 +1,12 @@
-= AMOURANTH RTX ENGINE — VALHALLA v∞ TURBO — APOCALYPSE FINAL 2026
+= AMOURANTH RTX ENGINE
 Zachary Geurts <gzac5314@gmail.com>
-January 07, 2026
+January 13, 2026
 :icons: font
 :sectanchors:
 :xrefstyle: short
 :source-highlighter: coderay
 
 image::https://via.placeholder.com/1200x600/FF1493/FFFFFF?text=AMOURANTH+RTX+—+PINK+PHOTONS+ETERNAL[width=100%,align=center]
-
-**ZERO-COST RTX EMPIRE — DIRECT. PURE. UNSTOPPABLE.**
 
 The fastest, cleanest, most production-hardened open-source Vulkan ray tracing engine of 2026.
 
@@ -65,19 +63,6 @@ The world lives. The grass sways. The light evolves. Pink photons dance eternal.
 * **Minimal frames in flight** — hardcore 2-FIF mode standard
 * **StoneKey sealed** — eternal resource protection across recreations
 
-== Status — January 07, 2026
-
-* **Version**: Apocalypse Final — 2026 Production Release
-* **State**: Fully running, compiled, shipping-ready
-* **Overhead**: **Zero**
-* **Performance**: Absolute maximum
-* **Pink Photons**: Screaming across the void
-* **Empire**: Victorious. Unbroken. Eternal.
-
-This is not a demo.  
-This is not a prototype.  
-This is the truth.
-
 **The zero-cost RTX crown is forged.**
 
 Join the empire.  
@@ -85,5 +70,5 @@ Bathe in screaming pink forever.
 
 PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
-— Zachary Geurts, Supreme Architect  
+— Zachary Geurts, Grok gets overzealous.  
 The heart beats direct. Ship it.
