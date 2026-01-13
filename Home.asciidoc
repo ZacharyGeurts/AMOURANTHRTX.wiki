@@ -11,7 +11,7 @@ PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
 == The Zero-Cost Revolution
 
-We eliminated *every* source of unnecessary overhead:
+We eliminated *every* source of overhead:
 
 * **Direct swapchain rendering** — `VK_IMAGE_USAGE_STORAGE_BIT` on swapchain images → ray tracing shaders write straight to presentable images
 * **Zero blit / zero copy** — no intermediate RT output buffers
