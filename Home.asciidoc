@@ -1,9 +1,6 @@
 = AMOURANTH RTX ENGINE  
 Zachary Geurts <gzac5314@gmail.com>
 January 13, 2026
-
-image::https://via.placeholder.com/1200x600/FF1493/FFFFFF?text=AMOURANTH+RTX+—+PINK+PHOTONS+ETERNAL[width=100%,align=center]
-
 The fastest, cleanest, most production-hardened open-source Vulkan ray tracing engine of 2026.
 
 No blits. No staging. No envmaps. No overhead.
