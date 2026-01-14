@@ -146,6 +146,7 @@ but **unbreakable empire defense** is what lets you sleep at night.
 
 == Current Big Wins (v29.8 — Jan 2026)
 
+* Open Source. period.
 * Swapchain self-heals on out-of-date / suboptimal
 * FIFO_RELAXED preferred → smooth + low latency
 * Direct ray-to-swapchain storage path locked in
