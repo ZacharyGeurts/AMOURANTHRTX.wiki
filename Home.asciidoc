@@ -31,7 +31,10 @@ We removed literally every source of slop we could find:
 * Header-only `BufferManager` that claims almost all VRAM intelligently
 
 Result → the CPU barely wakes up and the GPU spends almost all its time doing actual ray traversal and shading.
-I read that as "so much room for activities". Or, any processor you care to bring.
+I read that as "so much room for activities". Or, any processor you care to bring.  
+
+We are a Linux SDK. Cross compiling folks know more about what might work.  
+I do know PPC and ARM, but running RTX on C64 might be funny.  
 
 == Core Philosophy Cheat Sheet
 
