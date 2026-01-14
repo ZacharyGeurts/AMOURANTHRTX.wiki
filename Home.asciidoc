@@ -10,17 +10,14 @@ v29.8 — January 2026
 
 image::pink-photon-heart-256.png[align="center",width=180]
 
-The fastest, cleanest, most production-hardened **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
+The fastest, cleanest, **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
 
 No blits.  
 No staging buffers for ray hits.  
 No environment maps eating memory.  
-No bullshit overhead pretending to be “professional”.
 
 Rays write **directly into the swapchain image**.  
 Pink photons fly from shader → screen with basically zero middleman.
-
-**PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER** 💖
 
 == Welcome to the Zero-Cost RTX Club
 
@@ -34,6 +31,7 @@ We removed literally every source of slop we could find:
 * Header-only `BufferManager` that claims almost all VRAM intelligently
 
 Result → the CPU barely wakes up and the GPU spends almost all its time doing actual ray traversal and shading.
+I read that as "so much room for activities".
 
 == Core Philosophy Cheat Sheet
 
