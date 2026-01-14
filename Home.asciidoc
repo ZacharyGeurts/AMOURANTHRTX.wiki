@@ -155,6 +155,7 @@ but **unbreakable empire defense** is what lets you sleep at night.
 * `vkQueueWaitIdle` + proper barriers → validation mostly behaves
 * Persistent scratch supports AS build + storage + address
 * **StoneKey sealed** → handles encrypted & integrity-checked forever
+* A final working engine with sub 20 MEGABYTE binary addition.  
 
 == Join the Pink Empire
 
