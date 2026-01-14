@@ -39,11 +39,6 @@ You should **never** have to think about:
 * Why your swapchain images can't do TRANSFER
 * Leaking views because you forgot to loop-destroy them
 
-SwapchainManager v29.8 says:
-
-> "Shut up and acquire/present. I got this."
-
-And then it actually does.
 
 == Core Promises
 
@@ -57,48 +52,6 @@ And then it actually does.
 * **Single source of truth** — createOrRecreateSwapchain() rules the universe
 * **Clean shutdown** — one cleanup() call → everything gone, LAS notified
 * **High-DPI aware** — extent clamped to surface capabilities forever
-
-== How You Actually Use It (Yes, This Is Literally All Of It)
-
-[source,cpp]
-// Include once
-#include "engine/GLOBAL/SwapchainManager.hpp"
-using namespace RTX;
-
-// Startup — forge the throne
-createSwapchain(sdlWindow, initialWidth, initialHeight);
-// or SwapchainManager::create(...)
-
-// Frame loop — trust the machine
-uint32_t idx;
-VkResult r = SwapchainManager::acquireNextImage(&idx, imageAvailableSem);
-
-if (r == VK_SUCCESS) {
-    // Rays write **directly** into this view — zero copies, zero blits
-    VkImageView targetView = swapchainImageViews()[idx];
-    // or SwapchainManager::view(idx);
-
-    // trace, shade, whatever — present immediately after
-    presentImage(graphicsQueue, idx, renderFinishedSem);
-    // or SwapchainManager::presentImage(...)
-}
-
-// Window resize / DPI change — one call, done
-recreateSwapchain(newWidth, newHeight, "window resized");
-
-// App exit — one call prevents apocalypse
-destroySwapchain();
-// or SwapchainManager::cleanup();
-
-== Convenience Queries (Clean & Direct)[source,cpp]
-if (swapchainIsMinimized()) {
-    // skip trace — pink photons are sacred & free
-    return;
-}VkExtent2D ext     = swapchainExtent();
-VkFormat   fmt     = swapchainFormat();       // FP16 HDR, HDR10, or sRGB
-uint32_t   count   = swapchainImageCount();
-VkImageView view   = swapchainImageViews()[idx];   // or SwapchainManager::view(idx)
-
 
 == What We Handle So You Never Have To
 
@@ -115,9 +68,6 @@ VkImageView view   = swapchainImageViews()[idx];   // or SwapchainManager::view(
 
 == Current Status — January 14, 2026
 
-* **Version**: v29.8 — Apocalypse Final | Automagic Throne
-* **Live in engine**: yes — VALHALLA v∞ TURBO
-* **Validation layer**: silent on every driver worth caring about
 * **Overhead**: zero when minimized, negligible otherwise
 * **HDR**: scRGB wide-gamut first when the monitor allows
 * **Recovery**: fully automatic — no manual if(res == ...) spam
