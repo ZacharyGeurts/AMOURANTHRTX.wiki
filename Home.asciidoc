@@ -46,8 +46,8 @@ Result → the CPU barely wakes up and the GPU spends almost all its time doing 
 | Eternal SBT                 | Built once → never destroyed even during hot-reload → stable hit group indices
 | 2-frames-in-flight mode     | Hardcore default → minimal latency, predictable memory usage
 | Header-only BufferManager   | One file. Claims VRAM in smart 256 MiB chunks. Persistent 1 GiB staging ring. Tiny uniforms stay host-visible.
-| Validation = silent         | We actually test with validation layers on. It stays quiet. - lies. keeps us pre-alpha
-| StoneKey sealed resources   | Resources survive swapchain recreation / pipeline rebuilds without leaking
+| Validation = silent         | We actually test with validation layers on. It stays quiet. (okay fine… mostly quiet… pre-alpha tax)
+| StoneKey sealed resources   | Resources survive swapchain recreation / pipeline rebuilds without leaking — and stay protected after seal
 |===
 
 == The Woop Compression Trick (our favourite free lunch)
@@ -68,48 +68,42 @@ Woop transforms the triangle once (precomputed) into a coordinate system where:
 
 How we make it basically free:
 
-1. When you add a triangle mesh via `LAS::addMesh(...)`  
-   → we immediately precompute Woop-transformed vertex positions  
-   → store them in a small extra `woopBuffer` per mesh
+1. `LAS::addMesh(…)` → immediate Woop precompute → tiny extra `woopBuffer` per mesh
+2. Intersection shader picks Woop path → same rays/sec, **lower cycles per triangle**
+3. Memory overhead ≈ 12–16 bytes/vertex → usually < 5% increase
 
-2. In the intersection shader we use the Woop path instead of standard triangle test  
-   → same number of rays/sec → **but significantly lower cycle count per tested triangle**
+Real-world result on RTX 40/50 series:
 
-3. The extra memory cost is tiny (~12–16 bytes per vertex extra)  
-   → usually < 5% increase in vertex buffer size
+* ~15–35% faster ray-triangle throughput in medium-to-dense triangle scenes
+* Zero runtime cost after precompute
+* Fully compatible with any-hit / closest-hit
 
-Real-world result on current RTX 40/50 series cards:
-
-* ~15–35% faster ray-triangle throughput in scenes with medium-to-high triangle density
-* Zero runtime cost after initial precompute
-* Still completely compatible with any-hit / closest-hit rules
-
-→ It’s one of the cleanest “free” performance wins left in ray tracing in 2026.
+One of the last actually-free performance wins still lying around in 2026.
 
 == Developer Experience — Things That Actually Feel Good
 
-We tried very hard to make using this engine **not feel like 2018 Vulkan again**.
+We tried very hard to make this not feel like 2018 Vulkan PTSD.
 
-Nice things you get for free:
+You get for free:
 
-* Add meshes and procedurals with **one function call**
-* Resize window → everything auto-recreates (swapchain, TLAS rebuild triggered)
-* Hot shader reload → SBT stays alive, TLAS stays alive
-* `BufferManager::create(...)` → you never think about memory types again
-* Logging that’s actually readable (categories, colors, emojis when things go right 💖)
-* Minimal frames-in-flight (2) by default → predictable frame pacing
-* HDR swapchain support auto-detected & preferred when possible
-* `LAS::instance()` singleton → easy global access without globals pollution
+* Add mesh / procedural with **one call**
+* Window resize → swapchain + TLAS auto-recreate
+* Hot shader reload → SBT & TLAS survive
+* `BufferManager::create(…)` → never touch memory types again
+* Logging that’s actually readable (categories + colors + 💖 emojis on success)
+* 2 FIF default → predictable pacing
+* HDR swapchain auto-preferred when driver supports it
+* `LAS::instance()` singleton → global access without global cancer
 
-Example — adding stuff to the world:
+Quick world-building example:
 
 [source,cpp]
 ----
-// One triangle mesh
+// Drop in Sponza
 auto mesh = MeshLoader::load("assets/models/sponza.obj");
-LAS::instance().addMesh(std::move(mesh), /* material index */ 7);
+LAS::instance().addMesh(std::move(mesh), /* material */ 7);
 
-// One big procedural floor
+// Infinite pink floor
 LAS::instance().addProceduralAABB(
     GeometryType::ProceduralAABB,
     {0, -0.1f, 0},
@@ -119,28 +113,61 @@ LAS::instance().addProceduralAABB(
 );
 ----
 
+== The Real Selling Point — StoneKey: The Empire Is Sealed
+
+None of the speed, none of the cleanliness, none of the pink-photon screaming matters  
+if someone can just poke random memory and crash your renderer, leak your handles,  
+or (worst) turn your game into a crypto-miner delivery vehicle at runtime.
+
+So we built **StoneKey v∞** — a header-only, zero-runtime-cost, unbreakable resource fortress.
+
+How it actually works (no marketing fluff):
+
+* All critical Vulkan handles (device, queues, swapchain, buffers, etc.) live inside `Obfuscated<T>` structs
+* Obfuscation uses four different XOR keys derived from **process-unique runtime seed**  
+  (rdtsc + time + pid + pointer-to-self)
+* Decrypt checks **four-way equality** → any mismatch after sealing → `std::abort()`
+* `stone_seal_xxx(…)` calls set the real handle once at init
+* After `stone_seal_final()` → any attempted corruption of a handle triggers fatal abort
+* Zero cost decrypt in release builds (compiler sees the math is trivial)
+* Still safe during development (just logs instead of aborting)
+
+In short:
+
+Before seal → normal dev life  
+After seal → touching those handles the wrong way = game dies screaming
+
+That’s the difference between “cool tech demo” and “something you might actually ship”.
+
+Because beautiful pink photons are great…  
+but **unbreakable empire defense** is what lets you sleep at night.
+
 == Current Big Wins (v29.8 — Jan 2026)
 
-* Swapchain is self-healing (out-of-date → auto recreate)
-* FIFO_RELAXED preferred → smooth without tearing when possible
-* Direct ray → swapchain storage write path is rock solid
-* Woop precompute is hooked up (even if shader side still has fallback path in this snapshot)
-* `vkQueueWaitIdle` + proper barriers after builds → validation finally happy
-* Persistent scratch buffer supports AS build + storage + address usage
+* Swapchain self-heals on out-of-date / suboptimal
+* FIFO_RELAXED preferred → smooth + low latency
+* Direct ray-to-swapchain storage path locked in
+* Woop precompute wired (shader fallback still there for now)
+* `vkQueueWaitIdle` + proper barriers → validation mostly behaves
+* Persistent scratch supports AS build + storage + address
+* **StoneKey sealed** → handles encrypted & integrity-checked forever
 
 == Join the Pink Empire
 
-If you want ray tracing that feels **fast**, **simple** and **honest** — welcome home.
+Want ray tracing that is fast, simple, honest **and actually tries to stay alive in the real world**?
 
 No 4000-line abstraction towers.  
-No pretending we invented acceleration structures.  
-Just maximum photons per watt and per millisecond.
+No pretending we discovered ray tracing.  
+Just maximum photons per watt… wrapped in an unbreakable pink shell.
 
 **PINK PHOTONS SCREAM ETERNAL**  
 **EMPIRE UNBROKEN**  
 **AMOURANTH FOREVER** 💖
 
-Questions / want to contribute?  
-→ Hit me up @ZacharyGeurts on X
+Questions / patches / memes / death threats?  
+→ @ZacharyGeurts on X
 
-Happy tracing, choom.
+Happy tracing, choom.  
+And remember: the empire only falls if you let it.
+
+(we don’t let it.)
