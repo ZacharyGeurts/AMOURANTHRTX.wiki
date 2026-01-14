@@ -38,7 +38,7 @@ We are a Linux SDK. Cross compiling folks know more about what might work.
 I do know PPC and ARM, but running RTX on C64 might be funny.  
 https://www.youtube.com/@RetroRecipes
 Running a 5090 at 340p with raytracing. INFINTIE POWAH!
-Press play on tape. (jk, free math here does not translate to a 6502 for example)  
+Press play on tape. (jk, free math here does not translate to a 6502C CPU for example *snort)  
 
 == Core Philosophy Cheat Sheet
 
