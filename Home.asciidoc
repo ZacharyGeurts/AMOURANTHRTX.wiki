@@ -46,11 +46,11 @@ Press play on tape.
 | Feature                     | What we actually did (and why it matters)
 
 | Direct-to-swapchain rays    | `VK_IMAGE_USAGE_STORAGE_BIT` on swapchain → no extra image, no copy, no barrier spam
-| No envmap                   | Pure procedural sky / atmosphere in the raygen & miss shaders → zero VRAM tax
+| No envmap                   | Pure procedural sky / atmosphere in the raygen & miss shaders → zero VRAM
 | Eternal SBT                 | Built once → never destroyed even during hot-reload → stable hit group indices
 | 2-frames-in-flight mode     | Hardcore default → minimal latency, predictable memory usage
 | Header-only BufferManager   | One file. Claims VRAM in smart 256 MiB chunks. Persistent 1 GiB staging ring. Tiny uniforms stay host-visible.
-| Validation = silent         | We actually test with validation layers on. It stays quiet. (okay fine… mostly quiet… pre-alpha tax)
+| Validation = silent         | We actually test with validation layers on. It stays quiet. (lies… mostly quiet… pre-alpha)
 | StoneKey sealed resources   | Resources survive swapchain recreation / pipeline rebuilds without leaking — and stay protected after seal
 |===
 
