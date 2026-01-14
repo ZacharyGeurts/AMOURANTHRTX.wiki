@@ -11,6 +11,7 @@
 ** link:StoneKey[💾 StoneKey]
 ** link:Camera[📷 Camera]
 ** link:CameraUtils[📷 CameraUtils]
+** link:Console[📷 Console]
 ** link:Logging[🌈 Logging]
 ** link:OptionsMenu[🌈 OptionsMenu]
 
