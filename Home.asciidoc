@@ -10,6 +10,9 @@ v29.8 — January 2026
 
 The fastest, cleanest, **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
 
+Our philosophy is we want global access to everything and we want it hanging out everywhere completely securely.  
+Spoilers* We do.  
+
 No blits.  
 No staging buffers for ray hits.  
 No environment maps eating memory.  
