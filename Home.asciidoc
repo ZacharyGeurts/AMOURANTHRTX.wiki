@@ -54,7 +54,9 @@ Press play on tape. (jk, free math here does not translate to a 6502 for example
 
 == The Woop Compression Trick (our favourite free lunch)
 
-Woop ray-triangle intersection is a very old (but excellent) technique that completely eliminates the divide in the ray-triangle test.
+Woop ray-triangle intersection is a very old (but excellent) technique that completely eliminates the divide in the ray-triangle test.  
+
+Editor. Attached triangles share an attached edge so we can drop numbers shared between them.  
 
 Normal Möller–Trumbore style test has:
 
