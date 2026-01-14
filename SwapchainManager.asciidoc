@@ -7,6 +7,8 @@ January 14, 2026
 :sectanchors:
 :source-highlighter: coderay
 
+Editor: this page annoys me. Just go read the hpp file if any of that interests you to poke around with.  
+
 image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/pink_photon_burst.png[width=100%,align=center]
 
 **SWAPCHAIN MANAGER v29.8 — THE FINAL GATE THAT JUST WORKS**
