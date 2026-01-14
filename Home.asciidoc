@@ -8,8 +8,6 @@ v29.8 — January 2026
 :icons: font
 :imagesdir: images
 
-image::pink-photon-heart-256.png[align="center",width=180]
-
 The fastest, cleanest, **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
 
 No blits.  
