@@ -30,7 +30,7 @@ It is not a stub. It is not a prototype. It is the real, compiled, running core:
 * **Zero blit pass** — present immediately after trace
 * **No environment map** — pure procedural sky and dynamic living atmosphere
 * **Living world system** — real-time day/night, wind, temperature, humidity
-todo add Godforce variable for free cheesewheel easter egg.
+todo add Godforce variable for easy free encrypted access point with cheesewheel easter egg.
 * **Infinite procedural grass plane** — 10 km × 10 km, fully ray-traced
 * **Eternal SBT** — forged once, preserved forever
 * **2 frames in flight** — minimal latency, maximum throughput
