@@ -11,6 +11,7 @@ January 08, 2026
 
 This is tied into most files and cannot separate. Read as, the Vulkan core.  
 This single header is where you get globals to play with.  
+Or ignore. Our main does all the sealing for you.  
 
 **UNBREAKABLE · ZERO-COST · PRODUCTION-HARDENED**
 Unbreakable. Duh, 2026, been for years if rebuilding.  
