@@ -9,7 +9,8 @@ January 08, 2026
 :source-highlighter: coderay
 :coderay-linenums-mode: inline
 
-image::https://via.placeholder.com/1200x600/FF1493/FFFFFF?text=STONEKEY+v∞+—+ETERNAL+SEAL[width=100%,align=center]
+This is tied into most files and cannot separate. Read as, the Vulkan core.  
+This single header is where you get globals to play with.  
 
 **UNBREAKABLE · ZERO-COST · PRODUCTION-HARDENED**
 Unbreakable. Duh, 2026, been for years if rebuilding.  
