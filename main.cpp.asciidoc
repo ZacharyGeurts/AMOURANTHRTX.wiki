@@ -13,6 +13,7 @@ January 04, 2026 — PINK PHOTONS ETERNAL
 **THE ONE TRUE MAIN LOOP — STABLE, SILENT, ETERNAL**
 
 a lot of this is grok noise. We try to go down the line in a linear fashion and flip on each switch as we go.  
+Go check out the Vulkan tabs or something.  
 
 The beating heart of the empire — forged to run forever in perfect harmony with SDL3, Vulkan, and the sacred pink photons.
 
