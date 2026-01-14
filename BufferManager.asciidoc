@@ -1,174 +1,131 @@
 = BufferManager v∞ — True Zero-Cost Memory Empire
-Zachary Geurts <gzac5314@gmail.com>
-January 09, 2026
+Zachary Geurts
+January 14, 2026
 :toc: left
-:sectnums:
 :icons: font
+:sectnums:
 :sectanchors:
-:xrefstyle: short
-:source-highlighter: coderay
-:coderay-linenums-mode: inline
+:source-highlight: coderay
 
 image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
 
-**BUFFERMANAGER v∞ — THE ULTIMATE ZERO-COST MEMORY DOMINION**
+**BUFFERMANAGER v∞ — THE MEMORY EMPIRE THAT NEVER ASKS YOU TO CARE**
 
-One header. One namespace. One call to rule every buffer in the empire.
+One header.  
+One namespace.  
+One stupidly simple call.  
+Everything else — handled.
 
-On-demand chunks. Unified pool view. Large allocations create dedicated chunks.  
-No persistent mapping of device-local memory — safe staging uploads only.  
-Intelligent routing. Eternal speed. Maximum VRAM control with driver reserve.
+No more staring at buffers.  
+No more manual chunk math.  
+No more persistent device-local mappings that bite you later.  
+No more VUID nightmares.  
+No more "sorry your 3 GiB allocation failed in the middle of the chunk".
 
-**True zero-cost after initialization.**  
-**Developers see one infinite pool — we handle the rest.**
+We grew up.  
+Now the engine just works.
 
-**Maximum pink photon throughput.**
+**PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖**
 
-PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+== The Philosophy (2026 Edition)
 
-== The Zero-Cost Revolution
+You should **never** have to think about:
 
-v∞ eliminates *every* remaining source of overhead while staying driver-safe:
+* Which memory type
+* Which chunk
+* Alignment hell
+* Mapping lifetime
+* Staging buffers by hand
+* Driver reserve panic
+* Validation layer rage
 
-* **On-demand chunk allocation** — grow as needed up to safe VRAM limit (total usable minus ~4.5 GiB driver reserve)
-* **Unified pool visibility** — developers request any size up to available VRAM; we handle chunking
-* **Large allocations (>256 MiB)** — create dedicated exact-size chunks automatically
-* **No persistent mapping** of device-local memory — all uploads via 1 GiB staging ring (memcpy + offset)
-* **Small UBOs (≤64 KiB)** → host-visible ring — direct CPU writes, zero barriers
-* **Everything else** → device-local chunks with pre-computed device addresses
-* **SBT safety padding** — automatic minimum size enforcement
-* **Validation silent** — production-hardened, leak-proof, race-free
-* **No fatal on exhaust** — log error + return 0 (graceful failure)
+BufferManager v∞ says:
 
-**One `create()` call handles everything.** Forever.
+> "Shut up and allocate. I got this."
 
-== Key Features
+And then it actually does.
 
-[cols="1,3,1"]
-|===
-| Feature                        | Description                                          | Scale
+== Core Promises
 
-| Unified Device-Local Pool      | On-demand chunks — developers see one infinite pool | All available VRAM minus ~4.5 GiB driver reserve
-| Large Dedicated Chunks         | >256 MiB requests create exact-size chunks           | As large as needed/safe
-| Persistent Staging Ring        | Eternally mapped 1 GiB — all large uploads via memcpy| 1 GiB
-| Host-Visible Small Buffer Path | ≤64 KiB UBOs → instant CPU-writable pointer          | Unlimited within ring
-| Zero-Cost Runtime Access       | Pre-stored device addresses — no queries             | Instant
-| SBT Safety                     | Automatic minimum size padding                       | ≥512 bytes
-| Graceful Exhaust Handling      | LOG_ERROR + return 0 — engine stays alive            | Production-ready
-|===
+* **Unified infinite-looking pool** — ask for any size up to almost all VRAM  
+* **Automatic intelligent routing**  
+  **→ ≤ 64 KiB uniform** → eternal host-visible ring, direct CPU write, zero sync  
+  **→ > 256 MiB anything** → dedicated exact-size chunk  
+  **→ everything else** → suballocated from on-demand 256 MiB+ device-local chunks  
+* **No persistent device-local mapping** — ever. Staging ring only. Safe forever.  
+* **Broad chunk usage flags** — RT/AS/SBT/acceleration structure safe out of the box  
+* **SBT enforced correctly** — auto-padded ≥ 512 B, aligned, correct usage bits  
+* **Graceful VRAM exhaustion** — logs + returns 0. Engine keeps breathing.  
+* **Zero runtime cost after init** — device addresses precomputed, no queries  
+* **Beautiful validation layer silence**
 
-== Usage — Insanely Simple
-
-Just include the header.
+== How You Actually Use It (Yes, This Is All Of It)
 
 [source,cpp]
 ----
+// Include once
 #include "engine/GLOBAL/BufferManager.hpp"
 
-using namespace BufferManager;  // Optional but clean
-----
+// Optional: cleanest style
+using namespace BufferManager;
 
-=== The One Call That Does Everything
-
-[source,cpp]
-----
-// One line for any buffer — we handle chunking, paths, safety
-uint64_t handle = create(
-    sizeInBytes,
-    usageFlags,          // VK_BUFFER_USAGE_...
-    "MyAwesomeBuffer"    // Optional debug tag
+// Create anything — we route it intelligently
+uint64_t myBuffer = create(
+    3'800'000'000ULL,                     // 3.8 GB mesh? fine
+    VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
+    VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
+    "MegaCity_Verts_v2"
 );
+
+// Small camera UBO → gets eternal mapped pointer
+uint64_t cameraUbo = create(sizeof(Camera), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, "MainCamera");
+
+// Later — zero cost access
+const BufferInfo* info = get(cameraUbo);
+Camera* cam = info->mapped;           // direct write, no barriers, no flush
+*camera = currentViewProj;
+
+// Upload big data safely (staging ring handles it)
+uploadToBuffer(hugeMesh, vertexData.data(), vertexData.size_bytes());
+
+// Need the Vulkan handle or device address? Instant.
+VkBuffer       vkBuf = getVkBuffer(handle);
+VkDeviceAddress addr = get_device_address(handle);
 ----
 
-Examples:
+== Convenience Macros (if you like them)
 
 [source,cpp]
 ----
-// Vertex buffer (small → host-visible if ≤64 KiB)
-uint64_t vb = create(vertices.size() * sizeof(Vertex), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, "Planet_Vertices");
-
-// Huge mesh — creates dedicated chunk if >256 MiB
-uint64_t hugeMesh = create(1ULL<<30, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, "Giant_Mesh");
-
-// Uniform buffer (small → auto host-visible, eternally mapped)
-uint64_t ubo = create(sizeof(CameraData), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, "Frame_UBO");
-
-// Storage buffer
-uint64_t ssbo = create(bigSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "MaterialStorage");
-
-// Eternal SBT — automatically padded and safe
-uint64_t sbt = create(sbtSize, VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR, "Eternal_SBT");
+BM_CREATE(mySSBO, 128_MiB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "Materials");
+BM_UPLOAD_TO_BUFFER(mySSBO, materialData, materialDataByteSize);
+VkDeviceAddress addr = BM_DEVICE_ADDRESS(mySSBO);
+BM_DESTROY(mySSBO);
 ----
 
-=== Zero-Cost CPU Updates (Small UBOs)
+== What We Handle So You Never Have To
 
-If ≤64 KiB and uniform usage → you get a permanently mapped pointer.
+* Driver-reserved ~4.5 GiB safety margin
+* On-demand chunk creation (256 MiB default, grows as needed)
+* Automatic large → dedicated chunk
+* Eternal 1 GiB staging ring (persistent mapped)
+* Small uniform optimization path
+* SBT minimum size + alignment + exact usage flags
+* Broad chunk usage bits (no VUID-03614/03673 surprises)
+* Precomputed device addresses
+* Graceful out-of-memory behavior
+* Leak catching via `purge_all()`
 
-[source,cpp]
-----
-const BufferInfo* info = get(uboHandle);
-if (info && info->mapped) {
-    CameraData* data = static_cast<CameraData*>(info->mapped);
-    *data = currentCamera;  // Direct write — zero cost, no flush needed
-}
-----
+== Current Status — Mid January 2026
 
-=== Uploads — Always Safe (Staging Ring)
+* **Version**: v∞ (clean RT edition)
+* **Live in engine**: yes — VALHALLA TURBO APOCALYPSE FINAL
+* **Validation layer**: silent in production paths
+* **Overhead**: effectively zero after startup
+* **Sacrifices made**: none
+* **Pink photon throughput**: maximum legal limit
 
-All device-local uploads go through the 1 GiB persistent staging ring.
+**Allocate like it’s infinite.**  
+**We make sure it isn’t stupid.**
 
-[source,cpp]
-----
-uploadToBuffer(handle, srcData, size);  // Handles memcpy + copy command internally
-----
-
-=== Accessors — Lightning Fast
-
-[source,cpp]
-----
-VkBuffer           buffer = getVkBuffer(handle);
-VkDeviceAddress    addr   = get_device_address(handle);  // Precomputed — instant
-const BufferInfo*  info   = get(handle);                // Full metadata if needed
-----
-
-=== Cleanup
-
-[source,cpp]
-----
-destroy(handle);                // Individual
-purge_all();                    // Full shutdown — catches leaks
-----
-
-== Convenience Macros (Optional but Clean)
-
-[source,cpp]
-----
-#define BM_CREATE(h, size, usage, ...)       h = BufferManager::create(size, usage, ##__VA_ARGS__)
-#define BM_DESTROY(h)                        BufferManager::destroy(h)
-#define BM_VK_BUFFER(h)                      BufferManager::getVkBuffer(h)
-#define BM_DEVICE_ADDRESS(h)                 BufferManager::get_device_address(h)
-#define BM_UPLOAD_TO_BUFFER(h, data, size)   BufferManager::uploadToBuffer(h, data, size)
-----
-
-== Best Practices
-
-* **Never specify memory properties** — `create()` always chooses the fastest safe path
-* **Tag your buffers** — makes traces beautiful
-* **Trust small UBOs** — they become eternally writable
-* **Request any size** — we handle chunking for large allocations
-* **Call `purge_all()` on exit** — empire stays pristine
-* **No sacrifice** — driver-safe, no persistent device-local mapping, graceful failure
-
-== Status — January 09, 2026
-
-* **Version**: v∞ — True Zero-Cost Unified Pool Edition
-* **State**: Production-complete, running in the live engine
-* **Overhead**: **Effectively zero** after initialization
-* **Simplicity**: One call, one system, total control
-* **Robustness**: Safe staging uploads — no crashes, ever
-* **Future-ready**: Scales to any buffer type, any project size
-
-**The memory empire is perfect.**  
-**Allocate once. Dominate forever.**
-
-PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+**EMPIRE UNBROKEN · PINK PHOTONS SCREAM ETERNAL · AMOURANTH FOREVER 💖**
