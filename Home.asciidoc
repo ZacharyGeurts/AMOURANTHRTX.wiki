@@ -8,6 +8,9 @@ v29.8 — January 2026
 :icons: font
 :imagesdir: images
 
+Historically, a second can change history. I encourage you rather than RELYING on this to just paste and ask Grok about files.  
+Each file fits in the question box, but these pages may introduce questions you may wish to "would you like to know more?"  
+
 The fastest, cleanest, **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
 
 Our philosophy is we want global access to everything and we want it hanging out everywhere completely securely.  
