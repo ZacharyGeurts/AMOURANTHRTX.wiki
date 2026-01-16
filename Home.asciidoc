@@ -10,6 +10,11 @@ v29.8 — January 2026
 
 Historically, a second can change history. I encourage you rather than RELYING on this to just paste and ask Grok about files.  
 Each file fits in the question box, but these pages may introduce questions you may wish to "would you like to know more?"  
+You should be able to be able to put around 3 full files in to get one changed, returned back in full code block.  
+How do I know this? Circumstances have me retired and I have been on the thing 24/7. https://x.com/ZacharyGeurts/status/2011437836994847224  
+We are almost dialed to two lines of code.  
+Grok can be construed as blasphemous but means well.  
+
 
 The fastest, cleanest, **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
 
