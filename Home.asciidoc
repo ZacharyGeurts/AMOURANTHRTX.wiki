@@ -13,8 +13,7 @@ Each file fits in the question box, but these pages may introduce questions you 
 You should be able to be able to put around 3 full files in to get one changed, returned back in full code block.  
 How do I know this? Circumstances have me retired and I have been on the thing 24/7. https://x.com/ZacharyGeurts/status/2011437836994847224  
 We are almost dialed to two lines of code.  
-Grok can be construed as blasphemous but means well.  
-
+Grok can be construed as blasphemous, but means well by it, but always forgets to clean up the language.    
 
 The fastest, cleanest, **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
 
@@ -40,10 +39,8 @@ Result → the CPU barely wakes up and the GPU spends almost all its time doing 
 I read that as "so much room for activities". Or, any processor you care to bring.  
 
 We are a Linux SDK. Cross compiling folks know more about what might work.  
-I do know PPC and ARM, but running RTX on C64 might be funny.  
-https://www.youtube.com/@RetroRecipes
-Running a 5090 at 340p with raytracing. INFINTIE POWAH!
-Press play on tape. (jk, free math here does not translate to a 6502C CPU for example *snort)  
+It is small code with a main. Cannot be that hard to get running on your favorite compiler.  
+Python folks... Hissss! *swallows egg  
 
 == Core Philosophy Cheat Sheet
 
