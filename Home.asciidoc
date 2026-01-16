@@ -25,9 +25,6 @@ No blits.
 No staging buffers for ray hits.  
 No environment maps eating memory.  
 
-Rays write **directly into the swapchain image**.  
-Pink photons fly from shader → screen with basically zero middleman.
-
 == Welcome to the Zero-Cost RTX Club
 
 We removed literally every source of slop we could find:
@@ -37,7 +34,7 @@ We removed literally every source of slop we could find:
 * No cubemap / environment map — everything is procedural or baked into shaders
 * Eternal Shader Binding Table (survives hot-reload & pipeline recreation)
 * Single global descriptor pool — zero fragmentation hell
-* Header-only `BufferManager` that claims almost all VRAM intelligently
+* Header-only `BufferManager` that claims almost all VRAM intelligently (Driver gets absolute 4.5 gigs or we coming to fists)
 
 Result → the CPU barely wakes up and the GPU spends almost all its time doing actual ray traversal and shading.
 I read that as "so much room for activities". Or, any processor you care to bring.  
