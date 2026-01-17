@@ -1,4 +1,4 @@
-= AMOURANTH RTX ENGINE
+= AMOURANTH RTX ENGINE - SDL3 uses == 0 not !=0. Grok changes that.  
 Zachary Robert Geurts <gzac5314@gmail.com>
 v29.8 — January 2026
 :sectnums:
