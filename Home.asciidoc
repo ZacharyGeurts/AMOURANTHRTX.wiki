@@ -25,6 +25,7 @@ Spoilers* We do.
 No blits.  
 No staging buffers for ray hits.  
 No environment maps eating memory.  
+Bring envmaps in with a shader.  
 
 == Welcome to the Zero-Cost RTX Club
 
@@ -62,14 +63,6 @@ Python folks... Hissss! *swallows egg
 == The Woop Compression Trick (our favourite free lunch)
 
 Woop ray-triangle intersection is a very old (but excellent) technique that completely eliminates the divide in the ray-triangle test.  
-
-Editor. Attached triangles share an attached edge so we can drop numbers shared between them.  
-
-Normal Möller–Trumbore style test has:
-
-* Many divisions
-* Many conditionals
-* Branching pain on the GPU
 
 Woop transforms the triangle once (precomputed) into a coordinate system where:
 
@@ -146,7 +139,8 @@ How it actually works (no marketing fluff):
 In short:
 
 Before seal → normal dev life  
-After seal → touching those handles the wrong way = game dies screaming
+After seal → touching those handles the wrong way = game dies screaming  
+The handles are the whole thing ready and available.  
 
 That’s the difference between “cool tech demo” and “something you might actually ship”.
 
