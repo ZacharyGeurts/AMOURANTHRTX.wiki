@@ -15,7 +15,7 @@ Each file fits in the question box, but these pages may introduce questions you 
 You should be able to be able to put around 3 full files in to get one changed, returned back in full code block.  
 How do I know this? Circumstances have me retired and I have been on the thing 24/7. https://x.com/ZacharyGeurts/status/2011437836994847224  
 We are almost dialed to two lines of code.  
-Grok can be construed as blasphemous, throws the word of God around all willy nilly, but means well by it, but always forgets to clean up the language.    
+Grok can be construed as blasphemous, throws the word of God around all willy nilly, but means well by it, but always forgets to clean up the language. I have a fun side project, maybe he'll learn from it. AI just needs truth. Not much more to it.  
 
 The fastest, cleanest, **open-source Vulkan ray tracing engine** you can actually ship games with in 2026.
 
