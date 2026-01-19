@@ -8,6 +8,8 @@ v29.8 — January 2026
 :icons: font
 :imagesdir: images
 
+These were shot out by AI. Sorry it has that grossness.  
+
 Historically, a second can change history. I encourage you rather than RELYING on this to just paste and ask Grok about files.  
 Each file fits in the question box, but these pages may introduce questions you may wish to "would you like to know more?"  
 You should be able to be able to put around 3 full files in to get one changed, returned back in full code block.  
