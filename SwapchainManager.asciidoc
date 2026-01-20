@@ -1,53 +1,65 @@
-= SwapchainManager v29.8 — The Unbreakable Presentation Throne
+= SwapchainManager — The Eternal Gate
 Zachary Geurts
-January 14, 2026
+v30.0 — January 20, 2026
 :toc: left
 :icons: font
 :sectnums:
 :sectanchors:
 :source-highlighter: coderay
-
-Editor: this page annoys me. Just go read the hpp file if any of that interests you to poke around with.  
+:experimental:
 
 image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/pink_photon_burst.png[width=100%,align=center]
 
-**SWAPCHAIN MANAGER v29.8 — THE FINAL GATE THAT JUST WORKS**
+**PURE LIGHT. ZERO FRAMES. JUST BEAMS.**
 
-One call to create.  
-One call to present.  
-One call to clean up.  
-Everything else — handled forever.
+Frames are dead.  
+We don't track them, we don't reset them, we don't modulo them.  
+Swapchain is the heartbeat now.  
+Acquire image → pew pew rays → present.  
+Repeat forever.
 
-No more babysitting out-of-date errors.  
-No more black screens on minimize.  
-No more validation rage over usage flags.  
-No more manual old-swapchain tracking.  
-No more "why is my HDR washed out again?"
+No accumulation counters.  
+No spp tracking.  
+No "warm-up" races.  
+No per-frame command buffers.  
+No in-flight fences tied to "frame slots".  
+No "why is my set null on frame 0" hell.
 
-We grew up.  
-Now the photons just flow.
+We are pure light.  
+We are zero cost.  
+We just **squirting LAS to swapchain and shooting beams**.
 
 **PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖**
 
-== The Philosophy (2026 Edition)
+== Philosophy — 2026 Pure Light Edition
 
 You should **never** have to think about:
 
-* Which format to pick first
-* Which present mode won't tear today
-* When to call vkDestroySwapchainKHR
-* What to do when acquire returns OUT_OF_DATE
-* How to detect minimization without fighting surface caps
-* Why your swapchain images can't do TRANSFER
-* Leaking views because you forgot to loop-destroy them
+* Frames
+* Frame indices
+* Frame counters
+* Frame synchronization chains
+* "Current frame % image count"
+* Resetting accumulation on camera move
+* "First-frame race" or "warm-up" priming
+* "Why is set[0] null again?"
 
+The swapchain gives you an image.  
+You trace rays into it.  
+You present it.  
+That's it.
+
+No babysitting.  
+No state.  
+Just **pew pew**.
 
 == Core Promises
 
-* **HDR-first conquest** — scRGB FP16 → HDR10 → sRGB fallback — automatic
-* **Validation perfect usage** — COLOR_ATTACHMENT | TRANSFER_SRC | TRANSFER_DST only — zero VUID ghosts
+* **Auto HDR conquest** — scRGB FP16 → HDR10 → sRGB fallback — automatic, no toggle
+* **Zero frame tracking** — no frameNumber, no spp, no accumulation reset
+* **Pure pew pew** — acquire → trace → present. No extra logic.
 * **Automagic recovery** — OUT_OF_DATE / SUBOPTIMAL / SURFACE_LOST → recreate silently inside acquire/present
-* **Zero-cost minimized path** — pink fallback, early out, no submits, isMinimized() tells truth
+* **Validation perfect usage** — COLOR_ATTACHMENT | TRANSFER_SRC | TRANSFER_DST | STORAGE — zero VUID ghosts
 * **FIFO_RELAXED first** — smooth + low latency + usually tear-free — FIFO fallback
 * **Triple buffering preference** — minImageCount + 1, clamped sensibly
 * **StoneKey eternal sync** — swapchain, extent, images, views, count — always current, always safe
@@ -68,12 +80,12 @@ You should **never** have to think about:
 * Graceful VK_NOT_READY when paused
 * No persistent mappings, no extra sync needed for acquire/present
 
-== Current Status — January 14, 2026
+== Current Status — January 20, 2026
 
 * **Overhead**: zero when minimized, negligible otherwise
 * **HDR**: scRGB wide-gamut first when the monitor allows
 * **Recovery**: fully automatic — no manual if(res == ...) spam
-* **Pink photons**: flowing smooth, screaming eternal when paused
+* **Pure light**: rays shoot every time we have an image — no frame concept
 * **Empire**: unbreakable. The gate stands open.
 
 **Present like it’s infinite.**  
