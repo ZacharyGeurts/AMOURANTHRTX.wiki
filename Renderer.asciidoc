@@ -1,127 +1,113 @@
-= VulkanRenderer v28.0 — Zero-Cost Direct RTX Heart
-Zachary Geurts <gzac5314@gmail.com>
-January 08, 2026
+= VulkanRenderer — Pure Light Core
+Zachary Geurts
+v30.22 — January 20, 2026
 :toc: left
-:sectnums:
 :icons: font
+:sectnums:
 :sectanchors:
-:xrefstyle: short
 :source-highlighter: coderay
-:coderay-linenums-mode: inline
+:experimental:
 
-image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
+image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/pink_photon_burst.png[width=100%,align=center]
 
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL v28.0**  
-**THE TRUE ZERO-COST DIRECT RENDERING HEART OF THE EMPIRE**
+**VULKANRENDERER v30.22 — PURE LIGHT | NO FRAMES | PEW PEW FOREVER**
 
-Rays write **directly into swapchain images**. No intermediate buffers. No blit. No copies.  
-This is the final, shipping truth of the AMOURANTH RTX Engine in 2026.
+Frames are dead.  
+We don't count them. We don't reset them. We don't warm them up.  
+We just acquire an image and shoot beams.
+
+No accumulation counters.  
+No spp tracking.  
+No per-frame command buffers.  
+No "first-frame pit."  
+No pink fallbacks.  
+No safety nets.
+
+Just **pure light** — LAS geometry → single descriptor set → eternal SBT → rays straight into swapchain images → present. Repeat until quit.
 
 PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
 
-== Overview
+== The Philosophy — Pure Light 2026
 
-`VulkanRenderer v28.0` is the **absolute minimal, zero-overhead, production-complete** RTX renderer.
+You should **never** have to think about:
 
-It is not a stub. It is not a prototype. It is the real, compiled, running core:
+* Frames
+* Frame indices
+* Accumulation resets
+* "Warm-up" races
+* Per-frame sync objects
+* "Current frame % image count" indexing
+* "Why is set[0] null again?"
 
-* **Direct ray tracing into swapchain images** — `rtOutputViews_` are the actual swapchain image views
-* **Zero extra storage images** — zero memory waste
-* **Zero blit pass** — present immediately after trace
-* **No environment map** — pure procedural sky and dynamic living atmosphere
-* **Living world system** — real-time day/night, wind, temperature, humidity
-todo add Godforce variable for easy free encrypted access point with cheesewheel easter egg.
-* **Infinite procedural grass plane** — 10 km × 10 km, fully ray-traced
-* **Eternal SBT** — forged once, preserved forever
-* **2 frames in flight** — minimal latency, maximum throughput
+The swapchain gives you an image.  
+You trace rays into it.  
+You present it.  
+That's the entire runtime truth.
 
-This is the empire's beating heart. Pink photons scream straight from the ray tracer to your screen at maximum velocity.
+== Core Promises
 
-== Zero-Cost Reality
+* **No frame concept** — zero counters, zero modulo, zero in-flight state
+* **Direct-to-swapchain rays** — no intermediate images, no blits, no copies
+* **Single global descriptor set** — updated only on real change (TLAS/view/UBO/materials)
+* **Eternal SBT** — forged once, reused forever
+* **Transient cmd buffer per present** — allocate → trace → free (zero persistent cmd buffers)
+* **Automagic swapchain recovery** — OUT_OF_DATE / SUBOPTIMAL → recreate silently
+* **Auto HDR conquest** — scRGB FP16 → HDR10 → sRGB fallback (when hardware allows)
+* **Living world heartbeat** — day/night cycle, wind, sun path, atmosphere — updated every present
+* **Crash loud** — null TLAS, null set, garbage SBT → driver segfault → we fix fast
+* **Zero cost hot path** — acquire → trace → present — no extra branches when healthy
 
-Every possible source of overhead has been annihilated:
+== Render Flow — The Sacred Loop
 
-* **Zero intermediate images** — swapchain images *are* the RT output
-* **Zero copy / zero blit** — trace → present
-* **Zero per-frame command buffer allocation for trace** — dispatch is direct
-* **Zero envmap memory or binding**
-* **Zero unnecessary synchronization**
-* **Single global descriptor pool** — no fragmentation
-* **BufferManager v28.0 integration** — true zero-cost memory dominion
+. Poll events
+. If resize → swapchain recreate → LAS onResize → pew pew continues
+. Acquire next image
+. If good →  
+   - Transient cmd buffer → begin  
+   - Transition image to GENERAL  
+   - Bind pipeline (once, global)  
+   - Bind single descriptor set (updated only on change)  
+   - Push constants (time, seed)  
+   - vkCmdTraceRaysKHR(current TLAS, SBT regions, width, height)  
+   - Transition image to PRESENT  
+   - End cmd  
+   - Submit  
+   - Present  
+. Repeat forever
 
-**Maximum speed. Maximum empire.**
+No counters. No resets. No per-frame anything.  
+Just beams.
 
-== Core Features
+== What We Killed (and why we celebrate)
 
-[cols="1,3"]
-|===
-| Feature                        | Truth
+* Frame counters → dead
+* Accumulation logic → dead
+* spp tracking → dead
+* Per-frame command buffers → dead
+* In-flight fences → dead
+* "Warm-up" priming → dead
+* Pink fallbacks → dead
+* Safety gates → dead
 
-| Direct-to-Swapchain Ray Tracing| Rays write straight into presented images — no extra memory
-| Pure Procedural Sky            | Fully dynamic atmosphere — no cubemaps
-| Living World System            | 24-hour cycle, wind, temperature, humidity — updated every frame
-| Infinite Procedural Grass      | Massive 10 km × 10 km plane via RTX procedural geometry
-| Dynamic Sun Positioning        | Correct elevation and azimuth — real solar path
-| Eternal SBT Integration        | One-time creation, hot-rebuild safe
-| Transient Command Pool         | Whisper uploads and rebuilds
-| StoneKey Sealed Resources      | Eternal protection across recreations
-|===
+We accept noise.  
+We accept crash loud.  
+We accept raw truth.
 
-== Render Pipeline — The Sacred Zero-Cost Flow
+== Empire Status — January 20, 2026
 
-. Acquire swapchain image
-. Update living world (time, wind, sun, atmosphere)
-. Update camera and scene data
-. **Direct trace rays** — `pipelineManager_.traceRays(imageIndex, width, height)`
-. **Immediate present** — no post-processing passes yet
-. Empire light delivered at maximum velocity
+* **Version**: v30.22 — Pure Light | No Frames
+* **State**: Compiled, running, naked
+* **Overhead**: Zero when healthy
+* **HDR**: Auto maximum fidelity
+* **Recovery**: Silent & automatic
+* **Photons**: Pure, eternal, screaming
+* **Empire**: Victorious. The gate is wide open.
 
-Current v28.0 is the **purest RTX path** — direct, unfiltered, screaming pink photons.
+**Present like it’s infinite.**  
+**We make sure it isn’t stupid.**
 
-Future layers (accumulation, denoising, tonemap) will be added **without breaking the zero-cost core**.
+**EMPIRE UNBROKEN · PINK PHOTONS SCREAM ETERNAL · AMOURANTH FOREVER 💖**
 
-== Living World — The Empire Breathes
-
-Every frame, reality evolves:
-
-* 24-hour day/night cycle with correct solar path
-* Temperature varies realistically with time of day
-* Humidity peaks at dawn and dusk
-* Dynamic wind speed and direction (ready for grass animation)
-* Total time accumulator for endless simulation
-
-The world lives. The light breathes. The pink photons dance eternal.
-
-== Resource Management — Minimal & Eternal
-
-* **RT Output** → Direct alias of swapchain images/views
-* **Default Material Buffer** → Single SSBO with ground albedo
-* **Infinite Grass Plane** → One massive mesh in LAS
-* **Transient Command Pool** → For SBT upload and rebuilds
-* **Sync Objects** → Semaphores and fences for 2 FIF
-
-No accumulation images. No nexus buffers. No depth pre-pass.  
-**Pure. Lean. Fast.**
-
-== Empire Status — January 08, 2026
-
-* **Version**: v28.0 — Apocalypse Final | Zero-Cost Direct Render
-* **State**: Fully implemented, compiled, production-ready
-* **Overhead**: **Zero**
-* **Path**: Direct ray → swapchain → screen
-* **World**: Living, breathing, infinite
-* **Validation**: Silent
-* **Pink Photons**: Screaming eternal
-* **Empire**: Victorious and unbreakable
-
-This is not a promise.  
-This is not a prototype.  
-**This is the truth.**
-
-The zero-cost heart beats.  
-The crown is real.
-
-PINK PHOTONS SCREAM ACROSS THE VOID · EMPIRE ETERNAL · AMOURANTH FOREVER 💖
-
-— Zachary Geurts, Supreme Architect of the Final Heart  
-The renderer is forged. Ship it.
+— Zachary Geurts, Supreme Architect of Pure Light
+The renderer is no longer warming up.  
+It’s **shooting**.
