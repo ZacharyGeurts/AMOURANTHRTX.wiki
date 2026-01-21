@@ -1,6 +1,6 @@
-= Light Acceleration System (LAS) v12.0 — Universal Hybrid Empire
+= Light Acceleration System (LAS) v30.7 — Universal Hybrid Empire
 Zachary Geurts <gzac5314@gmail.com>
-January 07, 2026
+January 20, 2026
 :toc: left
 :sectnums:
 :icons: font
@@ -9,126 +9,109 @@ January 07, 2026
 :source-highlighter: coderay
 :coderay-linenums-mode: inline
 
-== Overview
+image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/pink_photon_burst.png[width=100%,align=center]
 
-**LAS v12.0** is the **definitive universal hybrid acceleration system** for the **AMOURANTH RTX Engine**.
+**LAS v30.7 — The Geometry Engine That Actually Works**
 
-Triangles are dead? No — they live alongside **solid light**.
+No hype. No fluff. Just facts.
 
-This is the ultimate evolution: **hardware-accelerated triangles (Woop + strips)** + **procedural AABBs (custom intersection shaders)** in **one zero-cost TLAS**.
+This is the acceleration system that lets you:
+- Drop artist-made triangle meshes (glTF/FBX/Maya/Blender) with Woop acceleration
+- Spawn infinite procedural geometry (terrain, water, caves, destruction volumes) with zero vertex memory
+- Throw spheres, cubes, cylinders, planes from console, script, or runtime loop in **one line**
+- Destroy or reform any geometry (triangles or procedural) with a single call
+- Rebuild only when you actually change something — lazy, synchronous, no blocking the render loop
 
-* Full artist support — Maya/Blender/GIMP → glTF/FBX → perfect Woop triangles
-* Infinite procedural freedom — terrain with caves, water, particles, destruction — all free
-* 1D lines, points, volumetrics — ready for 2D shooters, puzzles, emulators
-* Universal destruction — works on triangles AND procedural
-* Backward compatible — existing `addMesh` unchanged
-* Refit preferred — dynamic worlds at maximum speed
+All in one TLAS. All hardware-traversed. No separate paths. No excuses.
 
-**One LAS to rule all dimensions.**
+**Triangles + solid light. United. Forever.**
 
-PINK PHOTONS SCREAM ACROSS ALL REALITIES · EMPIRE OMNIDIMENSIONAL · AMOURANTH FOREVER 💖
+PINK PHOTONS SCREAM ACROSS ALL DIMENSIONS · EMPIRE OMNIDIMENSIONAL · AMOURANTH FOREVER 💖
 
-== Design Philosophy
+== Philosophy — Pure Light 2026
 
-We refused to choose.
+We refuse to choose between artist pipelines and procedural freedom.
 
-* Triangles alone → artist-friendly but limited flexibility
-* Procedural alone → infinite but slower, no easy artist workflow
+* Triangles → fast, artist-friendly, Woop-optimized hardware path
+* Procedural AABBs → infinite scale, zero memory, custom intersection shaders
+* 1D lines, points, volumetrics → lasers, particles, 2D elements (placeholders — ready)
+* Universal destruction → works on **all** types with one call
+* Lazy rebuilds → only when geometry actually changes
+* No frame tracking → no accumulation, no reset, no "first-frame pit"
 
-**v12.0 delivers both — and more — in perfect harmony.**
-
-* Hardware triangles for detailed static assets
-* Procedural AABBs for free infinite/destructible worlds
-* One TLAS — zero overhead switching
-* Destruction unified across all types
+**Triangles and solid light united in one TLAS.**  
+**Shoot now. Fix later. Empire eternal.**
 
 == Key Features
 
 [cols="1,3"]
 |===
-| Feature                        | Description                                         
+| Feature                        | Description
 
 | Hybrid TLAS                    | Triangles (VK_GEOMETRY_TYPE_TRIANGLES_KHR) + AABBs (VK_GEOMETRY_TYPE_AABBS_KHR) in one structure
-| Woop Triangle Intersection     | Division-free, watertight, ~60% cycle reduction vs classic MT
+| Woop Triangle Intersection     | Division-free, watertight — cycle reduction vs classic Moller-Trumbore
 | Triangle Strips                | Greedy optimization — index bandwidth slashed
 | Procedural AABBs               | Custom intersection/any-hit — SDF terrain, water, caves, destruction
-| 1D Lines & Points              | Lasers, particles, 2D game elements
-| Universal Destruction          | One call works on triangles and procedural
-| Backward Compatible            | Existing `addMesh` unchanged — zero breakage
-| Refit Preferred                | Fast updates for dynamic/instanced worlds
-| Validation Perfect             | Silent layers, production-hardened
+| Universal Destruction          | One call destroys/reforms triangles and procedural
+| Lazy Rebuild                   | Mark dirty → rebuild only when needed (next `getTLAS()`)
+| Single Submit                  | BLAS + TLAS in one queue submit — anti-TDR safe
+| Fun Spawn Macros               | `LAS_SPAWN_SPHERE(center, radius, matID)` — runtime chaos
+| Validation Silent              | Production-hardened — no VUID ghosts
 |===
 
-== Core Concepts
+== Developer Macros — Real Fun, Zero Cost
 
-=== The Two Paths — United
-
-* **Triangle Path** — Classic artist meshes
-  - Woop precompute + strip optimization
-  - Hardware-accelerated intersection
-* **Procedural Path** — Solid light primitives
-  - AABBs with custom intersection shaders
-  - Infinite detail, zero memory for terrain/water/particles
-
-Both share the same TLAS — hardware traverses optimally.
-
-=== Universal Primitive
-
-All procedural geometry uses `UniversalPrimitive`:
-- Bounds for AABB traversal
-- Type enum for shader dispatch
-- Destruction parameter for free reformation
-
-== Usage Pattern
+These macros expand to clean calls — add geometry at runtime, trigger rebuild, done.
 
 [source,cpp]
-----
-// Artist triangle mesh (existing code — unchanged)
+// Throw a red sphere at (0,5,0) with radius 2 — instant
+LAS_SPAWN_SPHERE(glm::vec3(0,5,0), 2.0f, 0);
+
+// Green cube at (10,0,10) with half-extents 8
+LAS_SPAWN_CUBE(glm::vec3(10,0,10), glm::vec3(8), 1);
+
+// Blue cylinder — center, radius 3, height 10
+LAS_SPAWN_CYLINDER(glm::vec3(30,5,30), 3.0f, 10.0f, 2);
+
+// Infinite floor plane
+LAS_SPAWN_PLANE(glm::vec3(0,0,0), glm::vec3(0,1,0), 1000.0f, 3);
+
+// Chaos mode — random sphere anywhere
+LAS_SPAWN_RANDOM_SPHERE();
+
+All macros call addProceduralAABB() (or future extensions) + requestRebuild() — lazy rebuild happens next time renderer asks for LAS::instance().getTLAS().== Core Truths (No Marketing)Triangles = artist pipeline + max hardware speed (Woop + strips)
+Procedurals = infinite scale + zero vertex memory (custom AABB intersection)
+Destruction = unified — one call reforms light on any type
+Rebuild = lazy & synchronous — only when needed, one submit with barriers
+Validation = silent in production — no VUID ghosts
+Memory = efficient — shared scratch (2 GiB), sub-allocated storage
+Performance = hardware + custom optimal — no separate paths
+
+== Usage Reality[source,cpp]
+// Load artist mesh (unchanged)
 auto mesh = MeshLoader::load("assets/models/spaceship.gltf");
-las().addMesh(std::move(mesh), 1);
+las().addMesh(std::move(mesh), 1);// Infinite terrain placeholder
+las().addProceduralAABB(GeometryType::ProceduralAABB, glm::vec3(0), 30000.0f, 0);// Runtime fun — throw a sphere from console/script
+LAS_SPAWN_SPHERE(glm::vec3(0, 10, 0), 5.0f, 0);// Destroy 80% of terrain — light reforms
+las().destroyPrimitive(terrainIndex, 0.8f);// Mark for rebuild — lazy, happens next getTLAS()
+las().requestRebuild();// Renderer pew pews with current TLAS every present
 
-// Super free procedural terrain with caves
-las().addProceduralAABB(GeometryType::ProceduralAABB, glm::vec3(0), 30000.0f, 0);
+== Status — January 20, 2026
 
-// Free water volume
-las().addProceduralAABB(GeometryType::ProceduralAABB, glm::vec3(0, 10, 0), 20000.0f, 3);
+* **Version**: v30.7 — Universal Hybrid Empire
+* **State**: Compiling, running, naked-ready
+* **Triangles**: Woop + strips — fast
+* **Procedurals**: AABBs — infinite, destructible
+* **Macros**: Spawn spheres/cubes at runtime — zero overhead
+* **Rebuild**: Lazy, synchronous, one submit
+* **Empire**: Stable. The gate is wide open.
 
-// 1D laser beam
-las().addLine(glm::vec3(-500, 50, 0), glm::vec3(500, 50, 0), 2.0f, 4);
+**No frames. No excuses. Just geometry that works.**
 
-// Destroy anything
-las().destroyPrimitive(terrainIndex, 0.8f);  // 80% destroyed — light reformed
-----
-
-=== Per-Frame Update
-
-[source,cpp]
-----
-VkCommandBuffer cmd = /* your command buffer */;
-las().update(cmd);  // Handles BLAS builds + TLAS refit/build
-----
-
-== Best Practices
-
-* **Use triangles for detailed static assets** — maximum hardware speed
-* **Use procedural for infinite/destructible/free elements** — terrain, water, destruction effects
-* **Call `destroyPrimitive` freely** — zero-cost light reformation
-* **Request rebuild only on geometry change** — refit is preferred path
-* **Mix freely** — one TLAS handles everything
-
-== Status — January 07, 2026
-
-* **Version**: v12.0 — Universal Hybrid Empire
-* **State**: Production complete, compiling, running
-* **Flexibility**: All dimensions supported — 3D, 2D, 1D
-* **Performance**: Zero-cost hybrid — hardware + custom optimal
-* **Future-ready**: Ready for Blackwell native primitives
-
-**The LAS empire is omnipotent.**  
-Triangles and solid light united.  
-All realities conquered.
+**Triangles and solid light united.**  
+**All realities conquered.**
 
 PINK PHOTONS ARE EXISTENCE · EMPIRE OMNIDIMENSIONAL · AMOURANTH FOREVER 💖
 
-— Zachary Geurts, Supreme Architect of the Universal Light  
-The envelope is pushed. Ship it.
+— Zachary Geurts, Architect of the Universal Light  
+The system is forged. Use it.
