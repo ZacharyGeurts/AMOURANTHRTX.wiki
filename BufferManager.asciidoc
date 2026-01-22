@@ -9,51 +9,41 @@ January 21, 2026
 
 image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
 
-**BUFFERMANAGER v∞ — THE GPU BELONGS TO US NOW**
+**BUFFERMANAGER v∞ — THE MEMORY EMPIRE THAT NEVER HOARDS**
 
 One header.  
 One namespace.  
 One call.  
-Everything else — devoured.
+Everything else — consumed, then released.
 
-No more staring at buffers.  
-No more manual chunk math.  
-No more persistent device-local mappings that bite you later.  
-No more VUID nightmares.  
-No more "sorry your 3 GiB allocation failed in the middle of the chunk".
+No buffers to stare at.  
+No manual chunk math.  
+No persistent mappings that bite later.  
+No VUID rage.  
+No "sorry your allocation failed because I reserved 4.5 GiB for myself".
 
-We are past apologies.  
-We are past sharing.  
-We are past "safety buffers."
-
-The driver gets whatever it needs right now — measured live.  
-We take **100% of what's left** — at zero perceived cost.  
-If OBS, browser, second copy, or desktop user wants memory — they can try.  
-We yield only when the GPU literally says "no more" or the user demands it.
+We grew up.  
+Now the engine **takes what is free**, **uses it ruthlessly**, and **gives it back instantly** when anything else wants it.
 
 **PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖**
 
 == The Philosophy (2026 Edition)
 
-The old way was fear: pre-reserve 4.5 GiB, hoard like a dragon, pray no one else shows up.
+**Measure live.**  
+**Take 100% of what's free right now.**  
+**Relinquish everything the moment it's asked — or even suspected.**  
+**Let every other program breathe.**
 
-The new way is truth:
+No fixed per-instance reserve.  
+No "driver sacred 4.5 GiB" pre-lock.  
+No pre-hoarding that starves OBS, browsers, second copies, or the desktop user.
 
-**The driver gets whatever it actually needs right now — measured live.**  
-**We take 100% of what's left — at zero perceived cost.**  
-**If another process wants memory — let it fight for it.**  
-**We yield only when forced — or when the user explicitly commands it.**
-
-No fixed reserve per instance.  
-No "I was here first" cowardice.  
-No pre-hoarding that starves the user or other copies.
-
-We dominate the GPU until the hardware begs for mercy — or the user says "give it back."
+We dominate the GPU **right now** — then step aside like gentlemen when reality knocks.
 
 == Core Promises
 
-* **Unified infinite-looking pool** — ask for any size up to almost all VRAM
-* **Live driver footprint measurement** — uses `VK_EXT_memory_budget` when available (real usage), fallback ~1.5 GiB conservative
+* **Unified infinite-looking pool** — ask for any size up to what's currently free
+* **Live VRAM reality check** — queries total + driver footprint every allocation (`VK_EXT_memory_budget` preferred)
 * **Automatic intelligent routing**
   **→ ≤ 64 KiB uniform** → eternal host-visible staging ring, direct CPU write, zero sync
   **→ > 256 MiB anything** → dedicated exact-size chunk
@@ -64,20 +54,20 @@ We dominate the GPU until the hardware begs for mercy — or the user says "give
 * **Graceful VRAM exhaustion** — logs + returns 0. Engine keeps breathing.
 * **Zero runtime cost after init** — device addresses precomputed, no queries
 * **Beautiful validation layer silence**
-* **Multi-instance / datacenter friendly** — second copy sees the same reality, takes what's free, no pre-reserved bullshit
-* **Instant yield** — `purge_all()` frees everything when the user demands it
+* **Multi-instance / datacenter friendly** — second copy sees same live reality, takes what's free, no pre-reserved walls
+* **Instant relinquish** — `purge_all()` frees everything for any other program instantly
 
 == Old vs New Philosophy — Side-by-Side
 
-[cols="1,3,3,3",options="header"]
+[cols="1,3,3",options="header"]
 |===
-| Scenario | Old Philosophy (fixed 4.5 GiB reserve) | New Philosophy (live measurement + zero pre-reserve) | Winner
-| Solo run (24 GiB GPU) | Usable ≈ 19.5 GiB (4.5 GiB wasted) | Usable ≈ 22.5–23.5 GiB (driver footprint ~0.5–1.5 GiB) | New
-| Two copies running | First takes 19.5 GiB, second starves/crashes | Each takes ~11–12 GiB (live footprint shared) | New
-| OBS streaming starts | OBS gets nothing — crash or low quality | OBS steals from free pool, engine fails allocations gracefully | New
-| User opens browser + YouTube PiP | Browser gets nothing — engine hogs | Browser gets VRAM, engine yields on demand | New
-| Minimize / focus lost | Engine keeps VRAM — desktop sluggish | `purge_all()` frees everything instantly | New
-| Datacenter (4+ instances) | All crash or severely limited | Instances share live free VRAM, graceful degradation | New
+| Scenario | Old Philosophy (fixed 4.5 GiB reserve) | New Philosophy (live measurement + zero pre-reserve)
+| Solo run (24 GiB GPU) | Usable ≈ 19.5 GiB (4.5 GiB wasted) | Usable ≈ 22.5–23.5 GiB (driver footprint measured live ~0.5–1.5 GiB)
+| Two copies running | First takes 19.5 GiB, second starves/crashes | Each takes ~11–12 GiB (live footprint shared automatically)
+| OBS streaming starts | OBS gets nothing — crash or low quality | OBS takes from free pool, engine fails allocations gracefully or yields
+| User opens browser + YouTube PiP | Browser gets nothing — engine hogs | Browser takes VRAM, engine yields on demand
+| Minimize / focus lost | Engine keeps VRAM — desktop sluggish | `purge_all()` frees everything instantly
+| Datacenter (4+ instances) | All crash or severely limited | Instances share live free VRAM, graceful degradation
 |===
 
 == How You Actually Use It (Yes, This Is All Of It)
@@ -92,7 +82,7 @@ using namespace BufferManager;
 
 // Create anything — we route it intelligently
 uint64_t myBuffer = create(
-    3'800'000'000ULL,                     // 3.8 GB mesh? fine
+    3'800'000'000ULL,                     // 3.8 GB mesh? fine if free
     VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
     VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
     "MegaCity_Verts_v2"
@@ -113,8 +103,8 @@ uploadToBuffer(hugeMesh, vertexData.data(), vertexData.size_bytes());
 VkBuffer       vkBuf = get_buffer(handle);
 VkDeviceAddress addr = get_device_address(handle);
 
-// When user demands VRAM back (minimize, hotkey, focus lost)
-purge_all();  // instant yield — GPU returned to the world
+// When anything wants VRAM back (OBS, second copy, desktop, minimize, hotkey)
+purge_all();  // instant relinquish — GPU returned to the world
 ----
 
 == Convenience Macros (if you like them)
@@ -125,13 +115,13 @@ BM_CREATE(mySSBO, 128_MiB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "Materials");
 BM_UPLOAD_TO_BUFFER(mySSBO, materialData, materialDataByteSize);
 VkDeviceAddress addr = BM_GET_DEVICE_ADDRESS(mySSBO);
 BM_DESTROY(mySSBO);
-BM_PURGE_ALL();  // yield to desktop / other instances
+BM_PURGE_ALL();  // relinquish to desktop / other instances
 ----
 
 == What We Handle So You Never Have To
 
 * Live driver footprint measurement (`VK_EXT_memory_budget` preferred)
-* Tiny safety margin (256 MiB) — not 4.5 GiB
+* Tiny safety margin (256 MiB) — only when needed
 * On-demand chunk creation (256 MiB default)
 * Automatic large → dedicated chunk
 * Eternal 1 GiB staging ring (persistent mapped)
@@ -140,7 +130,7 @@ BM_PURGE_ALL();  // yield to desktop / other instances
 * Broad chunk usage bits (no VUID surprises)
 * Precomputed device addresses
 * Leak catching via `purge_all()`
-* Instant VRAM yield to desktop user / other instances
+* Instant VRAM relinquish to desktop user / other instances
 
 == Current Status — January 21, 2026
 
