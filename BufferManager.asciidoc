@@ -63,7 +63,6 @@ We dominate the GPU **right now** — then step aside like gentlemen when realit
 | Two copies running | First takes 19.5 GiB, second starves/crashes | Each takes ~11–12 GiB (live footprint shared automatically)
 | OBS streaming starts | OBS gets nothing — crash or low quality | OBS takes from free pool, engine fails allocations gracefully or yields
 | User opens browser + YouTube PiP | Browser gets nothing — engine hogs | Browser takes VRAM, engine yields on demand
-| Minimize / focus lost | Engine keeps VRAM — desktop sluggish | `purge_all()` frees everything instantly
 | Datacenter (4+ instances) | All crash or severely limited | Instances share live free VRAM, graceful degradation
 |===
 
