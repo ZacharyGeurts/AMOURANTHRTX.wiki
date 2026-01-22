@@ -9,12 +9,12 @@ January 21, 2026
 
 image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
 
-**BUFFERMANAGER v∞ — THE MEMORY EMPIRE THAT NEVER ASKS PERMISSION**
+**BUFFERMANAGER v∞ — THE GPU BELONGS TO US NOW**
 
 One header.  
 One namespace.  
 One call.  
-Everything else — owned.
+Everything else — devoured.
 
 No more staring at buffers.  
 No more manual chunk math.  
@@ -22,39 +22,31 @@ No more persistent device-local mappings that bite you later.
 No more VUID nightmares.  
 No more "sorry your 3 GiB allocation failed in the middle of the chunk".
 
-We grew up.  
-Now the engine **just works** — and it takes **everything**.
+We are past apologies.  
+We are past sharing.  
+We are past "safety buffers."
+
+The driver gets whatever it needs right now — measured live.  
+We take **100% of what's left** — at zero perceived cost.  
+If OBS, browser, second copy, or desktop user wants memory — they can try.  
+We yield only when the GPU literally says "no more" or the user demands it.
 
 **PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖**
 
 == The Philosophy (2026 Edition)
 
-You should **never** have to think about:
+The old way was fear: pre-reserve 4.5 GiB, hoard like a dragon, pray no one else shows up.
 
-* Which memory type
-* Which chunk
-* Alignment hell
-* Mapping lifetime
-* Staging buffers by hand
-* Driver reserve panic
-* Validation layer rage
-
-BufferManager v∞ says:
-
-> "Shut up and allocate. I got this."
-
-And then it **actually does**.
-
-The core rule is brutal and simple:
+The new way is truth:
 
 **The driver gets whatever it actually needs right now — measured live.**  
 **We take 100% of what's left — at zero perceived cost.**  
-**If OBS, browser, second copy, or desktop user wants memory — they get it.**  
-**We yield instantly when asked.**
+**If another process wants memory — let it fight for it.**  
+**We yield only when forced — or when the user explicitly commands it.**
 
-No pre-hoarding.  
-No fixed 4.5 GiB reserve per instance.  
-No "fuck you I reserved first."
+No fixed reserve per instance.  
+No "I was here first" cowardice.  
+No pre-hoarding that starves the user or other copies.
 
 We dominate the GPU until the hardware begs for mercy — or the user says "give it back."
 
@@ -72,8 +64,21 @@ We dominate the GPU until the hardware begs for mercy — or the user says "give
 * **Graceful VRAM exhaustion** — logs + returns 0. Engine keeps breathing.
 * **Zero runtime cost after init** — device addresses precomputed, no queries
 * **Beautiful validation layer silence**
-* **Multi-instance / datacenter friendly** — second copy sees the same reality, takes what's free, no fight
-* **Instant yield** — `purge_all()` frees everything for desktop user / other instances
+* **Multi-instance / datacenter friendly** — second copy sees the same reality, takes what's free, no pre-reserved bullshit
+* **Instant yield** — `purge_all()` frees everything when the user demands it
+
+== Old vs New Philosophy — Side-by-Side
+
+[cols="1,3,3,3",options="header"]
+|===
+| Scenario | Old Philosophy (fixed 4.5 GiB reserve) | New Philosophy (live measurement + zero pre-reserve) | Winner
+| Solo run (24 GiB GPU) | Usable ≈ 19.5 GiB (4.5 GiB wasted) | Usable ≈ 22.5–23.5 GiB (driver footprint ~0.5–1.5 GiB) | New
+| Two copies running | First takes 19.5 GiB, second starves/crashes | Each takes ~11–12 GiB (live footprint shared) | New
+| OBS streaming starts | OBS gets nothing — crash or low quality | OBS steals from free pool, engine fails allocations gracefully | New
+| User opens browser + YouTube PiP | Browser gets nothing — engine hogs | Browser gets VRAM, engine yields on demand | New
+| Minimize / focus lost | Engine keeps VRAM — desktop sluggish | `purge_all()` frees everything instantly | New
+| Datacenter (4+ instances) | All crash or severely limited | Instances share live free VRAM, graceful degradation | New
+|===
 
 == How You Actually Use It (Yes, This Is All Of It)
 
@@ -108,8 +113,8 @@ uploadToBuffer(hugeMesh, vertexData.data(), vertexData.size_bytes());
 VkBuffer       vkBuf = get_buffer(handle);
 VkDeviceAddress addr = get_device_address(handle);
 
-// When user wants VRAM back (minimize, hotkey, focus lost)
-purge_all();  // instant yield — desktop gets everything
+// When user demands VRAM back (minimize, hotkey, focus lost)
+purge_all();  // instant yield — GPU returned to the world
 ----
 
 == Convenience Macros (if you like them)
