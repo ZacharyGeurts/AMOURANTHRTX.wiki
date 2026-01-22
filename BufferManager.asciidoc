@@ -1,20 +1,20 @@
 = BufferManager v∞ — True Zero-Cost Memory Empire
-Zachary Geurts
-January 14, 2026
+Zachary Geurts <gzac5314@gmail.com>
+January 21, 2026
 :toc: left
 :icons: font
 :sectnums:
 :sectanchors:
-:source-highlight: coderay
+:source-highlighter: coderay
 
 image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
 
-**BUFFERMANAGER v∞ — THE MEMORY EMPIRE THAT NEVER ASKS YOU TO CARE**
+**BUFFERMANAGER v∞ — THE MEMORY EMPIRE THAT NEVER ASKS PERMISSION**
 
 One header.  
 One namespace.  
-One stupidly simple call.  
-Everything else — handled.
+One call.  
+Everything else — owned.
 
 No more staring at buffers.  
 No more manual chunk math.  
@@ -23,7 +23,7 @@ No more VUID nightmares.
 No more "sorry your 3 GiB allocation failed in the middle of the chunk".
 
 We grew up.  
-Now the engine just works.
+Now the engine **just works** — and it takes **everything**.
 
 **PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖**
 
@@ -43,21 +43,37 @@ BufferManager v∞ says:
 
 > "Shut up and allocate. I got this."
 
-And then it actually does.
+And then it **actually does**.
+
+The core rule is brutal and simple:
+
+**The driver gets whatever it actually needs right now — measured live.**  
+**We take 100% of what's left — at zero perceived cost.**  
+**If OBS, browser, second copy, or desktop user wants memory — they get it.**  
+**We yield instantly when asked.**
+
+No pre-hoarding.  
+No fixed 4.5 GiB reserve per instance.  
+No "fuck you I reserved first."
+
+We dominate the GPU until the hardware begs for mercy — or the user says "give it back."
 
 == Core Promises
 
-* **Unified infinite-looking pool** — ask for any size up to almost all VRAM  
-* **Automatic intelligent routing**  
-  **→ ≤ 64 KiB uniform** → eternal host-visible ring, direct CPU write, zero sync  
-  **→ > 256 MiB anything** → dedicated exact-size chunk  
-  **→ everything else** → suballocated from on-demand 256 MiB+ device-local chunks  
-* **No persistent device-local mapping** — ever. Staging ring only. Safe forever.  
-* **Broad chunk usage flags** — RT/AS/SBT/acceleration structure safe out of the box  
-* **SBT enforced correctly** — auto-padded ≥ 512 B, aligned, correct usage bits  
-* **Graceful VRAM exhaustion** — logs + returns 0. Engine keeps breathing.  
-* **Zero runtime cost after init** — device addresses precomputed, no queries  
+* **Unified infinite-looking pool** — ask for any size up to almost all VRAM
+* **Live driver footprint measurement** — uses `VK_EXT_memory_budget` when available (real usage), fallback ~1.5 GiB conservative
+* **Automatic intelligent routing**
+  **→ ≤ 64 KiB uniform** → eternal host-visible staging ring, direct CPU write, zero sync
+  **→ > 256 MiB anything** → dedicated exact-size chunk
+  **→ everything else** → suballocated from on-demand 256 MiB+ device-local chunks
+* **No persistent device-local mapping** — ever. Staging ring only. Safe forever.
+* **Broad chunk usage flags** — RT/AS/SBT/acceleration structure safe out of the box
+* **SBT enforced correctly** — auto-padded ≥ 512 B, aligned, correct usage bits
+* **Graceful VRAM exhaustion** — logs + returns 0. Engine keeps breathing.
+* **Zero runtime cost after init** — device addresses precomputed, no queries
 * **Beautiful validation layer silence**
+* **Multi-instance / datacenter friendly** — second copy sees the same reality, takes what's free, no fight
+* **Instant yield** — `purge_all()` frees everything for desktop user / other instances
 
 == How You Actually Use It (Yes, This Is All Of It)
 
@@ -89,8 +105,11 @@ Camera* cam = info->mapped;           // direct write, no barriers, no flush
 uploadToBuffer(hugeMesh, vertexData.data(), vertexData.size_bytes());
 
 // Need the Vulkan handle or device address? Instant.
-VkBuffer       vkBuf = getVkBuffer(handle);
+VkBuffer       vkBuf = get_buffer(handle);
 VkDeviceAddress addr = get_device_address(handle);
+
+// When user wants VRAM back (minimize, hotkey, focus lost)
+purge_all();  // instant yield — desktop gets everything
 ----
 
 == Convenience Macros (if you like them)
@@ -99,26 +118,28 @@ VkDeviceAddress addr = get_device_address(handle);
 ----
 BM_CREATE(mySSBO, 128_MiB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "Materials");
 BM_UPLOAD_TO_BUFFER(mySSBO, materialData, materialDataByteSize);
-VkDeviceAddress addr = BM_DEVICE_ADDRESS(mySSBO);
+VkDeviceAddress addr = BM_GET_DEVICE_ADDRESS(mySSBO);
 BM_DESTROY(mySSBO);
+BM_PURGE_ALL();  // yield to desktop / other instances
 ----
 
 == What We Handle So You Never Have To
 
-* Driver-reserved ~4.5 GiB safety margin
-* On-demand chunk creation (256 MiB default, grows as needed)
+* Live driver footprint measurement (`VK_EXT_memory_budget` preferred)
+* Tiny safety margin (256 MiB) — not 4.5 GiB
+* On-demand chunk creation (256 MiB default)
 * Automatic large → dedicated chunk
 * Eternal 1 GiB staging ring (persistent mapped)
 * Small uniform optimization path
 * SBT minimum size + alignment + exact usage flags
-* Broad chunk usage bits (no VUID-03614/03673 surprises)
+* Broad chunk usage bits (no VUID surprises)
 * Precomputed device addresses
-* Graceful out-of-memory behavior
 * Leak catching via `purge_all()`
+* Instant VRAM yield to desktop user / other instances
 
-== Current Status — Mid January 2026
+== Current Status — January 21, 2026
 
-* **Version**: v∞ (clean RT edition)
+* **Version**: v30.4 (zero-cost domination edition)
 * **Live in engine**: yes — VALHALLA TURBO APOCALYPSE FINAL
 * **Validation layer**: silent in production paths
 * **Overhead**: effectively zero after startup
