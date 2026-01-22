@@ -12,6 +12,7 @@ These were shot out by AI. Sorry it has that grossness.
 
 Historically, a second can change history. I encourage you rather than RELYING on this to just paste and ask Grok about files.  
 Each file fits in the question box, but these pages may introduce questions you may wish to "would you like to know more?"  
+Telling Grok https://github.com/ZacharyGeurts/AMOURANTHRTX/ should get you started.  
 You should be able to be able to put around 3 full files in to get one changed, returned back in full code block.  
 How do I know this? Circumstances have me retired and I have been on the thing 24/7. https://x.com/ZacharyGeurts/status/2011437836994847224  
 We are almost dialed to two lines of code.  
