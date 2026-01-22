@@ -30,8 +30,6 @@ Now the engine **takes what is free**, **uses it ruthlessly**, and **gives it ba
 == The Philosophy (2026 Edition)
 
 **Measure live.**  
-**Take 100% of what's free right now.**  
-**Relinquish everything the moment it's asked — or even suspected.**  
 **Let every other program breathe.**
 
 No fixed per-instance reserve.  
@@ -55,7 +53,6 @@ We dominate the GPU **right now** — then step aside like gentlemen when realit
 * **Zero runtime cost after init** — device addresses precomputed, no queries
 * **Beautiful validation layer silence**
 * **Multi-instance / datacenter friendly** — second copy sees same live reality, takes what's free, no pre-reserved walls
-* **Instant relinquish** — `purge_all()` frees everything for any other program instantly
 
 == Old vs New Philosophy — Side-by-Side
 
