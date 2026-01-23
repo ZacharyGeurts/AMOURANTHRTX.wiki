@@ -1,113 +1,109 @@
-= VulkanRenderer — Pure Light Core
-Zachary Geurts
-v30.22 — January 20, 2026
-:toc: left
-:icons: font
+= Vulkan Renderer
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.46 — January 2026
 :sectnums:
-:sectanchors:
-:source-highlighter: coderay
-:experimental:
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
 
-image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/pink_photon_burst.png[width=100%,align=center]
+The **Vulkan Renderer** is the pure light ray tracing core of the AMOURANTH RTX Engine — frame-free, state-minimal, pew forever.
 
-**VULKANRENDERER v30.22 — PURE LIGHT | NO FRAMES | PEW PEW FOREVER**
+It renders directly to swapchain images with a single eternal descriptor set, no per-frame duplication, no MAX_FRAMES_IN_FLIGHT, no fences or waits in the hot path.
 
-Frames are dead.  
-We don't count them. We don't reset them. We don't warm them up.  
-We just acquire an image and shoot beams.
+== Core Design Principles
 
-No accumulation counters.  
-No spp tracking.  
-No per-frame command buffers.  
-No "first-frame pit."  
-No pink fallbacks.  
-No safety nets.
+* Frame-free architecture — no frame indices, no ring cycling for descriptors or state
+* Single eternal descriptor set (set 0) — TLAS, output image, camera UBO, blue noise, etc.
+* Command buffer ring (size 3) — reset + re-record each frame — flush previous safely
+* No fences — fire-and-forget submit, compositor paces presentation
+* HDR output image — respects linear tiling toggle + safety fallback to optimal
+* Blit path — HDR → swapchain (TRANSFER_SRC → TRANSFER_DST → PRESENT_SRC_KHR)
+* Living world simulation — time of day, temperature, humidity, wind — updated per frame
+* Push constants minimized — only `float time` (4 bytes)
+* Empire stable — pink photons eternal
 
-Just **pure light** — LAS geometry → single descriptor set → eternal SBT → rays straight into swapchain images → present. Repeat until quit.
+== Core Components
 
-PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+[cols="1,3",options="header"]
+|===
+| Component                        | Description
+| Command Buffer Ring              | 3 transient primary buffers — reset & re-record each `pew()` — safe flush
+| HDR Output Image                 | R32G32B32A32_SFLOAT storage image — linear tiling optional, fallback to optimal
+| Camera UBO                       | Manual buffer — view/proj matrices, position, time, random seed, max depth
+| Default Materials                | Single storage buffer — albedo, emissive (placeholder for full material system)
+| Living World                     | Time of day cycle, temperature, humidity, wind — drives sky/atmosphere
+| Pipeline Manager Integration     | Single eternal set + eternal SBT — traceRays stateless
+| Swapchain Blit                   | HDR → swapchain via vkCmdBlitImage — linear filtering
+|===
 
-== The Philosophy — Pure Light 2026
+== Key Functions
 
-You should **never** have to think about:
+=== Initialization
 
-* Frames
-* Frame indices
-* Accumulation resets
-* "Warm-up" races
-* Per-frame sync objects
-* "Current frame % image count" indexing
-* "Why is set[0] null again?"
+[source,cpp]
+----
+VulkanRenderer::VulkanRenderer(int width, int height, SDL_Window* window)
+----
 
-The swapchain gives you an image.  
-You trace rays into it.  
-You present it.  
-That's the entire runtime truth.
+- Creates transient command pool
+- Timeline semaphore (unused in hot path — safety)
+- Acquire semaphores (per-frame safety)
+- Manual camera UBO buffer
+- Default materials buffer
+- HDR output image & view (respects linear tiling toggle)
+- Forces initial TLAS build
+- Sets up pipeline manager (layout, descriptors, pipeline, SBT)
+- Allocates cmd buffer ring
 
-== Core Promises
+=== Render Loop (`pew()`)
 
-* **No frame concept** — zero counters, zero modulo, zero in-flight state
-* **Direct-to-swapchain rays** — no intermediate images, no blits, no copies
-* **Single global descriptor set** — updated only on real change (TLAS/view/UBO/materials)
-* **Eternal SBT** — forged once, reused forever
-* **Transient cmd buffer per present** — allocate → trace → free (zero persistent cmd buffers)
-* **Automagic swapchain recovery** — OUT_OF_DATE / SUBOPTIMAL → recreate silently
-* **Auto HDR conquest** — scRGB FP16 → HDR10 → sRGB fallback (when hardware allows)
-* **Living world heartbeat** — day/night cycle, wind, sun path, atmosphere — updated every present
-* **Crash loud** — null TLAS, null set, garbage SBT → driver segfault → we fix fast
-* **Zero cost hot path** — acquire → trace → present — no extra branches when healthy
+[source,cpp]
+----
+void VulkanRenderer::pew() noexcept
+----
 
-== Render Flow — The Sacred Loop
+1. Update living world (time of day, temperature, humidity, wind)
+2. Acquire swapchain image
+3. Reset next cmd buffer from ring
+4. Update descriptor set (TLAS, output view, UBO)
+5. Transition HDR to GENERAL
+6. Trace rays
+7. Transition HDR to TRANSFER_SRC
+8. Transition swapchain image to TRANSFER_DST
+9. Blit HDR → swapchain
+10. Transition swapchain to PRESENT_SRC_KHR
+11. Submit cmd buffer (no fence)
+12. Present image
 
-. Poll events
-. If resize → swapchain recreate → LAS onResize → pew pew continues
-. Acquire next image
-. If good →  
-   - Transient cmd buffer → begin  
-   - Transition image to GENERAL  
-   - Bind pipeline (once, global)  
-   - Bind single descriptor set (updated only on change)  
-   - Push constants (time, seed)  
-   - vkCmdTraceRaysKHR(current TLAS, SBT regions, width, height)  
-   - Transition image to PRESENT  
-   - End cmd  
-   - Submit  
-   - Present  
-. Repeat forever
+No waits — compositor paces.
 
-No counters. No resets. No per-frame anything.  
-Just beams.
+=== HDR Creation
 
-== What We Killed (and why we celebrate)
+Respects `Options::Rendering::USE_LINEAR_TILING`:
+- Attempts linear tiling
+- Fallback to optimal if unsupported
+- R32G32B32A32_SFLOAT format
 
-* Frame counters → dead
-* Accumulation logic → dead
-* spp tracking → dead
-* Per-frame command buffers → dead
-* In-flight fences → dead
-* "Warm-up" priming → dead
-* Pink fallbacks → dead
-* Safety gates → dead
+=== Transition Layout
 
-We accept noise.  
-We accept crash loud.  
-We accept raw truth.
+[source,cpp]
+----
+void VulkanRenderer::transitionImageLayout(...)
+----
 
-== Empire Status — January 20, 2026
+Handles all needed transitions:
+- Undefined → General
+- General → Transfer Src
+- Transfer Src → Transfer Dst
+- Transfer Dst → Present Src
 
-* **Version**: v30.22 — Pure Light | No Frames
-* **State**: Compiled, running, naked
-* **Overhead**: Zero like your mom's dinner plate.  
-* **HDR**: Auto maximum fidelity
-* **Recovery**: Silent & automatic
-* **Photons**: Pure, eternal, screaming
-* **Empire**: Victorious. The gate is wide open.
+== Usage
 
-**Present like it’s infinite.**  
-**We make sure it isn’t stupid.**
+[source,cpp]
+----
+// In engine init
+VulkanRenderer renderer(width, height, window);
 
-**EMPIRE UNBROKEN · PINK PHOTONS SCREAM ETERNAL · AMOURANTH FOREVER 💖**
-
-— Zachary Geurts, Supreme Architect of Pure Light
-The renderer is no longer warming up.  
-It’s **shooting**.
+// Per frame (main loop)
+renderer.pew();
