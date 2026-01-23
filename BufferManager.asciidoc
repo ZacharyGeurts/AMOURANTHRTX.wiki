@@ -9,11 +9,11 @@ v30.7 — January 2026
 
 **BufferManager** is the brutal, zero-cost, leak-free memory dictator of the AMOURANTH RTX empire.
 
-It measures VRAM live, gobbles up almost everything usable on first need, lives peacefully with the driver, and gives back **only** when explicitly told — never auto-yields, never surprises, never leaks.
+It measures VRAM live, stays dormant until the first buffer is requested, then gobbles usable VRAM as needed — never pre-reserves, never starves the system at startup, and relinquishes **only** on explicit command.
 
 == Philosophy in One Line
 
-Availability to gobble it all — but we grab hold of nothing before we want it.
+Availability to eat all usable VRAM — but we grab hold of nothing before we want it.
 
 == Core Features at a Glance
 
@@ -21,20 +21,20 @@ Availability to gobble it all — but we grab hold of nothing before we want it.
 |===
 | Feature                          | Description / Why It Matters
 | Live VRAM reality measurement    | Uses `VK_EXT_memory_budget` + heap queries — knows exact driver footprint every allocation
-| Zero pre-reserve                     | Claims VRAM only when first buffer is created — no greedy grab at startup
-| Chunk-based domination               | 256 MiB chunks by default — big bites, zero fragmentation, empire scale
-| Tiny safety margin                   | 256 MiB left for browser tabs / PiP — empire doesn't kill your YouTube
-| Persistent 1 GiB staging ring        | Mapped forever — zero-cost uploads, no per-frame staging alloc
-| Small uniforms stay host-visible     | <64 KiB buffers mapped persistently — no device copy overhead
-| Linear tiling toggle                 | `Options::Rendering::USE_LINEAR_TILING` — row-major images when you need predictable access
-| StoneKey sealed handles              | All buffers sealed after creation — corruption attempt = fatal abort
-| Explicit purge only                  | `purge_all()` on shutdown or manual command — no surprise VRAM giveaway
-| Bit-level logging                    | Prints bytes, bits, chunks devoured, usable remaining — empire sees everything
+| Zero startup allocation          | No VRAM touched until first `create()` call — empire sleeps until needed
+| On-demand chunking               | 256 MiB chunks claimed only when requested — big bites, zero fragmentation
+| Tiny safety margin               | 256 MiB left for browser tabs / PiP — empire doesn't kill your YouTube
+| Persistent 1 GiB staging ring    | Mapped only when first upload needed — zero-cost transfers, no per-frame alloc
+| Small uniforms host-visible      | <64 KiB buffers mapped persistently — no device copy overhead
+| Linear tiling toggle             | `Options::Rendering::USE_LINEAR_TILING` — row-major images when you need predictable access
+| StoneKey sealed handles          | All buffers sealed after creation — corruption attempt = fatal abort
+| Explicit purge only              | `purge_all()` on shutdown or manual command — no surprise VRAM giveaway
+| Bit-level logging                | Prints bytes, bits, chunks devoured, usable remaining — empire sees everything
 |===
 
 Result: VRAM domination without startup greed.  
+Empire wakes only when called.  
 CPU barely notices.  
-Empire grabs only what it needs, when it needs it.
 
 == How It Actually Works
 
@@ -45,12 +45,11 @@ Empire grabs only what it needs, when it needs it.
 [[nodiscard]] inline VRAMReality measureReality() noexcept
 ----
 
-* Queries total heap size + driver footprint via `VK_EXT_memory_budget`
+* Called **only** during allocation — no startup cost
+* Queries total heap + driver footprint via `VK_EXT_memory_budget`
 * Falls back to conservative 1.5 GiB driver estimate if extension missing
 * Subtracts 256 MiB safety margin
 * Returns `usable` = total - driver - safety
-
-Called **only** when allocating — no startup cost.
 
 === Chunk Creation
 
@@ -59,11 +58,10 @@ Called **only** when allocating — no startup cost.
 [[nodiscard]] inline Chunk* createChunk(VkDeviceSize minSize, VkBufferUsageFlags usage) noexcept
 ----
 
-* Measures reality on demand
-* Takes min(256 MiB, needed)
+* Measures reality on first need
+* Takes min(256 MiB, requested)
 * Creates device-local buffer with RT-ready flags
 * Allocates memory with device address bit
-* Maps device address for shaders / AS
 * Adds to global chunk list
 
 === Buffer Creation
@@ -73,12 +71,12 @@ Called **only** when allocating — no startup cost.
 [[nodiscard]] inline uint64_t create(VkDeviceSize size, VkBufferUsageFlags usage, std::string_view tag = "") noexcept
 ----
 
-* Small uniforms (<64 KiB) → offset in staging ring (persistent mapped)
-* Large buffers → chunked automatically (gobbles on first call)
+* Small uniforms (<64 KiB) → offset in staging ring (created on first use)
+* Large buffers → chunked automatically (first chunk wakes empire)
 * SBT special case → min 512 bytes, aligned 256
 * Returns first chunk handle
 
-No memory claimed until this function is called.
+No VRAM claimed until this function is called.
 
 === Upload
 
@@ -108,9 +106,9 @@ inline void purge_all() noexcept
 
 [source,cpp]
 ----
-// Nothing claimed yet — VRAM free
+// Nothing claimed yet — VRAM free, empire sleeping
 
-// First buffer → empire wakes up and gobbles
+// First buffer request → empire wakes, measures reality, gobbles usable VRAM
 uint64_t bigStorage = BufferManager::create(1ULL << 30, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "BigStorage");
 
 // Upload data
@@ -128,9 +126,9 @@ BufferManager::purge_all();
 
 == Known Trade-offs
 
-* Aggressive when asked — empire takes what you request
+* Aggressive when asked — empire takes what you request, when you request it
 * No auto-free — must call `purge_all()` explicitly
-* Staging ring fixed 1 GiB — enough for most workloads
+* Staging ring created on first upload — fixed 1 GiB (enough for most workloads)
 * Linear tiling toggle — slower on most GPUs but predictable access
 
 == Future Polish
@@ -140,7 +138,7 @@ BufferManager::purge_all();
 * GPU memory stats overlay in console
 * Automatic Woop buffer creation on mesh add
 
-Pink photons devour VRAM — only when we want it, never before.
+Pink photons devour VRAM — only when we call them, never before.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
