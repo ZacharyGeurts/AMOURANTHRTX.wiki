@@ -1,143 +1,141 @@
-= BufferManager v∞ — True Zero-Cost Memory Empire
-Zachary Geurts <gzac5314@gmail.com>
-January 21, 2026
-:toc: left
-:icons: font
+= BufferManager
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.7 — January 2026
 :sectnums:
-:sectanchors:
-:source-highlighter: coderay
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
 
-image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
+**BufferManager** is the brutal, zero-cost, leak-free memory dictator of the AMOURANTH RTX empire.
 
-**BUFFERMANAGER v∞ — THE MEMORY EMPIRE THAT NEVER HOARDS**
+It claims almost all free VRAM instantly, lives with the driver, gives back on explicit command only, and never lets anything leak or fragment.
 
-One header.  
-One namespace.  
-One call.  
-Everything else — consumed, then released.
+== Philosophy in One Line
 
-No buffers to stare at.  
-No manual chunk math.  
-No persistent mappings that bite later.  
-No VUID rage.  
-No "sorry your allocation failed because I reserved 4.5 GiB for myself".
+Take 100% of usable VRAM now.  
+Relinquish only when told.  
+No safety nets, no auto-purge, no slop.
 
-We grew up.  
-Now the engine **takes what is free**, **uses it ruthlessly**, and **gives it back instantly** when anything else wants it.
+== Core Features at a Glance
 
-**PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖**
-
-== The Philosophy (2026 Edition)
-
-**Measure live.**  
-**Let every other program breathe.**
-
-No fixed per-instance reserve.  
-No "driver sacred 4.5 GiB" pre-lock.  
-No pre-hoarding that starves OBS, browsers, second copies, or the desktop user.
-
-We dominate the GPU **right now** — then step aside like gentlemen when reality knocks.
-
-== Core Promises
-
-* **Unified infinite-looking pool** — ask for any size up to what's currently free
-* **Live VRAM reality check** — queries total + driver footprint every allocation (`VK_EXT_memory_budget` preferred)
-* **Automatic intelligent routing**
-  **→ ≤ 64 KiB uniform** → eternal host-visible staging ring, direct CPU write, zero sync
-  **→ > 256 MiB anything** → dedicated exact-size chunk
-  **→ everything else** → suballocated from on-demand 256 MiB+ device-local chunks
-* **No persistent device-local mapping** — ever. Staging ring only. Safe forever.
-* **Broad chunk usage flags** — RT/AS/SBT/acceleration structure safe out of the box
-* **SBT enforced correctly** — auto-padded ≥ 512 B, aligned, correct usage bits
-* **Graceful VRAM exhaustion** — logs + returns 0. Engine keeps breathing.
-* **Zero runtime cost after init** — device addresses precomputed, no queries
-* **Beautiful validation layer silence**
-* **Multi-instance / datacenter friendly** — second copy sees same live reality, takes what's free, no pre-reserved walls
-
-== Old vs New Philosophy — Side-by-Side
-
-[cols="1,3,3",options="header"]
+[cols="1,3",options="header"]
 |===
-| Scenario | Old Philosophy (fixed 4.5 GiB reserve) | New Philosophy (live measurement + zero pre-reserve)
-| Solo run (24 GiB GPU) | Usable ≈ 19.5 GiB (4.5 GiB wasted) | Usable ≈ 22.5–23.5 GiB (driver footprint measured live ~0.5–1.5 GiB)
-| Two copies running | First takes 19.5 GiB, second starves/crashes | Each takes ~11–12 GiB (live footprint shared automatically)
-| OBS streaming starts | OBS gets nothing — crash or low quality | OBS takes from free pool, engine fails allocations gracefully or yields
-| User opens browser + YouTube PiP | Browser gets nothing — engine hogs | Browser takes VRAM, engine yields on demand
-| Datacenter (4+ instances) | All crash or severely limited | Instances share live free VRAM, graceful degradation
+| Feature                        | Description / Why It Matters
+| Live VRAM reality measurement  | Uses `VK_EXT_memory_budget` + heap queries → knows exact driver footprint every time
+| Chunk-based allocation         | 256 MiB chunks by default — claims VRAM in big bites, zero fragmentation hell
+| Safety margin                  | 256 MiB reserved for browser tabs / PiP — empire doesn't crash your YouTube
+| Staging ring                   | 1 GiB persistent mapped ring — zero-cost uploads, no per-frame staging alloc
+| Tiny uniforms                  | <64 KiB buffers stay host-visible & mapped forever — no device copy
+| Linear tiling toggle           | `Options::Rendering::USE_LINEAR_TILING` → row-major images when you want predictable access
+| StoneKey sealed handles        | All buffers sealed after creation — corruption attempt = fatal abort
+| Explicit purge only            | `purge_all()` on shutdown or manual command — no surprise VRAM giveaway
+| Bit-level logging              | Prints bytes, bits, chunks devoured, usable remaining — empire sees everything
 |===
 
-== How You Actually Use It (Yes, This Is All Of It)
+Result: GPU memory domination without babysitting.  
+CPU barely notices.  
+VRAM usage maxed intelligently.
+
+== How It Actually Works
+
+=== VRAM Reality Measurement
 
 [source,cpp]
 ----
-// Include once
-#include "engine/GLOBAL/BufferManager.hpp"
-
-// Optional: cleanest style
-using namespace BufferManager;
-
-// Create anything — we route it intelligently
-uint64_t myBuffer = create(
-    3'800'000'000ULL,                     // 3.8 GB mesh? fine if free
-    VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
-    VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
-    "MegaCity_Verts_v2"
-);
-
-// Small camera UBO → gets eternal mapped pointer
-uint64_t cameraUbo = create(sizeof(Camera), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, "MainCamera");
-
-// Later — zero cost access
-const BufferInfo* info = get(cameraUbo);
-Camera* cam = info->mapped;           // direct write, no barriers, no flush
-*camera = currentViewProj;
-
-// Upload big data safely (staging ring handles it)
-uploadToBuffer(hugeMesh, vertexData.data(), vertexData.size_bytes());
-
-// Need the Vulkan handle or device address? Instant.
-VkBuffer       vkBuf = get_buffer(handle);
-VkDeviceAddress addr = get_device_address(handle);
-
-// When anything wants VRAM back (OBS, second copy, desktop, minimize, hotkey)
-purge_all();  // instant relinquish — GPU returned to the world
+[[nodiscard]] inline VRAMReality measureReality() noexcept
 ----
 
-== Convenience Macros (if you like them)
+* Queries `VK_EXT_memory_budget` for driver footprint
+* Falls back to conservative 1.5 GiB estimate if extension missing
+* Subtracts safety margin (256 MiB default)
+* Returns `usable` = total - driver - safety
+
+Logs everything in human + bit format.
+
+=== Chunk Creation
 
 [source,cpp]
 ----
-BM_CREATE(mySSBO, 128_MiB, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "Materials");
-BM_UPLOAD_TO_BUFFER(mySSBO, materialData, materialDataByteSize);
-VkDeviceAddress addr = BM_GET_DEVICE_ADDRESS(mySSBO);
-BM_DESTROY(mySSBO);
-BM_PURGE_ALL();  // relinquish to desktop / other instances
+[[nodiscard]] inline Chunk* createChunk(VkDeviceSize minSize, VkBufferUsageFlags usage) noexcept
 ----
 
-== What We Handle So You Never Have To
+* Measures reality
+* Takes min(256 MiB, needed)
+* Creates device-local buffer with RT-ready flags
+* Allocates memory with device address bit
+* Maps device address for SBT / AS use
+* Adds to global chunk list
 
-* Live driver footprint measurement (`VK_EXT_memory_budget` preferred)
-* Tiny safety margin (256 MiB) — only when needed
-* On-demand chunk creation (256 MiB default)
-* Automatic large → dedicated chunk
-* Eternal 1 GiB staging ring (persistent mapped)
-* Small uniform optimization path
-* SBT minimum size + alignment + exact usage flags
-* Broad chunk usage bits (no VUID surprises)
-* Precomputed device addresses
-* Leak catching via `purge_all()`
-* Instant VRAM relinquish to desktop user / other instances
+=== Buffer Creation
 
-== Current Status — January 21, 2026
+[source,cpp]
+----
+[[nodiscard]] inline uint64_t create(VkDeviceSize size, VkBufferUsageFlags usage, std::string_view tag = "") noexcept
+----
 
-* **Version**: v30.4 (zero-cost domination edition)
-* **Live in engine**: yes — VALHALLA TURBO APOCALYPSE FINAL
-* **Validation layer**: silent in production paths
-* **Overhead**: effectively zero after startup
-* **Sacrifices made**: none
-* **Pink photon throughput**: maximum legal limit
+* Small uniforms (<64 KiB) → staging ring offset
+* Large buffers → chunked automatically
+* SBT special case → min 512 bytes, aligned 256
+* Returns first chunk handle
 
-**Allocate like it’s infinite.**  
-**We make sure it isn’t stupid.**
+=== Upload
 
-**EMPIRE UNBROKEN · PINK PHOTONS SCREAM ETERNAL · AMOURANTH FOREVER 💖**
+[source,cpp]
+----
+inline void uploadToBuffer(uint64_t handle, const void* data, VkDeviceSize size, VkCommandBuffer cmd = VK_NULL_HANDLE) noexcept
+----
+
+* Tiny → memcpy to mapped staging
+* Large → copy via staging ring (one-time cmd if no cmd given)
+* Zero-cost when cmd provided (recorded in your frame)
+
+=== Purge
+
+[source,cpp]
+----
+inline void purge_all() noexcept
+----
+
+* Wait idle
+* Destroy all buffers & memory
+* Clear maps & lists
+* Unmap staging ring
+* Called only on explicit shutdown or command
+
+== Usage Examples
+
+[source,cpp]
+----
+// Create 1 GiB storage buffer
+uint64_t bigStorage = BufferManager::create(1ULL << 30, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "BigStorage");
+
+// Upload data
+BufferManager::uploadToBuffer(bigStorage, myData, dataSize, currentCmd);
+
+// Get device address for shaders
+VkDeviceAddress addr = BufferManager::get_device_address(bigStorage);
+
+// Destroy when done (optional)
+BufferManager::destroy(bigStorage);
+
+// Full wipe on shutdown
+BufferManager::purge_all();
+----
+
+== Known Trade-offs
+
+* Aggressive VRAM usage — empire takes what it wants
+* No auto-free — must call `purge_all()` explicitly
+* Staging ring fixed 1 GiB — enough for most games
+* Linear tiling toggle — slower on most GPUs but predictable access
+
+== Future Polish
+
+* Dynamic chunk size based on reality
+* VRAM pressure callback for emergency relinquish
+* GPU memory stats overlay in console
+* Automatic Woop buffer creation on mesh add
+
+Pink photons devour VRAM — empire unbroken.  
+AMOURANTH FOREVER 💖
