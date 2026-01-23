@@ -27,22 +27,10 @@ Bring envmaps in with a shader.
 * No cubemap / environment map — everything procedural or baked into shaders
 * Eternal Shader Binding Table — survives hot-reload & pipeline recreation
 * Single global descriptor pool — zero fragmentation
-* Header-only `BufferManager` — claims almost all VRAM intelligently (driver gets ~4.5 GiB or we come to fists)
+* Header-only `BufferManager` — claims almost all VRAM intelligently
 
 Result: CPU barely wakes up. GPU spends almost all time doing ray traversal and shading.
 
-== Woop Compression Trick
-
-Woop ray-triangle intersection eliminates the divide in the test.  
-Triangles transformed once (precomputed) into coordinate system where intersection is pure multiplies/adds.
-
-How we make it free:
-
-1. `LAS::addMesh(…)` → immediate Woop precompute → tiny `woopBuffer` per mesh
-2. Intersection shader picks Woop path → same rays/sec, lower cycles per triangle
-3. Memory overhead ≈ 12–16 bytes/vertex → usually < 5% increase
-
-Real result on RTX 40/50 series: 15–35% faster ray-triangle throughput in medium-to-dense scenes. Zero runtime cost after precompute.
 
 == Developer Experience
 
