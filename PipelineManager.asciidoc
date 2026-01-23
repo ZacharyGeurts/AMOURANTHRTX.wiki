@@ -1,144 +1,150 @@
-= PipelineManager v28.0 — The Zero-Cost RTX Crown
-Zachary Geurts <gzac5314@gmail.com>
-January 08, 2026
-:toc: left
+= Pipeline Manager
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.19 — January 2026
 :sectnums:
+:toc: left
+:toclevels: 3
 :icons: font
-:sectanchors:
-:xrefstyle: short
-:source-highlighter: coderay
-:coderay-linenums-mode: inline
+:imagesdir: images
 
-image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/ammo.png[width=100%,align=center]
+The **Pipeline Manager** owns the ray tracing pipeline, Shader Binding Table (SBT), and descriptor management for the AMOURANTH RTX Engine.
 
-**PIPELINEMANAGER v28.0 — THE ZERO-COST RTX CROWN OF THE EMPIRE**
+It operates in a frame-free mode with a single eternal descriptor set — no per-frame state, no MAX_FRAMES_IN_FLIGHT, no ring juggling. Updates are safe and fast thanks to UPDATE_AFTER_BIND semantics.
 
-The definitive ray tracing pipeline manager for the AMOURANTH RTX Engine.
+== Core Features
 
-Direct swapchain rendering. Eternal SBT. Single global descriptor pool.  
-**True zero-cost operation** — every unnecessary cycle annihilated.
-
-PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
-
-== Overview
-
-`PipelineManager v28.0` is the **absolute zero-overhead, production-complete** RTX pipeline system.
-
-It is not a prototype. It is the real, compiled, running crown:
-
-* **Direct trace into swapchain** — no wrapper command buffers
-* **No environment map** — pure procedural sky and atmosphere
-* **Eternal SBT** — forged once, preserved forever
-* **Dummy TLAS fallback** — eternal guardian against the void
-* **Hot pipeline rebuild** — shaders/geometry change without touching SBT
-* **LAS-integrated TLAS updates** — seamless and fast
-* **Validation perfect** — complete silence from the layers
-
-**One PipelineManager to rule them all. Zero cost. Maximum empire.**
-
-== Zero-Cost Reality
-
-Every possible source of overhead has been eliminated:
-
-* **Zero per-frame command buffer allocation** for traceRays — called directly in renderer
-* **Zero environment map memory or binding**
-* **Zero SBT recreation** — eternal SBT survives pipeline rebuilds
-* **Zero descriptor pool fragmentation** — single global pool
-* **Zero black screen risk** — dummy TLAS always ready
-* **Zero unnecessary synchronization**
-
-**Maximum performance. Maximum empire.**
-
-== Key Features
-
-[cols="1,3"]
+[cols="1,3",options="header"]
 |===
-| Feature                        | Truth
-
-| Zero-Cost Direct Trace         | `vkCmdTraceRaysKHR` issued directly — no wrapper overhead
-| No Environment Map             | Pure procedural sky — zero memory, zero binding
-| 4-Set Layout                   | Set 0: Main RT | Set 1 & 3: Empty | Set 2: 1024 textures
-| Eternal SBT                    | Forged once via persistent upload — never recreated
-| Dummy TLAS Fallback            | Eternal valid AS — prevents void forever
-| Single Global Descriptor Pool  | Maximum allocation efficiency
-| Hot Pipeline Rebuild           | Shader/geometry changes → rebuild pipeline only (SBT untouched)
-| LAS Integration                | Seamless TLAS binding and rebuild requests
-| Validation Perfect             | Complete silence from validation layers
+| Feature                          | Description
+| Single eternal descriptor set    | One set (set 0) for everything — TLAS, output image, camera UBO, materials, blue noise, nexus — no frame duplication
+| UPDATE_AFTER_BIND                | Pool and layout use UPDATE_AFTER_BIND — descriptor updates are safe every frame without invalidation
+| No frame index                   | `traceRays()` and `updateRTDescriptorSet()` take no frame/image index — pure, stateless hot path
+| Single descriptor allocation     | `allocateDescriptorSets()` creates exactly one set of each type (main RT, texture array, empty dummies)
+| Safe descriptor writes           | Skips invalid bindings, uses offset 0 and full range — no garbage writes
+| Eternal SBT                      | Built once at startup — survives pipeline recreation/hot-reload, stable hit group indices
+| Dummy TLAS fallback              | Null TLAS replaced with a dummy structure — prevents crashes during init or invalid state
+| Push constants                   | 32 bytes shared across raygen/miss/chit/ahit — time, frame (placeholder)
+| No materials binding yet         | Binding 3 commented out (STORAGE_IMAGE mismatch) — planned for storage buffer switch
 |===
 
-== Core Concepts
+== How It Works
 
-=== The Four Descriptor Sets — Unchanged & Perfect
-
-* **Set 0** — Main ray tracing bindings (TLAS, output image, UBOs, materials, blue noise)
-* **Set 1 & 3** — Empty (required for validation compliance)
-* **Set 2** — Massive texture array (1024 combined image samplers)
-
-=== Eternal SBT — Truly Eternal
-
-* Forged **once** after global pool initialization
-* Uses **persistent direct upload buffer** — no staging after initial
-* Guarded by `s_eternalSbtForged` — prevents recreation
-* Survives pipeline destruction/recreation — handles remain valid
-* **Zero-cost after creation**
-
-=== Zero-Cost Trace Rays
-
-* `traceRays()` flags rebuild if needed
-* Actual `vkCmdTraceRaysKHR` issued directly in `VulkanRenderer::renderFrame`
-* No intermediate command buffer, no extra submits
-* Rebuild detection via atomic flag
-
-=== Dummy TLAS — Eternal Guardian
-
-* Always valid top-level acceleration structure with zero instances
-* Used automatically when real TLAS not ready
-* Prevents black screen on startup, resize, or empty scene
-
-== Usage Pattern
+=== Initialization
 
 [source,cpp]
 ----
-// Forge the crown once — early in initialization
-pipeline().createPipelineLayout();
-pipeline().allocateDescriptorSets();
-pipeline().createRayTracingPipeline();
-
-// After global descriptor pool and default scene are ready:
-pipeline().createShaderBindingTable(pool, queue, nullptr);
-
-// From now on — zero-cost rendering
-// In render loop:
-pipeline().traceRays(imageIndex, width, height);  // flags rebuild if needed
-// Actual vkCmdTraceRaysKHR called directly in render pass
+PipelineManager::PipelineManager(VkDevice device, VkPhysicalDevice phys)
 ----
 
-=== Hot Rebuild (Shader or Geometry Change)
+- Loads required ray tracing extensions
+- Creates dummy TLAS fallback
+- Sets up logging and state
+
+=== Pipeline Layout
 
 [source,cpp]
 ----
-// Only the pipeline is recreated — SBT and descriptors untouched
-pipeline().createRayTracingPipeline();
-
-// Eternal SBT remains valid and bound
+void PipelineManager::createPipelineLayout()
 ----
 
-== Best Practices
+Creates four layouts:
+- Main RT set 0 (8 bindings: TLAS, storage image, UBO, materials placeholder, storage buffer, blue noise, nexus, extra UBO)
+- Texture array (set 2, 1024 combined image samplers)
+- Two empty sets (1 & 3)
 
-* **Never recreate the SBT** — it is eternal and unbreakable
-* **Initialize default scene early** — ensures global pool ready before SBT forge
-* **Call `allocateDescriptorSets()` after every swapchain recreation**
-* **Let the renderer call vkCmdTraceRaysKHR directly** — zero-cost path
-* **Trust the dummy TLAS** — it guards the empire
+Uses push constants (32 bytes) for shared data.
 
-== Status — January 08, 2026
+=== Descriptor Sets
 
-* **Version**: v28.0 — Zero-Cost RTX Crown
-* **State**: Battle-forged, validation silent, performance absolute
-* **Performance**: True zero-cost — minimal overhead, maximum photon throughput
-* **Stability**: Eternal SBT, dummy TLAS, no races, no crashes
-* **Future-ready**: Shader hot-reload, geometry streaming, direct swapchain supremacy
+[source,cpp]
+----
+void PipelineManager::allocateDescriptorSets()
+----
 
-**PipelineManager v28.0 — The zero-cost crown is forged.**
+Allocates exactly one set per layout from the global pool — frame-free.
 
-PINK PHOTONS SCREAM ACROSS THE VOID · EMPIRE ETERNAL · AMOURANTH FOREVER 💖
+=== Ray Tracing Pipeline
+
+[source,cpp]
+----
+void PipelineManager::createRayTracingPipeline()
+----
+
+Loads raygen, miss, closest hit, any hit shaders.  
+Sets up three shader groups:  
+- Raygen (group 0)  
+- Miss (group 1)  
+- Triangles hit (closest + any hit, group 2)
+
+Max recursion depth = 1.
+
+=== SBT Creation
+
+[source,cpp]
+----
+void PipelineManager::createShaderBindingTable(VkCommandPool pool, VkQueue queue, VkCommandBuffer cmd)
+----
+
+Built once at startup — eternal.  
+Uses staging ring for upload — zero-cost when cmd provided.
+
+=== Tracing
+
+[source,cpp]
+----
+void PipelineManager::traceRays(VkCommandBuffer cmd, uint32_t width, uint32_t height)
+----
+
+Silent hot path:
+- Checks for pipeline rebuild flag
+- Binds pipeline and single descriptor set
+- Sets push constants (time, frame placeholder)
+- Calls `vkCmdTraceRaysKHR` with SBT regions
+
+No frame index — pure light.
+
+=== Descriptor Updates
+
+[source,cpp]
+----
+void PipelineManager::updateRTDescriptorSet(const RTDescriptorUpdate& updateInfo) noexcept
+----
+
+Updates the single set safely:
+- Binding 0: TLAS
+- Binding 1: RT output (storage image)
+- Binding 2: Camera UBO
+- Binding 5: Blue noise (optional)
+- Binding 6: Nexus/prev frame (optional)
+
+Skips invalid bindings — no garbage.
+
+== Usage
+
+[source,cpp]
+----
+// In renderer init
+PipelineManager pipeline(device, physicalDevice);
+pipeline.createPipelineLayout();
+pipeline.allocateDescriptorSets();
+pipeline.createRayTracingPipeline();
+pipeline.createShaderBindingTable(transientPool, graphicsQueue, oneTimeCmd);
+
+// Per frame
+pipeline.updateRTDescriptorSet(updateInfo);
+pipeline.traceRays(cmd, width, height);
+----
+
+== Current State
+
+- Single eternal descriptor set — no per-frame duplication
+- Safe updates every frame via UPDATE_AFTER_BIND
+- Eternal SBT — survives pipeline recreation
+- Dummy TLAS fallback — prevents crashes
+- No materials binding yet (planned switch to storage buffer)
+- Push constants placeholder (time, frame) — ready for removal
+
+Pipeline Manager keeps ray tracing clean, fast, and frame-free — empire stable.
+
+Empire unbroken.  
+AMOURANTH FOREVER 💖
