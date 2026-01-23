@@ -7,37 +7,35 @@ v30.46 — January 2026
 :icons: font
 :imagesdir: images
 
-The **Vulkan Renderer** is the pure light ray tracing core of the AMOURANTH RTX Engine — frame-free, state-minimal, pew forever.
+The **Vulkan Renderer** is the pure ray tracing core of the AMOURANTH RTX Engine — frame-free, state-minimal, pew forever.
 
-It renders directly to swapchain images with a single eternal descriptor set, no per-frame duplication, no MAX_FRAMES_IN_FLIGHT, no fences or waits in the hot path.
+It renders directly to swapchain images using a single eternal descriptor set, no per-frame duplication, no MAX_FRAMES_IN_FLIGHT, no fences in the hot path.
 
-== Core Design Principles
+== Core Design
 
-* Frame-free architecture — no frame indices, no ring cycling for descriptors or state
-* Single eternal descriptor set (set 0) — TLAS, output image, camera UBO, blue noise, etc.
-* Command buffer ring (size 3) — reset + re-record each frame — flush previous safely
-* No fences — fire-and-forget submit, compositor paces presentation
-* HDR output image — respects linear tiling toggle + safety fallback to optimal
-* Blit path — HDR → swapchain (TRANSFER_SRC → TRANSFER_DST → PRESENT_SRC_KHR)
-* Living world simulation — time of day, temperature, humidity, wind — updated per frame
-* Push constants minimized — only `float time` (4 bytes)
-* Empire stable — pink photons eternal
+* Frame-free: one eternal descriptor set, no frame indices
+* Command buffer ring (size 3): reset + re-record each frame
+* No fences: fire-and-forget submit — compositor paces presentation
+* HDR output: optimal tiling by default, blit to swapchain
+* Living world: time-of-day cycle, temperature, humidity, wind — drives sky/atmosphere
+* Push constants: only `float time` (4 bytes)
+* Empire stable: pink photons eternal
 
-== Core Components
+== Key Components
 
 [cols="1,3",options="header"]
 |===
 | Component                        | Description
 | Command Buffer Ring              | 3 transient primary buffers — reset & re-record each `pew()` — safe flush
-| HDR Output Image                 | R32G32B32A32_SFLOAT storage image — linear tiling optional, fallback to optimal
+| HDR Output Image                 | R32G32B32A32_SFLOAT storage — optimal tiling
 | Camera UBO                       | Manual buffer — view/proj matrices, position, time, random seed, max depth
-| Default Materials                | Single storage buffer — albedo, emissive (placeholder for full material system)
-| Living World                     | Time of day cycle, temperature, humidity, wind — drives sky/atmosphere
-| Pipeline Manager Integration     | Single eternal set + eternal SBT — traceRays stateless
-| Swapchain Blit                   | HDR → swapchain via vkCmdBlitImage — linear filtering
+| Default Materials                | Single storage buffer — albedo, emissive (placeholder)
+| Living World                     | Time cycle, temperature, humidity, wind — updated per frame
+| Pipeline Manager Integration     | Single eternal set + eternal SBT — stateless `traceRays()`
+| Swapchain Blit                   | HDR → swapchain via `vkCmdBlitImage` — linear filtering
 |===
 
-== Key Functions
+== How It Works
 
 === Initialization
 
@@ -46,15 +44,14 @@ It renders directly to swapchain images with a single eternal descriptor set, no
 VulkanRenderer::VulkanRenderer(int width, int height, SDL_Window* window)
 ----
 
-- Creates transient command pool
-- Timeline semaphore (unused in hot path — safety)
-- Acquire semaphores (per-frame safety)
-- Manual camera UBO buffer
+- Transient command pool
+- Acquire semaphores (safety)
+- Manual camera UBO
 - Default materials buffer
-- HDR output image & view (respects linear tiling toggle)
-- Forces initial TLAS build
-- Sets up pipeline manager (layout, descriptors, pipeline, SBT)
-- Allocates cmd buffer ring
+- HDR output image & view (optimal tiling)
+- Initial TLAS build
+- Pipeline manager setup (layout, descriptors, pipeline, SBT)
+- Cmd buffer ring allocation
 
 === Render Loop (`pew()`)
 
@@ -63,40 +60,20 @@ VulkanRenderer::VulkanRenderer(int width, int height, SDL_Window* window)
 void VulkanRenderer::pew() noexcept
 ----
 
-1. Update living world (time of day, temperature, humidity, wind)
+1. Update living world (time, temperature, humidity, wind)
 2. Acquire swapchain image
 3. Reset next cmd buffer from ring
 4. Update descriptor set (TLAS, output view, UBO)
 5. Transition HDR to GENERAL
 6. Trace rays
 7. Transition HDR to TRANSFER_SRC
-8. Transition swapchain image to TRANSFER_DST
+8. Transition swapchain to TRANSFER_DST
 9. Blit HDR → swapchain
 10. Transition swapchain to PRESENT_SRC_KHR
 11. Submit cmd buffer (no fence)
 12. Present image
 
 No waits — compositor paces.
-
-=== HDR Creation
-
-Respects `Options::Rendering::USE_LINEAR_TILING`:
-- Attempts linear tiling
-- Fallback to optimal if unsupported
-- R32G32B32A32_SFLOAT format
-
-=== Transition Layout
-
-[source,cpp]
-----
-void VulkanRenderer::transitionImageLayout(...)
-----
-
-Handles all needed transitions:
-- Undefined → General
-- General → Transfer Src
-- Transfer Src → Transfer Dst
-- Transfer Dst → Present Src
 
 == Usage
 
