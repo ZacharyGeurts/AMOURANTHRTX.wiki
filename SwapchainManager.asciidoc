@@ -1,94 +1,126 @@
-= SwapchainManager — The Eternal Gate
-Zachary Geurts
-v30.0 — January 20, 2026
-:toc: left
-:icons: font
+= Swapchain Manager
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.4 — January 2026
 :sectnums:
-:sectanchors:
-:source-highlighter: coderay
-:experimental:
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
 
-image::https://raw.githubusercontent.com/ZacharyGeurts/AMOURANTHRTX/main/assets/textures/pink_photon_burst.png[width=100%,align=center]
+The **Swapchain Manager** is the final artery that carries pink photons from the ray tracing core directly to your screen — no middlemen, no extra images, no blits, no tears.
 
-**PURE LIGHT. ZERO FRAMES. JUST BEAMS.**
+== Philosophy in One Line
 
-Frames are dead.  
-We don't track them, we don't reset them, we don't modulo them.  
-Swapchain is the heartbeat now.  
-Acquire image → pew pew rays → present.  
-Repeat forever.
+Rays write **straight into presentable images**.  
+Everything else is slop.
 
-No accumulation counters.  
-No spp tracking.  
-No "warm-up" races.  
-No per-frame command buffers.  
-No in-flight fences tied to "frame slots".  
-No "why is my set null on frame 0" hell.
+== Core Features at a Glance
 
-We are pure light.  
-We are zero cost.  
-We just **squirting LAS to swapchain and shooting beams**.
+[cols="1,3",options="header"]
+|===
+| Feature                          | Description / Why It Matters
+| Direct ray-to-swapchain writes   | Swapchain images get `VK_IMAGE_USAGE_STORAGE_BIT` — raygen writes HDR radiance straight to them
+| No extra RT output image         | Zero copy, zero barrier spam, zero memory duplication
+| Self-healing                     | Automatically recreates on resize, out-of-date, suboptimal, or surface lost
+| HDR format priority              | Prefers R16G16B16A16_SFLOAT or HDR10 when driver supports it
+| Present mode                     | `VK_PRESENT_MODE_FIFO_KHR` default — smooth, low latency
+| Minimal synchronization          | Only acquire semaphore wait before ray trace — no heavy barriers
+| StoneKey sealed                  | Handles encrypted & integrity-checked after creation — corruption attempt = abort
+| Zero per-frame allocations       | Images/views cached forever until recreate — no runtime churn
+|===
 
-**PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖**
+Result: GPU spends almost no time shuffling pixels — maximum photons per watt.
 
-== Philosophy — 2026 Pure Light Edition
+== Creation & Recreation Flow
 
-You should **never** have to think about:
+[source,cpp]
+----
+void SwapchainManager::createOrRecreateSwapchain(uint32_t w, uint32_t h, bool isRecreate, std::string_view reason) noexcept
+----
 
-* Frames
-* Frame indices
-* Frame counters
-* Frame synchronization chains
-* "Current frame % image count"
-* Resetting accumulation on camera move
-* "First-frame race" or "warm-up" priming
-* "Why is set[0] null again?"
+* Waits idle (safety first)
+* Destroys old swapchain + views if recreating
+* Queries surface capabilities & formats
+* Prefers HDR format if available
+* Creates new swapchain with `STORAGE_BIT` usage
+* Gets images & creates views
+* Seals everything via StoneKey
 
-The swapchain gives you an image.  
-You trace rays into it.  
-You present it.  
-That's it.
+Triggers automatically on:
+* `VK_ERROR_OUT_OF_DATE_KHR`
+* `VK_SUBOPTIMAL_KHR`
+* `VK_ERROR_SURFACE_LOST_KHR`
+* Window resize
 
-No babysitting.  
-No state.  
-Just **pew pew**.
+== Acquire & Present
 
-== Core Promises
+[source,cpp]
+----
+VkResult SwapchainManager::acquireNextImage(uint32_t* pImageIndex, VkSemaphore semaphore, VkFence fence) noexcept
+----
+* Calls `vkAcquireNextImageKHR`
+* On error → recreate & return `VK_NOT_READY`
 
-* **Auto HDR conquest** — scRGB FP16 → HDR10 → sRGB fallback — automatic, no toggle
-* **Zero frame tracking** — no frameNumber, no spp, no accumulation reset
-* **Pure pew pew** — acquire → trace → present. No extra logic.
-* **Automagic recovery** — OUT_OF_DATE / SUBOPTIMAL / SURFACE_LOST → recreate silently inside acquire/present
-* **Validation perfect usage** — COLOR_ATTACHMENT | TRANSFER_SRC | TRANSFER_DST | STORAGE — zero VUID ghosts
-* **FIFO_RELAXED first** — smooth + low latency + usually tear-free — FIFO fallback
-* **Triple buffering preference** — minImageCount + 1, clamped sensibly
-* **StoneKey eternal sync** — swapchain, extent, images, views, count — always current, always safe
-* **Single source of truth** — createOrRecreateSwapchain() rules the universe
-* **Clean shutdown** — one cleanup() call → everything gone, LAS notified
-* **High-DPI aware** — extent clamped to surface capabilities forever
+[source,cpp]
+----
+void SwapchainManager::presentImage(VkQueue queue, uint32_t imageIndex, VkSemaphore waitSem) noexcept
+----
+* Calls `vkQueuePresentKHR`
+* On error → recreate (self-heals next frame)
 
-== What We Handle So You Never Have To
+No extra barriers needed — raygen writes directly to `GENERAL` layout (allowed with `STORAGE_BIT`).
 
-* Surface format & color space priority (HDR first, TRANSFER safe)
-* Present mode selection (FIFO_RELAXED → FIFO reality 2026)
-* Minimization detection (extent 0, caps 0, early return)
-* Automatic vkDeviceWaitIdle before old swapchain destroy
-* Image & view creation / destruction loop
-* Old swapchain passing during recreation
-* StoneKey updates after every create/recreate
-* LAS::onResize() symmetry on recreate & cleanup
-* Graceful VK_NOT_READY when paused
-* No persistent mappings, no extra sync needed for acquire/present
+== Bindings & Usage in Ray Tracing
 
-== Current Status — January 20, 2026
+Swapchain images are **not** bound as descriptor sets.  
+Raygen writes directly via `gl_FragCoord` / `gl_LaunchIDEXT` to image coordinate.
 
-* **Overhead**: zero when minimized, negligible otherwise
-* **HDR**: scRGB wide-gamut first when the monitor allows
-* **Recovery**: fully automatic — no manual if(res == ...) spam
-* **Pure light**: rays shoot every time we have an image — no frame concept
-* **Empire**: unbreakable. The gate stands open.
+Example raygen snippet:
 
-**Present like it’s infinite.**  
-**We make sure it isn’t stupid.**
+[source,glsl]
+----
+layout(set = 0, binding = 1, rgba32f) uniform image2D swapchainImage;  // your binding
 
-**EMPIRE UNBROKEN · PINK PHOTONS SCREAM ETERNAL · AMOURANTH FOREVER 💖**
+void main() {
+    ivec2 pixel = ivec2(gl_LaunchIDEXT.xy);
+    vec3 radiance = /* your path tracing result */;
+    imageStore(swapchainImage, pixel, vec4(radiance, 1.0));
+}
+----
+
+No blit pass.  
+No extra image.  
+No copy command.
+
+== StoneKey Integration
+
+After creation:
+
+[source,cpp]
+----
+stone_seal_swapchain(newSwap);
+stone_seal_extent(extent);
+stone_seal_image_count(count);
+stone_seal_images(swapchainImages_);
+stone_seal_views(swapchainImageViews_);
+----
+
+Handles are encrypted & sealed — any corruption attempt after seal → fatal abort.
+
+== Known Trade-offs
+
+* `STORAGE_BIT` on swapchain images — not all drivers support it perfectly (fallback to extra HDR image if needed)
+* No explicit layout transition to `PRESENT_SRC_KHR` after write — relies on driver allowing `GENERAL` → present (works on NVIDIA 580+ series)
+* Higher memory usage on swapchain images (but no duplication)
+
+== Future Polish
+
+* HDR tone mapping directly in raygen (Reinhard / ACES)
+* `VK_PRESENT_MODE_IMMEDIATE_KHR` toggle for max fps
+* Auto-detect `STORAGE_BIT` support & fallback to blit path
+* Expose `SwapchainManager::recreate()` for hot-reload triggers
+
+Pink photons flow straight to screen — no middlemen, no tears, no slop.
+
+Empire unbroken.  
+AMOURANTH FOREVER 💖
