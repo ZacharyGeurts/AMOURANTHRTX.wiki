@@ -7,114 +7,105 @@ v30.15 — January 2026
 :icons: font
 :imagesdir: images
 
-**LAS** is the hybrid acceleration structure manager — triangle BLAS + procedural AABB BLAS → single TLAS.
+The **Light Acceleration System (LAS)** manages hybrid acceleration structures for the AMOURANTH RTX Engine: triangle meshes (BLAS) and procedural AABBs combined into a single top-level acceleration structure (TLAS).
 
-Singleton. Lazy. Synchronous rebuilds. Global access. No slop.
+LAS provides global, singleton access with lazy, synchronous rebuilds — built only when needed, fully synchronized, and designed for stability and performance.
 
-== Philosophy in One Line
-
-One TLAS to rule them all — built only when needed, fully synchronized, globally accessible.
-
-== Core Features at a Glance
+== Core Features
 
 [cols="1,3",options="header"]
 |===
-| Feature                          | Description / Why It Matters
-| Hybrid BLAS/TLAS                 | Triangle meshes + procedural AABBs in one TLAS — no separate structures
-| Lazy synchronous rebuilds        | `getTLAS()` triggers full sync rebuild if dirty — no background threads, no races
-| Barriers + wait-idle             | Proper memory barriers between BLAS/TLAS + device wait — validation clean
-| Scratch on-demand                | Chunk-aware scratch allocation via BufferManager — zero pre-reserve
-| Global singleton access          | `LAS::instance()` — no handle passing, empire-wide availability
-| Procedural AABB support          | Infinite planes, spheres, cubes — no mesh required
-| Default fun toy scene            | Built-in test scene on first use — instant feedback
-| StoneKey sealed handles          | All AS handles protected — corruption = abort
-| No persistent scratch            | Allocate per-build — safe, simple, no leaks
+| Feature                          | Description
+| Hybrid BLAS/TLAS                 | Combines triangle meshes and procedural AABBs into one TLAS — no separate structures
+| Lazy synchronous rebuilds        | `getTLAS()` triggers rebuild only if dirty — no background threads, no races
+| Full synchronization             | Proper memory barriers between BLAS/TLAS + device wait-idle — validation clean
+| On-demand scratch memory         | Allocated via BufferManager per build — no persistent scratch allocation
+| Global singleton access          | `LAS::instance()` — centralized, thread-safe access across the engine
+| Procedural AABB support          | Efficient handling of infinite planes, spheres, cubes without mesh data
+| Default test scene               | Built-in hybrid scene on first use — instant validation and feedback
+| Handle protection                | All acceleration structures sealed with StoneKey — corruption triggers abort
+| No persistent scratch            | Scratch memory allocated per-build — safe, simple, leak-free
 |===
 
-Result: Stable, predictable acceleration structures — empire sees everything, nothing leaks.
+== How It Works
 
-== How It Actually Works
-
-=== Public Entry Point
+=== Public Interface
 
 [source,cpp]
 ----
 VkAccelerationStructureKHR RTX::LAS::getTLAS()
 ----
 
-* Called from renderer — triggers `ensureReady()` if dirty
-* Returns valid TLAS handle
+Called from the renderer or shaders. Triggers `ensureReady()` if the structure is dirty, returning a valid TLAS handle.
 
-=== Rebuild Flow (`ensureReady()`)
+=== Rebuild Process (`ensureReady()`)
 
-* Creates default hybrid scene if first time
-* Batch builds BLAS (triangles + procedural)
-* Inserts barriers
-* Builds hybrid TLAS
-* Single submit + fence wait + device wait-idle — full sync
+1. Creates default hybrid scene if first initialization
+2. Builds/compacts BLAS for triangles and procedurals (if dirty)
+3. Inserts memory barriers for proper synchronization
+4. Builds hybrid TLAS from all instances
+5. Submits single command buffer with fence wait + device wait-idle
+6. Clears dirty flags on success
 
 === Adding Geometry
+
+Triangle meshes:
 
 [source,cpp]
 ----
 size_t addMesh(std::unique_ptr<MeshLoader::Mesh> mesh, uint32_t materialIndex)
 ----
-* Creates vertex/index buffers via BufferManager
-* Marks BLAS pending + TLAS dirty
+
+Procedural AABBs:
 
 [source,cpp]
 ----
 size_t addProceduralAABB(GeometryType type, const glm::vec3& center, float scale,
                          uint32_t materialIndex, const glm::mat4& transform)
 ----
-* Adds to procedural primitives buffer
-* Marks procedural dirty + TLAS dirty
+
+Both mark BLAS/TLAS dirty and return index for future reference.
 
 === Default Test Scene
 
-[source,cpp]
-----
-void createDefaultHybridScene()
-----
+On first use, LAS auto-generates a simple hybrid scene:
 
-* Pink floor plane
-* Spheres
-* Cube
-* Instant toy world on first use
+- Infinite pink floor plane
+- Multiple spheres
+- Cube
 
-== Usage Examples
+This allows immediate validation and visualization.
+
+== Usage
 
 [source,cpp]
 ----
-// Drop in Sponza
+// Add geometry
 auto mesh = MeshLoader::load("assets/models/sponza.obj");
 LAS::instance().addMesh(std::move(mesh), 7);
 
-// Infinite pink floor
+// Procedural infinite floor
 LAS::instance().addProceduralAABB(GeometryType::Plane, {0, -0.1f, 0}, 25000.0f, 3, glm::mat4(1.0f));
 
-// Sphere
-LAS::instance().addProceduralAABB(GeometryType::Sphere, {0, 5, 0}, 2.0f, 0, glm::mat4(1.0f));
-
-// Get TLAS (triggers rebuild if needed)
+// Get TLAS (rebuilds if needed)
 VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();
 ----
 
 == Known Trade-offs
 
-* Synchronous rebuild — stalls on first use or resize (acceptable for toy/engine)
-* No hot-reload of geometry yet — full rebuild on change
-* Procedural limited to AABBs — easy to extend
-* Scratch allocated per-build — no persistent scratch (safe, simple)
+- Synchronous rebuilds cause stalls on first use or after changes (acceptable for current engine scope)
+- No geometry hot-reload yet — requires full rebuild
+- Procedural geometry currently limited to AABBs (extendable)
+- Scratch memory allocated per-build (no persistent allocation — safe but requires allocation on every rebuild)
 
-== Future Polish
+== Future Enhancements
 
-* Async rebuild thread
-* Geometry hot-reload without full rebuild
-* More procedural types (spheres, cylinders)
-* Instance transforms per-object
+- Asynchronous rebuild thread for non-blocking updates
+- Geometry hot-reload without full TLAS rebuild
+- Expanded procedural primitives (spheres, cylinders, cones)
+- Per-object instance transforms and updates
 
-Pink photons accelerate through unbreakable structures — empire eternal.
+The Light Acceleration System provides robust, efficient acceleration for ray tracing — stable, synchronized, and ready for the empire's needs.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
