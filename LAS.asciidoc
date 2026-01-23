@@ -22,7 +22,7 @@ LAS provides global, singleton access with lazy, synchronous rebuilds — built 
 | On-demand scratch memory         | Allocated via BufferManager per build — no persistent scratch allocation
 | Global singleton access          | `LAS::instance()` — centralized, thread-safe access across the engine
 | Procedural AABB support          | Efficient handling of infinite planes, spheres, cubes without mesh data
-| Default test scene               | Built-in hybrid scene on first use — instant validation and feedback
+| Default test scene               | Built-in hybrid scene on first use — instant validation and visualization
 | Handle protection                | All acceleration structures sealed with StoneKey — corruption triggers abort
 | No persistent scratch            | Scratch memory allocated per-build — safe, simple, leak-free
 |===
@@ -93,9 +93,9 @@ VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();
 
 == Known Trade-offs
 
-- Synchronous rebuilds cause stalls on first use or after changes (acceptable for current engine scope)
-- No geometry hot-reload yet — requires full rebuild
-- Procedural geometry currently limited to AABBs (extendable)
+- Synchronous rebuilds cause stalls on first use or after changes (mitigated by lazy rebuilds and minimal geometry updates)
+- No geometry hot-reload — requires full rebuild (future enhancement planned)
+- Procedural geometry currently limited to AABBs (extendable to custom intersection shaders)
 - Scratch memory allocated per-build (no persistent allocation — safe but requires allocation on every rebuild)
 
 == Future Enhancements
