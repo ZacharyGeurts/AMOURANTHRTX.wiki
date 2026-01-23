@@ -1,33 +1,41 @@
 = Pipeline Manager
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.19 — January 2026
+v30.20 — January 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
 
-The **Pipeline Manager** owns the ray tracing pipeline, Shader Binding Table (SBT), and descriptor management for the AMOURANTH RTX Engine.
+The **Pipeline Manager** controls the ray tracing pipeline, Shader Binding Table (SBT), and descriptor bindings for the AMOURANTH RTX Engine.
 
-It operates in a frame-free mode with a single eternal descriptor set — no per-frame state, no MAX_FRAMES_IN_FLIGHT, no ring juggling. Updates are safe and fast thanks to UPDATE_AFTER_BIND semantics.
+It runs in a **frame-free** design: one eternal descriptor set, no MAX_FRAMES_IN_FLIGHT, no per-frame duplication, no ring juggling. Updates are safe and fast via UPDATE_AFTER_BIND.
 
-== Core Features
+== Core Design Principles
+
+* Single eternal descriptor set (set 0) for all ray tracing stages
+* No frame index in hot paths — `traceRays()` and `updateRTDescriptorSet()` are stateless
+* UPDATE_AFTER_BIND on pool and layout — descriptor writes are valid every frame
+* Eternal SBT — built once, survives pipeline recreation/hot-reload
+* Dummy TLAS fallback — prevents crashes during init or invalid state
+* Push constants minimized — only `float time` (4 bytes)
+* Materials binding skipped (planned switch to STORAGE_BUFFER)
+
+== Core Components
 
 [cols="1,3",options="header"]
 |===
-| Feature                          | Description
-| Single eternal descriptor set    | One set (set 0) for everything — TLAS, output image, camera UBO, materials, blue noise, nexus — no frame duplication
-| UPDATE_AFTER_BIND                | Pool and layout use UPDATE_AFTER_BIND — descriptor updates are safe every frame without invalidation
-| No frame index                   | `traceRays()` and `updateRTDescriptorSet()` take no frame/image index — pure, stateless hot path
-| Single descriptor allocation     | `allocateDescriptorSets()` creates exactly one set of each type (main RT, texture array, empty dummies)
-| Safe descriptor writes           | Skips invalid bindings, uses offset 0 and full range — no garbage writes
-| Eternal SBT                      | Built once at startup — survives pipeline recreation/hot-reload, stable hit group indices
-| Dummy TLAS fallback              | Null TLAS replaced with a dummy structure — prevents crashes during init or invalid state
-| Push constants                   | 32 bytes shared across raygen/miss/chit/ahit — time, frame (placeholder)
-| No materials binding yet         | Binding 3 commented out (STORAGE_IMAGE mismatch) — planned for storage buffer switch
+| Component                        | Description
+| Descriptor Set Layout (set 0)    | 8 fixed bindings: TLAS, output image, camera UBO, materials (placeholder), storage buffer, blue noise, nexus, extra UBO
+| Texture Array Layout (set 2)     | 1024 combined image samplers — dynamic texture array
+| Empty Layouts (sets 1 & 3)       | Dummy sets for compatibility — no bindings
+| Pipeline Layout                  | Combines 4 descriptor set layouts + 4-byte push constants
+| Ray Tracing Pipeline             | Raygen, miss, closest hit, any hit — max recursion 1
+| Eternal SBT                      | Raygen, miss, triangles hit group — stable offsets
+| Dummy TLAS                       | Minimal fallback structure — prevents invalid tracing
 |===
 
-== How It Works
+== Key Functions
 
 === Initialization
 
@@ -36,57 +44,46 @@ It operates in a frame-free mode with a single eternal descriptor set — no per
 PipelineManager::PipelineManager(VkDevice device, VkPhysicalDevice phys)
 ----
 
-- Loads required ray tracing extensions
-- Creates dummy TLAS fallback
-- Sets up logging and state
+Loads ray tracing extensions, creates dummy TLAS fallback.
 
-=== Pipeline Layout
+=== Pipeline Layout Creation
 
 [source,cpp]
 ----
 void PipelineManager::createPipelineLayout()
 ----
 
-Creates four layouts:
-- Main RT set 0 (8 bindings: TLAS, storage image, UBO, materials placeholder, storage buffer, blue noise, nexus, extra UBO)
-- Texture array (set 2, 1024 combined image samplers)
-- Two empty sets (1 & 3)
+Creates 4 descriptor set layouts and combines them with push constants (4 bytes: time only).
 
-Uses push constants (32 bytes) for shared data.
-
-=== Descriptor Sets
+=== Descriptor Allocation
 
 [source,cpp]
 ----
 void PipelineManager::allocateDescriptorSets()
 ----
 
-Allocates exactly one set per layout from the global pool — frame-free.
+Allocates exactly one set per layout from the global pool — eternal.
 
-=== Ray Tracing Pipeline
+=== Pipeline Creation
 
 [source,cpp]
 ----
 void PipelineManager::createRayTracingPipeline()
 ----
 
-Loads raygen, miss, closest hit, any hit shaders.  
-Sets up three shader groups:  
-- Raygen (group 0)  
-- Miss (group 1)  
+Loads shaders (raygen, miss, closest hit, any hit), creates 3 shader groups:
+- Raygen (group 0)
+- Miss (group 1)
 - Triangles hit (closest + any hit, group 2)
 
-Max recursion depth = 1.
-
-=== SBT Creation
+=== SBT Forging
 
 [source,cpp]
 ----
 void PipelineManager::createShaderBindingTable(VkCommandPool pool, VkQueue queue, VkCommandBuffer cmd)
 ----
 
-Built once at startup — eternal.  
-Uses staging ring for upload — zero-cost when cmd provided.
+Built once at startup — uses staging ring for upload, eternal.
 
 === Tracing
 
@@ -98,10 +95,10 @@ void PipelineManager::traceRays(VkCommandBuffer cmd, uint32_t width, uint32_t he
 Silent hot path:
 - Checks for pipeline rebuild flag
 - Binds pipeline and single descriptor set
-- Sets push constants (time, frame placeholder)
-- Calls `vkCmdTraceRaysKHR` with SBT regions
+- Pushes `float time`
+- Calls `vkCmdTraceRaysKHR`
 
-No frame index — pure light.
+No frame index — pure.
 
 === Descriptor Updates
 
@@ -110,12 +107,12 @@ No frame index — pure light.
 void PipelineManager::updateRTDescriptorSet(const RTDescriptorUpdate& updateInfo) noexcept
 ----
 
-Updates the single set safely:
+Safe writes to single set:
 - Binding 0: TLAS
-- Binding 1: RT output (storage image)
+- Binding 1: RT output
 - Binding 2: Camera UBO
 - Binding 5: Blue noise (optional)
-- Binding 6: Nexus/prev frame (optional)
+- Binding 6: Nexus (optional)
 
 Skips invalid bindings — no garbage.
 
@@ -137,14 +134,15 @@ pipeline.traceRays(cmd, width, height);
 
 == Current State
 
-- Single eternal descriptor set — no per-frame duplication
-- Safe updates every frame via UPDATE_AFTER_BIND
-- Eternal SBT — survives pipeline recreation
-- Dummy TLAS fallback — prevents crashes
-- No materials binding yet (planned switch to storage buffer)
-- Push constants placeholder (time, frame) — ready for removal
+- Single eternal descriptor set — no duplication
+- Safe updates every frame (UPDATE_AFTER_BIND)
+- Eternal SBT — stable across pipeline recreation
+- Dummy TLAS fallback — crash-proof init
+- Push constants reduced to `float time` only
+- Materials binding skipped (pending STORAGE_BUFFER switch)
+- No per-frame state — clean, predictable, fast
 
-Pipeline Manager keeps ray tracing clean, fast, and frame-free — empire stable.
+Pipeline Manager keeps ray tracing pure and fast — empire stable.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
