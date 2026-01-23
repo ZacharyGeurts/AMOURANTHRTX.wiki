@@ -23,12 +23,12 @@ One TLAS to rule them all — built only when needed, fully synchronized, global
 | Hybrid BLAS/TLAS                 | Triangle meshes + procedural AABBs in one TLAS — no separate structures
 | Lazy synchronous rebuilds        | `getTLAS()` triggers full sync rebuild if dirty — no background threads, no races
 | Barriers + wait-idle             | Proper memory barriers between BLAS/TLAS + device wait — validation clean
-| Scratch on-demand                | Chunk-aware scratch allocation — zero pre-reserve
+| Scratch on-demand                | Chunk-aware scratch allocation via BufferManager — zero pre-reserve
 | Global singleton access          | `LAS::instance()` — no handle passing, empire-wide availability
 | Procedural AABB support          | Infinite planes, spheres, cubes — no mesh required
-| Woop precompute ready            | Future-proof for Woop intersection shader
-| StoneKey sealed handles          | All AS handles protected — corruption = abort
 | Default fun toy scene            | Built-in test scene on first use — instant feedback
+| StoneKey sealed handles          | All AS handles protected — corruption = abort
+| No persistent scratch            | Allocate per-build — safe, simple, no leaks
 |===
 
 Result: Stable, predictable acceleration structures — empire sees everything, nothing leaks.
@@ -43,12 +43,12 @@ VkAccelerationStructureKHR RTX::LAS::getTLAS()
 ----
 
 * Called from renderer — triggers `ensureReady()` if dirty
-* Returns valid TLAS handle (or dummy if failed)
+* Returns valid TLAS handle
 
 === Rebuild Flow (`ensureReady()`)
 
 * Creates default hybrid scene if first time
-* Batch builds/compacts BLAS (triangles + procedural)
+* Batch builds BLAS (triangles + procedural)
 * Inserts barriers
 * Builds hybrid TLAS
 * Single submit + fence wait + device wait-idle — full sync
@@ -59,7 +59,7 @@ VkAccelerationStructureKHR RTX::LAS::getTLAS()
 ----
 size_t addMesh(std::unique_ptr<MeshLoader::Mesh> mesh, uint32_t materialIndex)
 ----
-* Creates vertex/index buffers
+* Creates vertex/index buffers via BufferManager
 * Marks BLAS pending + TLAS dirty
 
 [source,cpp]
@@ -113,7 +113,6 @@ VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();
 * Geometry hot-reload without full rebuild
 * More procedural types (spheres, cylinders)
 * Instance transforms per-object
-* Woop intersection shader integration
 
 Pink photons accelerate through unbreakable structures — empire eternal.
 
