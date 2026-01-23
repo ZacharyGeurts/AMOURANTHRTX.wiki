@@ -110,8 +110,8 @@ On first `getTLAS()` call, LAS auto-generates a clean arrangement:
 
 [source,cpp]
 ----
-// Add Sponza
-auto mesh = MeshLoader::load("assets/models/sponza.obj");
+// Add a Mug
+auto mesh = MeshLoader::load("assets/models/mug.obj");
 LAS::instance().addMesh(std::move(mesh), 7);
 
 // Infinite pink floor
