@@ -1,30 +1,33 @@
 = Light Acceleration System (LAS)
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.17 — January 2026
+v30.19 — January 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
 
-The **Light Acceleration System (LAS)** manages hybrid acceleration structures for the AMOURANTH RTX Engine: triangle meshes (BLAS) and procedural AABBs combined into a single top-level acceleration structure (TLAS).
+The **Light Acceleration System (LAS)** is the central acceleration structure manager for the AMOURANTH RTX Engine. It constructs and maintains a single top-level acceleration structure (TLAS) that unifies:
 
-LAS delivers global singleton access, lazy rebuilds, and fully asynchronous updates after initial construction — zero stalls in normal operation.
+- Triangle meshes (bottom-level BLAS from loaded geometry)
+- Procedural AABBs (infinite planes, spheres, cubes, and full D&D dice approximations)
+
+LAS provides global singleton access with lazy, synchronous rebuilds triggered only when the structure is marked dirty. All operations remain main-thread only — no threading, no concurrency, no hidden complexity.
 
 == Core Features
 
 [cols="1,3",options="header"]
 |===
 | Feature                          | Description
-| Hybrid single TLAS               | One TLAS containing triangle BLAS and procedural AABB BLAS — unified ray tracing
-| Asynchronous rebuild thread      | Background thread handles rebuilds when dirty — renderer never blocks
-| Full synchronization             | Memory barriers + device wait-idle during rebuild — validation layers remain clean
-| On-demand scratch memory         | Allocated via BufferManager per rebuild — no persistent scratch allocation
+| Unified hybrid TLAS              | Single TLAS containing both triangle BLAS and procedural AABB BLAS — one structure for all ray tracing
+| Lazy synchronous rebuilds        | `getTLAS()` triggers rebuild only if dirty — no unnecessary work, no background processing
+| Full synchronization             | Memory barriers between BLAS/TLAS builds + `vkDeviceWaitIdle` — validation layers remain clean
+| On-demand scratch memory         | Scratch buffers allocated via BufferManager per build — no persistent allocation
 | Global singleton access          | `LAS::instance()` — centralized, thread-safe access engine-wide
-| Procedural geometry              | Planes, spheres (AABB approximation), cubes — efficient infinite/parametric primitives
-| Geometry hot-reload              | Meshes replaceable via `hotReloadMesh` — triggers async rebuild
-| Instance transforms              | Per-object updates via `setInstanceTransform` — marks dirty, async rebuild
-| Default test scene               | Auto-generated hybrid scene on first use — instant validation
+| Procedural geometry              | Planes, spheres, cylinders, cones, full D&D dice (d4–d20 as AABB approximations)
+| Geometry hot-reload              | Meshes replaceable via `hotReloadMesh` — rebuilds only affected parts
+| Instance transforms              | Per-object updates via `setInstanceTransform` — triggers rebuild
+| Default test scene               | Auto-generated hybrid scene on first use — pink floor, spheres, dice ring, pillars, cones
 | Handle protection                | All acceleration structures sealed with StoneKey — corruption triggers abort
 | No persistent scratch            | Scratch memory allocated and discarded per rebuild — safe, leak-free
 | No Woop precompute               | Relies on hardware-optimized triangle intersection — zero extra overhead
@@ -39,12 +42,18 @@ LAS delivers global singleton access, lazy rebuilds, and fully asynchronous upda
 VkAccelerationStructureKHR RTX::LAS::getTLAS()
 ----
 
-Returns current TLAS immediately. If dirty, async thread rebuilds in background — no stall.
+Called from the renderer or shaders. If the TLAS is dirty, `ensureReady()` rebuilds synchronously and returns a valid TLAS handle.
 
-=== Async Rebuild Thread
+=== Rebuild Process (`ensureReady()`)
 
-Started at construction. Sleeps until `requestRebuild()` or geometry change sets dirty flags.  
-Executes `ensureReady()` synchronously in background — rebuilds BLAS/TLAS without blocking renderer.
+1. If first call, builds default hybrid test scene
+2. Builds/compact BLAS for new or dirty triangle meshes and procedural AABBs
+3. Inserts memory barriers for correct synchronization
+4. Builds hybrid TLAS from all instances
+5. Submits single command buffer, waits on fence, then `vkDeviceWaitIdle` for safety
+6. Clears dirty flags on success
+
+Rebuild is synchronous and blocks until complete, but only occurs when needed.
 
 === Adding / Updating Geometry
 
@@ -52,8 +61,8 @@ Triangle meshes:
 
 [source,cpp]
 ----
-size_t addMesh(std::unique_ptr<MeshLoader::Mesh> mesh, uint32_t materialIndex)
-size_t hotReloadMesh(size_t index, std::unique_ptr<MeshLoader::Mesh> newMesh)
+size_t addMesh(std::unique_ptr<MeshLoader::Mesh> mesh, uint32_t materialIndex = 0)
+void hotReloadMesh(size_t index, std::unique_ptr<MeshLoader::Mesh> newMesh)
 ----
 
 Procedural shapes:
@@ -61,8 +70,21 @@ Procedural shapes:
 [source,cpp]
 ----
 size_t addProceduralAABB(GeometryType type, const glm::vec3& center, float scale,
-                         uint32_t materialIndex, const glm::mat4& transform)
-size_t addProceduralSphere(const glm::vec3& center, float radius, uint32_t materialIndex)
+                         uint32_t materialIndex = 0, const glm::mat4& transform = glm::mat4(1.0f))
+
+size_t addProceduralSphere(const glm::vec3& center, float radius,
+                           uint32_t materialIndex = 0, const glm::mat4& transform = glm::mat4(1.0f))
+
+size_t addProceduralCylinder(const glm::vec3& center, float radius, float height,
+                             uint32_t materialIndex = 0, const glm::mat4& transform = glm::mat4(1.0f))
+
+size_t addProceduralCone(const glm::vec3& center, float radius, float height,
+                         uint32_t materialIndex = 0, const glm::mat4& transform = glm::mat4(1.0f))
+
+// D&D dice (AABB approximations)
+size_t addProceduralD4(const glm::vec3& center, float size, uint32_t materialIndex = 0, const glm::mat4& transform = glm::mat4(1.0f))
+size_t addProceduralD6(const glm::vec3& center, float size, uint32_t materialIndex = 0, const glm::mat4& transform = glm::mat4(1.0f))
+// ... up to addProceduralD20
 ----
 
 Instance transforms:
@@ -72,15 +94,17 @@ Instance transforms:
 void setInstanceTransform(size_t index, const glm::mat4& transform)
 ----
 
-All operations mark dirty flags → async rebuild triggers automatically.
+All operations mark dirty flags and trigger rebuild on next `getTLAS()` call.
 
 === Default Test Scene
 
-On first `getTLAS()` call, auto-generates:
+On first `getTLAS()` call, LAS auto-generates a clean arrangement:
 
 - Infinite pink floor plane
-- Multiple colored spheres
-- One cube
+- Central sphere cluster
+- D&D dice ring (d6 placeholders)
+- Outer cylindrical pillars
+- Cones as top accents
 
 == Usage
 
@@ -91,32 +115,33 @@ auto mesh = MeshLoader::load("assets/models/sponza.obj");
 LAS::instance().addMesh(std::move(mesh), 7);
 
 // Infinite pink floor
-LAS::instance().addProceduralAABB(GeometryType::Plane, {0, -0.1f, 0}, 25000.0f, 3, glm::mat4(1.0f));
+LAS::instance().addProceduralAABB(GeometryType::ProceduralPlane, {0, -0.1f, 0}, 25000.0f, 3, glm::mat4(1.0f));
 
 // Sphere
-LAS::instance().addProceduralSphere({0, 5, 0}, 2.0f, 0);
+LAS::instance().addProceduralSphere({0, 5, 0}, 2.0f, 0, glm::mat4(1.0f));
+
+// D20 die
+LAS::instance().addProceduralD20({10, 2, 10}, 2.0f, 5, glm::mat4(1.0f));
 
 // Move instance 0
 LAS::instance().setInstanceTransform(0, glm::translate(glm::mat4(1.0f), glm::vec3(5.0f, 0.0f, 0.0f)));
 
-// Get TLAS (immediate, async rebuild if needed)
+// Get TLAS (rebuilds synchronously if dirty)
 VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();
 ----
 
 == Current State
 
-- Initial rebuild synchronous (first frame only — unavoidable for first TLAS)
-- All subsequent rebuilds fully asynchronous — zero stalls in normal operation
+- Rebuilds are synchronous — blocks until complete when dirty
+- No threading — main-thread only, predictable, debuggable
 - Geometry hot-reload supported for meshes
 - Instance transforms fully supported
+- Procedural sphere/cylinder/cone + full D&D dice (AABB approximations)
 - No Woop precompute — hardware optimized
-- On-demand everything — no pre-reserve, no persistent allocations
+- On-demand everything — no pre-reserve
 - Scratch memory allocated per rebuild — safe, leak-free
 
-No known trade-offs remain that impact normal operation.  
-Empire delivers maximum performance without compromise.
-
-Pink photons accelerate through unbreakable structures — empire eternal.
+LAS delivers stable, efficient acceleration for ray tracing — globally accessible, fully synchronized, and built for the empire's needs.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
