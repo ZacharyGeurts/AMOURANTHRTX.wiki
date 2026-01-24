@@ -6,7 +6,7 @@ The logging system is a zero-cost, hyper-vivid, fully customizable, async-capabl
 
 It delivers readable, categorized, timestamped, colored output to both terminal and file, with zero runtime cost in release builds (via constexpr if and inline formatting).
 
-Features
+Core Features
 
 - 10 log levels: Trace, Debug, Info, Success, Attempt, Perf, Warning, Error, Failure, Fatal
 - Category system: General, MAIN, FPS, SIMULATION, Vulkan, RTX, LAS, Buffer, Shader, etc.
@@ -38,86 +38,64 @@ FPS_COUNTER      = true
 SIMULATION_LOGGING = true
 DISABLE_NON_FPS_LOGGING = false
 
-Core Components
-
-Logger class
-
-- Singleton with async FIFO queue
-- Batch flushing (64 messages at a time) - if you made it here, you won't need them due to repeat spam most likely
-- Colored terminal output
-- Plain text file output
-- Source location capture (C++20 std::source_location)
-- Lifetime tracking via totalTime_
-
-Macros
-
-LOG_TRACE(...)              General trace
-LOG_DEBUG(...)              Debug details
-LOG_INFO(...)               Normal info
-LOG_SUCCESS(...)            Success / achievement
-LOG_ATTEMPT(...)            Trying something
-LOG_PERF(...)               Performance notes
-LOG_WARNING(...) / LOG_WARN(...)   Warnings
-LOG_ERROR(...)              Errors
-LOG_FAILURE(...)            Failures
-LOG_FATAL(...)              Fatal errors + abort
-
-Category variants
-
-LOG_TRACE_CAT("Vulkan", ...)
-LOG_SUCCESS_CAT("MAIN", ...)
-LOG_FATAL_CAT("RTX", ...)
-
-Delta Time Helpers
-
-LOG_DELTA(totalTime)        Shows time in s/ms/µs, FPS estimate, frame number
-LOG_DELTA_TRACE(totalTime)
-LOG_DELTA_PERF("section", totalTime)
-
-Vulkan String Helpers
-
-string_VkDescriptorType(VkDescriptorType)
-string_VkImageLayout(VkImageLayout) — full coverage + garbage detection
-string_VkResult(VkResult) — std::formatter specialization
-
-Crash Handler (apocalypse_handler)
-
-Installed via install_apocalypse_handler()
-Handles SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS
-Prints full backtrace + legends' wisdom (Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing)
-48+ lines of advice per crash — causes, fixes, platforms, quotes, best practices
-Safe write to stderr — no malloc in signal handler
-
-Usage Examples
+Usage
 
 Basic logging
 
-LOG_INFO("Engine starting — pink photons engaged");
-LOG_SUCCESS_CAT("Renderer", "Pure light initialized");
-LOG_FATAL_CAT("Vulkan", "Device lost — empire compromised");
+LOG_INFO("Engine starting — pink photons engaged")
+LOG_SUCCESS_CAT("Renderer", "Pure light initialized")
+LOG_FATAL_CAT("Vulkan", "Device lost — empire compromised")
 
-Delta time
+Category logging
 
-LOG_DELTA(totalTime_);
-LOG_DELTA_PERF("TraceRays", totalTime_);
+LOG_TRACE_CAT("Vulkan", "Pipeline layout created")
+LOG_PERF_CAT("TraceRays", "Rays traced in {:.3f} ms", ms)
+
+Delta time logging
+
+LOG_DELTA(totalTime_)
+LOG_DELTA_PERF("Render", totalTime_)
 
 Vulkan helpers
 
-VK_CHECK(vkCreateImage(...), "Failed to create HDR image");
-LOG_INFO("Image layout: {}", string_VkImageLayout(layout));
+VK_CHECK(vkCreateImage(...), "Failed to create HDR image")
+LOG_INFO("Image layout: {}", string_VkImageLayout(layout))
 
 Crash protection
 
 At startup (main.cpp):
 
-install_apocalypse_handler();
+install_apocalypse_handler()
 
-Future Extensions
+Categories & Style
 
-Developer-defined log categories
-Runtime level toggles via console
-GPU crash detection integration
-Colored file logs (ANSI to .log)
-Legend rotation — more icons' wisdom
+General                  Platinum Gray / Diamond Sparkle
+MAIN                     Bold Yellow / Valhalla Gold
+FPS                      Fiery Orange
+SIMULATION               Bronze Brown
+Vulkan                   Sapphire Blue
+RTX                      Hyperspace Warp
+LAS                      Pulsar Green / Supernova Orange
+Buffer                   Peaches and Cream
+Shader                   Nebula Violet
+Renderer                 Bright Pinkish Purple
+Render                   Thermo Pink
+Tonemap                  Peaches and Cream
+GBuffer                  Quantum Flux
+Post                     Nuclear Reactor
+Material                 Peaches and Cream
+Debug                    Arctic Cyan
+ATTEMPT                  Quantum Purple
+VOID                     Cosmic Void
+SPLASH                   Lilac Lavender
+MARKER                   Diamond Sparkle
+SDL3_window              Sapphire Blue
+SDL3_audio               Sapphire Blue
+SDL3_font                Sapphire Blue
+SDL3_image               Sapphire Blue
+SDL3_init                Sapphire Blue
+SDL3_input               Sapphire Blue
+SDL3_vulkan              Sapphire Blue
+PIPELINE                 Spearmint Mint
 
 Pink photons eternal — empire complete — AMOURANTH FOREVER
