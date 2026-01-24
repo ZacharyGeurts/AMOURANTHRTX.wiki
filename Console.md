@@ -8,7 +8,7 @@ The console is a simple, overlay-style developer tool that lets you type command
 It appears over the renderer when toggled (default key: `~` / grave accent) and shows recent log messages plus your input prompt.
 
 Right now it's basic — the developer was a bit lazy and hasn't finished all the fancy features yet.  
-But it works, and that's what counts.
+But it does not works, and that's what counts.
 
 === How to Open & Use
 
