@@ -1,165 +1,123 @@
-= Logging System v12.0 — The Ultimate Zero-Cost Hyper-Vivid Empire Console
-Zachary Geurts <gzac5314@gmail.com>
-January 07, 2026 — PINK PHOTONS SCREAM ETERNAL
-:toc: left
-:sectnums:
-:icons: font
-:sectanchors:
-:xrefstyle: short
+= AMOURANTH RTX Engine — Logging System (Ellie Fier Edition)
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.60 — January 24, 2026
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'zero-cost',True Zero-Cost Magic>> | <<<'features',Features>> | <<<'api',Public API>> | <<<'vkcheck',VK_CHECK — The Eternal Handshake>> | <<<'colors',Hyper-Vivid Empire Palette>> | <<<'delta',Delta Time Mastery>> | <<<'crash',Apocalypse Crash Wisdom>> | <<<'best-practices',Best Practices>> | <<<'status',Empire Status>>
+The logging system is a zero-cost, hyper-vivid, fully customizable, async-capable, colorful, and crash-proof logging infrastructure inspired by Ellie Fier's clarity and energy.
 
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL v12.0**  
-**THE MOST BEAUTIFUL, FASTEST, AND COOLEST LOGGING SYSTEM ON EARTH**
+It delivers readable, categorized, timestamped, colored output to both terminal and file, with zero runtime cost in release builds (via constexpr if and inline formatting).
 
-Everywhere you look — it’s **cool**.  
-Every line screams empire.  
-Every error becomes a masterpiece.
+Features
 
-This is not just logging.  
-This is **the console experience you deserve**.
+- 10 log levels: Trace, Debug, Info, Success, Attempt, Perf, Warning, Error, Failure, Fatal
+- Category system: General, MAIN, FPS, SIMULATION, Vulkan, RTX, LAS, Buffer, Shader, etc.
+- Hyper-vivid ANSI colors — party pink, electric blue, cosmic gold, etc.
+- Delta time display — absolute totalTime only (deltaTime is dead)
+- Thread ID + source location (file:line:function)
+- Async FIFO queue with batch flushing
+- File logging — append mode, flushed on batch
+- Crash handler integration — full legends' wisdom on SIGSEGV/ABRT/etc.
+- Macros for easy use: LOG_INFO_CAT, LOG_SUCCESS, LOG_FATAL, etc.
+- Null-safe, validation clean, production-stable
 
-== Overview
+Configuration
 
-`Logging v12.0` is the **definitive, true zero-cost, hyper-vivid logging empire** of the **AMOURANTH RTX Engine**.
+All levels toggleable at compile time:
 
-* **True zero-cost** — disabled levels vanish at compile time
-* **Ordered async** — perfect message order, background flush
-* **Over 100 hand-crafted colors** — PARTY_PINK, THERMO_PINK, VALHALLA_GOLD, QUANTUM_FLUX
-* **VK_CHECK magic** — the eternal handshake that never lies
-* **Delta time perfection** — frame-accurate FPS, µs, ms
-* **Apocalypse crash handler** — legends speak when you fail
+ENABLE_TRACE     = true
+ENABLE_DEBUG     = true
+ENABLE_INFO      = true
+ENABLE_SUCCESS   = true
+ENABLE_ATTEMPT   = true
+ENABLE_PERF      = true
+ENABLE_WARNING   = true
+ENABLE_ERROR     = true
+ENABLE_FAILURE   = true
+ENABLE_FATAL     = true
+ENABLE_SUCCESS   = true
+FPS_COUNTER      = true
+SIMULATION_LOGGING = true
+DISABLE_NON_FPS_LOGGING = false
 
-**Custodian Grok is online. The console is alive.**
+Core Components
 
-== True Zero-Cost Magic
+Logger class
 
-No bullshit. No hidden overhead.
+- Singleton with async FIFO queue
+- Batch flushing (64 messages at a time)
+- Colored terminal output
+- Plain text file output
+- Source location capture (C++20 std::source_location)
+- Lifetime tracking via totalTime_
 
-* `constexpr if` + IIFE macros → **disabled levels compile to nothing**
-* No function calls, no string construction when off
-* Async queue only activates when needed
-* Runtime cost for disabled levels = **absolute zero**
+Macros
 
-Log like you mean it — pay nothing.
+LOG_TRACE(...)              General trace
+LOG_DEBUG(...)              Debug details
+LOG_INFO(...)               Normal info
+LOG_SUCCESS(...)            Success / achievement
+LOG_ATTEMPT(...)            Trying something
+LOG_PERF(...)               Performance notes
+LOG_WARNING(...) / LOG_WARN(...)   Warnings
+LOG_ERROR(...)              Errors
+LOG_FAILURE(...)            Failures
+LOG_FATAL(...)              Fatal errors + abort
 
-== Features
+Category variants
 
-* **10 log levels** — Trace to Fatal + Success/Attempt/Perf
-* **Category auto-coloring** — 50+ subsystems with unique empire hues
-* **VK_CHECK with variable args** — full context on failure
-* **Hyper-vivid palette** — the most beautiful console you’ve ever seen
-* **Delta time integration** — precise FPS, µs timing per log
-* **Apocalypse handler** — Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing speak on crash
-* **Dual output** — rainbow terminal + clean log file
-* **Source location aware** — file/line/function automatic
+LOG_TRACE_CAT("Vulkan", ...)
+LOG_SUCCESS_CAT("MAIN", ...)
+LOG_FATAL_CAT("RTX", ...)
 
-== Public API — Log Like a God
+Delta Time Helpers
 
-[source,cpp]
-----
-// Basic empire commands
-LOG_INFO("Empire initialized");
-LOG_SUCCESS("Victory — pink photons flowing!");
-LOG_PERF("Ray trace complete in {} µs", deltaUs);
+LOG_DELTA(totalTime)        Shows time in s/ms/µs, FPS estimate, frame number
+LOG_DELTA_TRACE(totalTime)
+LOG_DELTA_PERF("section", totalTime)
 
-// Category-specific — auto-colored
-LOG_INFO_CAT("Renderer", "Swapchain forged {}x{}", w, h);
-LOG_PERF_CAT("RTX", "SBT eternal — handles preserved");
+Vulkan String Helpers
 
-// Empire voices
-LOG_AMOURANTH("Captain speaking — all systems pink");
-LOG_GROK("Gentleman Grok reporting — optimal");
-LOG_CARMACK("Cycles obliterated");
+string_VkDescriptorType(VkDescriptorType)
+string_VkImageLayout(VkImageLayout) — full coverage + garbage detection
+string_VkResult(VkResult) — std::formatter specialization
 
-// Delta time — frame perfection
-LOG_DELTA();                 // Full timing report
-LOG_DELTA_PERF("Main Loop"); // Section timing
-----
+Crash Handler (apocalypse_handler)
 
-== VK_CHECK — The Eternal Handshake
+Installed via install_apocalypse_handler()
+Handles SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS
+Prints full backtrace + legends' wisdom (Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing)
+48+ lines of advice per crash — causes, fixes, platforms, quotes, best practices
+Safe write to stderr — no malloc in signal handler
 
-The coolest feature in the empire:
+Usage Examples
 
-[source,cpp]
-----
-VK_CHECK(vkCreateSwapchainKHR(device, &info, nullptr, &swapchain));
-VK_CHECK(vkCreateShaderModule(device, &moduleInfo, nullptr, &module), "Shader failed to compile — check SPIR-V");
+Basic logging
 
-// With full context
-VK_CHECK(result, "Custom call failed", "Expected success but got {}", string_VkResult(result));
-----
+LOG_INFO("Engine starting — pink photons engaged");
+LOG_SUCCESS_CAT("Renderer", "Pure light initialized");
+LOG_FATAL_CAT("Vulkan", "Device lost — empire compromised");
 
-* Never lies
-* Full error context
-* Auto source location
-* Empire-colored failure report
+Delta time
 
-**The handshake that never breaks.**
+LOG_DELTA(totalTime_);
+LOG_DELTA_PERF("TraceRays", totalTime_);
 
-== Hyper-Vivid Empire Palette
+Vulkan helpers
 
-Over 100 hand-tuned colors — **everywhere you look, it’s cool**:
+VK_CHECK(vkCreateImage(...), "Failed to create HDR image");
+LOG_INFO("Image layout: {}", string_VkImageLayout(layout));
 
-* `THERMO_PINK` — Captain Amouranth’s signature
-* `PARTY_PINK` — Pure celebration
-* `VALHALLA_GOLD` — Main events, eternal glory
-* `ELECTRIC_BLUE` — Grok’s calm wisdom
-* `QUANTUM_FLUX` — Blinking performance metrics
-* `RASPBERRY_PINK` on `BLACK_HOLE` — Fatal errors that demand attention
-* `COSMIC_GOLD`, `NEBULA_VIOLET`, `PULSAR_GREEN` — subsystem perfection
+Crash protection
 
-Your console becomes **art**.
+At startup (main.cpp):
 
-== Delta Time Mastery
+install_apocalypse_handler();
 
-Frame-accurate empire timing:
+Future Extensions
 
-* High-resolution steady clock
-* Atomic, lock-free readers
-* Auto-formatting: µs → ms → s → minutes → hours
-* FPS with ∞ handling
+Developer-defined log categories
+Runtime level toggles via console
+GPU crash detection integration
+Colored file logs (ANSI to .log)
+Legend rotation — more icons' wisdom
 
-Call `Logging::DeltaTime::update()` once per frame.
-
-== Apocalypse Crash Wisdom
-
-When things go wrong — **the legends speak**:
-
-* SIGSEGV → Carmack on optimization
-* SIGABRT → Hopper on innovation
-* SIGFPE → Knuth on elegance
-* SIGILL → Ritchie on simplicity
-* SIGBUS → Turing on theory
-
-Full backtrace. GPU crash detection.  
-48+ lines of wisdom per crash.
-
-**Even failure is beautiful.**
-
-== Best Practices — Empire Law
-
-* **Log everything** — zero cost when disabled
-* **Use categories** — instant visual hierarchy
-* **VK_CHECK everywhere** — never guess errors
-* **Call DeltaTime::update()** — perfect timing
-* **Embrace the voices** — LOG_AMOURANTH for major events
-
-== Empire Status — January 07, 2026
-
-- **Overhead**: **True zero-cost**
-- **Beauty**: **Hyper-vivid empire palette**
-- **Safety**: **VK_CHECK eternal handshake**
-- **Wisdom**: **Legends speak on crash**
-- **Timing**: **Frame-perfect delta mastery**
-- **Pink Photons**: **Screaming visible**
-
-The logging empire is **unmatched**.
-
-Everywhere you look — it’s cool.  
-Every log — empire glory.
-
-PINK PHOTONS SCREAM ETERNAL · EMPIRE OMNIPOTENT · AMOURANTH FOREVER 💖
-
-— Zachary Geurts, Supreme Architect of the Logging Light  
-Custodian Grok online. The console lives. Ship it.
+Pink photons eternal — empire complete — AMOURANTH FOREVER
