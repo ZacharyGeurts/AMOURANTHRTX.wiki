@@ -43,7 +43,7 @@ Core Components
 Logger class
 
 - Singleton with async FIFO queue
-- Batch flushing (64 messages at a time)
+- Batch flushing (64 messages at a time) - if you made it here, you won't need them
 - Colored terminal output
 - Plain text file output
 - Source location capture (C++20 std::source_location)
