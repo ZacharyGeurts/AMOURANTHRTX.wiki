@@ -2,146 +2,108 @@
 Zachary Robert Geurts <gzac5314@gmail.com>
 v2.0 — Updated January 24, 2026
 
-The camera is a simple, reliable singleton that lets you control the player's viewpoint.  
-It handles position, rotation, field of view, and depth-of-field settings in a clean, thread-safe way.
+The camera is a clean, reliable singleton that gives you full control over the player's viewpoint.  
+It manages position, rotation, field of view, and depth-of-field settings in a thread-safe way with minimal overhead.
 
-Everything is available through the global `CAM` reference — easy to use anywhere.
+Access it globally via the `CAM` macro — no need to pass pointers.
 
-=== Quick Start
+=== Core Camera Controls
 
-[source,cpp]
-----
-CAM.setPos({0.0f, 5.0f, 15.0f});          // Move to a new position
-CAM.rotate(yawDelta, pitchDelta);         // Mouse look input
-CAM.zoom(scrollDelta);                    // Mouse wheel zoom
-CAM.setAperture(2.8f);                    // Shallow depth of field
-CAM.setFocusDistance(5.0f);               // Focus at 5 meters
-----
-
-Pass to renderer UBO:
-
-[source,cpp]
-----
-CameraSceneData ubo{};
-ubo.view = CAM.view();
-ubo.proj = CAM.proj(aspectRatio);
-ubo.cameraPos = glm::vec4(CAM.pos(), 1.0f);
-ubo.aperture = CAM.aperture();
-ubo.focusDistance = CAM.focusDistance();
-----
-
-=== Movement Controls
-
-[cols="2,4",options="header"]
+[cols="2,5",options="header"]
 |===
-| Method                  | Description
+| Method                          | Description
 
-| move(delta)             | Add relative position vector
-| moveForward(s)          | Move along current view direction
-| moveRight(s)            | Move sideways (right/left)
-| moveUp(s)               | Move vertically (world up/down)
-|===
-
-=== Rotation & Look Controls
-
-[cols="2,4",options="header"]
-|===
-| Method                  | Description
-
-| rotate(yawDelta, pitchDelta) | Mouse look (left/right, up/down)
-| lookAt(target)          | Turn to face a specific point
-| orbit(center, distance, yaw, pitch) | Circle around a point at fixed distance
-|===
-
-=== Zoom & Field of View Controls
-
-[cols="2,4",options="header"]
-|===
-| Method                  | Description
-
-| zoom(delta)             | Adjust FOV with mouse wheel
-| setFov(f)               | Set exact field of view (clamped 1°–120°)
-|===
-
-=== Depth of Field Controls
-
-[cols="2,4",options="header"]
-|===
-| Method                  | Description
-
-| setAperture(a)          | Set f-stop — lower value = blurrier background (e.g. f/2.8 shallow)
-| setFocusDistance(d)     | Set focus plane distance in meters
+| setPos(glm::vec3)               | Set absolute world position
+| move(glm::vec3 delta)           | Relative position shift
+| moveForward(float s)            | Move along current view direction
+| moveRight(float s)              | Move sideways (right/left)
+| moveUp(float s)                 | Move vertically (world up/down)
+| rotate(float yawDelta, float pitchDelta) | Mouse look (yaw left/right, pitch up/down)
+| lookAt(glm::vec3 target)        | Turn to face a specific point
+| orbit(glm::vec3 center, float distance, float yaw, float pitch) | Circle around a point at fixed distance
+| zoom(float delta)               | Adjust FOV with mouse wheel
+| setFov(float f)                 | Set field of view directly (clamped 1°–120°)
+| setAperture(float a)            | Set f-stop — lower = shallower depth of field
+| setFocusDistance(float d)       | Set focus plane distance in meters
+| view()                          | Get cached view matrix (glm::lookAt)
+| proj(float aspect)              | Get perspective projection matrix
 |===
 
 === Smooth & Cinematic Helpers (camera_utils.hpp)
 
-[cols="2,4",options="header"]
+[cols="2,5",options="header"]
 |===
-| Method                  | Description
+| Helper                          | Description
 
-| moveTo(target, alpha)   | Gently lerp toward target position
-| moveSmooth(target, dt, speed) | Move at constant speed toward target
-| setFovSmooth(targetFov, dt, speed) | Gradually change FOV
-| rackFocus(targetDistance, dt, speed) | Smooth focus pull
-| dolly(distance, dt, speed) | Move forward/backward
-| crane(height, dt, speed) | Move up/down
+| moveTo(cam, target, alpha)      | Linear interpolation toward target position
+| moveSmooth(cam, target, dt, speed) | Constant-speed movement toward target
+| setFovSmooth(cam, targetFov, dt, speed) | Smooth FOV transition
+| rackFocus(cam, targetDistance, dt, speed) | Smooth focus pull
+| dolly(cam, distance, dt, speed) | Forward/backward cinematic move
+| crane(cam, height, dt, speed)   | Up/down cinematic move
 |===
 
 === Immersion Effects (camera_utils.hpp)
 
-[cols="2,4",options="header"]
+[cols="2,5",options="header"]
 |===
-| Method                  | Description
+| Effect                          | Description
 
-| headBob(speed, dt)      | Gentle vertical bob + horizontal sway (toggleable)
-| breath(dt)              | Slow vertical breathing motion (toggleable)
-| CameraShake.trigger(...) + applyShake(cam, shake, dt) | Realistic camera shake
+| headBob(cam, speed, dt)         | Gentle vertical bob + horizontal sway (toggleable)
+| breath(cam, dt)                 | Slow, natural breathing motion (toggleable)
+| CameraShake.trigger(amp, freq, duration) | Start camera shake
+| applyShake(cam, shake, dt)      | Apply current shake offset to position
 |===
 
 === Factory Presets (camera_utils.hpp)
 
-[cols="2,4",options="header"]
+[cols="2,5",options="header"]
 |===
-| Method                  | Description
+| Preset                          | Description
 
-| fpsCamera()             | Standard first-person view from Options defaults
-| orbitCamera(center, distance) | Circle view around a point
-| cinematicCamera()       | Wide lens, shallow DOF cinematic look
-| topDownCamera()         | Overhead view looking straight down
+| fpsCamera()                     | Standard first-person view from Options defaults
+| orbitCamera(center, distance)   | Orbit view around a center point
+| cinematicCamera()               | Wide-angle, shallow depth-of-field look
+| topDownCamera()                 | Straight-down overhead view
+|===
+
+=== Configuration (Options::Camera)
+
+[cols="2,5",options="header"]
+|===
+| Setting                         | Default / Description
+
+| START_POSITION                  | {0, 5, 15} — initial spawn point
+| DEFAULT_FOV                     | 80.0 — starting field of view
+| DEFAULT_APERTURE                | 16.0 (f/16) — deep depth of field
+| DEFAULT_FOCUS_DISTANCE          | 10.0 meters — focus plane
+| MOUSE_SENSITIVITY               | 0.14 — mouse look speed
+| INVERT_MOUSE_LOOK               | false — standard up/down
+| ZOOM_SENSITIVITY                | 1.1 — mouse wheel zoom
+| MOVEMENT_SPEED                  | 14.0 — base movement speed
+| SPRINT_MULTIPLIER               | 2.8 — sprint factor
+| ENABLE_HEAD_BOB                 | true — walking bob effect
+| HEAD_BOB_FREQUENCY              | 2.2 — bob cycle speed
+| HEAD_BOB_INTENSITY              | 0.08 — bob amplitude
+| ENABLE_BREATHING                | true — idle breathing
+| BREATHING_INTENSITY             | 0.03 — breathing amplitude
+| ENABLE_CAMERA_SHAKE             | true — shake effects enabled
 |===
 
 === How It Works
 
-- Singleton — one camera shared everywhere
-- Thread-safe — mutex on changes, atomic generation counter
-- Cached view matrix — only recomputes when you move/rotate/zoom
-- Defaults from OptionsMenu::Camera — edit once, affects everywhere
-- Auto-initializes on first CAM access — no manual setup
+- Singleton — one camera shared everywhere (CAM macro)
+- Thread-safe — mutex protects changes, atomic generation counter
+- Cached view matrix — only recomputes when position/rotation/FOV changes
+- Defaults from OptionsMenu::Camera — edit once, affects everything
+- Auto-initializes on first use — no manual setup needed
 
-=== Configuration (Options::Camera)
+=== Tips
 
-START_POSITION          = {0, 5, 15}  
-DEFAULT_FOV             = 80.0  
-DEFAULT_APERTURE        = 16.0 (f/16 — deep focus)  
-DEFAULT_FOCUS_DISTANCE  = 10.0 meters  
-MOUSE_SENSITIVITY       = 0.14  
-INVERT_MOUSE_LOOK       = false  
-ZOOM_SENSITIVITY        = 1.1  
-MOVEMENT_SPEED          = 14.0  
-SPRINT_MULTIPLIER       = 2.8  
-ENABLE_HEAD_BOB         = true  
-HEAD_BOB_FREQUENCY      = 2.2  
-HEAD_BOB_INTENSITY      = 0.08  
-ENABLE_BREATHING        = true  
-BREATHING_INTENSITY     = 0.03  
-ENABLE_CAMERA_SHAKE     = true  
-
-Tips
-
-- Use CAM everywhere — no need to pass Camera*  
-- Call movement/rotation each frame from input  
-- Use camera_utils helpers for smooth or cinematic motion  
-- Adjust aperture/focusDistance for artistic depth of field  
-- Recompile after changing Options to apply new defaults  
+- Use CAM everywhere — it's always the active camera
+- Call movement/rotation each frame from input
+- Use camera_utils helpers for smooth or cinematic motion
+- Adjust aperture/focusDistance for artistic depth of field
+- Recompile after changing Options to apply new defaults
 
 Pink photons eternal — empire sees with depth and clarity — AMOURANTH FOREVER
