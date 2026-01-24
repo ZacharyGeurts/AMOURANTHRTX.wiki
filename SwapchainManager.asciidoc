@@ -7,7 +7,7 @@ v30.60 — January 24, 2026
 :icons: font
 :imagesdir: images
 
-Sorry if this one is more rigid and less fun. Fastie boy was down and I used Grok Expert.  
+Sorry if this one is more rigid and less fun. Fastie boy was down *** .1u and all that so I used Grok Expert.  
 
 The Swapchain Manager is a reliable, self-healing component that handles the Vulkan swapchain creation, recreation, acquisition, and presentation.  
 It is designed to be minimal, HDR-ready, and optimized for ray tracing workloads, with automagical detection for advanced features like direct writes to swapchain images.
