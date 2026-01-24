@@ -34,7 +34,7 @@ Why This Design Beats the Competition
 
 | Swapchain Recreation | Deferred to frame start — safe, no mid-frame panic | Immediate recreate → crash or stall | Validation clean, no lost frames
 
-| Living World | GPU-only compute (1×1 dispatch) — no CPU sin/cos | CPU-side day/night cycle | Zero CPU cost, perfect synchronization
+| Not Living World :( | Living World | GPU-only compute (1×1 dispatch) — no CPU sin/cos | CPU-side day/night cycle | Zero CPU cost, perfect synchronization
 
 | DeltaTime | Dead. Absolute totalTime only. | Per-frame dt passed everywhere | No floating-point drift, simpler math, cleaner shaders
 
