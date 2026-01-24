@@ -67,35 +67,5 @@ At startup (main.cpp):
 
 install_apocalypse_handler()
 
-Categories & Style
-
-General                  Platinum Gray / Diamond Sparkle
-MAIN                     Bold Yellow / Valhalla Gold
-FPS                      Fiery Orange
-SIMULATION               Bronze Brown
-Vulkan                   Sapphire Blue
-RTX                      Hyperspace Warp
-LAS                      Pulsar Green / Supernova Orange
-Buffer                   Peaches and Cream
-Shader                   Nebula Violet
-Renderer                 Bright Pinkish Purple
-Render                   Thermo Pink
-Tonemap                  Peaches and Cream
-GBuffer                  Quantum Flux
-Post                     Nuclear Reactor
-Material                 Peaches and Cream
-Debug                    Arctic Cyan
-ATTEMPT                  Quantum Purple
-VOID                     Cosmic Void
-SPLASH                   Lilac Lavender
-MARKER                   Diamond Sparkle
-SDL3_window              Sapphire Blue
-SDL3_audio               Sapphire Blue
-SDL3_font                Sapphire Blue
-SDL3_image               Sapphire Blue
-SDL3_init                Sapphire Blue
-SDL3_input               Sapphire Blue
-SDL3_vulkan              Sapphire Blue
-PIPELINE                 Spearmint Mint
 
 Pink photons eternal — empire complete — AMOURANTH FOREVER
