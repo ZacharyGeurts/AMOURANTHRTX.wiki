@@ -23,6 +23,7 @@ Maximum photons per watt wrapped in unbreakable pink shell.
 
 We want global access to everything.  
 We want it hanging out everywhere completely securely.  
+We want it to work like a light switch.  
 We do.
 
 * No blits from RT output → swapchain
