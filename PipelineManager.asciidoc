@@ -128,11 +128,3 @@ Sealing happens once after creation — idempotent, breach-protected.
 
     // ... traceRays, blit, present ...
 ----
-
-== Future Work
-
-* Add developer compute pass callback API (`addComputePass`)
-* Implement DOF in raygen shader using aperture + focusDistance from camera UBO
-* GPU calculator flex — 1×1 dispatch for math on watch energy
-
-Pink photons eternal — empire complete — AMOURANTH FOREVER 💖
