@@ -35,31 +35,6 @@ Quick Start Workflow
 4. Hot Reload Shaders
    Edit .spv files → engine survives (eternal SBT + sealed pipelines)
 
-Directory Structure
-
-Directory / File                      Purpose
-------------------------------------- -------------------------------------------------
-assets/                               All runtime content
-assets/models/                        .obj / .gltf meshes
-assets/textures/                      Blue noise, icons, splashes
-assets/shaders/raytracing/            Raygen, miss, closest_hit, anyhit (.spv)
-assets/shaders/compute/               living_world.spv (GPU breathing)
-src/engine/GLOBAL/                    Core engine headers & implementation
-src/engine/GLOBAL/StoneKey.hpp        Unbreakable global handle sealing
-src/engine/GLOBAL/PipelineManager.hpp/.cpp  Eternal pipelines, SBT, descriptors
-src/engine/GLOBAL/VulkanRenderer.hpp/.cpp   Pure light core — pew loop
-src/engine/GLOBAL/RTXHandler.hpp/.cpp       Instance/device/queue creation
-src/engine/GLOBAL/SwapchainManager.hpp/.cpp Swapchain create/recreate
-src/engine/GLOBAL/LAS.hpp/.cpp        Top-level acceleration structure manager
-src/engine/GLOBAL/BufferManager.hpp/.cpp    Header-only VRAM allocator
-src/engine/GLOBAL/camera.hpp/.cpp     Camera singleton + DOF params
-src/engine/GLOBAL/OptionsMenu.hpp     Config (debug, window, sensitivity)
-src/engine/GLOBAL/logging.hpp         Colored categorized logging
-src/engine/GLOBAL/console.hpp/.cpp    Dev console overlay
-src/main.cpp                          Launcher — splash → init → pew loop
-CMakeLists.txt                        Build system
-build/                                Generated build directory
-
 Recommended Project Layout Tips
 
 - Keep assets/ gitignored for large files — use git LFS or external storage
