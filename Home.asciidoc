@@ -7,7 +7,9 @@ v30.60 — January 24, 2026
 :icons: font
 :imagesdir: images
 
-The fastest, cleanest, most honest Vulkan ray tracing engine you can actually ship with in 2026.
+The fastest, cleanest, most honest Vulkan ray tracing engine you can actually ship with in 2026.  
+
+Real World building with nothing in the way, and the CPU left untouched and available.  
 
 *cough - I do not think I can fill 20MB.
 
