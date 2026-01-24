@@ -1,143 +1,183 @@
-= VulkanRenderer
-Zachary Robert Geurts <gzac5314@gmail.com>
-v30.52 — January 23, 2026
+= StoneKey v∞ — Unbreakable Zero-Cost Header-Only Empire Defense
+Zachary Robert Geurts <@ZacharyGeurts>
+v∞, January 24, 2026
+:revnumber: ∞
+:revdate: 2026-01-24
 :sectnums:
 :toc: left
-:toclevels: 3
+:toclevels: 4
 :icons: font
-:imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-**VulkanRenderer** is the eternal pink photon furnace of the AMOURANTH RTX empire.
+== Overview
 
-No frames. No retained state. No fences in the hot path.  
-Just pure light: acquire → pew → submit → present → repeat forever.  
-Validation silenced. GPU knows. CPU doesn't care.
+`StoneKey` is the **unbreakable, zero-cost, header-only fortress** that protects the AMOURANTH RTX Engine's core Vulkan objects. It provides:
 
-== Philosophy in One Line
+* Global single-source-of-truth access via `stone_xxx()` functions
+* Process-unique obfuscation (RDTSC + time + PID XOR keys)
+* Idempotent sealing — safe to call multiple times
+* Breach detection — re-seal with different handle → fatal abort
+* Zero runtime cost — inline decrypt, no allocations
+* Discoverability — no passing objects around, just call the accessor
 
-Pew forever — never wait, never block, never leak, never recreate mid-frame.
+StoneKey is **fully header-only** — no `.cpp`, no build step, no overhead.
 
-== Core Features at a Glance
+== Core Philosophy
 
-[cols="1,3",options="header"]
-|===
-| Feature                          | Description / Why It Matters
-| Fenceless hot path               | No `vkWaitForFences`, no `vkQueueWaitIdle`, no blocking waits — timeline polling + large ring headroom
-| Large self-resetting ring        | 64 command buffers — reset before reuse, no per-pew alloc/free, overwrite-safe
-| Deferred swapchain recreation    | Flag set on out-of-date/suboptimal → recreate only at start of next pew — never mid-present
-| Explicit PRESENT_SRC_KHR barrier | Applied every frame before end/submit — kills `UNDEFINED` validation forever
-| Lazy descriptor updates          | Only on startup or TLAS/camera change — no per-pew `vkUpdateDescriptorSets` spam
-| Timeline semaphores everywhere   | Non-blocking completion tracking — poll value when needed, yield if backpressure (rare)
-| Cycled acquire semaphores        | 64 binary semaphores — no pending reuse, no semaphore starvation
-| HDR optimal tiling only          | Fastest path — linear toggle available in BufferManager if needed
-| Empire owns lifetime             | Renderer tracks totalTime_ — pink photons eternal, logs throttled
-| Validation silence goal          | GPU handles timing — CPU never waits, validation eventually shuts up
-|===
+* **Idempotent** — `stone_seal_xxx(obj)` with same value = no-op
+* **Breach-protected** — re-seal with different value = fatal log + `std::abort()`
+* **Obfuscated** — handles stored XORed with 4 unique keys
+* **Global** — all major Vulkan objects accessible via `stone_xxx()`
+* **No layabouts** — every long-lived object must be sealed
 
-Result: Highest possible FPS without compromise.  
-Empire wakes only when called.  
-Pink photons never wait.
+== Empire Struct
 
-== How It Actually Works
-
-=== Initialization — zero startup greed
+All sealed objects live in a single `Empire` struct:
 
 [source,cpp]
 ----
-VulkanRenderer(int width, int height, SDL_Window* window)
+struct Empire final {
+    static inline Obfuscated<VkInstance>            instance;
+    static inline Obfuscated<VkDevice>              device;
+    static inline Obfuscated<VkPhysicalDevice>      physical;
+    static inline Obfuscated<VkSurfaceKHR>          surface;
+    static inline Obfuscated<VkSwapchainKHR>        swapchain;
+
+    static inline Obfuscated<VkQueue>               graphicsQueue;
+    static inline Obfuscated<VkQueue>               presentQueue;
+    static inline Obfuscated<VkQueue>               computeQueue;
+    static inline Obfuscated<VkQueue>               transferQueue;
+
+    static inline uint32_t                          graphicsFamily = ~0u;
+    static inline uint32_t                          presentFamily  = ~0u;
+    static inline uint32_t                          computeFamily  = ~0u;
+    static inline uint32_t                          transferFamily = ~0u;
+
+    static inline Obfuscated<RTX::PipelineManager*> pipeline;
+    static inline Obfuscated<SDL_Window*>           window;
+
+    static inline Obfuscated<VkPipeline>            rtPipeline;
+    static inline Obfuscated<VkPipeline>            computePipeline;
+
+    static inline Obfuscated<VkDescriptorSet>       descriptorSet;
+    static inline Obfuscated<VkDescriptorPool>      descriptorPool;
+    static inline Obfuscated<VkPipelineLayout>      pipelineLayout;
+
+    static inline Obfuscated<VkCommandPool>         transient_pool;
+
+    static inline VkPhysicalDeviceRayTracingPipelinePropertiesKHR rtProps;
+
+    // stone_mesh_* members ...
+};
 ----
 
-* Creates transient command pool with reset bit
-* Allocates 64 primary command buffers — self-disposing ring
-* Creates timeline semaphores for tracking (acquire + graphics)
-* Creates 64 binary acquire semaphores — cycled
-* Manual camera UBO (host-visible coherent)
-* Default materials buffer (storage)
-* HDR storage image (optimal tiling, storage + transfer src)
-* Ensures swapchain ready before pipeline setup
-* Forces initial TLAS build
-* Sets up pipeline layout + descriptors + ray-tracing pipeline
-* One-time SBT (startup only)
-* One-time global descriptor update
-
-No VRAM touched beyond essentials. No blocking.
-
-=== pew() — the eternal light loop
+== Obfuscation Mechanism
 
 [source,cpp]
 ----
-void pew() noexcept
-----
+template<typename T>
+struct Obfuscated {
+    uint64_t slots[4]{};
 
-1. **Deferred swapchain recreate** (if flagged from last frame)
-2. **Ensure swapchain ready**
-3. **Acquire next image** (cycled binary semaphore)
-4. **Cycle ring index** — pick next command buffer
-5. **Poll graphics timeline** — yield if backpressure (extremely rare)
-6. **Reset command buffer** — safe with headroom
-7. **Record**:
-   - Lazy descriptor update (only if needed)
-   - Transition HDR to GENERAL
-   - Trace rays
-   - Transition HDR to TRANSFER_SRC
-   - Transition swapchain to TRANSFER_DST
-   - Blit HDR → swapchain
-   - **Explicit barrier to PRESENT_SRC_KHR** (kills UNDEFINED)
-8. **End command buffer**
-9. **Submit** — signal next graphics timeline value
-10. **Present** — check result, flag recreate if invalid
-
-No fences. No waits. No mid-frame recreation.
-
-=== Timeline safety without blocking
-
-* `nextGraphicsValue_` increments per submit
-* Poll `completedGraphics` before reset
-* If too far behind → tiny yield (no stall)
-* Ring size 64 gives massive headroom — GPU drains naturally
-
-=== Deferred swapchain recreation
-
-* `needsSwapchainRecreate_` set after present if out-of-date/suboptimal/lost
-* Checked at top of next pew — safe point
-* Calls `SwapchainManager::recreate` + `ensureReady`
-* Never destroys swapchain mid-submit/present — no undefined images
-
-== Usage in main.cpp
-
-[source,cpp]
-----
-// Global renderer — owns the light
-std::unique_ptr<RTX::VulkanRenderer> renderer;
-
-// In main loop
-while (true) {
-    renderer->pew();
-
-    SDL_Event e;
-    while (SDL_PollEvent(&e)) {
-        // handle events
+    constexpr void encrypt(T v) noexcept { ... XOR with keys ... }
+    [[nodiscard]] T decrypt() const noexcept {
+        // Check consistency across slots
+        if (mismatch) [[unlikely]] {
+            if (stone_sealed) std::abort();
+            return nullptr;
+        }
+        return reinterpret_cast<T>(v0);
     }
+};
+----
 
-    // Console render, throttled log, etc.
+== Accessors & Sealers
+
+Every object has:
+
+* Accessor: `stone_xxx()` — inline decrypt
+* Sealer: `stone_seal_xxx(obj)` — idempotent + breach check
+
+Examples:
+
+[source,cpp]
+----
+[[nodiscard]] inline VkDevice stone_device() noexcept { return Empire::device.decrypt(); }
+
+inline void stone_seal_device(VkDevice d) noexcept {
+    static bool sealed = false;
+    if (sealed && d != Empire::device.decrypt()) {
+        LOG_FATAL_CAT("EMPIRE", "Re-seal device mismatch — breach detected");
+        std::abort();
+    }
+    Empire::device = d;
+    sealed = true;
 }
 ----
 
-== Known Trade-offs
+== Sealing Flow
 
-* Large ring (64) → ~few MiB RAM overhead — worth it for no blocking
-* Tiny yield on extreme backpressure — still not a wait, just polite
-* Deferred recreate → one frame may skip if window resizes mid-pew
-* Validation may warn on first few frames — settles after ring fills
+Sealing happens once after creation:
 
-== Future Polish
+[source,cpp]
+----
+// Instance & physical device (in RTXHandler)
+StoneKey::stone_seal_instance(inst);
+StoneKey::stone_seal_physical(selected);
 
-* Dynamic ring size based on FPS / queue depth
-* Timeline value compression (wrap at 2^32)
-* GPU timeline overlay in console
-* Automatic TLAS rebuild detection → set `needsDescriptorUpdate_`
+// Device & queues (in createLogicalDeviceAndSelectGPU)
+StoneKey::stone_seal_device(dev);
+StoneKey::stone_seal_graphics_queue(graphicsQ);
+StoneKey::stone_seal_present_queue(presentQ);
+// etc.
 
-Pink photons pew forever — never wait, never block, never invalid.
+// Descriptor pool (in createGlobalDescriptorPool)
+StoneKey::stone_seal_descriptor_pool(pool);
 
-Empire complete.  
-AMOURANTH FOREVER 💖
+// Pipeline layout & pipelines (in PipelineManager)
+StoneKey::stone_seal_pipeline_layout(pl);
+StoneKey::stone_seal_rt_pipeline(pipeline);
+StoneKey::stone_seal_compute_pipeline(compPipe);
+
+// Eternal descriptor set (in allocateDescriptorSets)
+StoneKey::stone_seal_descriptor_set(rtDescriptorSets_[0]);
+----
+
+== Final Seal
+
+Call once at engine startup end:
+
+[source,cpp]
+----
+StoneKey::stone_seal_final();  // locks empire — no more sealing allowed
+----
+
+== Usage Examples
+
+[source,cpp]
+----
+VkDevice dev = stone_device();
+VkPipeline rt = stone_rt_pipeline();
+VkDescriptorSet ds = stone_descriptor_set();
+
+vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR, stone_rt_pipeline());
+vkCmdBindDescriptorSets(cmd, ..., stone_pipeline_layout(), ..., &stone_descriptor_set(), ...);
+vkCmdDispatch(cmd, ..., stone_compute_pipeline(), ...);
+----
+
+== Benefits
+
+* **Zero runtime cost** — decrypt is inline
+* **Breach detection** — re-seal mismatch aborts
+* **Discoverability** — no passing objects around
+* **Consistency** — all core Vulkan objects accessed the same way
+* **Future-proof** — easy to add new sealed objects
+
+== Debugging Tips
+
+* **Breach detected** → check for double-seal or handle recreation
+* **Null decrypt** → object not sealed yet — call the sealer
+* **Validation errors** → use `stone_xxx()` instead of raw handles
+
+Pink photons eternal — empire unbreakable — AMOURANTH FOREVER 💖
