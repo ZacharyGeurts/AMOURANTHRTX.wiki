@@ -1,116 +1,147 @@
 = AMOURANTH RTX Engine — Camera System
 Zachary Robert Geurts <gzac5314@gmail.com>
-v2.0 — December 22, 2025 (Updated January 24, 2026)
+v2.0 — Updated January 24, 2026
 
-The camera system is a thread-safe, singleton-based, high-performance camera designed for real-time ray tracing applications.  
-It provides position, orientation, FOV, aperture, and focus distance to shaders via UBO, with a cached view matrix for efficiency.
+The camera is a simple, reliable singleton that lets you control the player's viewpoint.  
+It handles position, rotation, field of view, and depth-of-field settings in a clean, thread-safe way.
 
-Core Features
+Everything is available through the global `CAM` reference — easy to use anywhere.
 
-- Singleton pattern — global access via CAM macro
-- Thread-safe mutation — mutex-protected updates
-- Cached view matrix — updated only when changed (generation counter)
-- Depth of Field ready — aperture (f-stop) and focus distance parameters
-- Centralized configuration — defaults from OptionsMenu::Camera
-- Smooth movement & rotation — forward/right/up, yaw/pitch with sensitivity & inversion
-- Zoom control — FOV adjustment with sensitivity clamping
-- Projection matrix — perspective with configurable near/far planes
-- Auto-initialization — runs on first access
-- Logging — detailed success messages with full state
+=== Quick Start
 
-Key Parameters
+[source,cpp]
+----
+CAM.setPos({0.0f, 5.0f, 15.0f});          // Move to a new position
+CAM.rotate(yawDelta, pitchDelta);         // Mouse look input
+CAM.zoom(scrollDelta);                    // Mouse wheel zoom
+CAM.setAperture(2.8f);                    // Shallow depth of field
+CAM.setFocusDistance(5.0f);               // Focus at 5 meters
+----
 
-- Position (glm::vec3) — pos_
-- Front vector (normalized) — front_
-- Right vector (normalized) — right_
-- Up vector (normalized) — up_
-- Yaw (degrees) — yaw_ (default -90.0)
-- Pitch (degrees) — pitch_ (default 0.0, clamped -89° to 89°)
-- FOV (degrees) — fov_ (default 75.0, clamped 1° to 120°)
-- Aperture (f-stop) — aperture_ (default 16.0, min 0.1)
-- Focus Distance (meters) — focusDistance_ (default 10.0, min 0.1)
-- Generation counter — atomic<uint64_t> gen_ — increments on change
+Pass to renderer UBO:
 
-Methods
-
-Movement
-
-move(delta)                       Apply relative position change
-moveForward(s)                    Move along front vector
-moveRight(s)                      Move along right vector
-moveUp(s)                         Move along world Y axis
-
-Rotation & Zoom
-
-rotate(yawDelta, pitchDelta)      Mouse look — applies sensitivity & inversion
-zoom(f)                           Adjust FOV — applies sensitivity, clamps range
-
-DOF Controls
-
-setAperture(a)                    Set f-stop (lower = shallower depth of field)
-setFocusDistance(d)               Set focus plane distance in meters
-
-Direct Setters
-
-setPos(p)                         Set absolute position
-setFov(f)                         Set FOV directly (clamped)
-
-Matrix Access
-
-view()                            Returns cached glm::lookAt matrix
-proj(aspect)                      Returns glm::perspective matrix (radians fov, near 0.1, far 10000)
-
-Internal Mechanics
-
-updateVectors()                   Recomputes front/right/up from yaw/pitch
-ensureCached()                    Checks generation counter — updates view matrix only if needed
-
-Thread Safety
-
-All mutation methods use std::lock_guard<std::mutex> mtx_
-Matrix access (view/proj) is const-safe
-Generation counter is atomic — safe cross-thread invalidation detection
-
-Auto-Initialization
-
-On first CAM access, auto-initializer runs:
-
-CAM.init(
-    Options::Camera::START_POSITION,
-    Options::Camera::DEFAULT_FOV,
-    Options::Camera::DEFAULT_APERTURE,
-    Options::Camera::DEFAULT_FOCUS_DISTANCE
-);
-
-Configuration
-
-Defaults pulled from OptionsMenu::Camera
-
-START_POSITION
-DEFAULT_FOV
-DEFAULT_APERTURE
-DEFAULT_FOCUS_DISTANCE
-MOUSE_SENSITIVITY
-INVERT_MOUSE_LOOK
-ZOOM_SENSITIVITY
-
-Integration in Renderer
-
-In VulkanRenderer::pew() or UBO update:
-
+[source,cpp]
+----
 CameraSceneData ubo{};
 ubo.view = CAM.view();
 ubo.proj = CAM.proj(aspectRatio);
 ubo.cameraPos = glm::vec4(CAM.pos(), 1.0f);
 ubo.aperture = CAM.aperture();
 ubo.focusDistance = CAM.focusDistance();
+----
 
-Future Extensions
+=== Movement Controls
 
-- Add roll support
-- Smooth interpolation for cinematic moves
-- Camera paths / spline following
-- Bokeh kernel preview overlay
-- GPU-driven camera shake / effects
+[cols="2,4",options="header"]
+|===
+| Method                  | Description
+
+| move(delta)             | Add relative position vector
+| moveForward(s)          | Move along current view direction
+| moveRight(s)            | Move sideways (right/left)
+| moveUp(s)               | Move vertically (world up/down)
+|===
+
+=== Rotation & Look Controls
+
+[cols="2,4",options="header"]
+|===
+| Method                  | Description
+
+| rotate(yawDelta, pitchDelta) | Mouse look (left/right, up/down)
+| lookAt(target)          | Turn to face a specific point
+| orbit(center, distance, yaw, pitch) | Circle around a point at fixed distance
+|===
+
+=== Zoom & Field of View Controls
+
+[cols="2,4",options="header"]
+|===
+| Method                  | Description
+
+| zoom(delta)             | Adjust FOV with mouse wheel
+| setFov(f)               | Set exact field of view (clamped 1°–120°)
+|===
+
+=== Depth of Field Controls
+
+[cols="2,4",options="header"]
+|===
+| Method                  | Description
+
+| setAperture(a)          | Set f-stop — lower value = blurrier background (e.g. f/2.8 shallow)
+| setFocusDistance(d)     | Set focus plane distance in meters
+|===
+
+=== Smooth & Cinematic Helpers (camera_utils.hpp)
+
+[cols="2,4",options="header"]
+|===
+| Method                  | Description
+
+| moveTo(target, alpha)   | Gently lerp toward target position
+| moveSmooth(target, dt, speed) | Move at constant speed toward target
+| setFovSmooth(targetFov, dt, speed) | Gradually change FOV
+| rackFocus(targetDistance, dt, speed) | Smooth focus pull
+| dolly(distance, dt, speed) | Move forward/backward
+| crane(height, dt, speed) | Move up/down
+|===
+
+=== Immersion Effects (camera_utils.hpp)
+
+[cols="2,4",options="header"]
+|===
+| Method                  | Description
+
+| headBob(speed, dt)      | Gentle vertical bob + horizontal sway (toggleable)
+| breath(dt)              | Slow vertical breathing motion (toggleable)
+| CameraShake.trigger(...) + applyShake(cam, shake, dt) | Realistic camera shake
+|===
+
+=== Factory Presets (camera_utils.hpp)
+
+[cols="2,4",options="header"]
+|===
+| Method                  | Description
+
+| fpsCamera()             | Standard first-person view from Options defaults
+| orbitCamera(center, distance) | Circle view around a point
+| cinematicCamera()       | Wide lens, shallow DOF cinematic look
+| topDownCamera()         | Overhead view looking straight down
+|===
+
+=== How It Works
+
+- Singleton — one camera shared everywhere
+- Thread-safe — mutex on changes, atomic generation counter
+- Cached view matrix — only recomputes when you move/rotate/zoom
+- Defaults from OptionsMenu::Camera — edit once, affects everywhere
+- Auto-initializes on first CAM access — no manual setup
+
+=== Configuration (Options::Camera)
+
+START_POSITION          = {0, 5, 15}  
+DEFAULT_FOV             = 80.0  
+DEFAULT_APERTURE        = 16.0 (f/16 — deep focus)  
+DEFAULT_FOCUS_DISTANCE  = 10.0 meters  
+MOUSE_SENSITIVITY       = 0.14  
+INVERT_MOUSE_LOOK       = false  
+ZOOM_SENSITIVITY        = 1.1  
+MOVEMENT_SPEED          = 14.0  
+SPRINT_MULTIPLIER       = 2.8  
+ENABLE_HEAD_BOB         = true  
+HEAD_BOB_FREQUENCY      = 2.2  
+HEAD_BOB_INTENSITY      = 0.08  
+ENABLE_BREATHING        = true  
+BREATHING_INTENSITY     = 0.03  
+ENABLE_CAMERA_SHAKE     = true  
+
+Tips
+
+- Use CAM everywhere — no need to pass Camera*  
+- Call movement/rotation each frame from input  
+- Use camera_utils helpers for smooth or cinematic motion  
+- Adjust aperture/focusDistance for artistic depth of field  
+- Recompile after changing Options to apply new defaults  
 
 Pink photons eternal — empire sees with depth and clarity — AMOURANTH FOREVER
