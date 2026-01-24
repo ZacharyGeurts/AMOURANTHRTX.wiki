@@ -1,141 +1,109 @@
-= AMOURANTH RTX Engine — Camera Utilities
+= AMOURANTH RTX Engine — Camera System
 Zachary Robert Geurts <gzac5314@gmail.com>
-v∞ — January 06, 2026 (Updated January 24, 2026)
+v2.0 — Updated January 24, 2026
 
-camera_utils.hpp provides lightweight, zero-cost helper functions for common camera operations in real-time ray tracing applications.  
-It builds on top of the core Camera singleton (accessed via CAM) and integrates seamlessly with OptionsMenu::Camera defaults.
+The camera is a clean, reliable singleton that gives you full control over the player's viewpoint.  
+It manages position, rotation, field of view, and depth-of-field settings in a thread-safe way with minimal overhead.
 
-Core Features
+Access it globally via the `CAM` macro — no need to pass pointers.
 
-- FPS-style movement helpers
-- Smooth interpolation & damping
-- Cinematic tools (dolly, crane, rack focus)
-- Immersion effects (head bob, breathing, shake)
-- Temporal jitter & motion vector helpers for ray tracing
-- Factory presets for quick camera setups
-- Thread-safe — all operations use the singleton CAM
-- Zero bloat — inline, header-only
+=== Core Camera Controls
 
-Movement Helpers
+[cols="2,5",options="header"]
+|===
+| Method                          | Description
 
-moveFPS(cam, forward, strafe, vertical, dt)  
-Standard first-person movement with configurable speed
+| setPos(glm::vec3)               | Set absolute world position
+| move(glm::vec3 delta)           | Relative position shift
+| moveForward(float s)            | Move along current view direction
+| moveRight(float s)              | Move sideways (right/left)
+| moveUp(float s)                 | Move vertically (world up/down)
+| rotate(float yawDelta, float pitchDelta) | Mouse look (yaw left/right, pitch up/down)
+| lookAt(glm::vec3 target)        | Turn to face a specific point
+| orbit(glm::vec3 center, float distance, float yaw, float pitch) | Circle around a point at fixed distance
+| zoom(float delta)               | Adjust FOV with mouse wheel
+| setFov(float f)                 | Set field of view directly (clamped 1°–120°)
+| setAperture(float a)            | Set f-stop — lower = shallower depth of field
+| setFocusDistance(float d)       | Set focus plane distance in meters
+| view()                          | Get cached view matrix (glm::lookAt)
+| proj(float aspect)              | Get perspective projection matrix
+|===
 
-moveTo(cam, target, alpha)  
-Lerp to target position (smooth follow)
+=== Smooth & Cinematic Helpers (camera_utils.hpp)
 
-moveSmooth(cam, target, dt, speed)  
-Move toward target with constant speed, stops at distance < 0.01
+[cols="2,5",options="header"]
+|===
+| Helper                          | Description
 
-Rotation & Look
+| moveTo(cam, target, alpha)      | Linear interpolation toward target position
+| moveSmooth(cam, target, dt, speed) | Constant-speed movement toward target
+| setFovSmooth(cam, targetFov, dt, speed) | Smooth FOV transition
+| rackFocus(cam, targetDistance, dt, speed) | Smooth focus pull
+| dolly(cam, distance, dt, speed) | Forward/backward cinematic move
+| crane(cam, height, dt, speed)   | Up/down cinematic move
+|===
 
-look(cam, yawDelta, pitchDelta)  
-Mouse look with sensitivity & inversion from Options
+=== Immersion Effects (camera_utils.hpp)
 
-lookAt(cam, target)  
-Orient front vector toward target position
+[cols="2,5",options="header"]
+|===
+| Effect                          | Description
 
-orbit(cam, center, distance, yaw, pitch)  
-Orbit around center point at fixed distance
+| headBob(cam, speed, dt)         | Gentle vertical bob + horizontal sway (toggleable)
+| breath(cam, dt)                 | Slow, natural breathing motion (toggleable)
+| CameraShake.trigger(amp, freq, duration) | Start camera shake
+| applyShake(cam, shake, dt)      | Apply current shake offset to position
+|===
 
-Zoom & FOV
+=== Factory Presets (camera_utils.hpp)
 
-zoom(cam, delta)  
-Adjust FOV with sensitivity from Options
+[cols="2,5",options="header"]
+|===
+| Preset                          | Description
 
-setFovSmooth(cam, targetFov, dt, speed)  
-Smoothly interpolate FOV toward target value
+| fpsCamera()                     | Standard first-person view from Options defaults
+| orbitCamera(center, distance)   | Orbit view around a center point
+| cinematicCamera()               | Wide-angle, shallow depth-of-field look
+| topDownCamera()                 | Straight-down overhead view
+|===
 
-Cinematic Controls
+=== Configuration (Options::Camera)
 
-dolly(cam, distance, dt, speed)  
-Move forward/backward (positive = dolly in)
+[cols="2,5",options="header"]
+|===
+| Setting                         | Default / Description
 
-crane(cam, height, dt, speed)  
-Move up/down (positive = crane up)
+| START_POSITION                  | {0, 5, 15} — initial spawn point
+| DEFAULT_FOV                     | 80.0 — starting field of view
+| DEFAULT_APERTURE                | 16.0 (f/16) — deep depth of field
+| DEFAULT_FOCUS_DISTANCE          | 10.0 meters — focus plane
+| MOUSE_SENSITIVITY               | 0.14 — mouse look speed
+| INVERT_MOUSE_LOOK               | false — standard up/down
+| ZOOM_SENSITIVITY                | 1.1 — mouse wheel zoom
+| MOVEMENT_SPEED                  | 14.0 — base movement speed
+| SPRINT_MULTIPLIER               | 2.8 — sprint factor
+| ENABLE_HEAD_BOB                 | true — walking bob effect
+| HEAD_BOB_FREQUENCY              | 2.2 — bob cycle speed
+| HEAD_BOB_INTENSITY              | 0.08 — bob amplitude
+| ENABLE_BREATHING                | true — idle breathing
+| BREATHING_INTENSITY             | 0.03 — breathing amplitude
+| ENABLE_CAMERA_SHAKE             | true — shake effects enabled
+|===
 
-rackFocus(cam, targetDistance, dt, speed)  
-Smoothly adjust focus distance (rack focus)
+=== How It Works
 
-Immersion Effects
+- Singleton — one camera shared everywhere (CAM macro)
+- Thread-safe — mutex protects changes, atomic generation counter
+- Cached view matrix — only recomputes when position/rotation/FOV changes
+- Defaults from OptionsMenu::Camera — edit once, affects everything
+- Auto-initializes on first use — no manual setup needed
 
-headBob(cam, speed, dt)  
-Sinusoidal vertical bob + horizontal sway (toggleable)
+=== Tips
 
-breath(cam, dt)  
-Slow sinusoidal vertical breathing (toggleable)
-
-CameraShake struct  
-Trigger shake with amplitude, frequency, duration  
-applyShake(cam, shake, dt) — apply to position
-
-Ray Tracing Helpers
-
-haltonJitter(frame)  
-Halton sequence for temporal anti-aliasing
-
-temporalJitter(cam, frame, width, height)  
-Screen-space jitter scaled to resolution
-
-motionVector(prev, curr, worldPos, aspect)  
-Compute NDC-space motion vector for reprojection
-
-Factory Cameras
-
-fpsCamera()  
-Standard FPS setup from Options defaults
-
-orbitCamera(center, distance)  
-Orbit view around target point
-
-cinematicCamera()  
-Wide lens, shallow DOF cinematic preset
-
-topDownCamera()  
-Straight-down overhead view
-
-Usage Examples
-
-Basic FPS movement
-
-moveFPS(&CAM, forwardInput, strafeInput, verticalInput, dt);
-
-Smooth follow
-
-moveSmooth(&CAM, targetPos, dt, 8.0f);
-
-Cinematic rack focus
-
-rackFocus(&CAM, 5.0f, dt, 5.0f);
-
-Temporal jitter in raygen
-
-glm::vec2 jitter = temporalJitter(&CAM, frameIndex, width, height);
-ubo.jitter = glm::vec4(jitter, 0.0f, 0.0f);
-
-Shake effect
-
-CameraShake shake;
-shake.trigger({0.05f, 0.02f, 0.03f}, 15.0f, 0.4f);
-applyShake(&CAM, shake, dt);
-
-Configuration
-
-All speeds, sensitivities, intensities, frequencies from Options::Camera
-
-MOVEMENT_SPEED
-HEAD_BOB_FREQUENCY
-HEAD_BOB_INTENSITY
-BREATHING_INTENSITY
-ENABLE_HEAD_BOB
-ENABLE_BREATHING
-ENABLE_CAMERA_SHAKE
-
-Future Extensions
-
-- Camera paths / spline interpolation
-- Bokeh preview overlay
-- GPU-driven camera effects
-- Multi-camera support for split-screen
+- Use CAM everywhere — it's always the active camera
+- Call movement/rotation each frame from input
+- Use camera_utils helpers for smooth or cinematic motion
+- Adjust aperture/focusDistance for artistic depth of field
+- Recompile after changing Options to apply new defaults
 
 Pink photons eternal — empire sees with depth and clarity — AMOURANTH FOREVER
