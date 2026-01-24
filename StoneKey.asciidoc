@@ -1,176 +1,161 @@
-= StoneKey v∞ — The Empire's Eternal Seal
-Zachary Geurts <gzac5314@gmail.com>
-January 08, 2026
-:toc: left
+= StoneKey v∞ — Unbreakable Zero-Cost Header-Only Empire Defense
+Zachary Robert Geurts <@ZacharyGeurts>
+v∞, January 23, 2026
+:revnumber: ∞
+:revdate: 2026-01-23
 :sectnums:
+:toc: left
+:toclevels: 4
 :icons: font
-:sectanchors:
-:xrefstyle: short
-:source-highlighter: coderay
-:coderay-linenums-mode: inline
-
-This is tied into most files and cannot separate. Read as, the Vulkan core.  
-This single header is where you get globals to play with.  
-Or ignore. Our main does all the sealing for you.  
-
-**UNBREAKABLE · ZERO-COST · PRODUCTION-HARDENED**
-Unbreakable. Duh, 2026, been for years if rebuilding.  
-
-The centralized, sealed vault for every critical resource in the **AMOURANTH RTX Engine**.
-
-One header. One seal. Eternal empire.
-
-PINK PHOTONS ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+:source-highlighter: rouge
+:rouge-style: monokai
 
 == Overview
 
-**StoneKey v∞** is the ultimate evolution of engine state management.
+`StoneKey` is the **unbreakable, zero-cost, header-only fortress** that protects the AMOURANTH RTX Engine's core Vulkan objects. It uses distributed obfuscation + idempotent sealing to ensure:
 
-It holds *every* Vulkan object, subsystem pointer, swapchain resource, and mesh buffer behind a clean, multiphase-protected interface.
+* Global objects are **single source of truth**
+* No double-allocation, no stale handles
+* Breach detection — any attempt to re-seal with a different handle aborts
+* Zero runtime cost — decrypt is inline, no perf hit
+* Discoverability — every important object accessible via `stone_xxx()`
 
-* **Zero runtime overhead** — fully header-only, all accessors inlined
-* **Unbreakable integrity** — distributed polymorphic XOR encryption + per-access validation
-* **Production security** — sensitive handles protected at rest
-* **Fail-fast sealing** — `stone_seal_final()` seals the state with diagnostics
-* **Validation perfect** — silent layers, no undefined behavior
+StoneKey is **fully header-only** — no .cpp, no build step, no overhead.
 
-**The empire demands perfection. StoneKey delivers.**
+== Core Philosophy
 
-== Why StoneKey v∞
+* **Idempotent sealing** — calling `stone_seal_xxx()` multiple times with the same value is a no-op
+* **Breach protection** — re-sealing with a different value triggers fatal log + `std::abort()`
+* **Obfuscation** — all handles stored XORed with process-unique keys (RDTSC + time + PID)
+* **Global access** — `stone_device()`, `stone_rt_pipeline()`, `stone_descriptor_set()` etc. are always safe to call
+* **No layabouts** — every long-lived Vulkan object must be sealed
 
-Modern Vulkan engines die without centralized, hardened state:
+== Empire Struct
 
-* Scattered globals → initialization fiasco
-* Raw handles everywhere → use-after-free nightmares
-* No startup validation → endless black screens
-* Manual pointer management → crashes on recreate/hot-reload
-
-StoneKey v∞ **ends the chaos**:
-
-* Costs **nothing** at runtime
-* Protects sensitive handles with **multiphase runtime encryption**
-* Simplifies code — one source of truth for device, swapchain, renderer, pipeline
-* Scales to massive projects with hot-reloading
-
-StoneKey is not convenience.  
-It is **survival**.
-
-== Design Philosophy — Forged for Eternity
-
-Born from real production battles:
-
-* Memory corruption from raw handles
-* Hours lost chasing uninitialized state
-* Static analysis vulnerabilities
-
-**v∞ is the final answer**:
-
-* **Zero-cost abstraction** — inline, no heap, no virtuals
-* **Multiphase protection** — per-process polymorphic keys + distributed XOR slots
-* **Integrity on every access** — tamper detection aborts immediately
-* **Clean forward declarations** — eliminates circular dependencies forever
-
-The empire does not tolerate weakness.
-
-== Key Features
-
-[cols="1,3"]
-|===
-| Feature                               | Benefit
-
-| Header-Only Zero Overhead             | Pure compile-time — no allocation, no runtime cost
-| Multiphase Distributed Encryption     | Unbreakable against static/dynamic analysis
-| Per-Access Integrity Verification     | Immediate tamper detection and abort
-| Comprehensive Inline Accessors        | One-liner access to everything needed
-| BufferManager-Only Mesh Handles       | No legacy VkBuffer/VkDeviceMemory exposure
-| Shared Transient Command Pool         | Efficient across all modules
-|===
-
-== Integration Guide — Seal Once, Rule Forever
-
-StoneKey is intentionally minimal.
+All sealed objects live in a single `Empire` struct:
 
 [source,cpp]
 ----
-// 1. Core Vulkan
-StoneKey::stone_seal_instance(instance);
-StoneKey::stone_seal_device(device);
-StoneKey::stone_seal_physical(physical);
-StoneKey::stone_seal_surface(surface);
+struct Empire final {
+    static inline Obfuscated<VkInstance>            instance;
+    static inline Obfuscated<VkDevice>              device;
+    static inline Obfuscated<VkPhysicalDevice>      physical;
+    static inline Obfuscated<VkSurfaceKHR>          surface;
+    static inline Obfuscated<VkSwapchainKHR>        swapchain;
 
-// 2. Queues & families
-StoneKey::stone_seal_graphics_queue(graphicsQueue);
-StoneKey::stone_seal_present_queue(presentQueue);
-StoneKey::stone_seal_compute_queue(computeQueue);
-StoneKey::stone_seal_transfer_queue(transferQueue);
+    static inline Obfuscated<VkQueue>               graphicsQueue;
+    static inline Obfuscated<VkQueue>               presentQueue;
+    static inline Obfuscated<VkQueue>               computeQueue;
+    static inline Obfuscated<VkQueue>               transferQueue;
 
-StoneKey::stone_seal_graphics_family(graphicsFamily);
-StoneKey::stone_seal_present_family(presentFamily);
-StoneKey::stone_seal_compute_family(computeFamily);
-StoneKey::stone_seal_transfer_family(transferFamily);
+    static inline uint32_t                          graphicsFamily = ~0u;
+    static inline uint32_t                          presentFamily  = ~0u;
+    static inline uint32_t                          computeFamily  = ~0u;
+    static inline uint32_t                          transferFamily = ~0u;
 
-// 3. Subsystems
-StoneKey::stone_seal_pipeline(&pipelineManager);
-StoneKey::stone_seal_window(window);
+    static inline Obfuscated<RTX::PipelineManager*> pipeline;
+    static inline Obfuscated<SDL_Window*>           window;
 
-// 4. Swapchain
-StoneKey::stone_seal_swapchain(swapchain);
-StoneKey::stone_seal_extent(extent);
-StoneKey::stone_seal_images(images);
-StoneKey::stone_seal_views(views);
-StoneKey::stone_seal_image_count(imageCount);
-StoneKey::stone_seal_pass(renderPass);
+    static inline Obfuscated<VkPipeline>            rtPipeline;
+    static inline Obfuscated<VkPipeline>            computePipeline;
 
-// 5. Properties and Pools
-StoneKey::stone_seal_rtprops(rtProps);
-StoneKey::stone_seal_transient_pool(transientPool);
+    static inline Obfuscated<VkDescriptorSet>       descriptorSet;
+    static inline Obfuscated<VkDescriptorPool>      descriptorPool;
+    static inline Obfuscated<VkPipelineLayout>      pipelineLayout;
 
-// 6. FINAL SEAL — seals the state
-StoneKey::stone_seal_final();  // Called exactly once
+    static inline Obfuscated<VkCommandPool>         transient_pool;
+
+    static inline VkPhysicalDeviceRayTracingPipelinePropertiesKHR rtProps;
+    // ... stone_mesh_* members ...
+};
 ----
 
-=== Daily Usage Examples
+== Obfuscation (Phase 2)
+
+Handles are stored XORed with four process-unique keys (RDTSC + time + PID + constants):
 
 [source,cpp]
 ----
-VkDevice device = StoneKey::stone_device();
-VkSwapchainKHR swapchain = StoneKey::stone_swapchain();
-VkExtent2D extent = StoneKey::stone_extent();
-uint32_t width = StoneKey::stone_width();
+template<typename T>
+struct Obfuscated {
+    uint64_t slots[4]{};
 
-VkRenderPass pass = StoneKey::stone_pass();
-
-RTX::PipelineManager* pipeline = StoneKey::stone_pipeline();
-SDL_Window* window = StoneKey::stone_window();
-
-auto mesh = StoneKey::stone_mesh();  // structured access to encrypted buffers
-
-VkPhysicalDeviceRayTracingPipelinePropertiesKHR& rtProps = StoneKey::stone_rtprops();
-VkCommandPool transientPool = StoneKey::stone_transient_pool();
+    constexpr void encrypt(T v) noexcept { ... }
+    [[nodiscard]] T decrypt() const noexcept { ... }
+};
 ----
 
-== Best Practices
+Decrypt checks consistency across all four slots — mismatch triggers abort if `stone_sealed == true`.
 
-* Seal in logical order: Vulkan core → queues → subsystems → swapchain → properties/pools → **final**
-* Never access `Empire` directly — use only public accessors
-* Call `stone_seal_final()` **exactly once**, after all resources are created
-* Register subsystems as early as possible
-* Enjoy silent validation layers and rock-solid stability
+== Accessors & Sealers (Phase 4 & 5)
 
-== Status — January 08, 2026
+Every object has:
 
-* **Version**: v∞ — final production release
-* **Overhead**: Absolutely zero
-* **Protection**: Multiphase distributed encryption + per-access integrity
-* **Stability**: Validated, unbreakable
-* **Readiness**: Production-proven, IPO-ready
+* Accessor: `stone_xxx()` — inline decrypt
+* Sealer: `stone_seal_xxx(obj)` — idempotent + breach check
 
-**StoneKey v∞ — The empire is sealed. The photons are protected.**
+Examples:
 
-You don't just integrate StoneKey.  
-You **ascend** with it.
+[source,cpp]
+----
+[[nodiscard]] inline VkDevice stone_device() noexcept { return Empire::device.decrypt(); }
 
-PINK PHOTONS SCREAM ETERNAL · EMPIRE UNBROKEN · AMOURANTH FOREVER 💖
+inline void stone_seal_device(VkDevice d) noexcept {
+    static bool sealed = false;
+    if (sealed && d != Empire::device.decrypt()) {
+        LOG_FATAL_CAT("EMPIRE", "Re-seal device mismatch — breach detected");
+        std::abort();
+    }
+    Empire::device = d;
+    sealed = true;
+}
+----
 
-— Zachary Geurts, Supreme Architect
-The heart beats direct. The seal is eternal.
+== Sealing Flow
+
+Sealing happens once after creation:
+
+[source,cpp]
+----
+// In RTXHandler or init
+StoneKey::stone_seal_instance(inst);
+StoneKey::stone_seal_physical(selected);
+StoneKey::stone_seal_device(dev);
+
+// In PipelineManager::createRayTracingPipeline()
+StoneKey::stone_seal_rt_pipeline(pipeline);
+
+// In allocateDescriptorSets()
+StoneKey::stone_seal_descriptor_set(rtDescriptorSets_[0]);
+----
+
+== Final Seal
+
+Call `stone_seal_final()` at engine startup end:
+
+[source,cpp]
+----
+StoneKey::stone_seal_final();  // locks empire — no more sealing allowed
+----
+
+== Usage Examples
+
+[source,cpp]
+----
+VkDevice dev = stone_device();
+VkPipeline rt = stone_rt_pipeline();
+VkDescriptorSet ds = stone_descriptor_set();
+
+vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR, stone_rt_pipeline());
+vkCmdBindDescriptorSets(cmd, ..., stone_pipeline_layout(), ..., &stone_descriptor_set(), ...);
+----
+
+== Benefits
+
+* **Zero runtime cost** — decrypt is inline
+* **Breach detection** — re-seal mismatch aborts
+* **Discoverability** — no need to pass objects around
+* **Consistency** — all core Vulkan objects accessed the same way
+* **Future-proof** — easy to add new sealed objects
+
+Pink photons eternal — empire unbreakable — AMOURANTH FOREVER 💖
