@@ -13,7 +13,10 @@ Real World building with nothing in the way, and the CPU left untouched and avai
 Every drop of memory available, unified, until someone else wants some.  
 
 *cough - I do not think I can fill 20MB.
-<img width="4096" height="2160" alt="Screenshot from 2026-01-24 13-28-08" src="https://github.com/user-attachments/assets/b889c654-5afa-4b5c-a69c-ab4cd818f39b" />
+```
+[INFO]         4.432s   09:53:48 [BufferManager] [             0ms]   Total devoured: 22.018 MiB
+/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:400:BufferManager::createChunk(VkDeviceSize, VkBufferUsageFlags, VkSharingMode)::<lambda()>
+```
 *cough - 50  
 
 No 4000-line abstraction towers.  
