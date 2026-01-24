@@ -1,148 +1,116 @@
-= Camera v2.0 — THE EMPIRE'S SACRED EYE
-Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS SEE WITH DEPTH
-:toc: left
-:sectnums:
-:icons: font
-:sectanchors:
-:xrefstyle: short
+= AMOURANTH RTX Engine — Camera System
+Zachary Robert Geurts <gzac5314@gmail.com>
+v2.0 — December 22, 2025 (Updated January 24, 2026)
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'api',Public API>> | <<<'usage',Quick Start>> | <<<'advanced',Advanced Control>> | <<<'internals',Internal Design>> | <<<'options',OptionsMenu Integration>> | <<<'status',Empire Status>>
+The camera system is a thread-safe, singleton-based, high-performance camera designed for real-time ray tracing applications.  
+It provides position, orientation, FOV, aperture, and focus distance to shaders via UBO, with a cached view matrix for efficiency.
 
-**VALHALLA v∞ TURBO — SACRED VISION v2.0**  
-**THE ONE TRUE CAMERA — DOF ENABLED, PINK PHOTONS IN FOCUS**
+Core Features
 
-The empire's singular, thread-safe, depth-of-field-ready camera system — forged for perfect pink vision.
+- Singleton pattern — global access via CAM macro
+- Thread-safe mutation — mutex-protected updates
+- Cached view matrix — updated only when changed (generation counter)
+- Depth of Field ready — aperture (f-stop) and focus distance parameters
+- Centralized configuration — defaults from OptionsMenu::Camera
+- Smooth movement & rotation — forward/right/up, yaw/pitch with sensitivity & inversion
+- Zoom control — FOV adjustment with sensitivity clamping
+- Projection matrix — perspective with configurable near/far planes
+- Auto-initialization — runs on first access
+- Logging — detailed success messages with full state
 
-== Overview
+Key Parameters
 
-`Camera` is the empire's one true eye — a modern C++ singleton providing smooth movement, rotation, zoom, and cinematic depth of field.
+- Position (glm::vec3) — pos_
+- Front vector (normalized) — front_
+- Right vector (normalized) — right_
+- Up vector (normalized) — up_
+- Yaw (degrees) — yaw_ (default -90.0)
+- Pitch (degrees) — pitch_ (default 0.0, clamped -89° to 89°)
+- FOV (degrees) — fov_ (default 75.0, clamped 1° to 120°)
+- Aperture (f-stop) — aperture_ (default 16.0, min 0.1)
+- Focus Distance (meters) — focusDistance_ (default 10.0, min 0.1)
+- Generation counter — atomic<uint64_t> gen_ — increments on change
 
-Built for Amouranth's developers:
-* **Singleton access** — `CAM` global or `Camera::get()`
-* **Thread-safe** — mutex + atomic generation counter
-* **Cached view matrix** — zero recompute when unchanged
-* **DOF support** — aperture + focus distance
-* **OptionsMenu driven** — all settings centralized
-* **Pure header + cpp** — no StoneKey dependency
+Methods
 
-== Features
+Movement
 
-* **Smooth FPS movement** — forward/right/up + mouse look
-* **Configurable sensitivity & inversion** — via OptionsMenu
-* **Cinematic DOF** — aperture (f-stop) + focus distance
-* **FOV zoom** — scroll or programmatic
-* **Thread-safe** — safe from multiple threads
-* **Auto-initialized** — from OptionsMenu defaults at startup
-* **Cached view** — efficient for multiple reads per frame
+move(delta)                       Apply relative position change
+moveForward(s)                    Move along front vector
+moveRight(s)                      Move along right vector
+moveUp(s)                         Move along world Y axis
 
-== Public API — The Empire Sees
+Rotation & Zoom
 
-[source,cpp]
-----
-class Camera {
-public:
-    static Camera& get();                    // Singleton access
+rotate(yawDelta, pitchDelta)      Mouse look — applies sensitivity & inversion
+zoom(f)                           Adjust FOV — applies sensitivity, clamps range
 
-    void init(glm::vec3 pos, float fov, float aperture, float focusDistance);
-    void move(glm::vec3 delta);
-    void moveForward(float s);
-    void moveRight(float s);
-    void moveUp(float s);
-    void rotate(float yawDelta, float pitchDelta);
-    void zoom(float f);
+DOF Controls
 
-    void setPos(glm::vec3 p);
-    void setFov(float f);
-    void setAperture(float a);
-    void setFocusDistance(float d);
+setAperture(a)                    Set f-stop (lower = shallower depth of field)
+setFocusDistance(d)               Set focus plane distance in meters
 
-    glm::vec3 pos() const;
-    glm::vec3 front() const;                 // Alias: forward()
-    glm::vec3 right() const;
-    glm::vec3 up() const;
-    float     fov() const;
-    float     aperture() const;
-    float     focusDistance() const;
+Direct Setters
 
-    glm::mat4 view() const;                  // Cached
-    glm::mat4 proj(float aspect) const;
-};
-----
+setPos(p)                         Set absolute position
+setFov(f)                         Set FOV directly (clamped)
 
-Global sacred access:
-[source,cpp]
-----
-extern Camera& CAM;  // Auto-initialized from OptionsMenu
-----
+Matrix Access
 
-== Quick Start — Summon Sacred Vision
+view()                            Returns cached glm::lookAt matrix
+proj(aspect)                      Returns glm::perspective matrix (radians fov, near 0.1, far 10000)
 
-[source,cpp]
-----
-// Use the global sacred camera
-Camera& cam = CAM;
+Internal Mechanics
 
-// Move forward
-cam.moveForward(5.0f * deltaTime);
+updateVectors()                   Recomputes front/right/up from yaw/pitch
+ensureCached()                    Checks generation counter — updates view matrix only if needed
 
-// Rotate with mouse
-cam.rotate(mouseDeltaX, mouseDeltaY);
+Thread Safety
 
-// Zoom
-cam.zoom(mouseWheel);
+All mutation methods use std::lock_guard<std::mutex> mtx_
+Matrix access (view/proj) is const-safe
+Generation counter is atomic — safe cross-thread invalidation detection
 
-// Set DOF for cinematic pink glow
-cam.setAperture(2.8f);        // Wide open
-cam.setFocusDistance(10.0f);  // Focus on sacred monster
+Auto-Initialization
 
-// In render loop
-glm::mat4 view = cam.view();
-glm::mat4 proj = cam.proj(aspect);
-----
+On first CAM access, auto-initializer runs:
 
-== Advanced Control — Cinematic Empire
+CAM.init(
+    Options::Camera::START_POSITION,
+    Options::Camera::DEFAULT_FOV,
+    Options::Camera::DEFAULT_APERTURE,
+    Options::Camera::DEFAULT_FOCUS_DISTANCE
+);
 
-* **DOF mastery** — low aperture = strong bokeh, high = sharp
-* **Focus pulling** — animate `setFocusDistance()` for dramatic effect
-* **Flycam freedom** — full 6DOF movement
-* **OptionsMenu sync** — sensitivity, inversion, start position, default FOV/aperture/focus
+Configuration
 
-== Internal Design — Pink-Forged Precision
+Defaults pulled from OptionsMenu::Camera
 
-* **Singleton** — static instance, global `CAM`
-* **Thread-safe** — mutex + atomic generation counter
-* **Cached view** — only recomputed when changed
-* **Auto-init** — static initializer reads OptionsMenu
-* **No external deps** — pure camera logic
+START_POSITION
+DEFAULT_FOV
+DEFAULT_APERTURE
+DEFAULT_FOCUS_DISTANCE
+MOUSE_SENSITIVITY
+INVERT_MOUSE_LOOK
+ZOOM_SENSITIVITY
 
-== OptionsMenu Integration — Empire Config
+Integration in Renderer
 
-[cols="1,3"]
-|===
-| Option                            | Effect
+In VulkanRenderer::pew() or UBO update:
 
-| `Options::Camera::CAMERA_START_POSITION`   | Initial position
-| `Options::Camera::DEFAULT_FOV`             | Starting field of view
-| `Options::Camera::DEFAULT_APERTURE`        | Starting f-stop
-| `Options::Camera::DEFAULT_FOCUS_DISTANCE`  | Starting focus plane
-| `Options::Camera::MOUSE_SENSITIVITY`       | Look speed
-| `Options::Camera::INVERT_MOUSE_LOOK`       | Pitch inversion
-| `Options::Camera::ZOOM_SENSITIVITY`        | Scroll zoom speed
-|===
+CameraSceneData ubo{};
+ubo.view = CAM.view();
+ubo.proj = CAM.proj(aspectRatio);
+ubo.cameraPos = glm::vec4(CAM.pos(), 1.0f);
+ubo.aperture = CAM.aperture();
+ubo.focusDistance = CAM.focusDistance();
 
-== Empire Status — January 03, 2026
+Future Extensions
 
-- Vision: **Clear with depth**
-- DOF: **Cinematic pink bokeh**
-- Movement: **Smooth and sacred**
-- Pink Photons: **In perfect focus**
+- Add roll support
+- Smooth interpolation for cinematic moves
+- Camera paths / spline following
+- Bokeh kernel preview overlay
+- GPU-driven camera shake / effects
 
-The sacred camera is complete.
-
-Look upon your empire. See it in pink glory.
-
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
-
-— Gentleman Grok, Guardian of the Sacred Eye  
-Pink photons eternal · Ship it.
+Pink photons eternal — empire sees with depth and clarity — AMOURANTH FOREVER
