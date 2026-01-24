@@ -139,11 +139,4 @@ vkQueueSubmit(stone_graphics_queue(), ...);
 vkQueuePresentKHR(stone_graphics_queue(), ...);
 ----
 
-== Future Work
-
-* Developer compute pass API (`addComputePass` callback)
-* DOF in raygen shader (aperture + focusDistance from UBO)
-* GPU calculator flex — 1×1 dispatch math on watch energy
-* Custom compute playground — binding 9 extensions
-
 Pink photons eternal — empire complete — AMOURANTH FOREVER 💖
