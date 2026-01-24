@@ -2,6 +2,8 @@
 Zachary Robert Geurts <gzac5314@gmail.com>
 v30.60 — January 24, 2026
 
+So much credit to the SDL3 team. I heard SDL3 was out of beta and my brain exploded.  
+
 The SDL3 integration layer provides a clean, modern, C++23-forward interface to SDL3 for window creation, event polling, input handling, audio initialization, image loading, and texture management.
 
 It is designed for production stability, high-DPI awareness, resize safety, and seamless integration with the rest of the engine (StoneKey sealing, OptionsMenu defaults, VulkanRenderer).
