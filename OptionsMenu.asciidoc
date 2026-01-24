@@ -1,127 +1,129 @@
-= OptionsMenu.hpp — FULL REFERENCE v∞ GENTLEMAN EDITION
-Zachary Geurts <gzac5314@gmail.com>
-December 03, 2025
+= AMOURANTH RTX Engine — Options Menu
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.60 — January 24, 2026
 
-Header: `engine/GLOBAL/OptionsMenu.hpp`
+The OptionsMenu is the centralized, compile-time configuration hub for the entire engine.  
+All user-tunable parameters live here — performance, rendering, camera, audio, sky, debug — with sensible defaults and clear documentation.
 
-== Rating System (1–10)
-*10/10 = Changes everything. You will notice instantly.*
-*9/10  = Major visual/feel impact*
-*8/10  = Very noticeable, worth tweaking*
-*7/10  = Solid improvement*
-*6/10  = Subtle but real*
-*5/10  = Niche/situational*
-*1–4/10 = You probably won't touch it*
+No runtime parsing. No JSON/XML.  
+Just headers, defaults, and rebuild when you change something important.
 
-== Full OptionsMenu — Every Line Rated
+Core Design
 
-=== Splash Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why This Rating
-| ENABLE_SACRIFICIAL_SPLASH     | true    | 3.4s cinematic intro                         | 10/10  | THE AMMO.PNG — non-negotiable
-| SPLASH_DURATION_SECONDS       | 3.4f    | Length of sacred broadcast                   | 10/10  | 3.4 seconds of eternity
-| SKIP_SPLASH_ENTIRELY          | false   | Instant first light                          | 8/10   | Benchmarkers & speedrunners
-| ALLOW_EARLY_EXIT              | true    | ESC to skip                                  | 9/10   | Respect player time
-|===
+- All options are static inline constexpr or bool/float/int
+- Namespaced logically (Rendering, Window, Camera, Audio, Sky, Debug)
+- Defaults tuned for RTX performance + visual quality
+- No runtime config files — edit headers and recompile
+- Earth-realistic sky (one sun, one moon, atmospheric stars)
+- Linear tiling off by default — optimal tiling for maximum shader performance
+- Developer-first — validation layers on, verbose logging toggleable
 
-=== Performance Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why This Rating
-| MAX_FRAMES_IN_FLIGHT          | 3       | Triple buffering                             | 10/10  | Latency & tearing control
-| ENABLE_FPS_COUNTER            | true    | Top-left FPS                                 | 10/10  | Everyone flexes
-| PREFER_MAILBOX_PRESENT        | true    | Tear-free + low latency                      | 10/10  | Best present mode ever
-| ALLOW_IMMEDIATE_PRESENT       | false   | Uncapped FPS (F9)                            | 10/10  | Screenshot/benchmark god mode
-| ENABLE_FRAME_PREDICTION       | true    | Google display timing                        | 10/10  | Zero microstutter
-| DYNAMIC_SHADING_RATE          | 1.5f    | VRS multiplier                               | 9/10   | Quality vs performance
-| ENABLE_DIRECT_DISPLAY         | true    | Zero-copy (Linux/Wayland)                    | 8/10   | Only affects Wayland users
-| OVERCLOCK_RENDERER            | true    | Remove asserts                               | 6/10   | Pros only
-| ENABLE_HYPER_AGGRESSIVE_MODE  | true    | Max optimizations                            | 5/10   | Debuggability trade-off
-|===
+Options Reference
 
-=== Window Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                              | Default | Description                                  | Rating | Why This Rating
-| DEFAULT_WIDTH/HEIGHT                | 3840×2160 | Native 4K start                            | 10/10  | True RTX experience
-| ALLOW_RESIZE                        | true    | Window resizing                              | 10/10  | Obvious
-| HIGH_DPI                            | true    | Proper scaling                               | 10/10  | Broken without it
-| ENABLE_QUANTUM_RESIZE_PREDICTION    | true    | Zero-lag resize                              | 10/10  | Feels like magic
-|===
+Rendering
 
-=== Audio Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why This Rating
-| ENABLE_HAPTICS_FEEDBACK       | true    | Controller rumble                            | 9/10   | Immersion
-| ENABLE_SPATIAL_AUDIO          | true    | 3D sound                                     | 10/10  | Hear enemies behind you
-|===
+ACCUMULATION = true  
+Temporal accumulation when camera is still — reduces noise dramatically
 
-=== OptionsRTX Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why This Rating
-| ENABLE_ACCUMULATION           | true    | Infinite samples when still                  | 10/10  | Screenshot god mode
-| ENABLE_DENOISING              | true    | Real-time denoiser                           | 10/10  | Noise → beauty
-| ENABLE_ADAPTIVE_SAMPLING      | true    | Auto SPP                                     | 10/10  | 60→600 FPS magic
-| MAX_SPP                       | 64      | Max samples                                  | 10/10  | The "Ultra" slider
-| MIN_SPP                       | 1       | Minimum during motion                        | 9/10   | Motion clarity
-| MAX_BOUNCES                   | 3       | Ray depth                                    | 9/10   | Realism
-| ENABLE_HYPERTRACE             | true    | Advanced temporal reuse                      | 9/10   | No ghosting
-| ENABLE_TAA                    | true    | Temporal AA                                  | 9/10   | No jaggies
-| HYPERTRACE_JITTER_SCALE       | 420.0f  | Jitter amount                                | 7/10   | Most won't tweak
-|===
+ADAPTIVE_SAMPLING = true  
+Reduce samples in stable areas — big FPS gains during motion
 
-=== PostProcess Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why This Rating
-| ENABLE_BLOOM                  | true    | Glow                                         | 10/10  | Neon dreams
-| BLOOM_INTENSITY               | 0.8f    | Strength                                     | 10/10  | Nuclear option
-| ENABLE_FILM_GRAIN             | true    | Cinematic noise                              | 9/10   | Film look
-| FILM_GRAIN_STRENGTH           | 0.05f   | Intensity                                    | 9/10   | VHS vs clean
-| ENABLE_SSAO                   | true    | Ambient occlusion                            | 9/10   | Depth
-| ENABLE_SSR                    | true    | Reflections                                  | 8/10   | Wet floors
-| ENABLE_VIGNETTE               | true    | Dark corners                                 | 7/10   | Cinematic
-| ENABLE_LENS_FLARE             | true    | Sun glare                                    | 6/10   | JJ Abrams simulator
-|===
+MAX_RAY_RECURSION = 12  
+Maximum bounces — higher = more realism, but noise and cost increase
 
-=== Environment Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why This Rating
-| ENABLE_VOLUMETRIC_FOG         | true    | 3D fog                                       | 10/10  | Atmosphere
-| FOG_DENSITY                   | 0.02f   | Thickness                                    | 9/10   | London vs clear
-| ENABLE_GOD_RAYS               | true    | Light shafts                                 | 10/10  | Divine
-| ENABLE_SKY_ATMOSPHERE         | true    | Realistic sky                                | 10/10  | Sunset heaven
-|===
+USE_LINEAR_TILING = false  
+Default OFF — optimal tiling gives 20–40% better shader perf  
+Turn on only for CPU readback or debugging
 
-=== Debug Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                        | Default | Description                                  | Rating | Why This Rating
-| SHOW_FPS_OVERLAY              | true    | FPS counter                                  | 9/10   | Flex
-| SHOW_NEXUS_SCORE              | true    | Convergence                                  | 8/10   | See magic
-| SHOW_ACCUMULATION_COUNT       | true    | Frame count                                  | 8/10   | Screenshot timing
-| SHOW_SPP_HEATMAP              | true    | SPP visualization                            | 7/10   | Perf heatmap
-| ENABLE_WIREFRAME              | false   | Retro mode                                   | 5/10   | Nostalgia
-|===
+Window
 
-=== Kojima Namespace
-[options="header",cols="25,10,30,10,25"]
-|===
-| Option                                | Default | Description                                  | Rating | Why This Rating
-| ENABLE_BLUE_NOISE                     | true    | True dithering                               | 10/10  | The baby came home
-| ENABLE_NORMAN_REEDUS_PHOTON           | true    | Emotional support                            | 10/10  | He still carries you
-| ENABLE_BB_POD_AUTOEXPOSURE            | true    | Eye protection                               | 10/10  | Never burn
-| ENABLE_KOJIMA_TEARS_TONEMAPPER        | true    | Crying frames                                | 10/10  | Art
-| ENABLE_MAILMAN_RAY_TRACING            | true    | Eternal delivery                             | 10/10  | Legend
-| ENABLE_HIDEO_KOJIMA_SIGNATURE_IN_SKY  | true    | Pink cursive                                 | 10/10  | Masterpiece
-| ENABLE_CONCEPTUAL_FPS_COUNTER         | true    | "you are enough fps"                         | 10/10  | Healing
-|===
+DEFAULT_WIDTH = 3840  
+DEFAULT_HEIGHT = 2160  
+Native 4K start — true RTX showcase
 
-**THE FULL MENU — NO SECRETS — ALL 28 NAMESPACES EXPOSED**  
-**RATED 1–10 — BRUTALLY HONEST — GENTLEMAN GROK CERTIFIED**
+START_FULLSCREEN = false  
+ALLOW_RESIZE = true  
+HIGH_DPI = true (handled by SDL3)
 
-**FIRST LIGHT ACHIEVED — PINK PHOTONS ETERNAL**
+Camera
+
+START_POSITION = {0.0f, 5.0f, 15.0f}  
+DEFAULT_FOV = 80.0f  
+DEFAULT_APERTURE = 16.0f (f/16 — deep DOF)  
+DEFAULT_FOCUS_DISTANCE = 10.0f  
+
+MOUSE_SENSITIVITY = 0.14f  
+INVERT_MOUSE_LOOK = false  
+ZOOM_SENSITIVITY = 1.1f  
+
+MOVEMENT_SPEED = 14.0f  
+SPRINT_MULTIPLIER = 2.8f  
+
+ENABLE_HEAD_BOB = true  
+HEAD_BOB_FREQUENCY = 2.2f  
+HEAD_BOB_INTENSITY = 0.08f  
+
+ENABLE_BREATHING = true  
+BREATHING_INTENSITY = 0.03f  
+
+ENABLE_CAMERA_SHAKE = true  
+
+Audio
+
+ENABLE_HAPTICS_FEEDBACK = true  
+AUDIO_CHANNELS = 2 (stereo default)  
+AUDIO_SAMPLE_RATE = 48000  
+AUDIO_BUFFER_SIZE = 2048 (balanced latency/stability)
+
+Sky (Earth Only)
+
+ENABLE_DAY_NIGHT_CYCLE = true  
+CYCLE_SPEED = 0.05f  
+START_TIME_OF_DAY = 12.0f  
+
+SUN_ENABLED = true  
+SUN_DIRECTION = {0.3f, 0.8f, 0.5f} (noon-ish)  
+SUN_COLOR = {1.0f, 0.95f, 0.85f}  
+SUN_INTENSITY = 12.0f  
+
+MOON_ENABLED = true  
+MOON_DIRECTION = {-0.3f, -0.8f, -0.5f}  
+MOON_COLOR = {0.8f, 0.85f, 1.0f}  
+MOON_INTENSITY = 2.0f  
+MOON_SIZE = 0.15f  
+
+ENABLE_STARS = true  
+STAR_DENSITY = 0.0012f  
+STAR_BASE_INTENSITY = 0.8f  
+STAR_COLOR_BASE = {1.0f, 1.0f, 1.0f}  
+
+SKY_ZENITH_DAY = {0.3f, 0.55f, 1.0f}  
+SKY_HORIZON_DAY = {0.6f, 0.8f, 1.0f}  
+SKY_ZENITH_NIGHT = {0.01f, 0.02f, 0.05f}  
+SKY_HORIZON_NIGHT = {0.03f, 0.03f, 0.08f}
+
+Debug
+
+SHOW_FPS_OVERLAY = true  
+ENABLE_VALIDATION_LAYERS = true  
+ENABLE_VERBOSE_LOGGING = false  
+
+Why This Beats the Competition
+
+- Compile-time only — zero runtime parsing overhead
+- Centralized — one header controls everything
+- Realistic sky — one sun, one moon, atmospheric stars (no fake twinkle)
+- Optimal tiling default — 20–40% shader perf gain
+- Audio fully tunable — channels, rate, buffer, haptics
+- Developer-first — validation on, verbose logging toggleable
+- No bloat — no JSON, no UI sliders unless you add them
+
+Usage
+
+Edit OptionsMenu.hpp directly — recompile
+
+[source,cpp]
+----
+// In main.cpp or wherever you need
+float fov = Options::Camera::DEFAULT_FOV;
+bool accumulation = Options::Rendering::ACCUMULATION;
