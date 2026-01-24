@@ -23,58 +23,58 @@ Loaded Extensions
 
 Category                          Functions Loaded
 
-Instance-Level (Surface Queries)  vkGetPhysicalDeviceSurfaceSupportKHR
-                                  vkGetPhysicalDeviceSurfaceFormatsKHR
-                                  vkGetPhysicalDeviceSurfacePresentModesKHR
-                                  vkGetPhysicalDeviceSurfaceCapabilitiesKHR
+Instance-Level (Surface Queries)  vkGetPhysicalDeviceSurfaceSupportKHR  
+                                  vkGetPhysicalDeviceSurfaceFormatsKHR  
+                                  vkGetPhysicalDeviceSurfacePresentModesKHR  
+                                  vkGetPhysicalDeviceSurfaceCapabilitiesKHR  
 
-Swapchain (KHR)                   vkCreateSwapchainKHR
-                                  vkDestroySwapchainKHR
-                                  vkGetSwapchainImagesKHR
-                                  vkAcquireNextImageKHR
-                                  vkQueuePresentKHR
+Swapchain (KHR)                   vkCreateSwapchainKHR  
+                                  vkDestroySwapchainKHR  
+                                  vkGetSwapchainImagesKHR  
+                                  vkAcquireNextImageKHR  
+                                  vkQueuePresentKHR  
 
-Ray Tracing Pipeline (KHR)        vkCreateRayTracingPipelinesKHR
-                                  vkGetRayTracingShaderGroupHandlesKHR
-                                  vkCmdTraceRaysKHR
-                                  vkCmdTraceRaysIndirect2KHR (optional)
+Ray Tracing Pipeline (KHR)        vkCreateRayTracingPipelinesKHR  
+                                  vkGetRayTracingShaderGroupHandlesKHR  
+                                  vkCmdTraceRaysKHR  
+                                  vkCmdTraceRaysIndirect2KHR (optional)  
 
-Acceleration Structure (KHR)      vkGetAccelerationStructureBuildSizesKHR
-                                  vkCmdBuildAccelerationStructuresKHR
-                                  vkCreateAccelerationStructureKHR
-                                  vkDestroyAccelerationStructureKHR
-                                  vkGetAccelerationStructureDeviceAddressKHR
-                                  vkCmdCopyAccelerationStructureKHR
-                                  vkCmdWriteAccelerationStructuresPropertiesKHR
+Acceleration Structure (KHR)      vkGetAccelerationStructureBuildSizesKHR  
+                                  vkCmdBuildAccelerationStructuresKHR  
+                                  vkCreateAccelerationStructureKHR  
+                                  vkDestroyAccelerationStructureKHR  
+                                  vkGetAccelerationStructureDeviceAddressKHR  
+                                  vkCmdCopyAccelerationStructureKHR  
+                                  vkCmdWriteAccelerationStructuresPropertiesKHR  
 
-Buffer Device Address (1.2+)      vkGetBufferDeviceAddress
+Buffer Device Address (1.2+)      vkGetBufferDeviceAddress  
 
-Vulkan 1.3 Core                   vkCmdBeginRendering
-                                  vkCmdEndRendering
-                                  vkCmdPipelineBarrier2
-                                  vkQueueSubmit2KHR
+Vulkan 1.3 Core                   vkCmdBeginRendering  
+                                  vkCmdEndRendering  
+                                  vkCmdPipelineBarrier2  
+                                  vkQueueSubmit2KHR  
 
-Dynamic State (promoted)          vkCmdSetColorWriteEnableEXT
-                                  vkCmdSetLogicOpEnableEXT
-                                  vkCmdSetColorBlendEnableEXT
-                                  vkCmdSetColorBlendEquationEXT
-                                  vkCmdSetColorWriteMaskEXT
+Dynamic State (promoted)          vkCmdSetColorWriteEnableEXT  
+                                  vkCmdSetLogicOpEnableEXT  
+                                  vkCmdSetColorBlendEnableEXT  
+                                  vkCmdSetColorBlendEquationEXT  
+                                  vkCmdSetColorWriteMaskEXT  
 
-Debug & Diagnostics               vkSetDebugUtilsObjectNameEXT
-                                  vkGetDeviceFaultInfoEXT
+Debug & Diagnostics               vkSetDebugUtilsObjectNameEXT  
+                                  vkGetDeviceFaultInfoEXT  
 
-Memory Copy (EXT promoted)        vkCopyMemoryToImageEXT
-                                  vkCopyImageToMemoryEXT
+Memory Copy (EXT promoted)        vkCopyMemoryToImageEXT  
+                                  vkCopyImageToMemoryEXT  
 
 Loading Flow
 
-main.cpp / init flow
-├── createVulkanInstance()
-│   └── loadInstanceExtensions(instance) → surface queries only
-├── createLogicalDeviceAndSelectGPU()
-│   └── loadDeviceExtensions(device) → swapchain, ray tracing, sync2, etc.
-├── createGlobalDescriptorPool() → uses sealed device
-└── VulkanRenderer init → uses sealed pipelines, descriptors, etc.
+main.cpp / init flow  
+├── createVulkanInstance()  
+│   └── loadInstanceExtensions(instance) → surface queries only  
+├── createLogicalDeviceAndSelectGPU()  
+│   └── loadDeviceExtensions(device) → swapchain, ray tracing, sync2, etc.  
+├── createGlobalDescriptorPool() → uses sealed device  
+└── VulkanRenderer init → uses sealed pipelines, descriptors, etc.  
 
 Usage Examples
 
