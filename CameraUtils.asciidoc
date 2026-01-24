@@ -1,67 +1,85 @@
-= AMOURANTH RTX Engine — Camera System
+= AMOURANTH RTX Engine — Camera Utilities
 Zachary Robert Geurts <gzac5314@gmail.com>
-v2.0 — Updated January 24, 2026
+v∞ — January 06, 2026 (Updated January 24, 2026)
 
-The camera is a clean, reliable singleton that gives you full control over the player's viewpoint.  
-It manages position, rotation, field of view, and depth-of-field settings in a thread-safe way with minimal overhead.
+camera_utils.hpp provides a small collection of clean, lightweight helper functions that make working with the core Camera singleton more convenient and expressive.  
+All helpers operate on the global `CAM` reference — no need to pass pointers around.
 
-Access it globally via the `CAM` macro — no need to pass pointers.
+These are optional tools. Use them when they fit your flow.
 
-=== Core Camera Controls
-
-[cols="2,5",options="header"]
-|===
-| Method                          | Description
-
-| setPos(glm::vec3)               | Set absolute world position
-| move(glm::vec3 delta)           | Relative position shift
-| moveForward(float s)            | Move along current view direction
-| moveRight(float s)              | Move sideways (right/left)
-| moveUp(float s)                 | Move vertically (world up/down)
-| rotate(float yawDelta, float pitchDelta) | Mouse look (yaw left/right, pitch up/down)
-| lookAt(glm::vec3 target)        | Turn to face a specific point
-| orbit(glm::vec3 center, float distance, float yaw, float pitch) | Circle around a point at fixed distance
-| zoom(float delta)               | Adjust FOV with mouse wheel
-| setFov(float f)                 | Set field of view directly (clamped 1°–120°)
-| setAperture(float a)            | Set f-stop — lower = shallower depth of field
-| setFocusDistance(float d)       | Set focus plane distance in meters
-| view()                          | Get cached view matrix (glm::lookAt)
-| proj(float aspect)              | Get perspective projection matrix
-|===
-
-=== Smooth & Cinematic Helpers (camera_utils.hpp)
+=== Movement Helpers
 
 [cols="2,5",options="header"]
 |===
-| Helper                          | Description
+| Function                        | Description
 
-| moveTo(cam, target, alpha)      | Linear interpolation toward target position
-| moveSmooth(cam, target, dt, speed) | Constant-speed movement toward target
-| setFovSmooth(cam, targetFov, dt, speed) | Smooth FOV transition
-| rackFocus(cam, targetDistance, dt, speed) | Smooth focus pull
-| dolly(cam, distance, dt, speed) | Forward/backward cinematic move
-| crane(cam, height, dt, speed)   | Up/down cinematic move
+| moveFPS(cam, forward, strafe, vertical, dt) | Classic first-person movement — forward/back, left/right, up/down with configurable speed
+| moveTo(cam, target, alpha)      | Smoothly interpolate toward a target position using simple lerp
+| moveSmooth(cam, target, dt, speed) | Move toward target at constant speed — stops naturally when close
 |===
 
-=== Immersion Effects (camera_utils.hpp)
+=== Rotation & Look Helpers
 
 [cols="2,5",options="header"]
 |===
-| Effect                          | Description
+| Function                        | Description
 
-| headBob(cam, speed, dt)         | Gentle vertical bob + horizontal sway (toggleable)
-| breath(cam, dt)                 | Slow, natural breathing motion (toggleable)
+| look(cam, yawDelta, pitchDelta) | Mouse-look style rotation — applies sensitivity and inversion from Options
+| lookAt(cam, target)             | Instantly orient the camera to face a point in the world
+| orbit(cam, center, distance, yaw, pitch) | Position camera to orbit around a center point at fixed distance
+|===
+
+=== Zoom & FOV Helpers
+
+[cols="2,5",options="header"]
+|===
+| Function                        | Description
+
+| zoom(cam, delta)                | Adjust field of view using mouse wheel — respects ZOOM_SENSITIVITY
+| setFovSmooth(cam, targetFov, dt, speed) | Gradually transition FOV toward a target value
+|===
+
+=== Cinematic Helpers
+
+[cols="2,5",options="header"]
+|===
+| Function                        | Description
+
+| dolly(cam, distance, dt, speed) | Move forward/backward (positive = dolly in)
+| crane(cam, height, dt, speed)   | Move up/down (positive = crane up)
+| rackFocus(cam, targetDistance, dt, speed) | Smoothly pull focus to a new distance
+|===
+
+=== Immersion Helpers
+
+[cols="2,5",options="header"]
+|===
+| Function                        | Description
+
+| headBob(cam, speed, dt)         | Gentle vertical bob + horizontal sway (toggle via ENABLE_HEAD_BOB)
+| breath(cam, dt)                 | Slow, natural vertical breathing motion (toggle via ENABLE_BREATHING)
 | CameraShake.trigger(amp, freq, duration) | Start camera shake
 | applyShake(cam, shake, dt)      | Apply current shake offset to position
 |===
 
-=== Factory Presets (camera_utils.hpp)
+=== Ray Tracing Helpers
 
 [cols="2,5",options="header"]
 |===
-| Preset                          | Description
+| Function                        | Description
 
-| fpsCamera()                     | Standard first-person view from Options defaults
+| haltonJitter(frame)             | Halton sequence values for temporal anti-aliasing
+| temporalJitter(cam, frame, width, height) | Screen-space jitter scaled to current resolution
+| motionVector(prev, curr, worldPos, aspect) | NDC-space motion vector between two camera states — useful for reprojection
+|===
+
+=== Factory Presets
+
+[cols="2,5",options="header"]
+|===
+| Function                        | Description
+
+| fpsCamera()                     | Standard first-person view using Options defaults
 | orbitCamera(center, distance)   | Orbit view around a center point
 | cinematicCamera()               | Wide-angle, shallow depth-of-field look
 | topDownCamera()                 | Straight-down overhead view
@@ -73,37 +91,24 @@ Access it globally via the `CAM` macro — no need to pass pointers.
 |===
 | Setting                         | Default / Description
 
-| START_POSITION                  | {0, 5, 15} — initial spawn point
-| DEFAULT_FOV                     | 80.0 — starting field of view
-| DEFAULT_APERTURE                | 16.0 (f/16) — deep depth of field
-| DEFAULT_FOCUS_DISTANCE          | 10.0 meters — focus plane
+| MOVEMENT_SPEED                  | 14.0 — base movement speed
+| HEAD_BOB_FREQUENCY              | 2.2 — bob cycle speed
+| HEAD_BOB_INTENSITY              | 0.08 — bob amplitude
+| BREATHING_INTENSITY             | 0.03 — breathing amplitude
+| ENABLE_HEAD_BOB                 | true — walking bob effect
+| ENABLE_BREATHING                | true — idle breathing
+| ENABLE_CAMERA_SHAKE             | true — shake effects enabled
 | MOUSE_SENSITIVITY               | 0.14 — mouse look speed
 | INVERT_MOUSE_LOOK               | false — standard up/down
 | ZOOM_SENSITIVITY                | 1.1 — mouse wheel zoom
-| MOVEMENT_SPEED                  | 14.0 — base movement speed
-| SPRINT_MULTIPLIER               | 2.8 — sprint factor
-| ENABLE_HEAD_BOB                 | true — walking bob effect
-| HEAD_BOB_FREQUENCY              | 2.2 — bob cycle speed
-| HEAD_BOB_INTENSITY              | 0.08 — bob amplitude
-| ENABLE_BREATHING                | true — idle breathing
-| BREATHING_INTENSITY             | 0.03 — breathing amplitude
-| ENABLE_CAMERA_SHAKE             | true — shake effects enabled
 |===
-
-=== How It Works
-
-- Singleton — one camera shared everywhere (CAM macro)
-- Thread-safe — mutex protects changes, atomic generation counter
-- Cached view matrix — only recomputes when position/rotation/FOV changes
-- Defaults from OptionsMenu::Camera — edit once, affects everything
-- Auto-initializes on first use — no manual setup needed
 
 === Tips
 
-- Use CAM everywhere — it's always the active camera
-- Call movement/rotation each frame from input
-- Use camera_utils helpers for smooth or cinematic motion
-- Adjust aperture/focusDistance for artistic depth of field
-- Recompile after changing Options to apply new defaults
+- Use `CAM` everywhere — it's always the active camera
+- Helpers are optional — core Camera works fine alone
+- Toggle effects in Options::Camera
+- Recompile after changing options to apply new defaults
+- Thread-safe — safe to call from any thread
 
 Pink photons eternal — empire sees with depth and clarity — AMOURANTH FOREVER
