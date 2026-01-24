@@ -7,10 +7,7 @@ This page covers the simplest possible workflow to get the engine running, plus 
 Quick Start Workflow
 
 1. Build & Run
-   mkdir build && cd build
-   cmake .. -DCMAKE_BUILD_TYPE=Release
-   make -j$(nproc)
-   ./amouranth_engine
+   ./linux.sh --help
 
 2. What Happens
    - main.cpp → sacrificial skippable splash
