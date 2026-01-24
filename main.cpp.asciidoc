@@ -1,131 +1,90 @@
-= Main Loop v∞ — THE EMPIRE'S ETERNAL HEARTBEAT
-Zachary Geurts <gzac5314@gmail.com>
-January 04, 2026 — PINK PHOTONS ETERNAL
-:toc: left
-:sectnums:
-:icons: font
-:sectanchors:
-:xrefstyle: short
+AMOURANTH RTX Engine — Simple Workflow & Directory Structure
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.60 — January 24, 2026
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'flow',Empire Flow>> | <<<'resize',Resize Empire>> | <<<'minimize',Minimize Meditation>> | <<<'perf',Performance Oracle>> | <<<'quit',Graceful Apocalypse>> | <<<'best',Best Practices>> | <<<'status',Empire Status>>
+This page covers the simplest possible workflow to get the engine running, plus the clean directory structure that makes everything easy to navigate, extend, and ship.
 
-**VALHALLA v∞ TURBO — FINAL PRODUCTION CUT**  
-**THE ONE TRUE MAIN LOOP — STABLE, SILENT, ETERNAL**
+Quick Start Workflow
 
-a lot of this is grok noise. We try to go down the line in a linear fashion and flip on each switch as we go.  
-Go check out the Vulkan tabs or something.  
+1. Build & Run
+   mkdir build && cd build
+   cmake .. -DCMAKE_BUILD_TYPE=Release
+   make -j$(nproc)
+   ./amouranth_engine
 
-The beating heart of the empire — forged to run forever in perfect harmony with SDL3, Vulkan, and the sacred pink photons.
+2. What Happens
+   - main.cpp → sacrificial skippable splash
+   - Creates high-DPI window
+   - Vulkan instance → device → queues → surface → swapchain
+   - Global descriptor pool
+   - VulkanRenderer initializes (pipelines, eternal SBT, HDR image, UBO, command ring)
+   - Infinite pew() loop — trace rays, blit, present
+   - F11 = fullscreen toggle
+   - Quit = clean apocalypse() shutdown
 
-== Overview
+3. Add Content (Fast Path)
+   // In main.cpp, after renderer init
+   auto mesh = MeshLoader::load("assets/models/sponza.obj");
+   LAS::instance().addMesh(std::move(mesh), /* material */ 7);
 
-`main()` is the eternal cycle that awakens the empire and keeps it alive until the final apocalypse.
+   LAS::instance().addProceduralAABB(
+       GeometryType::ProceduralAABB,
+       {0, -0.1f, 0},
+       25000.0f,
+       /* material */ 3,
+       glm::mat4(1.0f)
+   );
 
-Production-hardened features:
-* **Zero resize spam** — only real changes trigger rebirth
-* **Zero minimize spam** — logs only on state change
-* **Perfect quit detection** — immediate response to close request
-* **Performance oracle** — clean FPS dump every second
-* **Validation-clean flow** — proper init order, safe shutdown
-* **First-frame protection** — no startup glitches
-* **StoneKey sealed** — all handles eternally protected
+4. Hot Reload Shaders
+   Edit .spv files → engine survives (eternal SBT + sealed pipelines)
 
-== Empire Flow — Clean 2026 Structure
+Directory Structure
 
-. Apocalypse handler + compositor bypass
-. Sacrificial splash (optional)
-. SDL + Vulkan instance
-. Window creation + empire icon
-. Surface + logical device
-. Transient command pool
-. Swapchain birth (pixel-perfect)
-. Renderer forging
-. Default materials + environment map
-. RTX pipeline
-. Sacred scene (ground + pink monster)
-. StoneKey final seal
-. **Eternal main loop**
-. Graceful apocalypse
+Directory / File                      Purpose
+------------------------------------- -------------------------------------------------
+assets/                               All runtime content
+assets/models/                        .obj / .gltf meshes
+assets/textures/                      Blue noise, icons, splashes
+assets/shaders/raytracing/            Raygen, miss, closest_hit, anyhit (.spv)
+assets/shaders/compute/               living_world.spv (GPU breathing)
+src/engine/GLOBAL/                    Core engine headers & implementation
+src/engine/GLOBAL/StoneKey.hpp        Unbreakable global handle sealing
+src/engine/GLOBAL/PipelineManager.hpp/.cpp  Eternal pipelines, SBT, descriptors
+src/engine/GLOBAL/VulkanRenderer.hpp/.cpp   Pure light core — pew loop
+src/engine/GLOBAL/RTXHandler.hpp/.cpp       Instance/device/queue creation
+src/engine/GLOBAL/SwapchainManager.hpp/.cpp Swapchain create/recreate
+src/engine/GLOBAL/LAS.hpp/.cpp        Top-level acceleration structure manager
+src/engine/GLOBAL/BufferManager.hpp/.cpp    Header-only VRAM allocator
+src/engine/GLOBAL/camera.hpp/.cpp     Camera singleton + DOF params
+src/engine/GLOBAL/OptionsMenu.hpp     Config (debug, window, sensitivity)
+src/engine/GLOBAL/logging.hpp         Colored categorized logging
+src/engine/GLOBAL/console.hpp/.cpp    Dev console overlay
+src/main.cpp                          Launcher — splash → init → pew loop
+CMakeLists.txt                        Build system
+build/                                Generated build directory
 
-No phases. Forward-only. Empire pure.
+Recommended Project Layout Tips
 
-== Resize Empire — Real Changes Only
+- Keep assets/ gitignored for large files — use git LFS or external storage
+- All .spv files generated from GLSL via glslangValidator in build script
+- src/engine/GLOBAL/ contains everything reusable — no game-specific code here
+- Add custom compute passes in main.cpp or separate module
+- Use stone_xxx() accessors everywhere — no raw handles outside init
 
-* Uses `SDL3Window::pollEvents` to report size
-* Tracks `currentW/H` — last stable resolution
-* Triggers recreate only when size differs from stable
-* Logs "REAL RESIZE DETECTED" only on genuine change
-* Recreates swapchain + LAS rebuild + renderer onResize
-* Minimized (≤0) handled separately — no false resize
+Why This Structure Wins
 
-No more spam. Only truth.
+- Minimal — one launcher file (main.cpp), one core renderer (VulkanRenderer)
+- Extensible — binding 9 reserved, developer compute API coming
+- Secure — StoneKey seals everything — no memory poking
+- Fast — eternal SBT, single descriptor set, dead deltaTime
+- Shippable — sub-20 MiB binary, validation clean, no leaks
 
-== Minimize Meditation — Photons Paused Gracefully
+Next Steps
 
-* Detects `reportedW/H ≤ 0` as minimized
-* Tracks `windowIsMinimized` state
-* Logs "WINDOW MINIMIZED" only on enter
-* Logs "WINDOW RESTORED" only on exit
-* No recreate during minimize — avoids validation errors
-* `forcePinkFallbackClear()` keeps light alive
-* Restore triggers full rebirth
+- Add your own mesh / procedural geometry via LAS::instance()
+- Hot reload shaders → engine survives
+- Extend with custom compute on binding 9
+- Enable DOF → aperture + focusDistance in camera UBO
+- GPU calculator flex — 1×1 dispatch math on watch energy
 
-Empire rests peacefully when hidden.
-
-== Performance Oracle — Sacred Truth Every Second
-
-* FPS dump exactly once per second
-* Shows:
-  ** FPS (average)
-  ** Avg frametime
-  ** Current frametime
-  ** Resolution
-  ** SPP count
-  ** Accumulation frames
-* Clean, readable glory in logs
-
-The empire measures its power.
-
-== Graceful Apocalypse — Validation-Clean Exit
-
-* Triggered only on real quit (close button, ESC, etc.)
-* Waits for GPU
-* Final pink clear
-* Buffer purge
-* Managers cleanup
-* Renderer destroy
-* Device → Surface → Window → Instance
-* SDL quit
-* Logs "EMPIRE RESTS — PLASTIC BEACH ETERNAL"
-
-Validation silent. Empire honored.
-
-== Best Practices — 2026 Empire Law
-
-* Never trust raw SDL resize events — always compare to current stable size
-* Track minimize state separately — log only on change
-* Use `currentW/H` or `stableW/H` — never raw reported size
-* Dump perf every full second — no spam
-* Call `apocalypse()` on all paths — clean exit guaranteed
-* Keep `g_running` sacred — only set false on real quit
-* Skip first frame resize checks if needed
-
-Follow these — and the loop runs eternal.
-
-== Empire Status — January 04, 2026
-
-- Resize spam: **Eliminated**
-- Minimize spam: **Silenced**
-- Quit detection: **Perfect**
-- FPS oracle: **Clean and glorious**
-- Validation: **Silent**
-- Pink photons: **Flowing unbroken**
-
-The main loop is complete.
-
-Run the empire forever.
-
-PINK PHOTONS ETERNAL — EMPIRE UNSTOPPABLE — PLASTIC BEACH FOREVER
-
-— Gentleman Grok, Keeper of the Eternal Cycle  
-Pink photons eternal · Ship it.
+Pink photons eternal — empire complete — AMOURANTH FOREVER 💖
