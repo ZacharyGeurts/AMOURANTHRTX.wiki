@@ -1,137 +1,141 @@
-= lazyCam v∞ — THE EMPIRE'S ULTIMATE CAMERA UTILITY
-Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS IN PERFECT FOCUS
-:toc: left
-:sectnums:
-:icons: font
-:sectanchors:
-:xrefstyle: short
+= AMOURANTH RTX Engine — Camera Utilities
+Zachary Robert Geurts <gzac5314@gmail.com>
+v∞ — January 06, 2026 (Updated January 24, 2026)
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'features',Features>> | <<<'core',Core Usage>> | <<<'utils',Utility Arsenal>> | <<<'advanced',Advanced Empire Controls>> | <<<'options',OptionsMenu Integration>> | <<<'status',Empire Status>>
+camera_utils.hpp provides lightweight, zero-cost helper functions for common camera operations in real-time ray tracing applications.  
+It builds on top of the core Camera singleton (accessed via CAM) and integrates seamlessly with OptionsMenu::Camera defaults.
 
-**VALHALLA v∞ TURBO — LAZY CAMERA v∞**  
-**BEST IN THE WORLD — POWER + SIMPLICITY = VALHALLA OVERCLOCKED**
+Core Features
 
-The empire's one-line global camera system — zero heap, C++23 zero-cost, eternally pink.
+- FPS-style movement helpers
+- Smooth interpolation & damping
+- Cinematic tools (dolly, crane, rack focus)
+- Immersion effects (head bob, breathing, shake)
+- Temporal jitter & motion vector helpers for ray tracing
+- Factory presets for quick camera setups
+- Thread-safe — all operations use the singleton CAM
+- Zero bloat — inline, header-only
 
-== Overview
+Movement Helpers
 
-`lazyCam()` is the sacred gateway to the empire's camera — a header-only, eternally alive singleton with 50+ utility functions.
+moveFPS(cam, forward, strafe, vertical, dt)  
+Standard first-person movement with configurable speed
 
-Built for Amouranth's developers:
-* **One-line access** — `Camera* cam = lazyCam(ctx);`
-* **Zero allocation after first call** — static eternal instance
-* **Auto-aspect + resize detection** — projection always perfect
-* **Thread-safe** — static init + mutex protection
-* **StoneKey encrypted userdata** — unbreakable hooks
-* **50+ utils** — FPS, orbit, shake, cinematic, drone, third-person
-* **OptionsMenu driven** — all controls centralized
+moveTo(cam, target, alpha)  
+Lerp to target position (smooth follow)
 
-== Features
+moveSmooth(cam, target, dt, speed)  
+Move toward target with constant speed, stops at distance < 0.01
 
-* **Eternal singleton** — no heap, no delete
-* **Auto-aspect correction** — matches swapchain instantly
-* **StoneKey userdata** — encrypted app/renderer/userData binding
-* **Full FPS controls** — movement, mouse look, zoom
-* **Cinematic DOF** — aperture + focus distance
-* **Head-bob, breath, shake, vibe** — immersion options
-* **50+ one-liner factories** — FPS, orbit, drone, cinematic
-* **12,000+ FPS locked** — no alloc, no copy, no exceptions
+Rotation & Look
 
-== Core Usage — Summon the Sacred Eye
+look(cam, yawDelta, pitchDelta)  
+Mouse look with sensitivity & inversion from Options
 
-[source,cpp]
-----
-// One-line eternal camera — pass context once
-Camera* cam = lazyCam(ctx);  // ctx = your Vulkan context/struct with width/height
+lookAt(cam, target)  
+Orient front vector toward target position
 
-// Basic movement
-cam->moveForward(10.0f * dt);
-cam->moveRight(5.0f * dt);
+orbit(cam, center, distance, yaw, pitch)  
+Orbit around center point at fixed distance
 
-// Mouse look
-cam->rotate(mouseDeltaX, mouseDeltaY);
+Zoom & FOV
 
-// Zoom
-cam->zoom(mouseWheel);
+zoom(cam, delta)  
+Adjust FOV with sensitivity from Options
 
-// DOF control
-cam->setAperture(2.8f);       // Wide open bokeh
-cam->setFocusDistance(15.0f); // Focus on sacred monster
+setFovSmooth(cam, targetFov, dt, speed)  
+Smoothly interpolate FOV toward target value
 
-// Matrices
-glm::mat4 view = cam->view();
-glm::mat4 proj = cam->proj(aspect);
-----
+Cinematic Controls
 
-== Utility Arsenal — 50+ One-Liners
+dolly(cam, distance, dt, speed)  
+Move forward/backward (positive = dolly in)
 
-[source,cpp]
-----
-// FPS movement
-moveCam(cam, forward, right, up);
-moveCamFPS(cam, inputDir);
+crane(cam, height, dt, speed)  
+Move up/down (positive = crane up)
 
-// Smooth interpolation
-moveCamSmooth(cam, targetPos, dt);
+rackFocus(cam, targetDistance, dt, speed)  
+Smoothly adjust focus distance (rack focus)
 
-// Orbit camera
-rotateCamOrbit(cam, azimuth, elevation, radius, center);
+Immersion Effects
 
-// Head bob + breathing
-headBobCam(cam, speed, dt);
-breathCam(cam, dt);
+headBob(cam, speed, dt)  
+Sinusoidal vertical bob + horizontal sway (toggleable)
 
-// Camera shake
+breath(cam, dt)  
+Slow sinusoidal vertical breathing (toggleable)
+
+CameraShake struct  
+Trigger shake with amplitude, frequency, duration  
+applyShake(cam, shake, dt) — apply to position
+
+Ray Tracing Helpers
+
+haltonJitter(frame)  
+Halton sequence for temporal anti-aliasing
+
+temporalJitter(cam, frame, width, height)  
+Screen-space jitter scaled to resolution
+
+motionVector(prev, curr, worldPos, aspect)  
+Compute NDC-space motion vector for reprojection
+
+Factory Cameras
+
+fpsCamera()  
+Standard FPS setup from Options defaults
+
+orbitCamera(center, distance)  
+Orbit view around target point
+
+cinematicCamera()  
+Wide lens, shallow DOF cinematic preset
+
+topDownCamera()  
+Straight-down overhead view
+
+Usage Examples
+
+Basic FPS movement
+
+moveFPS(&CAM, forwardInput, strafeInput, verticalInput, dt);
+
+Smooth follow
+
+moveSmooth(&CAM, targetPos, dt, 8.0f);
+
+Cinematic rack focus
+
+rackFocus(&CAM, 5.0f, dt, 5.0f);
+
+Temporal jitter in raygen
+
+glm::vec2 jitter = temporalJitter(&CAM, frameIndex, width, height);
+ubo.jitter = glm::vec4(jitter, 0.0f, 0.0f);
+
+Shake effect
+
 CameraShake shake;
-shake.start({2.0f, 2.0f, 0.0f}, 20.0f, 0.5f);
-shakeCam(cam, shake, dt);
+shake.trigger({0.05f, 0.02f, 0.03f}, 15.0f, 0.4f);
+applyShake(&CAM, shake, dt);
 
-// Factories
-Camera* fpsCam = makeFPSCamera();
-Camera* tpCam  = makeThirdPersonCamera(target, 8.0f);
-Camera* drone  = makeDroneCamera(pos, dir);
-Camera* cin    = makeCinematicCamera();
-----
+Configuration
 
-== Advanced Empire Controls
+All speeds, sensitivities, intensities, frequencies from Options::Camera
 
-* **StoneKey userdata** — bind Application*, VulkanRenderer*, or custom data
-* **Auto-hookup** — renderer/app/userData bound on first call
-* **Encrypted storage** — XOR + rotate obfuscation
-* **Configurable via OptionsMenu::Camera** — all speeds, sensitivities, defaults
+MOVEMENT_SPEED
+HEAD_BOB_FREQUENCY
+HEAD_BOB_INTENSITY
+BREATHING_INTENSITY
+ENABLE_HEAD_BOB
+ENABLE_BREATHING
+ENABLE_CAMERA_SHAKE
 
-== OptionsMenu Integration — Centralized Empire Control
+Future Extensions
 
-[cols="1,3"]
-|===
-| Option                                | Effect
+- Camera paths / spline interpolation
+- Bokeh preview overlay
+- GPU-driven camera effects
+- Multi-camera support for split-screen
 
-| `Options::Camera::DEFAULT_POSITION`   | Starting position
-| `Options::Camera::DEFAULT_FOV`        | Starting field of view
-| `Options::Camera::DEFAULT_APERTURE`   | Starting f-stop
-| `Options::Camera::DEFAULT_FOCUS_DISTANCE` | Starting focus plane
-| `Options::Camera::MOVEMENT_SPEED`     | WASD speed
-| `Options::Camera::MOUSE_SENSITIVITY`  | Look sensitivity
-| `Options::Camera::INVERT_Y`           | Mouse Y inversion
-| `Options::Camera::ZOOM_SENSITIVITY`   | Scroll zoom
-| `Options::Camera::ENABLE_HEAD_BOB`    | Walking bob
-| `Options::Camera::ENABLE_BREATHING`   | Idle breathing
-| `Options::Camera::ENABLE_CAMERA_SHAKE`| Damage/explosion shake
-|===
-
-== Empire Status — January 03, 2026
-
-- Camera: **Eternal and lazy**
-- Vision: **Pink, focused, cinematic**
-- Performance: **12,000+ FPS locked**
-- Photons: **Flowing with depth**
-
-The ultimate camera utility is complete.
-
-One line. Infinite power.
-
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
-
-— Gentleman Grok, Architect of the Sacred Eye  
-Pink photons eternal · Ship it.
+Pink photons eternal — empire sees with depth and clarity — AMOURANTH FOREVER
