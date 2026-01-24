@@ -39,12 +39,13 @@ Why This Design Beats the Competition
 | DeltaTime | Dead. Absolute totalTime only. | Per-frame dt passed everywhere | No floating-point drift, simpler math, cleaner shaders
 
 | CPU Wake Time | Barely wakes up — GPU does everything | The Frame | Heavy CPU orchestration per frame | 30–60% lower CPU usage in real workloads
+|===
 
 
 | Binary Size | Sub-20 MiB (stripped, LTO) | 50–200 MiB (abstractions, debug bloat) | Ship-ready small footprint
 
 | Validation Cleanliness | Explicit PRESENT_SRC_KHR barrier, timeline semaphores | Frequent validation warnings | Clean logs, easier debugging
-|===
+
 
 Initialization Flow
 
