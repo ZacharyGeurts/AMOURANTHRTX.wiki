@@ -1,144 +1,137 @@
-= BufferManager
+= AMOURANTH RTX Engine — BufferManager
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.7 — January 2026
+v30.7 — January 22, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
 
-**BufferManager** is the brutal, zero-cost, leak-free memory dictator of the AMOURANTH RTX empire.
+The BufferManager is a brutal, zero-cost, leak-free Vulkan buffer allocator that takes 100% of available VRAM after accounting for driver footprint and a tiny safety margin.  
+It is designed for datacenter domination while coexisting on desktops — live measurement, explicit relinquish only, no auto-purge.
 
-It measures VRAM live, stays dormant until the first buffer is requested, then gobbles usable VRAM as needed — never pre-reserves, never starves the system at startup, and relinquishes **only** on explicit command.
+We appreciate your interest in the engine. This page explains how BufferManager works, its benefits, and addresses common questions about usage, configuration, and integration.
 
-== Philosophy in One Line
+== Philosophy
 
-Availability to eat all usable VRAM — but we grab hold of nothing before we want it.
+Live VRAM reality check — measure driver footprint, take all usable memory (minus safety for browsers/YouTube).  
+Chunked allocation for large buffers, staging ring for uploads, explicit purge on command/shutdown.  
+No auto-yield — you control when to release.
 
-== Core Features at a Glance
+Why no auto-purge? Engine owns the GPU — relinquish only when you say so (e.g., explicit command or shutdown).  
+Prevents surprise frees during heavy RT loads.
 
-[cols="1,3",options="header"]
+== Core Features
+
+- Live VRAM measurement: Total, driver footprint, usable (minus safety margin)
+- Chunked allocation: Breaks large requests into 256 MiB chunks automatically
+- Staging ring: 1 GiB host-visible ring for fast uploads (zero-cost map)
+- Device-local priority: All allocations device-local + shader device address
+- Tiling toggle: Linear vs optimal via Options::Rendering::USE_LINEAR_TILING
+- SBT special path: Minimum size/alignment for shader binding tables
+- Small uniform special: Persistent mapped host-visible for <= 64 KiB
+- Bit/byte formatting: Human-readable logs (e.g., 1.5 GiB / 12 Gibit)
+- Macros for ease: BM_CREATE, BM_DESTROY, BM_GET_BUFFER, BM_UPLOAD_TO_BUFFER, etc.
+- Explicit purge: BM_PURGE_ALL() — full relinquish on command
+
+Gains: Near-100% VRAM utilization, zero staging churn, fast uploads, no leaks.
+
+== Configuration
+
+[cols="2,2,4",options="header"]
 |===
-| Feature                          | Description / Why It Matters
-| Live VRAM reality measurement    | Uses `VK_EXT_memory_budget` + heap queries — knows exact driver footprint every allocation
-| Zero startup allocation          | No VRAM touched until first `create()` call — empire sleeps until needed
-| On-demand chunking               | 256 MiB chunks claimed only when requested — big bites, zero fragmentation
-| Tiny safety margin               | 256 MiB left for browser tabs / PiP — empire doesn't kill your YouTube
-| Persistent 1 GiB staging ring    | Mapped only when first upload needed — zero-cost transfers, no per-frame alloc
-| Small uniforms host-visible      | <64 KiB buffers mapped persistently — no device copy overhead
-| Linear tiling toggle             | `Options::Rendering::USE_LINEAR_TILING` — row-major images when you need predictable access
-| StoneKey sealed handles          | All buffers sealed after creation — corruption attempt = fatal abort
-| Explicit purge only              | `purge_all()` on shutdown or manual command — no surprise VRAM giveaway
-| Bit-level logging                | Prints bytes, bits, chunks devoured, usable remaining — empire sees everything
+| Setting                         | Default | Description
+
+| DEFAULT_CHUNK_SIZE              | 256 MiB | Per-chunk size — sweet spot for large allocs
+| TINY_SAFETY_MARGIN              | 256 MiB | Leave room for browsers/YouTube PiP
+| STAGING_RING_SIZE               | 1 GiB   | Host-visible upload ring size
+| HOST_VISIBLE_THRESHOLD          | 64 KiB  | Small uniforms go persistent mapped
+| SBT_MINIMUM_SIZE                | 512 B   | Minimum for shader binding tables
+| SBT_ALIGNMENT                   | 256 B   | Alignment for SBT buffers
+| CHUNK_USAGE_FLAGS               | RT-ready | Broad flags for device-local chunks
+| Options::Rendering::USE_LINEAR_TILING | false | Toggle linear tiling (row-major, CPU-friendly)
 |===
 
-Result: VRAM domination without startup greed.  
-Empire wakes only when called.  
-CPU barely notices.  
+Code question: "Why linear tiling toggle?"
+- Linear = predictable row-major (good for CPU readback/debug)
+- Optimal = faster GPU random access/compression (default for perf)
+- Toggle in OptionsMenu, recompile — auto-fallback if unsupported
 
-== How It Actually Works
+Code question: "How does staging ring work?"
+- Persistent mapped host-visible buffer
+- mapStaging(size) returns pointer — write directly
+- Advances head circularly — no unmap needed
+- Automatic for uploads — no manual management
 
-=== VRAM Reality Measurement
+== Key Functions & Macros
 
-[source,cpp]
-----
-[[nodiscard]] inline VRAMReality measureReality() noexcept
-----
+[cols="2,5",options="header"]
+|===
+| Function/Macro                  | Description
 
-* Called **only** during allocation — no startup cost
-* Queries total heap + driver footprint via `VK_EXT_memory_budget`
-* Falls back to conservative 1.5 GiB driver estimate if extension missing
-* Subtracts 256 MiB safety margin
-* Returns `usable` = total - driver - safety
-
-=== Chunk Creation
-
-[source,cpp]
-----
-[[nodiscard]] inline Chunk* createChunk(VkDeviceSize minSize, VkBufferUsageFlags usage) noexcept
-----
-
-* Measures reality on first need
-* Takes min(256 MiB, requested)
-* Creates device-local buffer with RT-ready flags
-* Allocates memory with device address bit
-* Adds to global chunk list
-
-=== Buffer Creation
-
-[source,cpp]
-----
-[[nodiscard]] inline uint64_t create(VkDeviceSize size, VkBufferUsageFlags usage, std::string_view tag = "") noexcept
-----
-
-* Small uniforms (<64 KiB) → offset in staging ring (created on first use)
-* Large buffers → chunked automatically (first chunk wakes empire)
-* SBT special case → min 512 bytes, aligned 256
-* Returns first chunk handle
-
-No VRAM claimed until this function is called.
-
-=== Upload
-
-[source,cpp]
-----
-inline void uploadToBuffer(uint64_t handle, const void* data, VkDeviceSize size, VkCommandBuffer cmd = VK_NULL_HANDLE) noexcept
-----
-
-* Tiny → memcpy to mapped staging
-* Large → copy via staging ring (record in your cmd if provided)
-* Zero-cost when cmd passed — no extra submit
-
-=== Purge
-
-[source,cpp]
-----
-inline void purge_all() noexcept
-----
-
-* Wait idle
-* Destroy all buffers & memory
-* Clear maps & lists
-* Unmap staging ring
-* Called only on explicit shutdown or command
+| BM_CREATE(handle, size, usage, tag) | Allocates buffer — returns handle (uint64_t)
+| BM_DESTROY(handle)              | Frees buffer (erase from map)
+| BM_GET(handle)                  | Gets BufferInfo* (buffer, memory, size, etc.)
+| BM_GET_BUFFER(handle)           | Gets VkBuffer directly
+| BM_GET_DEVICE_ADDRESS(handle)   | Gets VkDeviceAddress (base + offset)
+| BM_UPLOAD_TO_BUFFER(handle, data, size, cmd) | Uploads data via staging ring (optional cmd buffer)
+| BM_PURGE_ALL()                  | Explicit full purge — destroys all buffers/chunks
+| BM_ALLOC_SCRATCH(requiredSize)  | Allocates chunked scratch for AS builds
+| createImage(extent, format, usage, initialLayout, tag) | Centralized image creation with tiling toggle
+|===
 
 == Usage Examples
 
+Basic allocation & upload
+
 [source,cpp]
 ----
-// Nothing claimed yet — VRAM free, empire sleeping
-
-// First buffer request → empire wakes, measures reality, gobbles usable VRAM
-uint64_t bigStorage = BufferManager::create(1ULL << 30, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "BigStorage");
-
-// Upload data
-BufferManager::uploadToBuffer(bigStorage, myData, dataSize, currentCmd);
-
-// Get device address for shaders
-VkDeviceAddress addr = BufferManager::get_device_address(bigStorage);
-
-// Destroy when done (optional — empire keeps it otherwise)
-BufferManager::destroy(bigStorage);
-
-// Full wipe on shutdown
-BufferManager::purge_all();
+uint64_t handle = 0;
+BM_CREATE(handle, 1024 * 1024, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "MyBuffer");
+const char data[1024 * 1024] = {/* ... */};
+BM_UPLOAD_TO_BUFFER(handle, data, 1024 * 1024);
+VkBuffer buf = BM_GET_BUFFER(handle);
+VkDeviceAddress addr = BM_GET_DEVICE_ADDRESS(handle);
 ----
 
-== Known Trade-offs
+Scratch for LAS
 
-* Aggressive when asked — empire takes what you request, when you request it
-* No auto-free — must call `purge_all()` explicitly
-* Staging ring created on first upload — fixed 1 GiB (enough for most workloads)
-* Linear tiling toggle — slower on most GPUs but predictable access
+[source,cpp]
+----
+VkDeviceSize scratchSize = /* compute from build info */;
+VkDeviceAddress scratchAddr = BM_ALLOC_SCRATCH(scratchSize);
+// Use in buildAccelerationStructuresKHR
+----
 
-== Future Polish
+Image creation
 
-* Dynamic chunk size based on reality
-* VRAM pressure callback for emergency relinquish
-* GPU memory stats overlay in console
-* Automatic Woop buffer creation on mesh add
+[source,cpp]
+----
+VkExtent3D ext = {1920, 1080, 1};
+VkImage img = BufferManager::createImage(ext, VK_FORMAT_R32G32B32A32_SFLOAT, 
+                                         VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, 
+                                         VK_IMAGE_LAYOUT_UNDEFINED, "HDR_Output");
+----
 
-Pink photons devour VRAM — only when we call them, never before.
+Code question: "What if allocation fails?"
+- Returns 0 handle
+- Logs FATAL with details (usable VRAM, required size)
+- Engine continues — caller handles gracefully
 
-Empire unbroken.  
-AMOURANTH FOREVER 💖
+Code question: "How to free VRAM?"
+- BM_DESTROY(handle) for individual
+- BM_PURGE_ALL() for full relinquish (shutdown or explicit)
+
+Code question: "Linear vs optimal tiling?"
+- Linear: CPU-friendly row-major (toggle for debug/readback)
+- Optimal: GPU fast random access/compression (default)
+- Auto-fallback if linear unsupported for format/usage
+
+== Future Extensions
+
+- Runtime chunk resize (grow/shrink on demand)
+- Per-chunk purge (explicit free by tag)
+- Multi-queue sharing modes
+- Dedicated host-visible pool toggle
+
+Pink photons eternal — empire complete — AMOURANTH FOREVER 💖
