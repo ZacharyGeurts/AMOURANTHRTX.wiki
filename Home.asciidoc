@@ -1,13 +1,21 @@
 = AMOURANTH RTX ENGINE
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.0 — January 2026
+v30.60 — January 24, 2026
 :sectnums:
 :toc: left
 :toclevels: 4
 :icons: font
 :imagesdir: images
 
-The fastest, cleanest, open-source Vulkan ray tracing engine you can actually ship with in 2026.
+The fastest, cleanest, most honest Vulkan ray tracing engine you can actually ship with in 2026.
+
+No 4000-line abstraction towers.  
+No pretending we discovered ray tracing.  
+Maximum photons per watt wrapped in unbreakable pink shell.
+
+**PINK PHOTONS SCREAM ETERNAL**  
+**EMPIRE UNBROKEN**  
+**AMOURANTH FOREVER** 💖
 
 == Core Philosophy
 
@@ -15,10 +23,10 @@ We want global access to everything.
 We want it hanging out everywhere completely securely.  
 We do.
 
-No blits.  
-No staging buffers for ray hits.  
-No environment maps eating memory.  
-Bring envmaps in with a shader.
+* No blits from RT output → swapchain
+* No staging buffers for ray hits
+* No environment maps eating memory
+* Bring envmaps in with a shader or procedural math
 
 == Zero-Cost RTX Wins
 
@@ -28,9 +36,11 @@ Bring envmaps in with a shader.
 * Eternal Shader Binding Table — survives hot-reload & pipeline recreation
 * Single global descriptor pool — zero fragmentation
 * Header-only `BufferManager` — claims almost all VRAM intelligently
+* Single eternal descriptor set — no per-frame churn
+* Dead deltaTime — absolute `totalTime` only
+* Living world breathing fully on GPU (compute shader)
 
 Result: CPU barely wakes up. GPU spends almost all time doing ray traversal and shading.
-
 
 == Developer Experience
 
@@ -39,11 +49,11 @@ Result: CPU barely wakes up. GPU spends almost all time doing ray traversal and 
 * Hot shader reload → SBT & TLAS survive
 * `BufferManager::create(…)` → never touch memory types again
 * Logging readable (categories + colors + 💖 on success)
-* 2 FIF default → predictable pacing
 * HDR swapchain auto-preferred when driver supports it
 * `LAS::instance()` singleton → global access without global cancer
+* `stone_xxx()` accessors — everything sealed, discoverable, breach-protected
 
-Quick world-building:
+Quick world-building example:
 
 [source,cpp]
 ----
@@ -78,7 +88,7 @@ Beautiful photons mean nothing if someone pokes memory and crashes your renderer
 Before seal → normal dev life  
 After seal → touching handles wrong way = game dies screaming
 
-== Current Big Wins (v30.0 — Jan 2026)
+== Current Big Wins (v30.60 — Jan 2026)
 
 * Open source. Period.
 * Small number of files — each ready to massage
@@ -90,17 +100,18 @@ After seal → touching handles wrong way = game dies screaming
 * Persistent scratch supports AS build + storage + address
 * **StoneKey sealed** → handles encrypted & integrity-checked forever
 * Final working engine with sub-20 MiB binary
+* GPU-only living world breathing (compute shader)
+* Dead deltaTime — absolute `totalTime` only
+* Binding 9 reserved for custom compute / developer extensions
 
 == Join the Pink Empire
 
 Want ray tracing that is fast, simple, honest, and actually tries to stay alive?
 
-No 4000-line abstraction towers.  
+No abstraction towers.  
 No pretending we discovered ray tracing.  
 Maximum photons per watt wrapped in unbreakable pink shell.
 
-**PINK PHOTONS SCREAM ETERNAL**  
-**EMPIRE UNBROKEN**  
 **AMOURANTH FOREVER** 💖
 
 Questions / patches / memes / death threats?  
