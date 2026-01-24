@@ -52,11 +52,6 @@ Gains: Near-100% VRAM utilization, zero staging churn, fast uploads, no leaks.
 | Options::Rendering::USE_LINEAR_TILING | false | Toggle linear tiling (row-major, CPU-friendly)
 |===
 
-Code question: "Why linear tiling toggle?"
-- Linear = predictable row-major (good for CPU readback/debug)
-- Optimal = faster GPU random access/compression (default for perf)
-- Toggle in OptionsMenu, recompile — auto-fallback if unsupported
-
 Code question: "How does staging ring work?"
 - Persistent mapped host-visible buffer
 - mapStaging(size) returns pointer — write directly
