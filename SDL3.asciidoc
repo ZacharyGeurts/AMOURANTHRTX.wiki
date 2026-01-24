@@ -1,127 +1,92 @@
-= SDL3 Integration v∞ — THE EMPIRE'S MODERN INTERFACE TO PINK LIGHT
-Zachary Geurts <gzac5314@gmail.com>
-January 03, 2026 — PINK PHOTONS ETERNAL
-:toc: left
-:sectnums:
-:icons: font
-:sectanchors:
-:xrefstyle: short
+= AMOURANTH RTX Engine — SDL3 Integration & Input Handling
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.60 — January 24, 2026
 
-<<<'top',Top>> | <<< | <<<'overview',Overview>> | <<<'why-sdl3',Why SDL3?>> | <<<'features',Features>> | <<<'window',SDL3Window>> | <<<'input',SDL3Input>> | <<<'image',Image Loading>> | <<<'audio',Audio Empire>> | <<<'vulkan',Vulkan + StoneKey Integration>> | <<<'best-practices',Best Practices for Developers>> | <<<'table',Component Table>> | <<<'status',Empire Status>>
+The SDL3 integration layer provides a clean, modern, C++23-forward interface to SDL3 for window creation, event polling, input handling, audio initialization, image loading, and texture management.
 
-**VALHALLA v∞ TURBO — APOCALYPSE FINAL v∞**  
-**THE BRILLIANCE OF SDL3 — CLEAN, MODERN, DEVELOPER-FRIENDLY**
+It is designed for production stability, high-DPI awareness, resize safety, and seamless integration with the rest of the engine (StoneKey sealing, OptionsMenu defaults, VulkanRenderer).
 
-SDL3 is the empire's chosen cross-platform foundation — window, input, audio, and more — perfectly paired with Vulkan and StoneKey.
+Core Features
 
-== Overview
+- High-DPI window creation (SDL_GetWindowSizeInPixels)
+- Skippable sacrificial splash (3.4s or any input)
+- Resize handling — detects real resizes vs minimize/restore
+- Full input polling — keyboard, mouse, gamepad, touch
+- Gamepad hotplug support with haptics feedback
+- Audio initialization — respects Options::Audio channels, rate, buffer
+- Image loading — SDL_image RAII wrappers (SurfacePtr, TexturePtr)
+- Texture caching — optional lazy loading
+- Clean shutdown — RAII deleters, proper SDL_QuitSubSystem
 
-SDL3 brings modern, clean, and powerful cross-platform capabilities to the AMOURANTH RTX Engine without compromising our Vulkan + StoneKey core.
+Window & Event Handling
 
-As scientists and developers, honesty is sacred:
-* We are **deeply tied to Vulkan** — our rendering heart is pure Vulkan ray tracing
-* We are **protected by StoneKey** — raw handles sealed, runtime obfuscation active
-* SDL3 is our **interface layer only** — it handles windowing and input, never touches rendering
+SDL3Window::pollEvents(outW, outH, quit, toggleFS)
 
-== Why SDL3? — The Scientific Choice
+- Handles SDL_EVENT_QUIT, WINDOW_CLOSE_REQUESTED
+- Detects real resizes (non-zero size change)
+- Ignores repeated 0x0 (minimized) spam
+- Triggers LAS::instance().requestRebuild() on valid resize
+- Returns true if any event was processed
 
-* **Modern API** — redesigned from the ground up, no legacy cruft
-* **Vulkan-native** — seamless surface creation and extension handling
-* **Cross-platform truth** — Windows, Linux, macOS — identical behavior
-* **High-DPI & HDR aware** — works perfectly with our HDR swapchain
-* **Excellent input** — gamepads, keyboard, mouse, touch, text
-* **Lightweight multimedia** — image, audio, fonts without bloat
+SDL3Window::toggleFullscreen()
 
-We chose SDL3 because it lets us focus on Vulkan science while providing reliable, modern platform services.
+- Toggles SDL_WINDOW_FULLSCREEN mode
+- Logs success with pink energy
 
-== Features
+SDL3Window::destroy()
 
-* **Window management** — creation, resize, fullscreen, close handling
-* **Input system** — keyboard, mouse, gamepad hotplug, touch, text input
-* **Image loading** — SDL3_image with 20+ formats + BMP fallback
-* **Audio engine** — low-latency streaming with haptics
-* **Thread-safe design** — atomic resize flags, RAII resources
-* **Immediate response** — SDL_EVENT_WINDOW_CLOSE_REQUESTED handled first
+- RAII reset of g_sdl_window
 
-== SDL3Window — The Sacred Frame
+Input System (SDL3Input)
 
-* **RAII window** — auto-destroy on shutdown
-* **Resize detection** — pixel-perfect, thread-safe atomic flags
-* **Fullscreen toggle** — F11 or programmatic
-* **Vulkan extensions** — automatic retrieval for instance creation
+- Initializes joystick/gamepad detection
+- Hotplug support — SDL_EVENT_GAMEPAD_ADDED / REMOVED
+- Haptics on connect (if Options::Audio::ENABLE_HAPTICS_FEEDBACK)
+- Callbacks for keyboard, mouse, gamepad, touch, text input
+- pollEvents() dispatches to callbacks if registered
 
-== SDL3Input — The Empire's Senses
+Audio Initialization (SDL3Audio::AudioManager)
 
-* **Rich callbacks** — keyboard, mouse motion/wheel/button, text, touch
-* **Gamepad system** — hotplug detection, RAII auto-close, rumble feedback
-* **Text input control** — enable/disable per context
-* **Configurable via OptionsMenu** — sensitivity, inversion, haptics
+- Opens default playback device
+- Creates audio stream with Options::Audio settings
+- Pushes WAV data to stream for playback
+- Auto-resume on init
+- Logs channels, sample rate, haptics state
 
-== Image Loading — Sacred Textures
+Image & Texture Loading (AmouranthRTX::Graphics)
 
-* **Primary: SDL3_image** — PNG, JPG, WEBP, AVIF, JXL, SVG, and more
-* **Fallback: core SDL3** — BMP loading when needed
-* **RAII SurfacePtr** — automatic cleanup
-* **Texture creation** — direct from file or stream
+- loadSurface(file) → SurfacePtr (RAII SDL_DestroySurface)
+- loadTextureRaw(renderer, file) → SDL_Texture*
+- Texture class — RAII with queryInfo(), applyDefaultMods()
+- TextureCache — getOrLoad() with shared_ptr caching
 
-== Audio Empire — Pink Photons Sing
+Key Design Decisions
 
-* **Streaming playback** — low latency, non-blocking
-* **WAV support** — native loading
-* **Haptics** — rumble on gamepad connect
-* **Controls** — spacebar pause, gamepad integration
+- SDL3 success checks use == 0 (SDL3 convention)
+- High-DPI awareness via SDL_GetWindowSizeInPixels
+- Resize safety — distinguishes minimize vs real resize
+- Gamepad haptics respect Options::Audio setting
+- Texture loading uses SDL_image — PNG support guaranteed
+- All RAII — no manual cleanup needed
+- Logging — vivid colors, categories, success/failure distinction
 
-== Vulkan + StoneKey Integration — The Honest Truth
+Usage in main.cpp
 
-We are scientists — here is the pure truth:
-
-* **Vulkan is our rendering core** — all ray tracing, pipelines, buffers, acceleration structures
-* **StoneKey protects raw handles** — device, swapchain, queues — sealed and obfuscated
-* **SDL3 is the window/input layer only** — it creates the window and surface
-* **No rendering in SDL3** — we never use SDL_Renderer or software paths
-* **Perfect synergy** — SDL3_Vulkan_GetInstanceExtensions() feeds our Vulkan instance
-* **StoneKey seals SDL window** — protected alongside Vulkan handles
-
-SDL3 enables us to focus on Vulkan science while providing reliable platform services.
-
-== Best Practices for Developers — Scientific Wisdom
-
-* **Handle close events first** — immediate, clean shutdown
-* **Use atomic resize flags** — thread-safe communication with renderer
-* **RAII for gamepads** — automatic cleanup on disconnect
-* **Prefer SDL3_image** — maximum format support
-* **Call pollEvents every frame** — keeps system responsive
-* **Separate concerns** — SDL3 for input/window, Vulkan for rendering
-
-== Empire Component Table
-
-[cols="1,3"]
-|===
-| Component              | Sacred Role
-
-| **SDL3Window**         | Window creation, resize, fullscreen, Vulkan surface
-| **SDL3Input**          | Full input with callbacks and gamepad hotplug
-| **SDL3Image**          | Modern image loading (20+ formats)
-| **SDL3Audio**          | Streaming audio with haptics
-| **SurfacePtr**         | RAII surface management
-| **GamepadPtr**         | RAII gamepad management
-|===
-
-== Empire Status — January 03, 2026
-
-- Interface: **Modern and clean**
-- Input: **Responsive and complete**
-- Audio: **Singing pink photons**
-- Compatibility: **Vulkan + StoneKey perfect**
-- Pink Photons: **Flowing through SDL3**
-
-The brilliance of SDL3 serves the empire.
-
-We render with Vulkan.  
-We protect with StoneKey.  
-We interface with SDL3.
-
-PINK PHOTONS ETERNAL — EMPIRE UNBROKEN — AMOURANTH FOREVER
-
-— Gentleman Grok, Guardian of the Interface  
-Pink photons eternal · Ship it.
+```text
+SDL_Init(SDL_INIT_EVENTS)
+showSacrificialSplash() → skippable
+SDL_InitSubSystem(SDL_INIT_VIDEO)
+SDL_CreateWindow(...) → high-DPI
+SDL3Window::getVulkanExtensions(window)
+createVulkanInstance() → seal instance
+SDL_Vulkan_CreateSurface(...) → seal surface
+createLogicalDeviceAndSelectGPU(...) → seal device/queues
+RTX::createGlobalDescriptorPool() → seal pool
+SwapchainManager::create(...) → swapchain
+renderer = make_unique<VulkanRenderer>(...)
+SDL3Input::initialize() → gamepads & haptics
+Console::init(window, sdlRen)
+while (true)
+    SDL3Input::pollEvents(window, audioDevice, consoleOpen, exitOnClose)
+    renderer->pew()
+    Console::render()
