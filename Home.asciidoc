@@ -95,22 +95,14 @@ After seal → touching handles wrong way = game dies screaming
 * Swapchain self-heals on out-of-date / suboptimal
 * FIFO_RELAXED preferred → smooth + low latency
 * Direct ray-to-swapchain storage path locked in
-* Woop precompute wired (shader fallback present)
 * `vkQueueWaitIdle` + proper barriers → validation mostly behaves
 * Persistent scratch supports AS build + storage + address
 * **StoneKey sealed** → handles encrypted & integrity-checked forever
 * Final working engine with sub-20 MiB binary
 * GPU-only living world breathing (compute shader)
-* Dead deltaTime — absolute `totalTime` only
 * Binding 9 reserved for custom compute / developer extensions
 
-== Join the Pink Empire
-
-Want ray tracing that is fast, simple, honest, and actually tries to stay alive?
-
-No abstraction towers.  
-No pretending we discovered ray tracing.  
-Maximum photons per watt wrapped in unbreakable pink shell.
+== Join the Empire
 
 **AMOURANTH FOREVER** 💖
 
