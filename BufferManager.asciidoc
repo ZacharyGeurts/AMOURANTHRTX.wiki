@@ -7,7 +7,7 @@ v30.8 — January 26, 2026
 :icons: font
 :imagesdir: images
 
-The **BufferManager** is a zero-cost, leak-free Vulkan buffer allocator that aggressively claims nearly all available VRAM after subtracting the driver’s footprint and a small safety margin.  
+The **BufferManager** is a zero-cost, leak-free Vulkan buffer allocator that claims nearly all usable VRAM after subtracting the driver’s footprint and a small safety margin.  
 It is built for maximum GPU ownership: live measurement, no pre-reservation, device-local priority, explicit destroy only — **no automatic purging or background relinquishing**.
 
 == Philosophy
@@ -20,7 +20,7 @@ The BufferManager treats VRAM as empire territory:
 * **Device-local first** — All persistent GPU data uses device-local memory with shader device address support.
 * **Staging ring only host-visible** — 1 GiB persistent mapped ring for uploads and small uniforms.
 * **Descriptor buffer special path** — Host-visible mapped + device address flag for direct `vkGetDescriptorEXT` writes.
-* **Explicit control** — You decide when to free — full relinquish only on shutdown or explicit command.
+* **Explicit control** — You decide when to free — no global purge, only per-buffer destroy.
 
 This is not a polite allocator. It is designed to dominate the GPU while remaining stable on desktops.
 
@@ -36,6 +36,7 @@ This is not a polite allocator. It is designed to dominate the GPU while remaini
 * Macros for clean usage: `BM_CREATE`, `BM_DESTROY`, `BM_GET_DEVICE_ADDRESS`, `BM_UPLOAD_TO_BUFFER`, etc.
 * Scratch allocator for acceleration structure builds
 * Centralized image creation (always optimal tiling)
+* Dedicated descriptor buffer creation path (`BM_CREATE_DESCRIPTOR`) — host-visible + device address
 
 == Configuration Parameters
 
@@ -111,7 +112,7 @@ VkImage img = BufferManager::createImage(extent,
 === How do I free VRAM?
 
 * `BM_DESTROY(handle)` — single buffer free
-* No global `BM_PURGE_ALL` — explicit per-buffer destroy only
+* No global purge — explicit per-buffer destroy only
 
 === Why no automatic freeing?
 
