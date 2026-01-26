@@ -7,40 +7,35 @@ v30.8 — January 26, 2026
 :icons: font
 :imagesdir: images
 
-The **BufferManager** is a brutal, zero-cost, leak-free Vulkan buffer allocator that claims **nearly 100% of available VRAM** after subtracting the driver’s footprint and a tiny safety margin (256 MiB).  
-Designed for **datacenter domination** while still being usable on desktops, it performs live VRAM measurement, allocates in large chunks, uses a staging ring for uploads, and only releases memory when explicitly told to — **no automatic purging**.
-
-This page documents the BufferManager’s design, features, usage, and answers common questions.
+The **BufferManager** is a zero-cost, leak-free Vulkan buffer allocator that aggressively claims nearly all available VRAM after subtracting the driver’s footprint and a small safety margin.  
+It is built for maximum GPU ownership: live measurement, no pre-reservation, device-local priority, explicit destroy only — **no automatic purging or background relinquishing**.
 
 == Philosophy
 
-We measure real VRAM usage **at runtime** — total capacity minus driver footprint minus a small safety buffer for background apps (browser, YouTube PiP, etc.).  
-Everything else is ours.  
+The BufferManager treats VRAM as empire territory:
 
-- **No pre-reservation** — take everything usable now.
-- **No auto-free** — the engine owns the GPU. You decide when to relinquish (explicit command or shutdown).
-- **Chunked allocation** — large requests are automatically split into 256 MiB chunks.
-- **Staging ring** — 1 GiB host-visible circular buffer for fast uploads.
-- **Device-local first** — all persistent GPU data lives in device-local memory.
-- **Explicit control** — purge only when you say so.
+* **Live measurement** — Total capacity minus driver footprint minus 256 MiB safety margin (for browser/YouTube PiP).
+* **Zero pre-reserve** — Take everything usable at the moment of allocation.
+* **No auto-purge** — Memory is held until explicitly destroyed (`BM_DESTROY`) — no background freeing, no surprises during heavy ray tracing.
+* **Device-local first** — All persistent GPU data uses device-local memory with shader device address support.
+* **Staging ring only host-visible** — 1 GiB persistent mapped ring for uploads and small uniforms.
+* **Descriptor buffer special path** — Host-visible mapped + device address flag for direct `vkGetDescriptorEXT` writes.
+* **Explicit control** — You decide when to free — full relinquish only on shutdown or explicit command.
 
-This is **not** a polite allocator. It is a **greedy, empire-building** one.
+This is not a polite allocator. It is designed to dominate the GPU while remaining stable on desktops.
 
 == Core Features
 
-* Live VRAM measurement (total, driver footprint, usable)
-* Automatic chunking for large allocations (256 MiB default)
-* 1 GiB persistent staging ring for zero-cost uploads
-* Device-local memory priority + shader device address support
-* SBT special handling (min size & alignment)
-* Small uniform buffers go persistent-mapped via staging ring (≤ 64 KiB)
-* Human-readable byte/bit formatting in logs
-* Macros for clean usage: `BM_CREATE`, `BM_DESTROY`, `BM_GET_DEVICE_ADDRESS`, etc.
-* Explicit full purge (`BM_PURGE_ALL`)
+* Runtime VRAM measurement (total, driver footprint, usable)
+* Automatic chunking for large allocations (256 MiB default chunks)
+* 1 GiB persistent staging ring (host-visible, mapped, circular)
+* Device-local memory with `VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT` when needed
+* SBT special handling (minimum size 512 B, alignment 256 B)
+* Small uniform buffers (≤ 64 KiB) persistent-mapped via staging ring
+* Human-readable byte formatting in logs
+* Macros for clean usage: `BM_CREATE`, `BM_DESTROY`, `BM_GET_DEVICE_ADDRESS`, `BM_UPLOAD_TO_BUFFER`, etc.
 * Scratch allocator for acceleration structure builds
-* Centralized image creation (optimal tiling default)
-
-Result: maximum VRAM utilization, zero staging overhead, fast uploads, no leaks.
+* Centralized image creation (always optimal tiling)
 
 == Configuration Parameters
 
@@ -49,9 +44,9 @@ Result: maximum VRAM utilization, zero staging overhead, fast uploads, no leaks.
 | Parameter                        | Default         | Description
 
 | `DEFAULT_CHUNK_SIZE`             | 256 MiB         | Size of each device-local chunk
-| `TINY_SAFETY_MARGIN`             | 256 MiB         | Reserved for OS/browser/YouTube PiP
-| `STAGING_RING_SIZE`              | 1 GiB           | Host-visible upload ring buffer
-| `HOST_VISIBLE_THRESHOLD`         | 64 KiB          | Small uniforms stay mapped via staging ring
+| `TINY_SAFETY_MARGIN`             | 256 MiB         | Reserved for background apps (browser/YouTube PiP)
+| `STAGING_RING_SIZE`              | 1 GiB           | Persistent host-visible upload ring
+| `HOST_VISIBLE_THRESHOLD`         | 64 KiB          | Threshold for persistent-mapped small uniforms via staging
 | `SBT_MINIMUM_SIZE`               | 512 bytes       | Minimum size for shader binding tables
 | `SBT_ALIGNMENT`                  | 256 bytes       | Alignment requirement for SBT buffers
 | `CHUNK_USAGE_FLAGS`              | RT-ready flags  | Default usage bits for device-local chunks
@@ -64,9 +59,9 @@ Result: maximum VRAM utilization, zero staging overhead, fast uploads, no leaks.
 [source,cpp]
 ----
 uint64_t handle = 0;
-BM_CREATE(handle, 1024 * 1024 * 64, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "MyBigBuffer");
+BM_CREATE(handle, 64ULL * 1024 * 1024, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "MyBuffer");
 
-std::vector<char> data(1024 * 1024 * 64);
+std::vector<char> data(64ULL * 1024 * 1024);
 // fill data...
 
 BM_UPLOAD_TO_BUFFER(handle, data.data(), data.size());
@@ -80,7 +75,17 @@ VkDeviceAddress addr = BM_GET_DEVICE_ADDRESS(handle);
 ----
 VkDeviceSize scratchSize = /* from vkGetAccelerationStructureBuildSizesKHR */;
 VkDeviceAddress scratchAddr = BM_ALLOC_SCRATCH(scratchSize);
-// pass scratchAddr to buildAccelerationStructuresKHR
+// pass scratchAddr to vkCmdBuildAccelerationStructuresKHR
+----
+
+=== Descriptor buffer (special host-visible path)
+
+[source,cpp]
+----
+uint64_t descHandle = 0;
+BM_CREATE_DESCRIPTOR(descHandle, requiredSize, "EternalDescriptorBuffer");
+// mapped pointer available via BM_GET(descHandle)->mapped
+// write with vkGetDescriptorEXT directly into mapped memory
 ----
 
 === Image creation
@@ -90,7 +95,7 @@ VkDeviceAddress scratchAddr = BM_ALLOC_SCRATCH(scratchSize);
 VkExtent3D extent = {1920, 1080, 1};
 VkImage img = BufferManager::createImage(extent,
                                          VK_FORMAT_R32G32B32A32_SFLOAT,
-                                         VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                                         VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
                                          VK_IMAGE_LAYOUT_UNDEFINED,
                                          "HDR_Output");
 ----
@@ -101,43 +106,44 @@ VkImage img = BufferManager::createImage(extent,
 
 * Returns `0` handle
 * Logs fatal message with required vs usable VRAM
-* Engine continues — caller must handle gracefully
+* Engine continues — caller must handle gracefully (e.g., reduce quality, exit)
 
 === How do I free VRAM?
 
-* `BM_DESTROY(handle)` — single buffer
-* `BM_PURGE_ALL()` — full relinquish (shutdown or explicit command)
+* `BM_DESTROY(handle)` — single buffer free
+* No global `BM_PURGE_ALL` — explicit per-buffer destroy only
 
 === Why no automatic freeing?
 
-Engine owns the GPU.  
-Automatic purge would cause stutters during heavy RT workloads.  
-You decide when VRAM is no longer needed.
+Automatic purge would cause stutters and unpredictable performance during heavy ray tracing workloads.  
+The engine owns the GPU — you control release explicitly.
 
 === Why chunking?
 
-* Large allocations split into 256 MiB pieces
-* Easier to manage, track, and purge
-* Matches sweet spot for driver allocation efficiency
+Large allocations are split into 256 MiB pieces for:
+
+* Easier tracking and management
+* Better driver allocation behavior
+* Simpler explicit destroy
 
 === Staging ring — how does it work?
 
 * 1 GiB persistent mapped host-visible buffer
-* `mapStaging(size)` returns write pointer — write directly
-* Head advances circularly — no unmap required
-* Automatic for all uploads via `BM_UPLOAD_TO_BUFFER`
+* `mapStaging(size)` returns a write pointer — direct memcpy
+* Head advances circularly — no unmap needed
+* Automatic for `BM_UPLOAD_TO_BUFFER` and small uniforms
 
-=== Linear vs optimal tiling?
+=== Descriptor buffer path
 
-* Default: **optimal** (GPU-fast, compressed, random access)
-* Toggle: `Options::Rendering::USE_LINEAR_TILING` (row-major, CPU-friendly)
-* Auto-fallback to optimal if linear unsupported for format/usage
+* When usage includes `VK_BUFFER_USAGE_RESOURCE_DESCRIPTOR_BUFFER_BIT_EXT`
+* Routes to `createDescriptorBuffer` — creates **host-visible** mapped buffer
+* Required for direct `vkGetDescriptorEXT` writes (memcpy into mapped memory)
+* Device address flag set for shader binding
 
-== Future Plans
+== Future Extensions
 
-* Runtime chunk resize (grow/shrink)
-* Per-chunk explicit purge by tag
+* Runtime chunk resize (grow/shrink on demand)
+* Per-chunk explicit destroy by tag
 * Multi-queue sharing modes
-* Dedicated host-visible pool toggle (optional)
 
 Pink photons eternal — empire complete — AMOURANTH FOREVER 💖
