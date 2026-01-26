@@ -7,38 +7,37 @@ v30.74 — January 26, 2026
 :icons: font
 :imagesdir: images
 
-The **logging system** is a zero-cost, hyper-vivid, fully customizable, async-capable, colorful, and crash-proof logging infrastructure inspired by Ellie Fier's clarity and energy.
+The **logging system** is a zero-cost, hyper-vivid, async-capable, colorful, and crash-proof logging infrastructure inspired by Ellie Fier's clarity and energy.
 
-It delivers readable, categorized, timestamped, colored output to both terminal and file (`amouranth_engine.log`), with **zero runtime cost** in release builds (via `constexpr if` and inline formatting). The system is built for maximum readability during development and zero overhead in production.
+It delivers readable, categorized, timestamped, colored output to both terminal and file (`amouranth_engine.log`), with **zero runtime cost** when disabled at compile time. The system is built for maximum readability during development and zero overhead in production.
 
 == Philosophy
 
-The logging system treats output as sacred communication:
+The logging system treats output as sacred communication with the photons:
 
 * **Zero-cost when disabled** — `constexpr if` kills entire log calls at compile time
 * **Category-first** — Every message belongs to a domain (Vulkan, RTX, Buffer, TIME, etc.)
 * **Hyper-vivid colors** — Party pink, cosmic gold, thermo pink — terminal feels alive
-* **Lifetime clock only** — `totalTime` monolith is the single source of truth (no deltaTime, no frame counters)
+* **Lifetime clock only** — `RTX::TotalTime` monolith is the single source of truth (no deltaTime, no frame counters)
 * **Async FIFO** — Non-blocking, ordered batch flushing — no stalls during heavy ray tracing
 * **Explicit control** — No automatic log rotation or size limits — you own the file
 * **Crash integration** — Full apocalypse handler with legends' wisdom on fatal signals
-* **No early death** — Safe even during static init (after `totalTime` seal)
+* **No early death** — Safe after `totalTime` seal — no aborts during static init
 
 This is not a polite logger. It is designed to scream pink photons while staying out of the hot path.
 
 == Core Features
 
 * 10 compile-time toggleable levels: Trace, Debug, Info, Success, Attempt, Perf, Warning, Error, Failure, Fatal
-* Rich category system with per-category colors (General, Vulkan, RTX, Buffer, TIME, etc.)
+* Rich category system with per-category colors
 * Lifetime clock via `RTX::TotalTime` monolith — sealed, tamper-evident, entropy-signed
 * Special `LOG_TOTAL_TIME` macros for beautiful time reporting
 * Async ordered queue with batch flushing (64-message batches)
 * Terminal + file logging (append mode, flushed on batch)
 * Source location tracking (file:line:function)
-* Human-readable delta time helpers (ms, µs, pseudo-FPS)
+* Human-readable time helpers (ms, µs, pseudo-FPS)
 * Vulkan string helpers (`string_VkResult`, `string_VkImageLayout`, etc.)
 * Full crash handler — legends' wisdom on SIGSEGV/SIGABRT/etc.
-* Macros: `LOG_INFO_CAT`, `LOG_TOTAL_TIME`, `LOG_TOTAL_TIME_PINK`, etc.
 
 == Configuration Parameters
 
@@ -102,6 +101,55 @@ Example output (colored by category):
 [INFO]     1234.5µs  15:25:30  TIME      [totalTime] 0.001235s | 1.2ms | 1235µs | ~809.7 pseudo-FPS
 [SUCCESS]  5678.9µs  15:25:30  TIME      totalTime monolith breathing: 0.005679s
 ----
+
+== Removing Semaphores with totalTime
+
+The `RTX::TotalTime` monolith replaces traditional Vulkan semaphore-based frame synchronization by making **wall-clock time** the only sequencer.
+
+Traditional Vulkan loop (frame-based):
+
+* Acquire image → wait binary semaphore → submit render → signal binary → present
+* Semaphores gate discrete "frames" (usually 2–3 in flight)
+* Heavy synchronization overhead, artificial back-pressure
+
+AMOURANTH RTX loop (pew-forever, time-based):
+
+* **No frame counter** — `totalTime` accumulates monotonic real seconds
+* **No per-frame semaphores** — GPU runs unconstrained (firehose dispatches)
+* **Opportunistic present** — check if enough real time passed since last present
+
+[source,cpp]
+----
+// In pew() — pure time-driven, no semaphores needed for host decisions
+void pew() noexcept {
+    auto now = std::chrono::steady_clock::now();
+    RTX::TotalTime::get().advance(now - last_time_);
+    last_time_ = now;
+
+    double total_sec = RTX::TotalTime::get().seconds();
+
+    // Decide work based on real time passed (no frame index)
+    uint32_t samples_this_tick = base_spp * (total_sec - last_submit_sec) * factor;
+
+    // Submit ray-trace dispatch — no wait, just fire
+    submit_ray_trace(samples_this_tick, total_sec);  // time → UBO for animation
+
+    // Present only when real time says so — decoupled from render rate
+    static double last_present = 0.0;
+    if (total_sec - last_present >= 1.0 / 90.0) {  // ~90 Hz target
+        present_latest_accumulation();  // blit + present with minimal binary semaphores
+        last_present = total_sec;
+    }
+}
+----
+
+Why this removes most semaphores:
+
+* **Host decisions** — driven by `totalTime` (seconds/us) instead of waiting on timeline/binary values
+* **GPU sequencing** — minimal timeline semaphore only for GPU-GPU ordering (e.g. tonemap waits on last dispatch)
+* **Presentation** — opportunistic, throttled by wall time — not tied to render "frames"
+* **No in-flight indexing** — no need for `semaphores[frame % 3]` or fences per frame
+* **Result** — GPU runs as fast as possible; screen updates smoothly; semaphores reduced to bare minimum for WSI only
 
 == Usage Examples
 
