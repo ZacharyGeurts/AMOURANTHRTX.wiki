@@ -1,4 +1,4 @@
-= AMOURANTH RTX ENGINE — Render Pipeline & Living World
+= AMOURANTH RTX ENGINE — VulkanRenderer
 Zachary Robert Geurts <gzac5314@gmail.com>
 v30.75 — January 27, 2026
 :sectnums:
@@ -7,71 +7,38 @@ v30.75 — January 27, 2026
 :icons: font
 :imagesdir: images
 
-The **Render Pipeline** (managed by PipelineManager + VulkanRenderer) is the heart of the AMOURANTH RTX Engine's light transport — a frame-free, eternal ray tracing loop that writes directly into swapchain images with zero blits, zero staging, and zero deltaTime.
+The **VulkanRenderer** is the pure light ray tracing core of the AMOURANTH RTX Engine — a frame-free, state-minimal, pew-forever renderer that traces rays directly into swapchain images with zero blits, zero staging, zero deltaTime, and zero fences/semaphores.
 
-It unifies ray tracing (raygen/miss/closest-hit/any-hit) and compute (living world breathing) under a single shared layout, eternal descriptor buffer, and absolute `totalTime` monolith — no fences, no semaphores, no per-frame churn.
+It follows the empire's zero-cost philosophy:
 
-== Philosophy
+* Eternal descriptor buffer — no per-frame sets
+* Ring-based transient command buffers — reset & reuse
+* Deferred swapchain recreation — safe, no mid-pew panic
+* GPU-only living world breathing — compute shader using same totalTime
+* Dead deltaTime — absolute `totalTime` from monolith only
+* Direct ray-to-swapchain storage path — when driver allows
+* Fire-and-forget submits — no sync objects, driver ordering + barriers
+* Explicit barriers — memory visibility only (compute → raygen, HDR → swapchain)
 
-The render pipeline is built for maximum GPU ownership and minimal CPU interference:
-
-* **Only create what is needed** — ray tracing pipeline lazy on first trace, compute pipeline lazy on first dispatch.
-* **Eternal resources** — SBT forged once, descriptor buffer mapped once — survive hot-reload and recreation.
-* **No descriptor sets** — VK_EXT_descriptor_buffer: single eternal mapped buffer, direct `vkGetDescriptorEXT` writes.
-* **totalTime monolith** — absolute elapsed seconds from `RTX::TotalTime` pushed to all shaders — no deltaTime drift, no CPU accumulation.
-* **No fences/semaphores** — fire-and-forget submits + implicit driver ordering + barriers for visibility.
-* **Direct ray-to-swapchain** — storage bit enabled on swapchain images when possible — zero copy.
-* **Living world breathing** — GPU-only compute dispatch (1×1×1) using same totalTime — continuous simulation.
-* **Explicit control** — creation/destruction explicit, no automatic teardown.
-
-The pipeline is truthful: it creates only when used, pushes absolute time, and keeps resources alive until explicit destroy — no hidden overhead.
+VulkanRenderer is truthful: it renders only what is needed, pushes absolute time, and keeps resources eternal until explicit destroy — no hidden stalls.
 
 == Core Features
 
-* Shared pipeline layout — one layout for ray tracing + compute, push constant only totalTime (float seconds)
-* Lazy ray tracing pipeline — created on first `traceRays()`
-* Lazy compute pipeline — created on first `dispatchLivingWorld()`
-* Eternal SBT — forged once at startup, survives pipeline recreation
-* Descriptor buffer mode — eternal mapped buffer, `vkCmdBindDescriptorBuffersEXT` + offsets, no `vkUpdateDescriptorSets`
-* totalTime push — absolute elapsed seconds from `RTX::TotalTime` to raygen/compute
-* Dummy TLAS — placeholder acceleration structure for safe startup
-* Hot-reload safe — SBT and descriptor bindings survive shader/pipeline changes
-* Validation clean — explicit barriers between compute → raygen
-* Direct storage path — swapchain images with `VK_IMAGE_USAGE_STORAGE_BIT` when supported
+* Frame-free design — no per-frame resources, eternal bindings
+* Command buffer ring — pre-allocated transient buffers (reset/reuse, no allocation per pew)
+* Descriptor buffer updates — only on change (startup + TLAS rebuild)
+* Swapchain self-healing — deferred recreate on out-of-date/suboptimal
+* Living world compute — early dispatch in `pew()` — GPU breathes first
+* Materials binding — active at binding 3 (storage buffer)
+* Push constants — 4 bytes only (`float totalTime`) — deltaTime murdered
+* Barriers — explicit PRESENT_SRC_KHR before present — validation clean
+* HDR output — optimal tiling storage image — no linear fallback
+* Sealing integration — uses StoneKey sealed objects (`stone_device()`, `stone_graphics_queue()`, etc.)
+* totalTime monolith — absolute elapsed seconds pushed to all shaders
 
-== How It Works
+== totalTime Integration
 
-=== totalTime Integration
-
-The render pipeline uses the `RTX::TotalTime` monolith for absolute time progression — no deltaTime, no CPU-side accumulation, no sync objects.
-
-[source,cpp]
-----
-float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
-
-// Push to compute and ray tracing shaders (shared layout)
-vkCmdPushConstants(cmd, stone_pipeline_layout(),
-                   VK_SHADER_STAGE_COMPUTE_BIT |
-                   VK_SHADER_STAGE_RAYGEN_BIT_KHR | VK_SHADER_STAGE_MISS_BIT_KHR |
-                   VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR | VK_SHADER_STAGE_ANY_HIT_BIT_KHR,
-                   0, sizeof(float), &totalTime);
-----
-
-This allows:
-
-- Living world compute to see smooth continuous time (breathing, animation)
-- Ray tracing shaders to use absolute time for procedural effects, noise animation, etc.
-- No cross-queue sync needed — all shaders read the same global time
-
-=== Eternal Descriptor Buffer
-
-- Created once on first write
-- Host-visible mapped (lazy on first use)
-- Direct `vkGetDescriptorEXT` writes to mapped memory
-- Bound via `vkCmdBindDescriptorBuffersEXT` + offsets
-- Bindings: 0=TLAS, 1=output image, 2=camera UBO, 3=materials, 7=living world
-
-=== Render Loop (VulkanRenderer::pew())
+VulkanRenderer uses the `RTX::TotalTime` monolith for absolute time progression — no deltaTime, no CPU accumulation, no sync primitives.
 
 [source,cpp]
 ----
@@ -79,12 +46,9 @@ void RTX::VulkanRenderer::pew() noexcept {
     if (minimized_ || destroyed_) return;
 
     // Absolute time — no dt accumulation, no wait needed
-    float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
+    totalTime_ = RTX::TotalTime::get().seconds();
 
-    // Acquire image (no semaphore)
-    uint32_t imageIndex;
-    VkResult res = SwapchainManager::acquireNextImage(&imageIndex);
-    if (res != VK_SUCCESS) { /* handle recreate */ return; }
+    // ... acquire image (no semaphore) ...
 
     VkCommandBuffer cmd = cmdRing_[currentRingIndex_++ % CMD_RING_SIZE];
     vkResetCommandBuffer(cmd, 0);
@@ -95,7 +59,7 @@ void RTX::VulkanRenderer::pew() noexcept {
     vkBeginCommandBuffer(cmd, &bi);
 
     // Compute living world (pushes totalTime)
-    pipelineManager_.dispatchLivingWorld(cmd);
+    pipelineManager_.dispatchLivingWorld(cmd, static_cast<float>(totalTime_));
 
     // Barrier compute → raygen
     VkMemoryBarrier mb{};
@@ -128,17 +92,85 @@ void RTX::VulkanRenderer::pew() noexcept {
 }
 ----
 
+This allows:
+
+- Living world compute to see smooth continuous time (breathing, animation)
+- Ray tracing shaders to use absolute time for procedural effects, noise animation, etc.
+- No cross-queue sync needed — all shaders read the same global time
+
+== Architecture
+
+=== Constructor
+
+Initializes:
+
+* Transient command pool
+* 128 command buffer ring (reset/reuse)
+* Camera UBO via BufferManager
+* Default materials storage buffer
+* HDR storage image + view (optimal tiling)
+* Pipeline setup (layout, RT pipeline, compute pipeline)
+* One-time SBT creation
+* One-time global descriptor update
+
+=== pew() — Main Render Loop
+
+The heart of the engine — runs every frame:
+
+. Read absolute `totalTime` from monolith
+. Deferred swapchain recreate check
+. Acquire next swapchain image (no semaphore)
+. Cycle ring command buffer + reset
+. Begin command buffer
+. Dispatch living world compute (pushes totalTime)
+. Memory barrier (compute → ray-tracing visibility)
+. Lazy descriptor update (if needed)
+. Transition HDR to GENERAL
+. Trace rays (pushes totalTime)
+. Transition HDR to TRANSFER_SRC
+. Transition swapchain image to TRANSFER_DST
+. Blit HDR → swapchain
+. Explicit PRESENT_SRC_KHR barrier
+. End command buffer
+. Submit (no fence, no semaphore wait)
+. Optional `vkQueueWaitIdle` for safety/debug
+. Present (no wait semaphore)
+
+== Usage
+
+[source,cpp]
+----
+// In main loop
+while (running) {
+    renderer->pew();
+    // ... event polling ...
+}
+----
+
+== Sealing Integration
+
+All Vulkan objects accessed via StoneKey sealed accessors:
+
+[source,cpp]
+----
+vkCreateCommandPool(stone_device(), ...);
+vkCreateImage(stone_device(), ...);
+vkCmdBindPipeline(cmd, ..., stone_rt_pipeline());
+vkCmdBindDescriptorBuffersEXT(cmd, ..., stone_pipeline_layout(), ...);
+vkQueueSubmit(stone_graphics_queue(), ...);
+vkQueuePresentKHR(stone_graphics_queue(), ...);
+----
+
 == Current State
 
-- Pipelines lazy-created — only when first used
-- Eternal SBT — survives pipeline recreation and hot-reload
-- Descriptor buffer mode — no sets, direct memcpy updates
-- totalTime integration — absolute elapsed seconds pushed to shaders
-- Shared layout — one pipeline layout for ray tracing + compute
+- Frame-free — eternal resources, ring-cycled transients
 - No sync objects — fire-and-forget submits + barriers
-- Validation clean — explicit barriers between compute → raygen
+- totalTime monolith — absolute elapsed seconds pushed to shaders
+- Direct storage path — swapchain images with `VK_IMAGE_USAGE_STORAGE_BIT` when supported
+- Validation clean — explicit barriers everywhere
+- Living world breathing — GPU-only compute with same totalTime
 
-PipelineManager delivers stable, zero-overhead pipeline management — globally accessible, eternally persistent, and built for the empire's needs.
+VulkanRenderer delivers stable, zero-overhead rendering — globally accessible, eternally persistent, and built for the empire's needs.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
