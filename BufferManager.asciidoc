@@ -1,6 +1,6 @@
-= AMOURANTH RTX Engine — BufferManager
+= AMOURANTH RTX ENGINE — BufferManager
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.8 — January 26, 2026
+v30.8 — January 27, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
