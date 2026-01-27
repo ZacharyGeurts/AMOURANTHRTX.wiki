@@ -1,6 +1,6 @@
 = AMOURANTH RTX ENGINE
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.60 — January 24, 2026
+v30.75 — January 27, 2026
 :sectnums:
 :toc: left
 :toclevels: 4
@@ -10,9 +10,9 @@ v30.60 — January 24, 2026
 The fastest, cleanest, most honest Vulkan ray tracing engine you can actually ship with in 2026.  
 
 Real World building with nothing in the way, and the CPU left untouched and available.  
-Every drop of memory available, unified, until someone else wants some.  
+Every drop of memory available, unified, until someone else wants some.
 
-*cough - I do not think I can fill 20MB.
+*cough - I do not think I can fill 20MB.*
 ```
 [INFO]         4.432s   09:53:48 [BufferManager] [             0ms]   Total devoured: 22.018 MiB
 /home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:400:BufferManager::createChunk(VkDeviceSize, VkBufferUsageFlags, VkSharingMode)::<lambda()>
