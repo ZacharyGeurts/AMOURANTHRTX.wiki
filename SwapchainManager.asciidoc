@@ -1,145 +1,130 @@
-= AMOURANTH RTX Engine — Swapchain Manager
+= AMOURANTH RTX ENGINE — SwapchainManager
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.60 — January 24, 2026
+v30.75 — January 27, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
 
-Sorry if this one is more rigid and less fun. Fastie boy was down *** .1u and all that so I used Grok Expert.  
+The **SwapchainManager** is the self-healing, deferred-recreate swapchain handler for the AMOURANTH RTX Engine.  
+It creates, recreates, and manages the swapchain with HDR preference, direct storage attempts (STORAGE_BIT when supported), and synchronous PRESENT_SRC_KHR transitions — all without semaphores or fences.
 
-The Swapchain Manager is a reliable, self-healing component that handles the Vulkan swapchain creation, recreation, acquisition, and presentation.  
-It is designed to be minimal, HDR-ready, and optimized for ray tracing workloads, with automagical detection for advanced features like direct writes to swapchain images.
-
-We appreciate your interest in the engine. This page explains how it works, its benefits, and addresses common questions about usage and integration.
+SwapchainManager provides global access with fire-and-forget acquire/present — no wait objects, no timeline values, no binary semaphores.
 
 == Philosophy
 
-The swapchain is the final bridge between GPU photons and your screen.  
-Our goal is a pure, zero-copy path where rays write directly to presentable images — no blits, no extra memory, no unnecessary barriers.  
-When drivers allow it, we enable this "direct bleed" automagically. If not, we fall back gracefully to a safe HDR + blit path.
+SwapchainManager treats the swapchain as empire presentation infrastructure:
+
+* **Only create/recreate what is needed** — lazy on first use, deferred on out-of-date/suboptimal errors.
+* **Always know when it's ready** — `ensureReady()` checks validity and recreates only if necessary.
+* **No semaphores/fences** — acquire/present are fire-and-forget — driver ordering + synchronous PRESENT_SRC_KHR transition.
+* **Direct storage attempt** — queries `VK_IMAGE_USAGE_STORAGE_BIT` support before creation — enables ray tracing directly into swapchain images when possible.
+* **Synchronous transition** — transient command buffer transition `UNDEFINED → PRESENT_SRC_KHR` right before present — guarantees no undefined layout validation errors.
+* **Deferred recreate** — caller handles error codes — no mid-frame panic.
+* **Explicit control** — creation/recreation explicit, no automatic background recreation.
+* **Transient pool for transitions** — driver-reused command buffers — no per-present allocation.
+* **totalTime compatible** — no time-dependent logic here — absolute time pushed by renderer.
+
+SwapchainManager is truthful: it creates only when needed, enables direct write when supported, transitions explicitly before present, and returns errors for caller to handle — no hidden sync objects.
 
 == Core Features
 
-- Automagical direct write detection: Tries STORAGE_BIT for zero-copy ray writes; falls back if unsupported
-- Self-healing recreation on resize, out-of-date, suboptimal, or surface lost
-- HDR format priority (e.g., R32G32B32A32_SFLOAT when available)
-- Dynamic present mode: Prefers MAILBOX_KHR for low latency; falls back to FIFO_RELAXED, IMMEDIATE, or FIFO
-- Deferred recreation: Happens at frame start, no mid-frame disruption
-- StoneKey sealing: Swapchain, extent, images, views encrypted and integrity-checked
-- No per-frame allocations: Views and images cached until recreate
-- Global directWriteEnabled flag: Check if direct path succeeded (for binding logic)
+* Self-healing swapchain — recreates on out-of-date/suboptimal/surface lost
+* Deferred recreate — caller sets flag on error, engine recreates at next safe point
+* Direct storage path — `VK_IMAGE_USAGE_STORAGE_BIT` enabled if driver supports (ray-to-swapchain)
+* Synchronous PRESENT_SRC_KHR transition — transient cmd buffer barrier before every present
+* HDR preference — tries SRGB formats first
+* FIFO present mode — smooth, low-latency default
+* Transient pool for present transitions — driver reuses cmd buffers
+* No semaphores/fences — acquire/present fire-and-forget
+* StoneKey sealing — swapchain, extent, images, views all sealed
+* Error handling — logs device lost, suboptimal, etc. — caller decides action
 
-Gains from direct write (when enabled):
-- Zero copies: Rays bleed straight to eyeballs — no blit overhead
-- Less memory: No extra HDR storage image
-- Simpler barriers: GENERAL for writes → PRESENT_SRC
-- 5–15% perf win on supported drivers (less bandwidth)
+== How It Works
 
-If fallback triggers (e.g., driver limitation), you get the safe path with minimal cost.
+=== Public Interface
 
-== Creation & Recreation Flow
-
-createOrRecreateSwapchain(w, h, isRecreate, reason)
-
-- Waits idle for safety
-- Destroys old swapchain + views if recreating
-- Queries capabilities, formats, present modes
-- Prefers HDR formats
-- Attempts STORAGE_BIT for direct write
-- If succeeds → sets directWriteEnabled = true
-- If fails → removes STORAGE_BIT, retries (HDR + blit fallback)
-- Gets images & creates views
-- Seals via StoneKey
-
-Triggered by:
-- VK_ERROR_OUT_OF_DATE_KHR
-- VK_SUBOPTIMAL_KHR
-- VK_ERROR_SURFACE_LOST_KHR
-- Window resize
-
-== Acquire & Present
-
-acquireNextImage(pImageIndex, semaphore, fence)
-
-- Calls vkAcquireNextImageKHR
-- On error → returns code for caller to flag recreate
-
-presentImage(queue, imageIndex, waitSem)
-
-- Calls vkQueuePresentKHR
-- On error → returns code for caller to flag recreate
-
-== Transition Helper
-
-transitionImageLayout(cmd, image, oldLayout, newLayout)
-
-- Handles GENERAL ↔ PRESENT_SRC for direct path
-- Handles TRANSFER_DST ↔ PRESENT_SRC for fallback
-
-== Bindings & Shader Usage
-
-If directWriteEnabled (check at runtime):
-
-- Bind swapchain image view as storage image (binding 1, GENERAL layout)
-- Raygen writes directly:
-
-[source,glsl]
+[source,cpp]
 ----
-layout(binding = 1, rgba32f) uniform image2D swapchainImage;
+static void ensureReady(uint32_t w, uint32_t h) noexcept
+static VkResult acquireNextImage(uint32_t* pImageIndex) noexcept
+static void presentImage(VkQueue queue, uint32_t imageIndex) noexcept
+static void recreate(uint32_t width, uint32_t height, std::string_view reason = "") noexcept
+static bool isReady() noexcept
+static VkSwapchainKHR swapchain() noexcept
+static VkExtent2D extent() noexcept
+static uint32_t imageCount() noexcept
+static VkImage image(uint32_t i) noexcept
+static VkImageView view(uint32_t i) noexcept
+----
 
-void main() {
-    ivec2 pixel = ivec2(gl_LaunchIDEXT.xy);
-    vec4 radiance = /* your path tracing result */;
-    imageStore(swapchainImage, pixel, radiance);
+Called from renderer:
+
+- `ensureReady(w, h)` — checks validity, recreates if needed
+- `acquireNextImage(&imageIndex)` — no semaphore/fence
+- `presentImage(queue, imageIndex)` — synchronous transition + present, no wait
+
+=== totalTime Compatibility
+
+SwapchainManager has no time-dependent logic — it works purely with absolute time pushed by VulkanRenderer:
+
+[source,cpp]
+----
+// In VulkanRenderer::pew()
+float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
+
+// ... trace rays and compute both receive totalTime via push constant
+----
+
+No deltaTime or frame timing here — SwapchainManager is presentation-only.
+
+=== Synchronous PRESENT_SRC_KHR Transition
+
+Before every present:
+
+- Transient cmd buffer allocated (driver reuses)
+- Transition `UNDEFINED → PRESENT_SRC_KHR` with memory barrier
+- Submit to queue (no fence)
+- Present immediately (no wait semaphore)
+
+This guarantees validation-clean present — no undefined layout errors.
+
+== Usage
+
+[source,cpp]
+----
+// In renderer loop
+SwapchainManager::ensureReady(width_, height_);
+if (!SwapchainManager::isReady()) return;
+
+// Acquire (no semaphore)
+uint32_t imageIndex;
+VkResult res = SwapchainManager::acquireNextImage(&imageIndex);
+if (res != VK_SUCCESS) {
+    if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR) {
+        needsSwapchainRecreate_ = true;
+    }
+    return;
 }
+
+// ... trace rays, blit to swapchain image(imageIndex) ...
+
+// Present (no wait semaphore)
+SwapchainManager::presentImage(stone_graphics_queue(), imageIndex);
 ----
 
-- Transition to PRESENT_SRC after trace
+== Current State
 
-If not (fallback):
+- No semaphores/fences — acquire/present fire-and-forget
+- Synchronous PRESENT_SRC_KHR transition — validation clean
+- Direct storage attempt — STORAGE_BIT enabled when supported
+- Deferred recreate — caller handles errors safely
+- Transient pool — driver reuses cmd buffers for transitions
+- HDR preference — SRGB formats prioritized
+- StoneKey sealing — swapchain, extent, images, views protected
 
-- Bind your HDR storage image (binding 1, GENERAL)
-- Trace to HDR
-- Blit HDR → swapchain (TRANSFER_DST → PRESENT_SRC)
+SwapchainManager delivers stable, zero-sync presentation — globally accessible, self-healing, and built for the empire's needs.
 
-Code question: "How do I know if direct write is enabled?"
-- Check `SwapchainManager::directWriteEnabled` after creation/recreate
-- Bind conditionally in descriptor update
-
-Code question: "What if direct write fails on my driver?"
-- It auto-falls back — no crash, logs WARN
-- You get HDR + blit (still fast, zero-copy feel on high-end)
-
-Code question: "Can I force fallback?"
-- Set STORAGE_BIT attempt to false in code (or add option later)
-
-== StoneKey Integration
-
-After successful creation:
-
-- stone_seal_swapchain(newSwap)
-- stone_seal_extent(extent)
-- stone_seal_image_count(count)
-- stone_seal_images(swapchainImages_)
-- stone_seal_views(swapchainImageViews_)
-
-Handles are protected — tampering after seal triggers abort.
-
-== Known Trade-offs
-
-- Direct write relies on driver support for STORAGE_BIT + GENERAL → PRESENT_SRC
-- Fallback blit adds tiny bandwidth cost (negligible on RTX 40+)
-- No manual toggle — automagical keeps it simple
-
-== Future Polish
-
-- Runtime toggle for direct write (with recreate)
-- HDR tonemapping in raygen for direct path
-- Present mode toggle (IMMEDIATE for benchmarks)
-- More driver capability queries
-
-Thank you for building with AMOURANTH RTX. If you have questions or suggestions, reach out on X (@ZacharyGeurts).
-
-Pink photons eternal — empire unbreakable — AMOURANTH FOREVER 💖
+Empire unbroken.  
+AMOURANTH FOREVER 💖
