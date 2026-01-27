@@ -17,7 +17,7 @@ Every drop of memory available, unified, until someone else wants some.
 [INFO]         4.432s   09:53:48 [BufferManager] [             0ms]   Total devoured: 22.018 MiB
 /home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:400:BufferManager::createChunk(VkDeviceSize, VkBufferUsageFlags, VkSharingMode)::<lambda()>
 ```
-*cough - 50  
+*cough - 50*
 
 No 4000-line abstraction towers.  
 No pretending we discovered ray tracing.  
@@ -38,6 +38,112 @@ We do.
 * No staging buffers for ray hits
 * No environment maps eating memory
 * Bring envmaps in with a shader or procedural math
+* **No deltaTime** — absolute `totalTime` only
+* **No fences, no semaphores** — totalTime monolith drives timing & progression
+
+Result: CPU barely wakes up. GPU spends almost all time doing ray traversal and shading.
+
+== totalTime — The One True Clock (logging.hpp)
+
+The `RTX::TotalTime` monolith is our single source of absolute time — no more floating-point deltaTime drift, no more manual accumulation, no more fence/sema waits to synchronize time.
+
+[source,cpp]
+----
+// From logging.hpp (or wherever you keep it)
+struct TotalTime final {
+    // ... (entropy tamper checks, sealed state, etc.)
+
+    [[nodiscard]] double seconds() const noexcept {
+        return us() * 1e-6;
+    }
+
+    [[nodiscard]] double us() const noexcept {
+        verify();  // tamper → abort
+        return static_cast<double>(raw_us_.load(std::memory_order_acquire));
+    }
+
+    // Only allowed mutation — advance from compute/raygen
+    void advance(detail::Duration dt) noexcept { ... }
+
+    // Seal once at startup (or lazy on first read)
+    void seal() noexcept { ... }
+
+private:
+    std::atomic<uint64_t> raw_us_{0};     // µs accumulator
+    std::atomic<bool>     sealed_{false};
+    // ... entropy, genesis, verify()
+};
+----
+
+=== Why totalTime eliminates fences & semaphores
+
+Traditional Vulkan pipelines use fences/semaphores to synchronize:
+
+* CPU → GPU time delta (dt) accumulation
+* Frame N finished before frame N+1 starts
+* Acquire → render → present synchronization points
+
+This creates:
+
+* CPU stalls waiting on fences
+* Driver overhead tracking binary/timeline semaphores
+* Validation warnings if barriers are missing/wrong
+* Complex per-frame state management
+
+With `totalTime`:
+
+* Time is **global and monotonic** — GPU shaders read absolute seconds directly via push constant or UBO
+* No need to wait for previous frame to finish — each frame just reads current `totalTime`
+* Compute shaders (living world) and raygen shaders use same absolute time → no cross-queue sync required
+* Submit → present is fire-and-forget + implicit driver ordering
+* Barriers are only for memory visibility (not timing)
+* `vkQueueWaitIdle` used sparingly (or removed) — driver handles overlap safely
+
+Example in `VulkanRenderer::pew()`:
+
+[source,cpp]
+----
+void RTX::VulkanRenderer::pew() noexcept {
+    if (minimized_ || destroyed_) return;
+
+    // Absolute time — no dt accumulation, no wait needed
+    float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
+
+    // ... acquire image (no semaphore)
+
+    VkCommandBuffer cmd = ...;
+
+    // Push absolute time to compute & ray tracing
+    vkCmdPushConstants(cmd, ..., 0, sizeof(float), &totalTime);
+
+    pipelineManager_.dispatchLivingWorld(cmd, totalTime);
+    pipelineManager_.traceRays(cmd, width_, height_);
+
+    // Submit — no fence, no semaphore wait
+    vkQueueSubmit(stone_graphics_queue(), 1, &submitInfo, VK_NULL_HANDLE);
+
+    // Present — no wait semaphore
+    SwapchainManager::presentImage(stone_graphics_queue(), imageIndex);
+}
+----
+
+=== Benefits of removing fences & semaphores
+
+* **Zero CPU stalls** — no `vkWaitForFences`, no `vkQueueWaitIdle` in hot path
+* **Simpler code** — no per-frame semaphore vectors, no timeline value tracking
+* **Lower driver overhead** — fewer sync objects = less tracking in Vulkan driver
+* **Validation happier** — no missing wait-stage masks, no binary sema leaks
+* **Deterministic time** — shaders see the same absolute time every frame
+* **Living world breathes continuously** — compute shader sees smooth progression without frame boundaries
+
+=== Trade-offs & safety
+
+* Relies on Vulkan driver to order submissions correctly (queue + implicit barriers)
+* Add `vkQueueWaitIdle()` temporarily during debug if you see flickering/ordering issues
+* Memory barriers still required for visibility (AS build → trace, compute → raygen)
+* `totalTime` must be advanced exactly once per frame (usually in main loop or compute dispatch)
+
+Empire upgraded — pink photons bindless, breathless, and **timeless**.
 
 == Zero-Cost RTX Wins
 
@@ -74,7 +180,7 @@ LAS::instance().addMesh(std::move(mesh), /* material */ 7);
 
 // Infinite pink floor
 LAS::instance().addProceduralAABB(
-    GeometryType::ProceduralAABB,
+    GeometryType::ProceduralPlane,
     {0, -0.1f, 0},
     25000.0f,
     /* material */ 3,
@@ -99,7 +205,7 @@ Beautiful photons mean nothing if someone pokes memory and crashes your renderer
 Before seal → normal dev life  
 After seal → touching handles wrong way = game dies screaming
 
-== Current Big Wins (v30.60 — Jan 2026)
+== Current Big Wins (v30.75 — Jan 2026)
 
 * Open source. Period.
 * Small number of files — each ready to massage
@@ -112,6 +218,7 @@ After seal → touching handles wrong way = game dies screaming
 * Final working engine with sub-20 MiB binary
 * GPU-only living world breathing (compute shader)
 * Binding 9 reserved for custom compute / developer extensions
+* **totalTime monolith** — no fences, no semaphores, absolute time everywhere
 
 == Join the Empire
 
