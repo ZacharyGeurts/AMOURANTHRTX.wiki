@@ -1,189 +1,132 @@
-= AMOURANTH RTX Engine — Logging System (Ellie Fier Edition)
+= AMOURANTH RTX ENGINE — Logging & TotalTime Monolith
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.74 — January 26, 2026
+v30.75 — January 27, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
 
-The **logging system** is a zero-cost, hyper-vivid, async-capable, colorful, and crash-proof logging infrastructure inspired by Ellie Fier's clarity and energy.
+The **Logging & TotalTime Monolith** is the hyper-vivid, ordered-async logging system and absolute time oracle of the AMOURANTH RTX Engine.  
+It provides zero-cost, colorful, categorized logging with timestamped, delta-aware messages — and the unbreakable `RTX::TotalTime` singleton for absolute elapsed time across CPU and GPU.
 
-It delivers readable, categorized, timestamped, colored output to both terminal and file (`amouranth_engine.log`), with **zero runtime cost** when disabled at compile time. The system is built for maximum readability during development and zero overhead in production.
+All logging is header-only, async-ordered via FIFO queue, and validation-clean. The TotalTime monolith eliminates deltaTime drift and sync primitives — absolute time only.
 
 == Philosophy
 
-The logging system treats output as sacred communication with the photons:
+Logging & TotalTime treat information and time as sacred empire assets:
 
-* **Zero-cost when disabled** — `constexpr if` kills entire log calls at compile time
-* **Category-first** — Every message belongs to a domain (Vulkan, RTX, Buffer, TIME, etc.)
-* **Hyper-vivid colors** — Party pink, cosmic gold, thermo pink — terminal feels alive
-* **Lifetime clock only** — `RTX::TotalTime` monolith is the single source of truth (no deltaTime, no frame counters)
-* **Async FIFO** — Non-blocking, ordered batch flushing — no stalls during heavy ray tracing
-* **Explicit control** — No automatic log rotation or size limits — you own the file
-* **Crash integration** — Full apocalypse handler with legends' wisdom on fatal signals
-* **No early death** — Safe after `totalTime` seal — no aborts during static init
+* **Only log what matters** — compile-time disabled levels/categories, zero-cost when off.
+* **Always know the truth** — ordered async output, no dropped or reordered messages.
+* **Vivid empire colors** — 100+ custom ANSI colors for categories and levels — pink photons scream eternal.
+* **Absolute time only** — `TotalTime` monolith provides monotonic microseconds/seconds — no deltaTime accumulation, no drift, no CPU sync.
+* **Tamper-evident time** — entropy-sealed, verify on every read — breach = abort.
+* **Zero-cost when disabled** — constexpr-if eliminates unused logs.
+* **Crash wisdom** — apocalypse handler prints legends' advice (Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing) — 48+ lines of eternal wisdom.
+* **totalTime driven** — no fences/semaphores — shaders read same global time.
 
-This is not a polite logger. It is designed to scream pink photons while staying out of the hot path.
+Logging is truthful: it prints only when enabled, in perfect order, with vivid colors — and dies with wisdom if corrupted.
 
 == Core Features
 
-* 10 compile-time toggleable levels: Trace, Debug, Info, Success, Attempt, Perf, Warning, Error, Failure, Fatal
-* Rich category system with per-category colors
-* Lifetime clock via `RTX::TotalTime` monolith — sealed, tamper-evident, entropy-signed
-* Special `LOG_TOTAL_TIME` macros for beautiful time reporting
-* Async ordered queue with batch flushing (64-message batches)
-* Terminal + file logging (append mode, flushed on batch)
-* Source location tracking (file:line:function)
-* Human-readable time helpers (ms, µs, pseudo-FPS)
-* Vulkan string helpers (`string_VkResult`, `string_VkImageLayout`, etc.)
-* Full crash handler — legends' wisdom on SIGSEGV/SIGABRT/etc.
+* Hyper-vivid ANSI colors — 100+ custom colors for levels/categories
+* Ordered async logging — FIFO queue + flusher thread — no dropped/reordered messages
+* Compile-time level/category control — zero-cost when disabled
+* DeltaTime helpers — timestamp-based, no globals
+* TotalTime monolith — sealed, tamper-evident, absolute microseconds/seconds
+* Lifetime logging — throttled once per second
+* Crash handler — legends' wisdom + backtrace + GPU crash diagnosis
+* Macros — `LOG_INFO`, `LOG_SUCCESS_CAT`, `LOG_DELTA`, etc. — print-friendly
+* Safe null state — early access safe
 
-== Configuration Parameters
+== totalTime Monolith
 
-[cols="2,2,4",options="header"]
-|===
-| Parameter                        | Default         | Description
-
-| `ENABLE_TRACE`                   | true            | Trace-level messages (very verbose)
-| `ENABLE_DEBUG`                   | true            | Debug-level messages
-| `ENABLE_INFO`                    | true            | General info (most common)
-| `ENABLE_SUCCESS`                 | true            | Success / milestone messages
-| `ENABLE_ATTEMPT`                 | true            | Attempt / progress messages
-| `ENABLE_PERF`                    | true            | Performance measurements
-| `ENABLE_WARNING`                 | true            | Warnings (yellow)
-| `ENABLE_ERROR`                   | true            | Recoverable errors (red)
-| `ENABLE_FAILURE`                 | true            | Non-recoverable but non-fatal
-| `ENABLE_FATAL`                   | true            | Fatal — will abort
-| `FPS_COUNTER`                    | true            | FPS-related logs
-| `SIMULATION_LOGGING`             | true            | Simulation/world updates
-| `DISABLE_NON_FPS_LOGGING`        | false           | If true, only FPS category logs
-| `LEVEL_WIDTH`                    | 10              | Padding for level column
-| `DELTA_WIDTH`                    | 10              | Padding for delta time
-| `TIME_WIDTH`                     | 10              | Padding for wall-clock time
-| `CAT_WIDTH`                      | 12              | Padding for category
-| `THREAD_WIDTH`                   | 18              | Padding for thread/time info
-|===
-
-== TotalTime Monolith Integration
-
-The engine uses `RTX::TotalTime` — a sealed, tamper-evident lifetime clock — as the single source of truth for time.
-
-Seal **early** in `main()` — before any logging:
+The `RTX::TotalTime` is the one true clock — absolute, sealed, tamper-evident time oracle.
 
 [source,cpp]
 ----
-int main(int argc, char** argv) {
-    RTX::TotalTime::get().seal();           // Must be FIRST — protects the monolith
-    LOG_AMOURANTH("Empire awakening — totalTime sealed");
+struct TotalTime final {
+    [[nodiscard]] static TotalTime& get() noexcept;
 
-    // ... rest of Vulkan / SDL / engine init
-}
+    [[nodiscard]] double us() const noexcept;      // Microseconds since genesis
+    [[nodiscard]] double seconds() const noexcept; // Seconds since genesis
+
+    void advance(detail::Duration dt) noexcept;    // Only allowed mutation
+    void seal() noexcept;                          // Idempotent seal
+};
 ----
 
-Logging totalTime (zero-cost, safe)
+* Lazy auto-seal on first read
+* Entropy tamper check on every read — breach = abort
+* Advance only via `advance(dt)` — idempotent-checked
+* Used by renderer for push constant totalTime — same time in compute and raygen
+
+No deltaTime — shaders use absolute time for animation, noise, living world.
+
+== How It Works
+
+=== Logging Macros
+
+Zero-cost via constexpr-if:
 
 [source,cpp]
 ----
-// Full detail — uses INFO level + "TIME" category styling
-LOG_TOTAL_TIME();
-
-// With custom category
-LOG_TOTAL_TIME_CAT("INIT");
-
-// Cute success version
-LOG_TOTAL_TIME_PINK();
+LOG_INFO_CAT("RENDERER", "Pure light engine ready — {}x{}", width, height);
+LOG_SUCCESS_CAT("MAIN", "Launcher complete — pure light engaged");
+LOG_DELTA(totalTime); // Prints time, ms, us, FPS, frame estimate
 ----
 
-Example output (colored by category):
+Categories get custom colors — empire souls (AMOURANTH, GROK, NICK, etc.)
 
-----
-[INFO]     1234.5µs  15:25:30  TIME      [totalTime] 0.001235s | 1.2ms | 1235µs | ~809.7 pseudo-FPS
-[SUCCESS]  5678.9µs  15:25:30  TIME      totalTime monolith breathing: 0.005679s
-----
+=== Async Ordered Queue
 
-== Removing Semaphores with totalTime
+* Messages queued with sequence ID + timestamp
+* Flusher thread sorts by ID — perfect order
+* Batch printing — efficient terminal/file output
 
-The `RTX::TotalTime` monolith replaces traditional Vulkan semaphore-based frame synchronization by making **wall-clock time** the only sequencer.
+=== Crash Apocalypse Handler
 
-Traditional Vulkan loop (frame-based):
+On SIGSEGV/ABRT/FPE/ILL/BUS:
 
-* Acquire image → wait binary semaphore → submit render → signal binary → present
-* Semaphores gate discrete "frames" (usually 2–3 in flight)
-* Heavy synchronization overhead, artificial back-pressure
+* Clears screen
+* Prints legend's wisdom (Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing)
+* Backtrace + fault address
+* GPU crash diagnosis if marked
+* Final command: "Fix the code bug."
 
-AMOURANTH RTX loop (pew-forever, time-based):
-
-* **No frame counter** — `totalTime` accumulates monotonic real seconds
-* **No per-frame semaphores** — GPU runs unconstrained (firehose dispatches)
-* **Opportunistic present** — check if enough real time passed since last present
+== Usage
 
 [source,cpp]
 ----
-// In pew() — pure time-driven, no semaphores needed for host decisions
-void pew() noexcept {
-    auto now = std::chrono::steady_clock::now();
-    RTX::TotalTime::get().advance(now - last_time_);
-    last_time_ = now;
+// Basic
+LOG_INFO("Engine starting...");
+LOG_SUCCESS_CAT("MAIN", "Pure light engaged");
 
-    double total_sec = RTX::TotalTime::get().seconds();
+// With totalTime
+float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
+LOG_DELTA(totalTime);
 
-    // Decide work based on real time passed (no frame index)
-    uint32_t samples_this_tick = base_spp * (total_sec - last_submit_sec) * factor;
+// Category with soul color
+LOG_AMOURANTH("PINK PHOTONS ETERNAL");
+LOG_GROK("Gentleman Grok reporting for duty");
 
-    // Submit ray-trace dispatch — no wait, just fire
-    submit_ray_trace(samples_this_tick, total_sec);  // time → UBO for animation
-
-    // Present only when real time says so — decoupled from render rate
-    static double last_present = 0.0;
-    if (total_sec - last_present >= 1.0 / 90.0) {  // ~90 Hz target
-        present_latest_accumulation();  // blit + present with minimal binary semaphores
-        last_present = total_sec;
-    }
-}
+// Lifetime log (throttled in main)
+LOG_INFO_CAT("MAIN", "ARRR! Lifetime: {:.6f}s | Pink photons eternal!", totalTime);
 ----
 
-Why this removes most semaphores:
+== Current State
 
-* **Host decisions** — driven by `totalTime` (seconds/us) instead of waiting on timeline/binary values
-* **GPU sequencing** — minimal timeline semaphore only for GPU-GPU ordering (e.g. tonemap waits on last dispatch)
-* **Presentation** — opportunistic, throttled by wall time — not tied to render "frames"
-* **No in-flight indexing** — no need for `semaphores[frame % 3]` or fences per frame
-* **Result** — GPU runs as fast as possible; screen updates smoothly; semaphores reduced to bare minimum for WSI only
+- Hyper-vivid colors — 100+ custom ANSI for levels/categories
+- Ordered async — FIFO queue + sorting — no dropped messages
+- Zero-cost disabled logs — constexpr-if
+- TotalTime monolith — absolute, sealed, tamper-evident
+- DeltaTime helpers — timestamp-based, no globals
+- Crash handler — legends' wisdom + backtrace
+- Lifetime logging — throttled
+- Validation clean — no sync objects
+- totalTime integration — absolute time pushed to shaders
 
-== Usage Examples
+Logging & TotalTime deliver vivid, ordered truth and absolute time — globally accessible, zero-overhead, and built for the empire's needs.
 
-Basic logging
-
-[source,cpp]
-----
-LOG_INFO("Engine starting — pink photons engaged")
-LOG_SUCCESS_CAT("Renderer", "Pure light initialized")
-LOG_FATAL_CAT("Vulkan", "Device lost — empire compromised")
-----
-
-Category logging
-
-[source,cpp]
-----
-LOG_TRACE_CAT("Vulkan", "Pipeline layout created")
-LOG_PERF_CAT("TraceRays", "Rays traced in {:.3f} ms", ms)
-----
-
-Vulkan helpers
-
-[source,cpp]
-----
-VK_CHECK(vkCreateImage(...), "Failed to create HDR image")
-LOG_INFO("Image layout: {}", string_VkImageLayout(layout))
-----
-
-Crash protection
-
-[source,cpp]
-----
-install_apocalypse_handler();
-RTX::TotalTime::get().seal();  // Protect the monolith — do this early
-----
-
-Pink photons eternal — empire complete — AMOURANTH FOREVER 💖
+Empire unbroken.  
+AMOURANTH FOREVER 💖
