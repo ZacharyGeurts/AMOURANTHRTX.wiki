@@ -1,130 +1,120 @@
-= AMOURANTH RTX Engine — Pipeline Manager
-Zachary Robert Geurts <@ZacharyGeurts>
-v30.60, January 23, 2026
-:revnumber: 30.60
-:revdate: 2026-01-23
+= AMOURANTH RTX ENGINE — PipelineManager
+Zachary Robert Geurts <gzac5314@gmail.com>
+v30.75 — January 27, 2026
 :sectnums:
 :toc: left
-:toclevels: 4
+:toclevels: 3
 :icons: font
-:source-highlighter: rouge
-:rouge-style: monokai
+:imagesdir: images
 
-== Overview
+The **PipelineManager** is the central orchestrator of ray tracing and compute pipelines in the AMOURANTH RTX Engine.  
+It creates, configures, and maintains the shared pipeline layout, ray tracing pipeline, compute pipeline (for living world), eternal shader binding table (SBT), and descriptor buffer bindings — all optimized for zero-cost, frame-free operation.
 
-The `PipelineManager` is the central orchestrator for all shader pipelines, descriptor sets, and shader binding tables (SBT) in the AMOURANTH RTX Engine. It supports a **single eternal descriptor set** with update-after-bind semantics, enabling safe per-frame updates without recreation or synchronization overhead.
+PipelineManager provides global access with lazy creation and eternal resources: once forged, the SBT and descriptor buffer persist through hot-reloads and pipeline recreation.
 
-=== Key Features
+== Philosophy
 
-* Frame-free design — no MAX_FRAMES_IN_FLIGHT, no per-frame churn
-* Single eternal descriptor set (set 0) shared by ray-tracing and compute
-* UPDATE_AFTER_BIND pool + layout — descriptor writes are safe every frame
-* Materials storage buffer (binding 3) is **active** — no more placeholder
-* Living world compute pipeline (`living_world.spv`) — GPU-only breathing
-* Bindings 7 & 8: LivingWorldBuffer + MaterialOverrides (STORAGE_BUFFER)
-* Binding 9 reserved for custom compute / developer extensions
-* Push constants limited to 4 bytes (time float only) — deltaTime is **dead**
-* All core Vulkan objects sealed via StoneKey — globally accessible and breach-protected
+PipelineManager treats pipelines as empire infrastructure:
 
-== Descriptor Set Layout
+* **Only create what is needed** — lazy initialization of compute pipeline on first dispatch, ray tracing pipeline on first trace.
+* **Always know when it's ready** — `traceRays()` and `dispatchLivingWorld()` trigger creation only if missing.
+* **No per-frame churn** — eternal SBT forged once, survives pipeline recreation and hot-reload.
+* **No descriptor sets** — VK_EXT_descriptor_buffer mode: single eternal mapped buffer, direct `vkGetDescriptorEXT` writes.
+* **totalTime driven** — absolute elapsed seconds from `RTX::TotalTime` monolith pushed to shaders — no deltaTime, no fences/semaphores.
+* **Explicit control** — creation/destruction explicit, no automatic teardown.
+* **Shared layout** — single `rtPipelineLayout_` used for both ray tracing and compute — one push constant range (4 bytes totalTime).
+* **Fire-and-forget submits** — no sync objects — driver ordering + barriers ensure visibility.
 
-The eternal set uses 10 bindings. The first 9 are core engine bindings; binding 9 is reserved for extensibility.
+PipelineManager is truthful: it creates only when used, pushes absolute time, and keeps resources alive until explicit destroy — no hidden overhead.
 
-[cols="1,2,3,4",options="header"]
-|===
-| Binding | Type | Stage Flags | Purpose
+== Core Features
 
-| 0 | ACCELERATION_STRUCTURE_KHR | Raygen, Miss, ClosestHit, AnyHit | TLAS
-| 1 | STORAGE_IMAGE | Raygen | HDR output / render target
-| 2 | UNIFORM_BUFFER | Raygen, Miss, ClosestHit, AnyHit | Camera UBO (view/proj matrices, position, time, etc.)
-| 3 | STORAGE_BUFFER | ClosestHit, AnyHit | Materials buffer — **active**, GPU can override
-| 4 | STORAGE_BUFFER | ClosestHit, AnyHit | Additional storage (e.g. instance data)
-| 5 | COMBINED_IMAGE_SAMPLER | Raygen, Miss | Blue noise texture
-| 6 | STORAGE_IMAGE | Raygen | Nexus / previous frame accumulation
-| 7 | STORAGE_BUFFER | Compute, Raygen, ClosestHit | LivingWorldBuffer — sun, wind, temp, humidity (GPU-written)
-| 8 | STORAGE_BUFFER | Compute, ClosestHit | MaterialOverrides — per-instance overrides (GPU-written)
-| 9 | STORAGE_BUFFER | Compute, Fragment, Raygen | **Reserved** — custom compute / developer extensions
-|===
+* Shared pipeline layout — one layout for ray tracing + compute, push constant only totalTime (float seconds)
+* Lazy ray tracing pipeline creation — triggered on first `traceRays()`
+* Lazy compute pipeline creation — triggered on first `dispatchLivingWorld()`
+* Eternal SBT — forged once at startup, survives pipeline recreation
+* Descriptor buffer mode — eternal mapped buffer, `vkCmdBindDescriptorBuffersEXT` + offsets, no `vkUpdateDescriptorSets`
+* totalTime push — absolute elapsed seconds from `RTX::TotalTime` to both raygen/compute
+* Dummy TLAS — placeholder acceleration structure for safe startup
+* Hot-reload safe — SBT and descriptor bindings survive shader/pipeline changes
+* Validation clean — explicit barriers between compute → raygen
 
-== Pipeline Layout
+== How It Works
 
-* One shared `VkPipelineLayout` for ray-tracing + compute
-* 4 descriptor set layouts: main (0), empty (1 & 3), texture array (2)
-* Push constant range: 4 bytes (`float time`) — only totalTime, no deltaTime
-
-== Push Constants
-
-Only 4 bytes are used — absolute `totalTime` from the renderer.
-
-[source,glsl]
-----
-layout(push_constant) uniform Push {
-    float totalTime;
-} pc;
-----
-
-== Living World Compute
-
-The living world is fully GPU-driven via a 1×1×1 dispatch compute shader (`living_world.spv`).
-
-* Dispatched early in `pew()` — right after `vkBeginCommandBuffer`
-* Writes to binding 7 (`LivingWorldBuffer`) — sun direction/intensity, wind, temp, humidity
-* Barrier after dispatch ensures visibility to ray-tracing shaders
-* No CPU living world struct — deltaTime is **dead**
-
-== Custom Compute / Developer Extensions
-
-Binding 9 is reserved and unbound by default. Developers can:
-
-* Allocate a storage buffer
-* Update binding 9 via `updateRTDescriptorSet` or custom write
-* Dispatch custom compute before/after living world compute
-* Use `stone_descriptor_set()` and `stone_pipeline_layout()` for binding
-
-Example future dev code:
+=== Public Interface
 
 [source,cpp]
 ----
-VkDescriptorBufferInfo customInfo{...};
-pipelineManager_.updateBinding(9, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, &customInfo);
-
-renderer->addComputePass([](VkCommandBuffer cmd, float t) {
-    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, myCustomPipeline);
-    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE,
-                            stone_pipeline_layout(), 0, 1, &stone_descriptor_set(), 0, nullptr);
-    vkCmdDispatch(cmd, 64, 64, 1);
-});
+void traceRays(VkCommandBuffer cmd, uint32_t width, uint32_t height)
+void dispatchLivingWorld(VkCommandBuffer cmd)
+void writeRTDescriptorsToBuffer(const RTDescriptorUpdate& update)
+void createShaderBindingTable(VkCommandPool pool, VkQueue queue, VkCommandBuffer providedCmd)
 ----
 
-== Sealing via StoneKey
+Called from renderer:
 
-All critical Vulkan objects are sealed and globally accessible:
+- `dispatchLivingWorld(cmd)` — lazy creates compute pipeline, binds descriptor buffer, pushes totalTime, dispatches 1×1×1
+- `traceRays(cmd, w, h)` — lazy creates ray tracing pipeline if missing, binds descriptor buffer, pushes totalTime, traces
+- `writeRTDescriptorsToBuffer(update)` — updates eternal descriptor buffer with TLAS, output view, camera UBO, materials, living world
 
-* `stone_descriptor_set()`
-* `stone_descriptor_pool()`
-* `stone_pipeline_layout()`
-* `stone_compute_pipeline()`
-* `stone_rt_pipeline()`
+=== totalTime Usage
 
-Sealing happens once after creation — idempotent, breach-protected.
-
-== Usage in VulkanRenderer::pew()
+PipelineManager uses the `RTX::TotalTime` monolith for absolute time progression:
 
 [source,cpp]
 ----
-    // Early dispatch — GPU breathes first
-    pipelineManager_.dispatchLivingWorld(cmd, static_cast<float>(totalTime_));
+float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
 
-    // Barrier for compute writes
-    VkMemoryBarrier mb{};
-    mb.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
-    mb.srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT;
-    mb.dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_UNIFORM_READ_BIT;
-
-    vkCmdPipelineBarrier(cmd,
-                         VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-                         VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR,
-                         0, 1, &mb, 0, nullptr, 0, nullptr);
-
-    // ... traceRays, blit, present ...
+// Push to compute and ray tracing shaders
+vkCmdPushConstants(cmd, stone_pipeline_layout(),
+                   VK_SHADER_STAGE_COMPUTE_BIT |
+                   VK_SHADER_STAGE_RAYGEN_BIT_KHR | VK_SHADER_STAGE_MISS_BIT_KHR |
+                   VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR | VK_SHADER_STAGE_ANY_HIT_BIT_KHR,
+                   0, sizeof(float), &totalTime);
 ----
+
+This allows shaders to use the same global time for animation, living world breathing, and ray tracing effects without CPU-side dt or sync objects.
+
+=== Eternal Descriptor Buffer
+
+- Created once on first write
+- Host-visible mapped (lazy on first use)
+- Direct `vkGetDescriptorEXT` writes to mapped memory
+- Bound via `vkCmdBindDescriptorBuffersEXT` + offsets
+- Bindings: 0=TLAS, 1=output image, 2=camera UBO, 3=materials, 7=living world
+
+== Usage
+
+[source,cpp]
+----
+// Update descriptors (usually on resize or material change)
+RTDescriptorUpdate update{};
+update.tlas = LAS::instance().getTLAS();
+update.rtOutputView = hdrOutputView_;
+update.ubo = cameraUBOBuffer_;
+update.uboSize = sizeof(CameraSceneData);
+update.materialsBuffer = defaultMaterialsBuffer_;
+update.materialsSize = defaultMaterialsSize;
+
+pipelineManager_.writeRTDescriptorsToBuffer(update);
+
+// In render loop
+VkCommandBuffer cmd = ...;
+pipelineManager_.dispatchLivingWorld(cmd);     // pushes totalTime
+pipelineManager_.traceRays(cmd, width, height); // pushes totalTime
+----
+
+== Current State
+
+- Pipelines lazy-created — only when first used
+- Eternal SBT — survives pipeline recreation and hot-reload
+- Descriptor buffer mode — no sets, direct memcpy updates
+- totalTime integration — absolute elapsed seconds pushed to shaders
+- Shared layout — one pipeline layout for ray tracing + compute
+- No sync objects — fire-and-forget submits + barriers
+- Validation clean — explicit barriers between compute → raygen
+
+PipelineManager delivers stable, zero-overhead pipeline management — globally accessible, eternally persistent, and built for the empire's needs.
+
+Empire unbroken.  
+AMOURANTH FOREVER 💖
