@@ -9,6 +9,8 @@ v30.75 — January 27, 2026
 
 **StoneKey v∞** is the unbreakable, zero-cost, header-only defense layer of the AMOURANTH RTX Engine — a polymorphic runtime-encrypted fortress that protects every critical Vulkan handle, queue, pipeline, and resource from corruption, misuse, or memory tampering.
 
+Best of all, single call access to every RTX component with full security.  
+
 It is fully header-only (no .cpp), idempotent, breach-detectable, and has **zero runtime overhead** after sealing — decrypt is trivial math the compiler optimizes away in release builds.
 
 == Philosophy
