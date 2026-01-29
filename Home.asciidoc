@@ -54,7 +54,7 @@ We do.
 * No environment maps eating memory
 * Bring envmaps in with a shader or procedural math
 * **No deltaTime** — absolute `totalTime` only
-* **No fences, no semaphores** — totalTime monolith drives timing & progression
+* **Minimal fences, semaphores** — totalTime monolith drives timing & progression
 
 Result: CPU barely wakes up. GPU spends almost all time doing ray traversal and shading.
 
