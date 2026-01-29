@@ -111,36 +111,8 @@ With `totalTime`:
 * No need to wait for previous frame to finish — each frame just reads current `totalTime`
 * Compute shaders (living world) and raygen shaders use same absolute time → no cross-queue sync required
 * Submit → present is fire-and-forget + implicit driver ordering
-* Barriers are only for memory visibility (not timing)
+* Barriers are only for visibility (not timing)
 * `vkQueueWaitIdle` used sparingly (or removed) — driver handles overlap safely
-
-Example in `VulkanRenderer::pew()`:
-
-[source,cpp]
-----
-void RTX::VulkanRenderer::pew() noexcept {
-    if (minimized_ || destroyed_) return;
-
-    // Absolute time — no dt accumulation, no wait needed
-    float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
-
-    // ... acquire image (no semaphore)
-
-    VkCommandBuffer cmd = ...;
-
-    // Push absolute time to compute & ray tracing
-    vkCmdPushConstants(cmd, ..., 0, sizeof(float), &totalTime);
-
-    pipelineManager_.dispatchLivingWorld(cmd, totalTime);
-    pipelineManager_.traceRays(cmd, width_, height_);
-
-    // Submit — no fence, no semaphore wait
-    vkQueueSubmit(stone_graphics_queue(), 1, &submitInfo, VK_NULL_HANDLE);
-
-    // Present — no wait semaphore
-    SwapchainManager::presentImage(stone_graphics_queue(), imageIndex);
-}
-----
 
 === Benefits of removing fences & semaphores
 
