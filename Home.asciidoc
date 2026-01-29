@@ -14,8 +14,23 @@ Every drop of memory available, unified, until someone else wants some.
 
 *cough - I do not think I can fill 20MB.*
 ```
-[INFO]         4.432s   09:53:48 [BufferManager] [             0ms]   Total devoured: 22.018 MiB
-/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:400:BufferManager::createChunk(VkDeviceSize, VkBufferUsageFlags, VkSharingMode)::<lambda()>
+[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Total VRAM:         11.994 GiB
+/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:222:BufferManager::measureReality()::<lambda()>
+
+[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Driver footprint:   278.688 MiB
+/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:223:BufferManager::measureReality()::<lambda()>
+
+[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Safety margin:      256.000 MiB
+/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:224:BufferManager::measureReality()::<lambda()>
+
+[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Usable total:       11.472 GiB
+/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:225:BufferManager::measureReality()::<lambda()>
+
+[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Allocated by us:    22.018 MiB
+/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:226:BufferManager::measureReality()::<lambda()>
+
+[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Remaining to take:  11.450 GiB
+
 ```
 *cough - 50*
 
