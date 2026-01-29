@@ -127,19 +127,6 @@ stone_seal_device(device);           // No-op (same value)
 stone_seal_device(wrong_device);     // Fatal breach abort
 ----
 
-== Current State
-
-- Header-only — no .cpp, zero build complexity
-- Polymorphic runtime keys — unique per process
-- Four-slot distributed encryption — single bit flip detected
-- Idempotent seal functions — re-seal safe
-- Breach detection — different value after seal = abort
-- Global final seal — `stone_seal_final()` locks empire
-- Zero-cost decrypt — release builds eliminate overhead
-- Descriptor buffer empire — sets/pools removed
-- Kept: layout, pipelines, mesh buffers
-- totalTime compatible — no time logic here
-
 StoneKey delivers unbreakable handle protection — globally accessible, zero-overhead, and built for the empire's needs.
 
 Empire unbroken.  
