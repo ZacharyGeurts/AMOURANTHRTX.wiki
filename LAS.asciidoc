@@ -1,6 +1,6 @@
 = AMOURANTH RTX Engine — Light Acceleration System (LAS)
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.24 — January 30, 2026
+v30.25 — January 30, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
@@ -13,7 +13,7 @@ image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
 **LAS** is the hybrid acceleration structure manager of the AMOURANTH RTX Engine — triangle BLAS + procedural AABB BLAS → single eternal TLAS.
 
-Synchronous rebuilds only. Main-thread pure. No threading. No fences. No surprises.
+Toggleable sync/async rebuilds. Main-thread pure by default. No fences. No surprises.
 
 Empire stays predictable, debuggable, eternal.
 
@@ -22,26 +22,26 @@ Empire stays predictable, debuggable, eternal.
 [cols="1,3",options="header"]
 |===
 | Feature                     | Description
-| Hybrid structure            | Triangle meshes (BLAS) + procedural AABBs (single shared BLAS) → one TLAS
-| Singleton lazy rebuild      | `getTLAS()` triggers synchronous rebuild if dirty — brief stall, zero threading
-| Synchronous only            | No async, no fences, no semaphores — `vkQueueWaitIdle` for simplicity
-| Main-thread pure            | All rebuilds run on calling thread — predictable stalls during scene edits
-| Instance transforms         | Per-object `glm::mat4` — updated via `setInstanceTransform()`
-| Procedural primitives       | Full D&D dice support (D4–D20) via AABB approximations
-| Geometry hot-reload         | `hotReloadMesh()` — replace vertex/index data, rebuild only affected BLAS
-| Mask is dead                | `inst.mask = 0xFF` everywhere — frame-free persistent tracing, always include
-| Explicit sType fixes        | `VkAccelerationStructureBuildSizesInfoKHR::sType` set correctly — no validation spam
-| Temporary cmd buffers       | One-time command buffers for uploads/hot-reload — clean, no leaks
-| Empire predictable          | No hidden async work — rebuild = stall → complete → ready
+| Hybrid TLAS                 | Triangle meshes (per-object BLAS) + procedurals (shared AABB BLAS) → one top-level AS
+| Singleton lazy rebuild      | `getTLAS()` triggers rebuild if dirty — sync or async
+| Sync rebuild (default)      | Main-thread, brief stall, predictable/debuggable
+| Async rebuild (optional)    | Background thread, no stall, signal completion via future
+| Toggle                      | `Options::LAS::SYNC_REBUILD` (true = sync, false = async)
+| Instance transforms         | Per-object `glm::mat4` — `setInstanceTransform()`
+| Procedural primitives       | Full D&D dice (D4–D20) via AABB approximations
+| Hot-reload                  | `hotReloadMesh()` — replace geometry, rebuild only affected BLAS
+| Mask is dead                | `inst.mask = 0xFF` — frame-free persistent tracing, always include
+| No fences/semaphores        | `vkQueueWaitIdle` (sync) or thread wait (async) — simple & reliable
+| Empire predictable          | No hidden async work — rebuild = stall/complete → ready
 |===
 
 == Philosophy
 
 LAS is built for an **eternal, frame-free ray tracer**:
 
-* **Synchronous rebuilds** — brief stalls during scene edits are acceptable; threading adds complexity and bugs
-* **Main-thread pure** — all acceleration structure work happens where you call it — no surprises
-* **No fences/semaphores** — `vkQueueWaitIdle` is simple, debuggable, and sufficient for rebuild frequency
+* **Synchronous by default** — brief stalls during scene edits are acceptable; threading adds complexity and bugs
+* **Async toggleable** — `Options::LAS::SYNC_REBUILD = false` for zero-stall rebuilds (background thread)
+* **Main-thread pure** — sync mode keeps everything predictable and debuggable
 * **Hybrid TLAS** — triangles get per-mesh BLAS; procedurals share one AABB BLAS — minimal allocations
 * **Mask is vestigial** — `0xFF` everywhere — no per-ray culling in persistent tracing
 * **Hot-reload friendly** — meshes can be replaced without full rebuild — only dirty BLAS/TLAS
@@ -58,46 +58,40 @@ LAS is built for an **eternal, frame-free ray tracer**:
 | Procedural AABB BLAS    | Shared AABB BLAS for all procedurals      | `addProceduralAABB()`, `addProceduralD6()`, etc.
 | Instance transforms     | Per-object world matrix                   | `setInstanceTransform(index, mat4)`
 | Dirty flags             | Lazy rebuild trigger                      | `tlasDirty`, `pendingBlasBuilds`, `proceduralDirty`
-| Temp cmd buffers        | Uploads/hot-reload without global pool    | Internal one-time cmd per operation
+| Async support           | Background rebuild (optional)             | Internal `rebuildFuture` / `rebuildPromise`
+| Temp cmd buffers        | Uploads/hot-reload without global pool    | One-time cmd per operation (sync mode)
 | Vestigial mask          | `inst.mask = 0xFF` — always include       | No per-ray culling — frame-free empire
 |===
 
 == How It Works
 
-LAS rebuilds synchronously on `getTLAS()` if dirty:
+LAS rebuilds on `getTLAS()` if dirty — sync or async:
 
 [source,cpp]
 ----
-// Phase 1: Check dirty flags
+// Check dirty flags
 if (!initialized || tlasDirty || pendingBlasBuilds || proceduralDirty) {
-    ensureReady();  // synchronous rebuild
+    ensureReady();  // sync or async rebuild
 }
 
-// Phase 2: Create one-time cmd buffer
-VkCommandPool pool = createTransientPool();
-VkCommandBuffer cmd = allocateAndBeginOneTimeCmd(pool);
-
-// Phase 3: Rebuild BLAS if needed
-if (pendingBlasBuilds || proceduralDirty) {
-    batchBuildAndCompactBLAS(cmd);
-    insertASBuildToBuildBarrier(cmd);
+// Synchronous path (default)
+if (Options::LAS::SYNC_REBUILD) {
+    auto cmd = allocateOneTimeCommandBuffer();
+    if (pendingBlasBuilds || proceduralDirty) batchBuildAndCompactBLAS(cmd);
+    if (tlasDirty) buildHybridTLAS(cmd);
+    submitAndWait(cmd);  // vkQueueSubmit + vkQueueWaitIdle
+    clearDirtyFlags();
 }
 
-// Phase 4: Rebuild TLAS if needed
-if (tlasDirty) {
-    clearTLAS();
-    buildHybridTLAS(cmd);
-    insertASBuildToTraceBarrier(cmd);
+// Asynchronous path (optional)
+else {
+    if (!rebuildFuture.valid() || rebuildFuture.wait_for(0s) == ready) {
+        launchAsyncRebuild();  // std::thread + promise/future
+    }
+    if (rebuildFuture.ready()) {
+        updateTLASFromFuture();  // collect new TLAS & storage
+    }
 }
-
-// Phase 5: Submit and wait
-vkEndCommandBuffer(cmd);
-submitOneTime(cmd);  // vkQueueSubmit + vkQueueWaitIdle
-vkFreeCommandBuffers(pool, cmd);
-vkDestroyCommandPool(pool);
-
-// Phase 6: Clear dirty flags
-tlasDirty = pendingBlasBuilds = proceduralDirty = false;
 ----
 
 == Usage
@@ -106,7 +100,7 @@ Access the eternal TLAS:
 
 [source,cpp]
 ----
-VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();  // rebuilds if dirty
+VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();  // rebuilds if dirty (sync/async)
 ----
 
 Add triangle mesh:
@@ -129,6 +123,13 @@ Hot-reload geometry:
 [source,cpp]
 ----
 LAS::instance().hotReloadMesh(meshId, std::move(newMesh));
+----
+
+Toggle async (in Options menu or startup):
+
+[source,cpp]
+----
+Options::LAS::SYNC_REBUILD = false;  // zero-stall rebuilds
 ----
 
 Empire unbroken.  
