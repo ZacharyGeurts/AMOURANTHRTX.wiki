@@ -22,7 +22,7 @@ No fences. No semaphores. No timeline sync. TotalTime monolith drives everything
 [cols="1,3",options="header"]
 |===
 | Feature                     | Description
-| Instance creation           | `vkCreateInstance` with SDL Vulkan extensions + optional validation
+| Instance creation           | `vkCreateInstance` with SDL3 Vulkan extensions + optional validation
 | GPU selection               | Scores discrete RTX GPUs highest — fallback to any capable device
 | Logical device              | Enables `VK_EXT_descriptor_buffer`, acceleration structure, ray tracing pipeline
 | Queue families              | Graphics, present, compute (falls back to graphics), transfer (optional)
