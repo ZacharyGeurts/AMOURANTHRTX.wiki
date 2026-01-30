@@ -13,7 +13,7 @@ image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
 **Options Menu** is the minimal, factual, developer-first configuration layer of the AMOURANTH RTX Engine.
 
-No bloat. No overclock. Just the real shit — tunable at startup or runtime via UI or code.
+No bloat. No overclock. Just 100% - We offload that between you and your tuner software. — tunable at startup or runtime via UI or code.
 
 Empire-first: everything that matters exposed, nothing hidden.
 
