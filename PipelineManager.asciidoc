@@ -58,7 +58,7 @@ Pipeline Manager is built for an **eternal, frame-free ray tracer**:
 | Descriptor Buffer       | Eternal descriptors — no updates          | `writeRTDescriptorsToBuffer()`, `lazyMapDescriptorBuffer`
 | Shader Binding Table    | Ray tracing dispatch regions              | `createShaderBindingTable()` — forged at startup
 | Dummy TLAS              | Fallback acceleration structure           | `createDummyTLAS()` — prevents crash on empty scene
-| Push Constants          | `totalTime` only — full stage mask        | `vkCmdPushConstants` with `FULL_PUSH_MASK`
+| Push Constants          | `totalTime` (single float) pushed every frame — uses internal full stage mask (`FULL_PUSH_MASK`) covering all shader stages (compute, raygen, miss, closest hit, any hit) to match layout range and fix VUID-01796 validation errors | `vkCmdPushConstants(cmd, layout, FULL_PUSH_MASK, 0, sizeof(float), &totalTime)`
 | StoneKey sealers        | Pipelines locked after creation           | `stone_seal_pipelines(&manager, computePipe, rtPipe, layout)`
 |===
 
