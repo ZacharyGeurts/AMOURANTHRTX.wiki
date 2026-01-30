@@ -1,23 +1,129 @@
 = AMOURANTH RTX Engine — Options Menu
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.60 — January 24, 2026
+v30.25 — January 30, 2026
+:sectnums:
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-The OptionsMenu is the centralized, compile-time configuration hub for the entire engine.  
-All user-tunable parameters live here — performance, rendering, camera, audio, sky, debug — with sensible defaults and clear documentation.
+image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
-No runtime parsing. No JSON/XML.  
-Just headers, defaults, and rebuild when you change something important.
+**Options Menu** is the minimal, factual, developer-first configuration layer of the AMOURANTH RTX Engine.
 
-Core Design
+No bloat. No overclock. Just the real shit — tunable at startup or runtime via UI or code.
 
-- All options are static inline constexpr or bool/float/int
-- Namespaced logically (Rendering, Window, Camera, Audio, Sky, Debug)
-- Defaults tuned for RTX performance + visual quality
-- No runtime config files — edit headers and recompile
-- Earth-realistic sky (one sun, one moon, atmospheric stars)
-- Linear tiling off by default — optimal tiling for maximum shader performance
-- Developer-first — validation layers on, verbose logging toggleable
+Empire-first: everything that matters exposed, nothing hidden.
 
-Options Reference
+== At a Glance
 
-open include/engine/GLOBAL/OptionsMenu.hpp ;)
+[cols="1,3",options="header"]
+|===
+| Category            | Purpose & Key Toggles
+| LAS                 | Toggle sync/async rebuilds (`SYNC_REBUILD`) — sync = predictable stalls, async = zero stall
+| Rendering           | Accumulation, adaptive sampling, max ray recursion — core perf/realism controls
+| Window              | Default resolution, fullscreen, resize — SDL3 DPI/HDR handled automatically
+| Camera              | Start position, FOV, DOF, movement speeds, head bob/breathing/shake — immersion preserved
+| Audio               | Haptics, channels (mono/stereo/5.1/7.1), sample rate, buffer size — real control, no defaults forced
+| Sky                 | Day/night cycle, sun/moon intensity/direction/size, star density — Earth-only, atmospheric shaders
+| Debug               | FPS overlay, validation layers, verbose logging — developer tools always on by default
+|===
+
+== Philosophy
+
+Options Menu is built for **developers and eternal play**:
+
+* **Minimal & factual** — only what matters is exposed — no 100-page menus
+* **Developer-first** — defaults tuned for max shader perf (optimal tiling, linear off), validation on, logging clean
+* **Toggleable sync/async LAS** — `Options::LAS::SYNC_REBUILD` — sync for debuggability, async for zero-stall scene edits
+* **Camera preserved** — full DOF, head bob/breathing/shake — no forced changes, pure immersion
+* **Audio expanded** — real control over channels, rate, buffer — no forced stereo or 44100 Hz
+* **Earth-only sky** — one sun, one moon — stars via real atmospheric scattering, no fake twinkle
+* **Empire-first** — no multi-body arrays, no overclock, no bloat — pink photons breathe free
+
+== Core Structure
+
+All options live in `Options` namespace — simple, type-safe, zero-cost:
+
+[source,cpp]
+----
+// LAS toggle — sync vs async rebuilds
+namespace LAS {
+    inline bool SYNC_REBUILD = true;  // true = synchronous (default), false = async (threaded)
+}
+
+// Rendering — core perf/realism
+namespace Rendering {
+    inline bool ACCUMULATION = true;
+    inline bool ADAPTIVE_SAMPLING = true;
+    inline uint32_t MAX_RAY_RECURSION = 12;
+}
+
+// Window — SDL3 DPI/HDR handled
+namespace Window {
+    inline uint32_t DEFAULT_WIDTH  = 3840;
+    inline uint32_t DEFAULT_HEIGHT = 2160;
+    inline bool START_FULLSCREEN = false;
+    inline bool ALLOW_RESIZE = true;
+}
+
+// Camera — preserved immersion
+namespace Camera {
+    inline glm::vec3 START_POSITION = glm::vec3(0.0f, 5.0f, 15.0f);
+    inline float DEFAULT_FOV = 80.0f;
+    inline float DEFAULT_APERTURE = 16.0f;
+    inline float DEFAULT_FOCUS_DISTANCE = 10.0f;
+    // ... mouse, movement, head bob, breathing, shake ...
+}
+
+// Audio — real control
+namespace Audio {
+    inline bool ENABLE_HAPTICS_FEEDBACK = true;
+    inline uint32_t AUDIO_CHANNELS = 2;      // 1=mono, 2=stereo, 6=5.1, 8=7.1
+    inline uint32_t AUDIO_SAMPLE_RATE = 48000;
+    inline uint32_t AUDIO_BUFFER_SIZE = 2048; // 512–4096 typical
+}
+
+// Sky — Earth-only, atmospheric truth
+namespace Sky {
+    inline bool ENABLE_DAY_NIGHT_CYCLE = true;
+    inline float CYCLE_SPEED = 0.05f;
+    inline float START_TIME_OF_DAY = 12.0f;
+    // Sun, moon, stars — single bodies, real scattering
+}
+
+// Debug — developer tools on
+namespace Debug {
+    inline bool SHOW_FPS_OVERLAY = true;
+    inline bool ENABLE_VALIDATION_LAYERS = true;
+    inline bool ENABLE_VERBOSE_LOGGING = false;
+}
+----
+
+== Usage
+
+Toggle at startup or runtime (via menu/UI):
+
+[source,cpp]
+----
+// Startup — sync rebuilds (default)
+Options::LAS::SYNC_REBUILD = true;
+
+// Runtime toggle (e.g. from menu)
+Options::LAS::SYNC_REBUILD = false;  // zero-stall rebuilds
+LAS::instance().ensureReady();       // rebuilds async if toggled off
+----
+
+Access anywhere:
+
+[source,cpp]
+----
+float fov = Options::Camera::DEFAULT_FOV;
+bool validation = Options::Debug::ENABLE_VALIDATION_LAYERS;
+uint32_t sampleRate = Options::Audio::AUDIO_SAMPLE_RATE;
+----
+
+Empire unbroken.  
+AMOURANTH FOREVER 💖
