@@ -51,7 +51,7 @@ RTX Handler is built for an **eternal, frame-free ray tracer**:
 [cols="1,2,3",options="header"]
 |===
 | Component               | Purpose                                   | Key Functions
-| `createVulkanInstance()` | Bootstrap instance with SDL extensions + validation | Returns sealed `VkInstance`
+| `createVulkanInstance()` | Bootstrap instance with SDL3 extensions + validation | Returns sealed `VkInstance`
 | `createLogicalDeviceAndSelectGPU()` | Selects RTX GPU, creates device, enables features, seals queues/families | Returns sealed `VkDevice`
 | `Context`               | Global state holder — physical device, queues, families | `g_ctx().init()` after sealing
 | `findQueueFamilies()`   | Discovers graphics/present/compute/transfer families | Fallbacks: compute/transfer → graphics
