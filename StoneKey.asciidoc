@@ -1,64 +1,69 @@
 = AMOURANTH RTX ENGINE — StoneKey v∞
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.75 — January 27, 2026
+v30.25 — January 30, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-**StoneKey v∞** is the unbreakable, zero-cost, header-only defense layer of the AMOURANTH RTX Engine — a polymorphic runtime-encrypted fortress that protects every critical Vulkan handle, queue, pipeline, and resource from corruption, misuse, or memory tampering.
+image::amouranth-pink-neon-glow.png[Amouranth RTX Empire,align=center,width=600]
 
-Best of all, single call access to every RTX component with full security.  
+**StoneKey v∞** is the unbreakable, zero-cost, header-only defense layer of the AMOURANTH RTX Engine.
 
-It is fully header-only (no .cpp), idempotent, breach-detectable, and has **zero runtime overhead** after sealing — decrypt is trivial math the compiler optimizes away in release builds.
+It protects every critical Vulkan handle, queue, pipeline, and resource from corruption, misuse, or memory tampering — with **zero runtime overhead** after sealing.
+
+Single-call access. Full security. Eternal integrity.
+
+== At a Glance
+
+[cols="1,3",options="header"]
+|===
+| Feature                  | Description
+| Header-only              | No .cpp files — zero build complexity
+| Zero runtime cost        | Decrypt is trivial XOR — compiler eliminates in release
+| Polymorphic keys         | Runtime-generated per process (rdtsc + time + pid + self-pointer)
+| Distributed encryption   | Four-slot XOR — single bit flip detected
+| Idempotent sealing       | Re-seal same value = no-op; different value = fatal abort
+| Breach protection        | After `stone_seal_final()`, tampering = immediate `std::abort()`
+| Global final lockdown    | `stone_seal_final()` seals the empire forever
+| Descriptor buffer empire | No descriptor sets or pools — only required layout/pipeline accessors
+| Accessors                | `stone_device()`, `stone_graphics_queue()`, `stone_rt_pipeline()`, etc.
+| Mesh buffer access       | `stone_mesh_vertex_buffer()`, `stone_mesh_index_buffer()`, etc.
+| Philosophy               | Handles are sacred — encrypt once, decrypt always, die on tamper
+|===
 
 == Philosophy
 
-StoneKey treats Vulkan handles as sacred empire relics:
+StoneKey treats Vulkan resources as empire relics:
 
-* **Only seal what is critical** — instance, device, queues, families, pipelines, swapchain, window, etc.
-* **Always know when it's sealed** — global `stone_sealed` flag enables final tamper protection.
-* **No re-sealing allowed** — attempt to seal different value after sealing = fatal breach detection + abort.
-* **Idempotent sealing** — re-seal same value = no-op (safe for multiple init paths).
-* **Polymorphic runtime keys** — four XOR keys generated once per process from rdtsc + time + pid + self-pointer.
-* **Distributed encryption** — each handle encrypted across four slots — single mismatch = breach.
-* **Zero-cost decrypt** — in release, compiler sees trivial math → no overhead.
-* **Breach protection** — after `stone_seal_final()`, any corruption attempt = immediate abort.
-* **Descriptor buffer empire** — descriptor sets/pools removed — kept only required layout/pipeline accessors.
-* **totalTime compatible** — no time-dependent logic — absolute time pushed by renderer.
-
-StoneKey is truthful: it encrypts handles once, decrypts with four-way equality check, and dies screaming if tampered with — no silent corruption.
-
-== Core Features
-
-* Header-only — no .cpp, zero build complexity
-* Polymorphic runtime keys — unique per process, impossible to precompute
-* Four-slot distributed encryption — single bit flip detected
-* Idempotent seal functions — re-seal same value = no-op
-* Breach detection — different value after seal = fatal abort
-* Global final seal — `stone_seal_final()` locks empire forever
-* Zero-cost decrypt — release builds eliminate overhead
-* Accessor-only — `stone_device()`, `stone_graphics_queue()`, `stone_rt_pipeline()`, etc.
-* Restored missing accessors — `stone_mesh_vertex_buffer`, `stone_mesh_index_buffer`, etc.
-* Safe null state — zero-init before seal returns nullptr (safe early access)
+* Seal only what matters — instance, device, queues, families, pipelines, swapchain, window, meshes
+* Always know when it's sealed — global `empire_sealed` flag enables final protection
+* No silent corruption — single mismatch after seal = fatal breach detection
+* Idempotent by design — safe for multiple init paths, re-seal same value = no-op
+* Runtime polymorphic keys — impossible to precompute or reverse-engineer
+* Zero-cost decrypt — release builds see trivial math, no function call overhead
+* Full access granted — clean accessors, no extra syntax, no decrypt spam
+* Empire-first — descriptor buffers only, no legacy sets/pools
 
 == How It Works
 
-StoneKey operates in five phases — all zero-cost and header-only:
+StoneKey operates in five zero-cost phases — all header-only:
 
 [source,cpp]
 ----
-// Phase 1: Key Generation (one-time per process)
+// Phase 1: Polymorphic key generation (once per process)
 uint64_t seed = rdtsc() ^ time(nullptr) ^ getpid() ^ &seed_self;
 keys = {
-    0x9E37AF18C64D8A17 ^ seed,
-    0xE4F8B29D71A3C56C ^ rotr(seed, 17),
-    0x1337C0DE69F00D42 ^ rotl(seed, 13),
-    0xDEADBEAFCAFEF00D ^ rotr(seed, 29)
+    0x9E37AF18C64D8A17UL ^ seed,
+    0xE4F8B29D71A3C56CUL ^ rotr(seed, 17),
+    0x1337C0DE69F00D42UL ^ rotl(seed, 13),
+    0xDEADBEAFCAFEF00DUL ^ rotr(seed, 29)
 };
 
-// Phase 2: Encryption (four-slot XOR)
+// Phase 2: Four-slot distributed encryption
 void encrypt(T v) {
     uint64_t raw = reinterpret_cast<uintptr_t>(v);
     slots[0] = raw ^ keys[0];
@@ -67,7 +72,7 @@ void encrypt(T v) {
     slots[3] = raw ^ keys[3];
 }
 
-// Phase 3: Decrypt with Breach Detection
+// Phase 3: Decrypt with four-way equality check
 T decrypt() const {
     uint64_t v0 = slots[0] ^ keys[0];
     uint64_t v1 = slots[1] ^ keys[1];
@@ -75,7 +80,7 @@ T decrypt() const {
     uint64_t v3 = slots[3] ^ keys[3];
 
     if (v0 != v1 || v0 != v2 || v0 != v3) [[unlikely]] {
-        if (stone_sealed) {
+        if (empire_sealed) {
             LOG_FATAL("EMPIRE", "StoneKey breach — empire compromised");
             std::abort();
         }
@@ -84,30 +89,33 @@ T decrypt() const {
     return reinterpret_cast<T>(v0);
 }
 
-// Phase 4: Idempotent Sealing
-void stone_seal_device(VkDevice d) {
-    static bool sealed = false;
-    if (sealed) {
-        if (d != Empire::device.decrypt()) {
-            LOG_FATAL("EMPIRE", "Re-seal attempt with different value — breach");
+// Phase 4: Grouped idempotent sealing (example)
+void stone_seal_device_resources(VkInstance i, VkDevice d, VkPhysicalDevice p,
+                                 VkSurfaceKHR s, VkSwapchainKHR sc) {
+    if (empire_sealed) {
+        if (i != instance.decrypt() || d != device.decrypt() /* ... */) {
+            LOG_FATAL("EMPIRE", "Device resources tamper — empire compromised");
             std::abort();
         }
         return;
     }
-    Empire::device = d;
-    sealed = true;
+    instance = i;
+    device = d;
+    physical = p;
+    surface = s;
+    swapchain = sc;
 }
 
-// Phase 5: Final Lockdown
+// Phase 5: Final lockdown — call once at startup
 void stone_seal_final() {
-    stone_sealed = true;
+    empire_sealed = true;
     LOG_AMOURANTH("STONEKEY v∞ FINAL SEAL FORGED — EMPIRE ETERNAL");
 }
 ----
 
 == Usage
 
-All access through sealed accessors:
+All access through sealed, zero-cost accessors:
 
 [source,cpp]
 ----
@@ -118,16 +126,28 @@ VkPipelineLayout layout = stone_pipeline_layout();
 VkBuffer vb = stone_mesh_vertex_buffer();
 ----
 
-All seal calls are idempotent and breach-protected:
+Seal with grouped functions — idempotent and breach-protected:
 
 [source,cpp]
 ----
-stone_seal_device(device);           // First seal
-stone_seal_device(device);           // No-op (same value)
-stone_seal_device(wrong_device);     // Fatal breach abort
+stone_seal_device_resources(instance, device, physical, surface, swapchain);
+stone_seal_queues(graphicsQ, presentQ, computeQ, transferQ);
+stone_seal_families(graphicsFamily, presentFamily, transferFamily, computeFamily);
+stone_seal_pipelines(&pipelineManager, computePipe, rtPipe, layout);
+stone_seal_final();  // LOCKED — tamper = death
 ----
 
-StoneKey delivers unbreakable handle protection — globally accessible, zero-overhead, and built for the empire's needs.
+== Empire Status
+
+[cols="1,3",options="header"]
+|===
+| Status              | Meaning
+| Before `stone_seal_final()` | Handles can still be set/changed — safe early access returns nullptr
+| After `stone_seal_final()`  | Empire locked — any tamper attempt = immediate fatal abort
+| Re-seal same value          | No-op — safe for multiple init paths
+| Re-seal different value     | Breach detected — `std::abort()` called
+| Decrypt mismatch            | Breach detected if sealed — fatal abort
+|===
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
