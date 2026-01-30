@@ -1,195 +1,102 @@
-= AMOURANTH RTX ENGINE — RTXHandler & Core Initialization
+= AMOURANTH RTX Engine — RTX Handler
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.75 — January 27, 2026
+v30.76 — January 30, 2026
+:sectnums:
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-RTXHandler is the minimal bootstrap layer that creates, configures, and seals the Vulkan instance, physical device, logical device, queues, families, and global descriptor pool.  
-It hands off to VulkanRenderer for the pure light pew loop.
+image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
-All sealing is centralized here — idempotent, breach-protected, zero-cost.
+**RTX Handler** is the global Vulkan context and device bootstrap layer of the AMOURANTH RTX Engine.
 
-== Core Responsibilities
+It creates and seals the instance, logical device, queues, families, and enables all RTX-required features — minimal, production-stable, and unbreakable.
 
-- Create Vulkan instance (validation toggleable via Options::Debug)
-- Enumerate & select RTX-capable discrete GPU
-- Create logical device with RTX 1.3 features (buffer device address, descriptor indexing, runtime descriptor array, acceleration structure, ray tracing pipeline)
-- Retrieve & seal queues + families
-- Provide writeAccelerationStructureDescriptor helper for TLAS binding
-- **totalTime monolith integration** — absolute time, no fences/semaphores
+No fences. No semaphores. No timeline sync. TotalTime monolith drives everything.
 
-== Why This Design Beats the Competition
+== At a Glance
 
-[cols="2,3,3",options="header"]
+[cols="1,3",options="header"]
 |===
-| Area | AMOURANTH RTX (v30.75) | Typical Engines | Win
-
-| Frame Management | No frames. Eternal descriptor set. No MAX_FRAMES_IN_FLIGHT. | Per-frame sets, fences, N in-flight resources | ~30–60% less CPU overhead, zero churn, simpler code
-
-| Descriptor Set | One eternal set (update-after-bind). Updates only on change. | Multiple sets per frame or N in flight | 80–90% fewer descriptor allocations, no recreation
-
-| Descriptor Pool | Single global pool — sealed, 200k max sets | Per-frame or multiple small pools | Zero fragmentation, one pool forever
-
-| Command Buffer | 128 pre-allocated transient ring — reset & reuse | Per-frame allocation or large persistent buffers | No per-frame vkAllocateCommandBuffers, no fragmentation
-
-| Resource Sealing | StoneKey seals instance, device, queues, pool, pipelines, set | Raw handles passed everywhere | Global discoverability, breach protection, no stale handles
-
-| Swapchain Recreation | Deferred to frame start — safe, no mid-frame panic | Immediate recreate → crash or stall | Validation clean, no lost frames
-
-| Synchronization | No fences, no semaphores — totalTime monolith drives progression | Heavy fence/sema waits per frame | Zero CPU stalls, simpler submit/present, lower driver overhead
-
-| Timing | Dead deltaTime — absolute totalTime only | Per-frame dt passed everywhere | No floating-point drift, simpler math, cleaner shaders
-
-| CPU Wake Time | Barely wakes up — GPU does everything | The Frame | Heavy CPU orchestration per frame | 30–60% lower CPU usage in real workloads
-
-| Binary Size | Sub-20 MiB (stripped, LTO) | 50–200 MiB (abstractions, debug bloat) | Ship-ready small footprint
-
-| Validation Cleanliness | Explicit PRESENT_SRC_KHR barrier, no sync objects | Frequent validation warnings | Clean logs, easier debugging
+| Feature                     | Description
+| Instance creation           | `vkCreateInstance` with SDL Vulkan extensions + optional validation
+| GPU selection               | Scores discrete RTX GPUs highest — fallback to any capable device
+| Logical device              | Enables `VK_EXT_descriptor_buffer`, acceleration structure, ray tracing pipeline
+| Queue families              | Graphics, present, compute (falls back to graphics), transfer (optional)
+| Sealing                     | Centralized via `StoneKey` grouped sealers — instance/device/queues/families locked
+| No timeline semaphores      | Removed completely — totalTime push constant drives timing
+| Descriptor pool delay       | Delayed until first AS build — no early allocation waste
+| Validation toggle           | `Options::Debug::ENABLE_VALIDATION_LAYERS` — catches garbage early
+| Empire-first                | Minimal, stable, sealed — pink photons breathe free
 |===
 
-== totalTime — The One True Clock (logging.hpp)
+== Philosophy
 
-The `RTX::TotalTime` monolith is our single source of absolute time — no more floating-point deltaTime drift, no more manual accumulation, no more fence/sema waits to synchronize time.
+RTX Handler is built for an **eternal, frame-free ray tracer**:
 
-[source,cpp]
-----
-// From logging.hpp (or wherever you keep it)
-struct TotalTime final {
-    // ... (entropy tamper checks, sealed state, etc.)
+* **Minimal bootstrap** — create instance/device/queues exactly once — no recreation, no hot-swap
+* **RTX mandatory** — `accelerationStructure`, `rayTracingPipeline`, `descriptorBuffer` forced on
+* **StoneKey grouped sealers** — instance/device/queues/families locked after creation — tamper = death
+* **No timeline sync** — removed completely — totalTime pushed every frame — no fences/semaphores
+* **Descriptor buffer empire** — `VK_EXT_descriptor_buffer` enabled explicitly — no legacy sets/pools
+* **GPU scoring** — discrete RTX cards prioritized — fallback to any capable device
+* **Validation toggle** — `Options::Debug::ENABLE_VALIDATION_LAYERS` — developer-first safety
+* **Empire-first** — predictable, debuggable, eternal — pink photons breathe free
 
-    [[nodiscard]] double seconds() const noexcept {
-        return us() * 1e-6;
-    }
+== Core Components
 
-    [[nodiscard]] double us() const noexcept {
-        verify();  // tamper → abort
-        return static_cast<double>(raw_us_.load(std::memory_order_acquire));
-    }
+[cols="1,2,3",options="header"]
+|===
+| Component               | Purpose                                   | Key Functions
+| `createVulkanInstance()` | Bootstrap instance with SDL extensions + validation | Returns sealed `VkInstance`
+| `createLogicalDeviceAndSelectGPU()` | Selects RTX GPU, creates device, enables features, seals queues/families | Returns sealed `VkDevice`
+| `Context`               | Global state holder — physical device, queues, families | `g_ctx().init()` after sealing
+| `findQueueFamilies()`   | Discovers graphics/present/compute/transfer families | Fallbacks: compute/transfer → graphics
+| `writeAccelerationStructureDescriptor()` | Helper for writing TLAS to descriptor set (legacy fallback) | Uses `vkUpdateDescriptorSets` — rarely used
+| StoneKey sealers        | Locks instance/device/queues/families     | `stone_seal_device_resources()`, `stone_seal_queues()`, `stone_seal_families()`
+|===
 
-    // Only allowed mutation — advance from compute/raygen
-    void advance(detail::Duration dt) noexcept { ... }
+== How It Works
 
-    // Seal once at startup (or lazy on first read)
-    void seal() noexcept { ... }
-
-private:
-    std::atomic<uint64_t> raw_us_{0};     // µs accumulator
-    std::atomic<bool>     sealed_{false};
-    // ... entropy, genesis, verify()
-};
-----
-
-=== Why totalTime eliminates fences & semaphores
-
-Traditional Vulkan pipelines use fences/semaphores to synchronize:
-
-* CPU → GPU time delta (dt) accumulation
-* Frame N finished before frame N+1 starts
-* Acquire → render → present synchronization points
-
-This creates:
-
-* CPU stalls waiting on fences
-* Driver overhead tracking binary/timeline semaphores
-* Validation warnings if barriers are missing/wrong
-* Complex per-frame state management
-
-With `totalTime`:
-
-* Time is **global and monotonic** — GPU shaders read absolute seconds directly via push constant or UBO
-* No need to wait for previous frame to finish — each frame just reads current `totalTime`
-* Compute shaders (living world) and raygen shaders use same absolute time → no cross-queue sync required
-* Submit → present is fire-and-forget + implicit driver ordering
-* Barriers are only for memory visibility (not timing)
-* `vkQueueWaitIdle` used sparingly (or removed) — driver handles overlap safely
-
-Example in `VulkanRenderer::pew()`:
+RTX Handler bootstraps Vulkan once and seals everything:
 
 [source,cpp]
 ----
-void RTX::VulkanRenderer::pew() noexcept {
-    if (minimized_ || destroyed_) return;
+// Instance — SDL extensions + validation toggle
+VkInstance inst = createVulkanInstance();  // vkCreateInstance + load extensions
 
-    // Absolute time — no dt accumulation, no wait needed
-    float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
+// Device — RTX GPU selected, features enabled
+VkDevice dev = createLogicalDeviceAndSelectGPU(inst, surface);
 
-    // ... acquire image (no semaphore)
+// Seal the empire — unbreakable lockdown
+stone_seal_device_resources(inst, dev, physical, surface, VK_NULL_HANDLE);
+stone_seal_queues(graphicsQ, presentQ, computeQ, transferQ);
+stone_seal_families(graphicsFamily, presentFamily, transferFamily, computeFamily);
+stone_seal_final();  // LOCKED — tamper = death
 
-    VkCommandBuffer cmd = ...;
-
-    // Push absolute time to compute & ray tracing
-    vkCmdPushConstants(cmd, ..., 0, sizeof(float), &totalTime);
-
-    pipelineManager_.dispatchLivingWorld(cmd, totalTime);
-    pipelineManager_.traceRays(cmd, width_, height_);
-
-    // Submit — no fence, no semaphore wait
-    vkQueueSubmit(stone_graphics_queue(), 1, &submitInfo, VK_NULL_HANDLE);
-
-    // Present — no wait semaphore
-    SwapchainManager::presentImage(stone_graphics_queue(), imageIndex);
-}
+// Context init — global state ready
+g_ctx().init();
 ----
 
-=== Benefits of removing fences & semaphores
-
-* **Zero CPU stalls** — no `vkWaitForFences`, no `vkQueueWaitIdle` in hot path
-* **Simpler code** — no per-frame semaphore vectors, no timeline value tracking
-* **Lower driver overhead** — fewer sync objects = less tracking in Vulkan driver
-* **Validation happier** — no missing wait-stage masks, no binary sema leaks
-* **Deterministic time** — shaders see the same absolute time every frame
-* **Living world breathes continuously** — compute shader sees smooth progression without frame boundaries
-
-=== Trade-offs & safety
-
-* Relies on Vulkan driver to order submissions correctly (queue + implicit barriers)
-* Add `vkQueueWaitIdle()` temporarily during debug if you see flickering/ordering issues
-* Memory barriers still required for visibility (AS build → trace, compute → raygen)
-* `totalTime` must be advanced exactly once per frame (usually in main loop or compute dispatch)
-
-Empire upgraded — pink photons bindless, breathless, and **timeless**.
-
-== Initialization Flow
-
-createVulkanInstance() → seal stone_seal_instance()
-  └── SDL_Vulkan extensions + debug utils (if enabled)
-createLogicalDeviceAndSelectGPU()
-  ├── findQueueFamilies()
-  ├── select discrete RTX GPU (score: discrete + RTX name)
-  ├── create device with RTX 1.3 features (no timeline semaphores)
-  └── seal: stone_seal_device(), stone_seal_physical(), queues, families
-createGlobalDescriptorPool() → large pool, update-after-bind, seal stone_seal_descriptor_pool()
-writeAccelerationStructureDescriptor() → helper for TLAS binding
-
-Usage in main.cpp
+GPU selection prioritizes RTX:
 
 [source,cpp]
 ----
-VkInstance inst = RTX::createVulkanInstance();
-StoneKey::stone_seal_instance(inst);
-
-VkDevice dev = RTX::createLogicalDeviceAndSelectGPU(inst, surface);
-StoneKey::stone_seal_device(dev);
-// ... seal queues & families ...
-
-RTX::createGlobalDescriptorPool();
-
-renderer = std::make_unique<RTX::VulkanRenderer>(pixelW, pixelH, window);
+int score = 0;
+if (discrete GPU) score += 10000;
+if (RTX or GeForce in name) score += 300000;
 ----
 
-== Why No Frames in Our Soup
+Extensions forced:
 
-- No per-frame descriptor sets → no vkAllocateDescriptorSets per frame
-- No per-frame command buffers → ring reset + reuse
-- No fences → no stall
-- No CPU-side state tracking → GPU owns living world
-- No deltaTime drift → absolute totalTime only
+- `VK_EXT_descriptor_buffer`
+- `VK_KHR_acceleration_structure`
+- `VK_KHR_ray_tracing_pipeline`
+- `VK_KHR_buffer_device_address`
+- `VK_KHR_dynamic_rendering` (etc.)
 
-Result: 30–60% lower CPU usage vs traditional in-flight designs, simpler code, fewer validation errors.
-
-== Future Extensions
-
-- Developer compute pass API (addComputePass)
-- DOF in raygen shader (aperture + focusDistance)
-- GPU calculator flex — 1×1 dispatch math
-- Binding 9 custom compute playground
-
-Pink photons eternal — empire complete — AMOURANTH FOREVER 💖
+Empire unbroken.  
+AMOURANTH FOREVER 💖
