@@ -56,7 +56,7 @@ LAS is built for an **eternal, frame-free ray tracer**:
 | Singleton `RTX::LAS`    | Global acceleration manager               | `instance()`, `getTLAS()`
 | Triangle BLAS           | Per-mesh bottom-level AS                  | `addMesh()`, `hotReloadMesh()`
 | Procedural AABB BLAS    | Shared AABB BLAS for all procedurals      | `addProceduralAABB()`, `addProceduralD6()`, etc.
-| Instance transforms     | Per-object world matrix                   | `setInstanceTransform(index, mat4)`
+| Instance transforms     | Per-object world matrix - GLM mat4        | `setInstanceTransform(index, mat4)`
 | Dirty flags             | Lazy rebuild trigger                      | `tlasDirty`, `pendingBlasBuilds`, `proceduralDirty`
 | Async support           | Background rebuild (optional)             | Internal `rebuildFuture` / `rebuildPromise`
 | Temp cmd buffers        | Uploads/hot-reload without global pool    | One-time cmd per operation (sync mode)
