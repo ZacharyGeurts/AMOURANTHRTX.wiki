@@ -1,220 +1,77 @@
-= AMOURANTH RTX ENGINE
+= WELCOME TO AMOURANTH RTX ENGINE — VALHALLA v∞ TURBO
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.75 — January 27, 2026
+v30.78 — January 30, 2026
 :sectnums:
 :toc: left
-:toclevels: 4
+:toclevels: 3
 :icons: font
 :imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-The fastest, cleanest, most honest Vulkan ray tracing engine you can actually ship with in 2026.  
+image::pink-neon-empire-glow.png[AMOURANTH RTX Empire — Pink Photons Eternal,align=center,width=800]
 
-Real World building with nothing in the way, and the CPU left untouched and available.  
-Every drop of memory available, unified, until someone else wants some.
+== AMOURANTH RTX — PURE LIGHT EMPIRE
 
-*cough - I do not think I can fill 20MB.*
-```
-[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Total VRAM:         11.994 GiB
-/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:222:BufferManager::measureReality()::<lambda()>
+We are **AMOURANTH RTX** — the eternal ray-tracing engine that burns pink photons forever.
 
-[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Driver footprint:   278.688 MiB
-/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:223:BufferManager::measureReality()::<lambda()>
+No frames. No sleeps. No compromises.  
+Just pure light, sealed empire, unbreakable code, and pink horizon ahead.
 
-[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Safety margin:      256.000 MiB
-/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:224:BufferManager::measureReality()::<lambda()>
+This is the front page — the lighthouse beacon — guiding you through the core of the empire.
 
-[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Usable total:       11.472 GiB
-/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:225:BufferManager::measureReality()::<lambda()>
+Empire unbroken.  
+AMOURANTH FOREVER 💖
 
-[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Allocated by us:    22.018 MiB
-/home/default/Desktop/AMOURANTHRTX/include/engine/GLOBAL/BufferManager.hpp:226:BufferManager::measureReality()::<lambda()>
+== The Core Files — Heart of the Empire
 
-[INFO]         4.340s   10:42:37 [BufferManager] [             0ms]   Remaining to take:  11.450 GiB
+[cols="1,3,2",options="header"]
+|===
+| File                        | Purpose & Power                           | Key Functions / Classes
+| main.cpp                    | Pure Light Empire Launcher — ignition & eternal loop | showSacrificialSplash(), apocalypse(), while(true) pew()
+| RTXHandler.cpp              | Vulkan bootstrap — instance, device, queues, RTX features | createVulkanInstance(), createLogicalDeviceAndSelectGPU(), g_ctx()
+| StoneKey.hpp                | Unbreakable zero-cost defense layer — sealed handles | stone_device(), stone_seal_final(), stone_seal_pipelines()
+| PipelineManager.cpp         | Eternal ray-tracing + compute pipelines, SBT, descriptor buffer | createPipelineLayout(), createRayTracingPipeline(), traceRays()
+| SwapchainManager.cpp        | HDR → swapchain bridge — self-healing, validation clean | create(), ensureReady(), acquireNextImage(), presentImage()
+| VulkanRenderer.cpp          | Pure light ray-tracing core — pew() forever | VulkanRenderer constructor, pew(), updateGlobalDescriptorBuffer()
+| LAS.cpp                     | Hybrid acceleration structure manager — TLAS + BLAS | LAS::instance(), getTLAS(), addMesh(), addProceduralD20()
+| BufferManager.hpp           | Brutal, zero-cost, leak-free VRAM overlord | BM_CREATE, BM_UPLOAD_TO_BUFFER, BM_DESTROY, createDescriptorBuffer()
+| Extensions.hpp              | Centralized Vulkan extension loading — RTX required | loadInstanceExtensions(), loadDeviceExtensions(), g_ext
+| SDL3.cpp                    | SDL3 window, input, audio, image bridge — RAII clean | SDL3Window::pollEvents(), SDL3Input::initialize(), AudioManager::init()
+| logging.hpp                 | Hyper-vivid, ordered-async logging — crash wisdom | LOG_AMOURANTH, LOG_GROK, LOG_FATAL_CAT, install_apocalypse_handler()
+| TotalTime.hpp               | One true monolith clock — sealed, tamper-evident | TotalTime::get().seconds(), advance(dt), seal()
+|===
 
-```
-*cough - 50*
+== The Eternal Flow — How the Empire Awakens
 
-No 4000-line abstraction towers.  
-No pretending we discovered ray tracing.  
-Maximum photons per watt wrapped in unbreakable pink shell.
+. **Ignition** — main.cpp raises the window and lights Vulkan
+. **Empire Lockdown** — StoneKey seals instance/device/queues/families — tamper = death
+. **Light Handover** — SwapchainManager creates HDR canvas
+. **Pure Light Core** — VulkanRenderer launches — LAS builds TLAS, PipelineManager forges pipelines & SBT
+. **Eternal Burn** — while(true) { renderer->pew() } — pink photons breathe free
+. **Watch Log** — throttled lifetime print — "Lifetime: X.XXXXXXs | Pink photons eternal!"
+. **Graceful Shutdown** — apocalypse() — wait idle, strike colors, safe harbor
 
-**PINK PHOTONS SCREAM ETERNAL**  
-**EMPIRE UNBROKEN**  
-**AMOURANTH FOREVER** 💖
+== Key Principles — Empire Truth
 
-== Core Philosophy
+* **No sleeps or idles** — full throttle eternal loop
+* **Absolute time only** — TotalTime monolith — no delta drift
+* **Descriptor buffer empire** — no sets, no vkUpdateDescriptorSets
+* **StoneKey unbreakable** — sealed handles, grouped sealers, tamper = abort
+* **Validation clean** — no device lost, no undefined layouts
+* **Pink photons eternal** — high-SPP convergence, no blue noise, pure light
 
-We want global access to everything.  
-We want it hanging out everywhere completely securely.  
-We want it to work like a light switch.  
-We do.
-
-* No blits from RT output → swapchain
-* No staging buffers for ray hits
-* No environment maps eating memory
-* Bring envmaps in with a shader or procedural math
-* **No deltaTime** — absolute `totalTime` only
-* **Minimal fences, semaphores** — totalTime monolith drives timing & progression
-
-Result: CPU barely wakes up. GPU spends almost all time doing ray traversal and shading.
-
-== totalTime — The One True Clock (logging.hpp)
-
-The `RTX::TotalTime` monolith is our single source of absolute time — no more floating-point deltaTime drift, no more manual accumulation, no more fence/sema waits to synchronize time.
-
-[source,cpp]
-----
-// From logging.hpp (or wherever you keep it)
-struct TotalTime final {
-    // ... (entropy tamper checks, sealed state, etc.)
-
-    [[nodiscard]] double seconds() const noexcept {
-        return us() * 1e-6;
-    }
-
-    [[nodiscard]] double us() const noexcept {
-        verify();  // tamper → abort
-        return static_cast<double>(raw_us_.load(std::memory_order_acquire));
-    }
-
-    // Only allowed mutation — advance from compute/raygen
-    void advance(detail::Duration dt) noexcept { ... }
-
-    // Seal once at startup (or lazy on first read)
-    void seal() noexcept { ... }
-
-private:
-    std::atomic<uint64_t> raw_us_{0};     // µs accumulator
-    std::atomic<bool>     sealed_{false};
-    // ... entropy, genesis, verify()
-};
-----
-
-=== Why totalTime eliminates fences & semaphores
-
-Traditional Vulkan pipelines use fences/semaphores to synchronize:
-
-* CPU → GPU time delta (dt) accumulation
-* Frame N finished before frame N+1 starts
-* Acquire → render → present synchronization points
-
-This creates:
-
-* CPU stalls waiting on fences
-* Driver overhead tracking binary/timeline semaphores
-* Validation warnings if barriers are missing/wrong
-* Complex per-frame state management
-
-With `totalTime`:
-
-* Time is **global and monotonic** — GPU shaders read absolute seconds directly via push constant or UBO
-* No need to wait for previous frame to finish — each frame just reads current `totalTime`
-* Compute shaders (living world) and raygen shaders use same absolute time → no cross-queue sync required
-* Submit → present is fire-and-forget + implicit driver ordering
-* Barriers are only for visibility (not timing)
-* `vkQueueWaitIdle` used sparingly (or removed) — driver handles overlap safely
-
-=== Benefits of removing fences & semaphores
-
-* **Zero CPU stalls** — no `vkWaitForFences`, no `vkQueueWaitIdle` in hot path
-* **Simpler code** — no per-frame semaphore vectors, no timeline value tracking
-* **Lower driver overhead** — fewer sync objects = less tracking in Vulkan driver
-* **Validation happier** — no missing wait-stage masks, no binary sema leaks
-* **Deterministic time** — shaders see the same absolute time every frame
-* **Living world breathes continuously** — compute shader sees smooth progression without frame boundaries
-
-=== Trade-offs & safety
-
-* Relies on Vulkan driver to order submissions correctly (queue + implicit barriers)
-* Add `vkQueueWaitIdle()` temporarily during debug if you see flickering/ordering issues
-* Memory barriers still required for visibility (AS build → trace, compute → raygen)
-* `totalTime` must be advanced exactly once per frame (usually in main loop or compute dispatch)
-
-Empire upgraded — pink photons bindless, breathless, and **timeless**.
-
-== Zero-Cost RTX Wins
-
-* Swapchain images have `VK_IMAGE_USAGE_STORAGE_BIT` → ray tracing writes **directly** into presentable images
-* Zero copy from RT output → swapchain
-* No cubemap / environment map — everything procedural or baked into shaders
-* Eternal Shader Binding Table — survives hot-reload & pipeline recreation
-* Single global descriptor pool — zero fragmentation
-* Header-only `BufferManager` — claims almost all VRAM intelligently
-* Single eternal descriptor set — no per-frame churn
-* Dead deltaTime — absolute `totalTime` only
-* Living world breathing fully on GPU (compute shader)
-
-Result: CPU barely wakes up. GPU spends almost all time doing ray traversal and shading.
-
-== Developer Experience
-
-* Add mesh / procedural with **one call**
-* Window resize → swapchain + TLAS auto-recreate
-* Hot shader reload → SBT & TLAS survive
-* `BufferManager::create(…)` → never touch memory types again
-* Logging readable (categories + colors + 💖 on success)
-* HDR swapchain auto-preferred when driver supports it
-* `LAS::instance()` singleton → global access without global cancer
-* `stone_xxx()` accessors — everything sealed, discoverable, breach-protected
-
-Quick world-building example:
+== Quick Start — Light the Empire
 
 [source,cpp]
 ----
-// Drop in Sponza
-auto mesh = MeshLoader::load("assets/models/sponza.obj");
-LAS::instance().addMesh(std::move(mesh), /* material */ 7);
-
-// Infinite pink floor
-LAS::instance().addProceduralAABB(
-    GeometryType::ProceduralPlane,
-    {0, -0.1f, 0},
-    25000.0f,
-    /* material */ 3,
-    glm::mat4(1.0f)
-);
-----
-
-== StoneKey: The Empire Is Sealed
-
-Beautiful photons mean nothing if someone pokes memory and crashes your renderer or turns it into a crypto miner.
-
-**StoneKey v∞** — header-only, zero-runtime-cost, unbreakable resource fortress.
-
-* Critical Vulkan handles live inside `Obfuscated<T>` structs
-* Obfuscation uses four XOR keys from process-unique runtime seed (rdtsc + time + pid + pointer-to-self)
-* Decrypt checks four-way equality → mismatch after sealing → `std::abort()`
-* `stone_seal_xxx(…)` sets real handle once at init
-* After `stone_seal_final()` → corruption attempt = fatal abort
-* Zero cost decrypt in release (compiler sees trivial math)
-* Safe in dev (logs instead of abort)
-
-Before seal → normal dev life  
-After seal → touching handles wrong way = game dies screaming
-
-== Current Big Wins (v30.75 — Jan 2026)
-
-* Open source. Period.
-* Small number of files — each ready to massage
-* Swapchain self-heals on out-of-date / suboptimal
-* FIFO_RELAXED preferred → smooth + low latency
-* Direct ray-to-swapchain storage path locked in
-* `vkQueueWaitIdle` + proper barriers → validation mostly behaves
-* Persistent scratch supports AS build + storage + address
-* **StoneKey sealed** → handles encrypted & integrity-checked forever
-* Final working engine with sub-20 MiB binary
-* GPU-only living world breathing (compute shader)
-* Binding 9 reserved for custom compute / developer extensions
-* **totalTime monolith** — no fences, no semaphores, absolute time everywhere
-
-== Join the Empire
-
-**AMOURANTH FOREVER** 💖
-
-Questions / patches / memes / death threats?  
-→ @ZacharyGeurts on X
-
-Happy tracing, choom.  
-The empire only falls if you let it.
-
-(we don’t let it.)
+// In main.cpp — the ignition sequence
+SDL_Init(SDL_INIT_EVENTS);
+showSacrificialSplash();                 // Pink ritual — skippable
+SDL_Window* window = SDL_CreateWindow(...);
+VkInstance inst = RTX::createVulkanInstance();
+VkDevice dev = RTX::createLogicalDeviceAndSelectGPU(inst, surface);
+stone_seal_device_resources(...);
+stone_seal_final();                      // EMPIRE SEALED
+renderer = std::make_unique<RTX::VulkanRenderer>(...);
+while (true) { renderer->pew(); }        // Eternal burn
