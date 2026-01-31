@@ -1,119 +1,144 @@
-= AMOURANTH RTX ENGINE — Main Entry Point (main.cpp)
+= AMOURANTH RTX Engine — Main Launcher (Pure Light Empire)
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.75 — January 27, 2026
+v30.78 — January 30, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-The **main.cpp** is the minimal launcher for the AMOURANTH RTX Engine — it initializes SDL3, creates the window, bootstraps Vulkan via RTXHandler, sets up the swapchain, hands off to VulkanRenderer for pure light tracing, and runs the eternal pew loop.
+image::pink-dusk-lighthouse-glow.png[Pink Horizon Lighthouse,align=center,width=600]
 
-It follows the empire's zero-cost philosophy:
+**main.cpp** is the anchor and helm of the AMOURANTH RTX Engine — the minimal, eternal launcher that sets sail for pure light.
 
-* Minimal launcher — only window + Vulkan bootstrap
-* Sacrificial splash — always skippable with any input
-* No per-frame allocations — hands off to eternal renderer
-* Dead deltaTime — absolute `totalTime` only
-* No fences/semaphores — renderer uses fire-and-forget
-* Deferred swapchain recreation — safe, no mid-pew panic
-* Console overlay — SDL renderer for debug/info
-* Throttled lifetime log — once per second
+No sleeps. No idles. No frames. Just `pew()` forever on the open sea of pink photons.
 
-main.cpp is truthful: it sets up infrastructure, launches the light, and steps out of the way — no hidden logic, no frame management.
+Empire launched. Pink photons breathe free.
 
-== Core Responsibilities
-
-* Initialize SDL3 (events + video)
-* Show skippable sacrificial splash (3.4s or any input)
-* Create high-DPI window with Vulkan flag
-* Bootstrap Vulkan instance/device/swapchain via RTXHandler
-* Create VulkanRenderer — owns LAS, pipelines, SBT, eternal descriptors
-* Run eternal loop: `renderer->pew()` + event polling + console render
-* Throttled lifetime logging — shows pink photons eternal
-* Clean shutdown on quit — explicit destroy + vkDeviceWaitIdle
-
-== Key Features
+== At a Glance
 
 [cols="1,3",options="header"]
 |===
-| Feature                          | Description
-
-| Sacrificial Splash               | Always skippable (any key/mouse/gamepad input) — 3.4s timeout
-| High-DPI Window                  | Uses `SDL_GetWindowSizeInPixels` for accurate render size
-| Vulkan Bootstrap                 | RTXHandler creates/seals instance/device/queues/surface/swapchain
-| Eternal Renderer                 | Hands off to VulkanRenderer for frame-free tracing
-| Console Overlay                  | SDL renderer for debug/info overlay
-| Lifetime Logging                 | Throttled (1/sec) — shows runtime + "Pink photons eternal!"
-| Clean Shutdown                   | Explicit destroy of all Vulkan objects + SDL_Quit
-| totalTime Monolith               | Absolute time from `RTX::TotalTime` — no deltaTime, no CPU accumulation
-| No Sync Objects                  | Renderer uses fire-and-forget submits — no fences/semaphores
-| Deferred Swapchain Recreation    | Handled by renderer on out-of-date/suboptimal errors
+| Role                        | Description
+| Launcher & anchor           | Minimal bootstrap — SDL3 window → Vulkan instance/device → sealed empire → eternal renderer loop
+| Splash                      | Sacrificial pink glow — skippable with any input (keyboard/mouse/gamepad)
+| Empire lockdown             | StoneKey seals instance/device/queues/families early — tamper = death
+| Eternal loop                | `while(true)` — `renderer->pew()` forever, no throttling, no sleep
+| Lifetime log                | Throttled (1/sec) — "Lifetime: X.XXXXXXs | Pink photons eternal!"
+| Clean shutdown              | `apocalypse()` — wait idle, destroy Vulkan/SDL, exit gracefully
+| Nautical theme              | Anchor (bootstrap), helm (loop), lighthouse (renderer), pink dusk horizon (photons)
+| Empire-first                | Zero bloat — hands off to pure light — pink photons breathe free
 |===
 
-== How It Works
+== Philosophy
 
-=== Main Flow
+**main.cpp** is the ship’s helm — steering the empire into eternal light:
 
-1. Early SDL init (events)
-2. Show skippable splash
-3. Full SDL video init + Vulkan loader
-4. Create high-DPI Vulkan window
-5. Bootstrap Vulkan (instance → device → queues → swapchain)
-6. Create VulkanRenderer (owns LAS, pipelines, SBT, descriptors)
-7. Initialize console overlay (SDL renderer)
-8. Eternal loop:
-   - `renderer->pew()` — trace rays + present
-   - Poll SDL events + console input
-   - Throttled lifetime log
-9. Shutdown on quit — explicit destroy + waitIdle + SDL_Quit
+* **Minimal & nautical** — just enough rope to launch the ship — no heavy cargo (console overlays, sleeps, idles)
+* **Splash as ritual** — pink glow sacrifice — skippable with any touch (keyboard, mouse, gamepad) — no forced delay
+* **StoneKey early lockdown** — instance/device/queues/families sealed before renderer — empire unbreakable from the start
+* **No sleeps or idles** — eternal loop, full throttle — `pew()` runs forever — pink photons never rest
+* **Renderer owns the light** — LAS, pipeline, SBT, accumulation — all live inside `VulkanRenderer`
+* **Clean exit** — `apocalypse()` — wait idle, destroy Vulkan/SDL, log farewell — no ghosts
+* **Empire-first** — predictable, debuggable, eternal — pink photons breathe free on the open sea
 
-=== totalTime Usage
+== Core Flow (Nautical View)
 
-main.cpp doesn't use time directly — it hands off to VulkanRenderer, which uses the `RTX::TotalTime` monolith for absolute time progression.
+[cols="1,3",options="header"]
+|===
+| Stage                      | Nautical Metaphor                         | What Happens
+| Anchor Drop                 | Drop anchor — secure the ship            | SDL_Init → create window → set icon
+| Raise Sails                 | Hoist canvas — catch the wind            | Vulkan instance → device → queues/families
+| Empire Lockdown             | Seal the treasure — no mutiny            | StoneKey grouped sealers + `stone_seal_final()`
+| Set Course                  | Helm hard over — full sail ahead         | SwapchainManager::create → VulkanRenderer init
+| Eternal Voyage              | Pink horizon forever — no port           | while(true) { renderer->pew() } — no sleep, no idle
+| Log the Watch               | Lighthouse keeper’s log — once per watch | Throttled lifetime log (1/sec)
+| Abandon Ship                | Strike colors — safe harbor              | apocalypse() — vkDeviceWaitIdle, destroy Vulkan/SDL, exit
+|===
 
-Renderer reads absolute seconds once per pew:
+== Code Highlights
+
+Bootstrap & seal — the anchor and lock:
 
 [source,cpp]
 ----
-float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
+// Create window — the ship
+SDL_Window* window = SDL_CreateWindow("AMOURANTH RTX v∞ TURBO", ...);
 
-// Pushed to compute and ray tracing shaders
-vkCmdPushConstants(cmd, ..., 0, sizeof(float), &totalTime);
+// Vulkan instance — raise the flag
+VkInstance instance = RTX::createVulkanInstance();
+
+// Surface — the sea beneath
+VkSurfaceKHR surface = SDL_Vulkan_CreateSurface(...);
+
+// Device & queues — engines and crew
+VkDevice device = RTX::createLogicalDeviceAndSelectGPU(instance, surface);
+
+// Seal the empire — unbreakable
+stone_seal_device_resources(instance, device, physical, surface, VK_NULL_HANDLE);
+stone_seal_queues(graphicsQ, presentQ, computeQ, transferQ);
+stone_seal_families(...);
+stone_seal_final();  // LOCKED — tamper = death
 ----
 
-This allows:
+Eternal loop — full sail ahead:
 
-- Living world compute to see smooth continuous time
-- Ray tracing shaders to use absolute time for procedural effects
-- No deltaTime accumulation or CPU-side dt passing
+[source,cpp]
+----
+while (true) {
+    renderer->pew();  // Eternal light — pink photons breathe free
+
+    SDL_Event e;
+    while (SDL_PollEvent(&e)) {
+        if (e.type == SDL_EVENT_QUIT) {
+            apocalypse("Quit requested");  // Strike colors
+        }
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F11) {
+            SDL3Window::toggleFullscreen();  // Adjust sails
+        }
+    }
+
+    // Lighthouse log — once per watch
+    if (elapsed >= 1.0) {
+        LOG_INFO_CAT("MAIN", "Lifetime: {:.6f}s | Pink photons eternal!", ...);
+    }
+}
+----
 
 == Usage
 
-main.cpp is the entry point — no public API:
+Launch the ship:
 
 [source,cpp]
 ----
-// Build & run — engine starts automatically
-// Press any key/mouse/gamepad to skip splash
-// F11 toggles fullscreen
-// Console active — type commands
-// Quit with window close or console command
+int main(int, char**) {
+    // Raise anchor
+    SDL_Init(SDL_INIT_EVENTS);
+
+    // Sacrificial splash — pink ritual
+    showSacrificialSplash();
+
+    // Set sail — window & Vulkan
+    SDL_Window* window = SDL_CreateWindow(...);
+    VkInstance inst = RTX::createVulkanInstance();
+    VkDevice dev = RTX::createLogicalDeviceAndSelectGPU(inst, surface);
+
+    // Lock the empire
+    stone_seal_device_resources(...);
+    stone_seal_final();
+
+    // Renderer takes the helm
+    renderer = std::make_unique<RTX::VulkanRenderer>(...);
+
+    // Eternal voyage
+    while (true) {
+        renderer->pew();
+        // Poll events & log watch
+    }
+}
 ----
-
-== Current State
-
-- Minimal launcher — only window + Vulkan bootstrap
-- Sacrificial splash — always skippable
-- High-DPI aware — accurate pixel size for rendering
-- Eternal renderer handoff — no frame management
-- Console overlay — SDL renderer for debug/info
-- Lifetime logging — throttled, shows pink photons eternal
-- Clean shutdown — explicit Vulkan destroy + SDL_Quit
-- totalTime monolith — absolute time used by renderer
-- No sync objects — renderer uses fire-and-forget
-
-main.cpp delivers stable, minimal entry — launches the light and steps aside.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
