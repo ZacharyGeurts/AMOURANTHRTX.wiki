@@ -11,7 +11,7 @@ v30.78 — January 30, 2026
 
 image::pink-neon-empire-glow.png[AMOURANTHRTX Empire,align=center,width=600]
 
-**main.cpp** is the ignition point of the AMOURANTH RTX Engine — the minimal, unbreakable launcher that sets the eternal light in motion.
+**main.cpp** is the ignition point of the AMOURANTHRTX Engine — the minimal, unbreakable launcher that sets the eternal light in motion.
 
 No sleeps. No idles. No frames. Just `pew()` forever.
 
