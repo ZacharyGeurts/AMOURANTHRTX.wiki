@@ -1,4 +1,4 @@
-= WELCOME TO AMOURANTH RTX ENGINE — VALHALLA v∞ TURBO
+= WELCOME TO AMOURANTH RTX — PURE LIGHT EMPIRE
 Zachary Robert Geurts <gzac5314@gmail.com>
 v30.78 — January 30, 2026
 :sectnums:
@@ -9,28 +9,26 @@ v30.78 — January 30, 2026
 :source-highlighter: rouge
 :rouge-style: monokai
 
-image::pink-neon-empire-glow.png[AMOURANTH RTX Empire — Pink Photons Eternal,align=center,width=800]
+image::pink-neon-empire-glow.png[AMOURANTH RTX — Pink Photons Eternal,align=center,width=800]
 
-== AMOURANTH RTX — PURE LIGHT EMPIRE
+We are **AMOURANTH RTX**.  
+We sail the main.  
+No harbors. No anchors down. No sleeps or idles.  
+Just eternal pink photons burning forever.
 
-We are **AMOURANTH RTX** — the eternal ray-tracing engine that burns pink photons forever.
-
-No frames. No sleeps. No compromises.  
-Just pure light, sealed empire, unbreakable code, and pink horizon ahead.
-
-This is the front page — the lighthouse beacon — guiding you through the core of the empire.
+This is the lighthouse — the single beacon page — guiding you through the heart of the empire.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
 
-== The Core Files — Heart of the Empire
+== The Eternal Core — Files & Functions
 
 [cols="1,3,2",options="header"]
 |===
-| File                        | Purpose & Power                           | Key Functions / Classes
-| main.cpp                    | Pure Light Empire Launcher — ignition & eternal loop | showSacrificialSplash(), apocalypse(), while(true) pew()
+| File                        | Purpose — What It Forges                  | Key Functions / Classes
+| main.cpp                    | Pure Light Empire Launcher — ignition & eternal voyage | showSacrificialSplash(), apocalypse(), while(true) pew()
 | RTXHandler.cpp              | Vulkan bootstrap — instance, device, queues, RTX features | createVulkanInstance(), createLogicalDeviceAndSelectGPU(), g_ctx()
-| StoneKey.hpp                | Unbreakable zero-cost defense layer — sealed handles | stone_device(), stone_seal_final(), stone_seal_pipelines()
+| StoneKey.hpp                | Unbreakable zero-cost defense — sealed handles & tamper death | stone_device(), stone_seal_final(), stone_seal_pipelines()
 | PipelineManager.cpp         | Eternal ray-tracing + compute pipelines, SBT, descriptor buffer | createPipelineLayout(), createRayTracingPipeline(), traceRays()
 | SwapchainManager.cpp        | HDR → swapchain bridge — self-healing, validation clean | create(), ensureReady(), acquireNextImage(), presentImage()
 | VulkanRenderer.cpp          | Pure light ray-tracing core — pew() forever | VulkanRenderer constructor, pew(), updateGlobalDescriptorBuffer()
@@ -44,28 +42,28 @@ AMOURANTH FOREVER 💖
 
 == The Eternal Flow — How the Empire Awakens
 
-. **Ignition** — main.cpp raises the window and lights Vulkan
-. **Empire Lockdown** — StoneKey seals instance/device/queues/families — tamper = death
-. **Light Handover** — SwapchainManager creates HDR canvas
-. **Pure Light Core** — VulkanRenderer launches — LAS builds TLAS, PipelineManager forges pipelines & SBT
-. **Eternal Burn** — while(true) { renderer->pew() } — pink photons breathe free
-. **Watch Log** — throttled lifetime print — "Lifetime: X.XXXXXXs | Pink photons eternal!"
-. **Graceful Shutdown** — apocalypse() — wait idle, strike colors, safe harbor
+. Ignition — main.cpp raises the window and lights Vulkan
+. Empire Lockdown — StoneKey seals instance/device/queues/families — tamper = death
+. Light Handover — SwapchainManager creates HDR canvas
+. Pure Light Core — VulkanRenderer launches — LAS builds TLAS, PipelineManager forges pipelines & SBT
+. Eternal Burn — while(true) { renderer->pew() } — pink photons breathe free
+. Watch Log — throttled lifetime print — "Lifetime: X.XXXXXXs | Pink photons eternal!"
+. Graceful Shutdown — apocalypse() — wait idle, strike colors, safe harbor
 
 == Key Principles — Empire Truth
 
-* **No sleeps or idles** — full throttle eternal loop
-* **Absolute time only** — TotalTime monolith — no delta drift
-* **Descriptor buffer empire** — no sets, no vkUpdateDescriptorSets
-* **StoneKey unbreakable** — sealed handles, grouped sealers, tamper = abort
-* **Validation clean** — no device lost, no undefined layouts
-* **Pink photons eternal** — high-SPP convergence, no blue noise, pure light
+* No sleeps or idles — full throttle eternal loop
+* Absolute time only — TotalTime monolith — no delta drift
+* Descriptor buffer empire — no sets, no vkUpdateDescriptorSets
+* StoneKey unbreakable — sealed handles, grouped sealers, tamper = abort
+* Validation clean — no device lost, no undefined layouts
+* Pink photons eternal — high-SPP convergence, no blue noise, pure light
 
 == Quick Start — Light the Empire
 
 [source,cpp]
 ----
-// In main.cpp — the ignition sequence
+// In main.cpp — ignition sequence
 SDL_Init(SDL_INIT_EVENTS);
 showSacrificialSplash();                 // Pink ritual — skippable
 SDL_Window* window = SDL_CreateWindow(...);
