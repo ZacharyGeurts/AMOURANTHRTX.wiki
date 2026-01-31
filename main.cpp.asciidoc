@@ -1,4 +1,4 @@
-= AMOURANTH RTX Engine — Main Launcher (Pure Light Empire)
+= AMOURANTHRTX Engine — Main Launcher (Pure Light Empire)
 Zachary Robert Geurts <gzac5314@gmail.com>
 v30.78 — January 30, 2026
 :sectnums:
@@ -9,7 +9,7 @@ v30.78 — January 30, 2026
 :source-highlighter: rouge
 :rouge-style: monokai
 
-image::pink-neon-empire-glow.png[Amouran th RTX Empire,align=center,width=600]
+image::pink-neon-empire-glow.png[AMOURANTHRTX Empire,align=center,width=600]
 
 **main.cpp** is the ignition point of the AMOURANTH RTX Engine — the minimal, unbreakable launcher that sets the eternal light in motion.
 
