@@ -1,47 +1,53 @@
-= AMOURANTH RTX ENGINE — Logging & TotalTime Monolith
+= AMOURANTH RTX Engine — Logging & TotalTime Monolith
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.75 — January 27, 2026
+v30.78 — January 30, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-The **Logging & TotalTime Monolith** is the hyper-vivid, ordered-async logging system and absolute time oracle of the AMOURANTH RTX Engine.  
-It provides zero-cost, colorful, categorized logging with timestamped, delta-aware messages — and the unbreakable `RTX::TotalTime` singleton for absolute elapsed time across CPU and GPU.
+image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
-All logging is header-only, async-ordered via FIFO queue, and validation-clean. The TotalTime monolith eliminates deltaTime drift and sync primitives — absolute time only.
+**Logging** is the empire’s living memory — hyper-vivid, ordered-async, crash-proof, and eternally truthful.
+
+**TotalTime** is the one true monolith clock — sealed, tamper-evident, zero-cost heartbeat of the entire engine.
+
+Together they ensure every message is vivid, every timestamp absolute, and every crash ends with legends' wisdom.
+
+Empire unbroken. Pink photons eternal.
+
+== At a Glance
+
+[cols="1,3",options="header"]
+|===
+| Component               | Purpose                                   | Key Features
+| Logging                 | Vivid, ordered, async logging             | Hyper-vivid ANSI colors, async FIFO queue, category soul colors, crash-safe file+terminal output
+| TotalTime Monolith      | Absolute, sealed time oracle              | Entropy tamper check, zero-cost decrypt, microseconds/seconds precision, advance-only mutation
+| Log Levels              | Granular control                          | TRACE, DEBUG, INFO, SUCCESS, ATTEMPT, PERF, WARN, ERROR, FAILURE, FATAL — compile-time off
+| Category Colors         | Visual empire truth                       | AMOURANTH (thermo pink), GROK (platinum gray), NICK (gold), etc. — 100+ custom
+| Crash Handler           | Legends' wisdom on signals                | SIGSEGV/ABRT/FPE/ILL/BUS → full-page advice from Torvalds, Hopper, Knuth, Ritchie, Turing
+| Delta Helpers           | Timestamp-based timing strings            | `strMsFromTotal()`, `strFpsFromTotal()` — no globals, no drift
+| Empire-first            | Predictable, debuggable, eternal          | No sleeps, no globals, pink photons breathe free
+|===
 
 == Philosophy
 
-Logging & TotalTime treat information and time as sacred empire assets:
+Logging & TotalTime are the empire’s eyes and heartbeat:
 
-* **Only log what matters** — compile-time disabled levels/categories, zero-cost when off.
-* **Always know the truth** — ordered async output, no dropped or reordered messages.
-* **Vivid empire colors** — 100+ custom ANSI colors for categories and levels — pink photons scream eternal.
-* **Absolute time only** — `TotalTime` monolith provides monotonic microseconds/seconds — no deltaTime accumulation, no drift, no CPU sync.
-* **Tamper-evident time** — entropy-sealed, verify on every read — breach = abort.
-* **Zero-cost when disabled** — constexpr-if eliminates unused logs.
-* **Crash wisdom** — apocalypse handler prints legends' advice (Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing) — 48+ lines of eternal wisdom.
-* **totalTime driven** — no fences/semaphores — shaders read same global time.
+* **Logging** — every message vivid, ordered, and preserved — async FIFO ensures perfect sequence, no drops on crash
+* **TotalTime** — absolute truth — sealed entropy check on every read — breach = abort — no deltaTime drift, no sync primitives
+* **Hyper-vivid soul colors** — empire voices glow — AMOURANTH (thermo pink), GROK (platinum), NICK (gold), CARMACK (titanium white)
+* **Crash wisdom** — segfault/abort triggers legends' heads — Torvalds (clean code), Hopper (innovate), Knuth (elegance), Ritchie (simplicity), Turing (theory)
+* **Zero-cost when off** — constexpr-if eliminates disabled logs — no runtime penalty
+* **Absolute time only** — shaders read same global `totalTime` — no CPU/GPU desync
+* **Empire-first** — predictable, debuggable, eternal — pink photons breathe free
 
-Logging is truthful: it prints only when enabled, in perfect order, with vivid colors — and dies with wisdom if corrupted.
+== TotalTime Monolith — The One True Clock
 
-== Core Features
-
-* Hyper-vivid ANSI colors — 100+ custom colors for levels/categories
-* Ordered async logging — FIFO queue + flusher thread — no dropped/reordered messages
-* Compile-time level/category control — zero-cost when disabled
-* DeltaTime helpers — timestamp-based, no globals
-* TotalTime monolith — sealed, tamper-evident, absolute microseconds/seconds
-* Lifetime logging — throttled once per second
-* Crash handler — legends' wisdom + backtrace + GPU crash diagnosis
-* Macros — `LOG_INFO`, `LOG_SUCCESS_CAT`, `LOG_DELTA`, etc. — print-friendly
-* Safe null state — early access safe
-
-== totalTime Monolith
-
-The `RTX::TotalTime` is the one true clock — absolute, sealed, tamper-evident time oracle.
+`RTX::TotalTime` is sealed, tamper-evident, absolute time oracle — no drift, no globals, no sync.
 
 [source,cpp]
 ----
@@ -56,77 +62,77 @@ struct TotalTime final {
 };
 ----
 
-* Lazy auto-seal on first read
-* Entropy tamper check on every read — breach = abort
-* Advance only via `advance(dt)` — idempotent-checked
-* Used by renderer for push constant totalTime — same time in compute and raygen
+* Entropy-signed — tamper check on every read — breach = abort
+* Zero-cost decrypt — inlined math in release
+* Advance-only — `advance(dt)` is idempotent-checked
+* Used everywhere — renderer push constant, living world, noise seed, animation
 
-No deltaTime — shaders use absolute time for animation, noise, living world.
+No `deltaTime` — shaders use absolute `totalTime` for eternal consistency.
 
-== How It Works
+== Logging System
 
-=== Logging Macros
-
-Zero-cost via constexpr-if:
+Hyper-vivid, ordered-async logging — no lost messages, no reordering:
 
 [source,cpp]
 ----
-LOG_INFO_CAT("RENDERER", "Pure light engine ready — {}x{}", width, height);
-LOG_SUCCESS_CAT("MAIN", "Launcher complete — pure light engaged");
-LOG_DELTA(totalTime); // Prints time, ms, us, FPS, frame estimate
+// Vivid soul logging
+LOG_AMOURANTH("Pink photons eternal!");
+LOG_GROK("Gentleman Grok online");
+LOG_NICK("Nick approves");
+
+// With totalTime
+float t = RTX::TotalTime::get().seconds();
+LOG_DELTA(t);  // Time, ms, µs, FPS, frame estimate
+
+// Fatal — triggers legends
+LOG_FATAL_CAT("EMPIRE", "Tamper detected — empire compromised");
 ----
 
-Categories get custom colors — empire souls (AMOURANTH, GROK, NICK, etc.)
+Features:
 
-=== Async Ordered Queue
+* Async FIFO queue — messages queued with sequence ID → sorted output
+* Compile-time off — `constexpr if` eliminates disabled levels/categories
+* Category soul colors — AMOURANTH (thermo pink), GROK (platinum), etc.
+* Crash-safe — file+terminal flushed on exit
+* Delta helpers — `strMsFromTotal()`, `strFpsFromTotal()` — timestamp-based
 
-* Messages queued with sequence ID + timestamp
-* Flusher thread sorts by ID — perfect order
-* Batch printing — efficient terminal/file output
-
-=== Crash Apocalypse Handler
+== Crash Handler — Legends Speak
 
 On SIGSEGV/ABRT/FPE/ILL/BUS:
 
 * Clears screen
-* Prints legend's wisdom (Carmack, Torvalds, Hopper, Knuth, Ritchie, Turing)
+* Prints full-page wisdom from legends
 * Backtrace + fault address
 * GPU crash diagnosis if marked
 * Final command: "Fix the code bug."
+
+Legends include:
+
+* Torvalds — clean code, no nonsense
+* Hopper — innovate & inspire
+* Knuth — elegance in complexity
+* Ritchie — simplicity & portability
+* Turing — theory to practice
 
 == Usage
 
 [source,cpp]
 ----
-// Basic
-LOG_INFO("Engine starting...");
-LOG_SUCCESS_CAT("MAIN", "Pure light engaged");
+// In any file
+LOG_INFO_CAT("MAIN", "Empire launched — pure light engaged");
+LOG_SUCCESS_CAT("RENDERER", "Pure light engine ready — {}x{}", width, height);
 
 // With totalTime
 float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
 LOG_DELTA(totalTime);
 
-// Category with soul color
+// Soul colors
 LOG_AMOURANTH("PINK PHOTONS ETERNAL");
 LOG_GROK("Gentleman Grok reporting for duty");
 
-// Lifetime log (throttled in main)
-LOG_INFO_CAT("MAIN", "ARRR! Lifetime: {:.6f}s | Pink photons eternal!", totalTime);
+// Crash-proof
+LOG_FATAL("Empire compromised — aborting");
 ----
-
-== Current State
-
-- Hyper-vivid colors — 100+ custom ANSI for levels/categories
-- Ordered async — FIFO queue + sorting — no dropped messages
-- Zero-cost disabled logs — constexpr-if
-- TotalTime monolith — absolute, sealed, tamper-evident
-- DeltaTime helpers — timestamp-based, no globals
-- Crash handler — legends' wisdom + backtrace
-- Lifetime logging — throttled
-- Validation clean — no sync objects
-- totalTime integration — absolute time pushed to shaders
-
-Logging & TotalTime deliver vivid, ordered truth and absolute time — globally accessible, zero-overhead, and built for the empire's needs.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
