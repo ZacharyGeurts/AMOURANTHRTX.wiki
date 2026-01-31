@@ -1,111 +1,115 @@
-= AMOURANTH RTX Engine — Extensions & Dynamic Loading
+= AMOURANTH RTX Engine — Extensions Layer
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.60 — January 24, 2026
+v30.78 — January 30, 2026
+:sectnums:
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-The Extensions system is a centralized, clean, and production-stable hub for all Vulkan function pointers — both instance-level and device-level, required and optional.
+image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
-It uses split loading (instance vs device) to ensure correctness, null-safety, and clean logging.
+**Extensions** is the centralized, clean, unbreakable bridge to Vulkan 1.4+ features in the AMOURANTH RTX Engine.
 
-All extensions are loaded dynamically after instance/device creation. Optional extensions log as INFO (no fatal errors), while required ones are assumed present (RTX-capable GPU check happens earlier).
+It loads instance- and device-level functions once, splits loading cleanly, enables all RTX-required extensions, and provides safe, null-checked access.
 
-Core Design
+No scattered `vkGet*ProcAddr` calls. No runtime surprises. Empire sealed.
 
-- Single global Extensions g_ext struct
-- All function pointers initialized to nullptr
-- Separate loadInstanceExtensions() and loadDeviceExtensions()
-- Clean macros for usage (VK_CMD_TRACE_RAYS, VK_CREATE_RT_PIPELINES, etc.)
-- Optional extensions → LOG_INFO on missing
-- Critical extensions → assumed present (no runtime check spam)
-- Full Vulkan 1.4 compliance with fallback for promoted extensions
-- Null-safe — always check if (g_ext.fn) before use
+== At a Glance
 
-Loaded Extensions
+[cols="1,3",options="header"]
+|===
+| Feature                     | Description
+| Centralized loading         | `loadInstanceExtensions()` + `loadDeviceExtensions()` — called once after creation
+| Instance-level              | Surface queries (`vkGetPhysicalDeviceSurface*KHR`) — loaded via `vkGetInstanceProcAddr`
+| Device-level                | Swapchain, ray tracing, acceleration structures, descriptor buffer, dynamic rendering — loaded via `vkGetDeviceProcAddr`
+| Required extensions         | `VK_KHR_acceleration_structure`, `VK_KHR_ray_tracing_pipeline`, `VK_EXT_descriptor_buffer`, `VK_KHR_buffer_device_address`, etc.
+| Optional extensions         | Log INFO on missing (no crash) — `vkCmdTraceRaysIndirect2KHR`, `vkGetDeviceFaultInfoEXT`, etc.
+| Macro access                | Clean `#define VK_CREATE_RT_PIPELINES(...) RTX::g_ext.vkCreateRayTracingPipelinesKHR(__VA_ARGS__)`
+| Dump support                | `dumpRayTracingSupport()` — logs RT handle size, recursion depth, descriptor buffer props
+| Empire-first                | Null-safe, validation clean, production-stable — pink photons breathe free
+|===
 
-Category                          Functions Loaded
+== Philosophy
 
-Instance-Level (Surface Queries)  vkGetPhysicalDeviceSurfaceSupportKHR  
-                                  vkGetPhysicalDeviceSurfaceFormatsKHR  
-                                  vkGetPhysicalDeviceSurfacePresentModesKHR  
-                                  vkGetPhysicalDeviceSurfaceCapabilitiesKHR  
+Extensions is the empire’s nerve center — connecting pure Vulkan calls to the engine:
 
-Swapchain (KHR)                   vkCreateSwapchainKHR  
-                                  vkDestroySwapchainKHR  
-                                  vkGetSwapchainImagesKHR  
-                                  vkAcquireNextImageKHR  
-                                  vkQueuePresentKHR  
+* **Centralized & split** — instance functions loaded after `vkCreateInstance`, device functions after `vkCreateDevice` — no leaks, no wrong proc addr
+* **Required RTX features forced** — `accelerationStructure`, `rayTracingPipeline`, `descriptorBuffer`, `bufferDeviceAddress` — no fallback to legacy
+* **Optional extensions graceful** — log INFO on missing (e.g. `vkCmdTraceRaysIndirect2KHR`) — engine continues safely
+* **Macro empire** — `#define VK_CMD_TRACE_RAYS(...)` — clean, readable, zero-cost calls everywhere
+* **Null-safe access** — `g_ext` is global, always checked — no crashes from missing symbols
+* **DumpRayTracingSupport** — logs full RT & descriptor buffer capabilities — debug heaven
+* **Empire-first** — predictable, debuggable, eternal — pink photons breathe free
 
-Ray Tracing Pipeline (KHR)        vkCreateRayTracingPipelinesKHR  
-                                  vkGetRayTracingShaderGroupHandlesKHR  
-                                  vkCmdTraceRaysKHR  
-                                  vkCmdTraceRaysIndirect2KHR (optional)  
+== Core Components
 
-Acceleration Structure (KHR)      vkGetAccelerationStructureBuildSizesKHR  
-                                  vkCmdBuildAccelerationStructuresKHR  
-                                  vkCreateAccelerationStructureKHR  
-                                  vkDestroyAccelerationStructureKHR  
-                                  vkGetAccelerationStructureDeviceAddressKHR  
-                                  vkCmdCopyAccelerationStructureKHR  
-                                  vkCmdWriteAccelerationStructuresPropertiesKHR  
+[cols="1,2,3",options="header"]
+|===
+| Component               | Purpose                                   | Key Functions / Macros
+| `g_ext`                 | Global function pointer table             | All loaded Vulkan extension functions
+| `loadInstanceExtensions()` | Loads surface queries via instance proc addr | Called after `vkCreateInstance`
+| `loadDeviceExtensions()` | Loads swapchain, ray tracing, descriptor buffer, etc. | Called after `vkCreateDevice`
+| `dumpRayTracingSupport()` | Logs RT handle size, recursion depth, descriptor buffer props | Called after device creation
+| Macros                  | Clean access to extension functions       | `VK_CREATE_RT_PIPELINES`, `VK_CMD_TRACE_RAYS`, `VK_GET_DESCRIPTOR`, etc.
+|===
 
-Buffer Device Address (1.2+)      vkGetBufferDeviceAddress  
+== How It Works
 
-Vulkan 1.3 Core                   vkCmdBeginRendering  
-                                  vkCmdEndRendering  
-                                  vkCmdPipelineBarrier2  
-                                  vkQueueSubmit2KHR  
+Extensions loads cleanly in two phases:
 
-Dynamic State (promoted)          vkCmdSetColorWriteEnableEXT  
-                                  vkCmdSetLogicOpEnableEXT  
-                                  vkCmdSetColorBlendEnableEXT  
-                                  vkCmdSetColorBlendEquationEXT  
-                                  vkCmdSetColorWriteMaskEXT  
+[source,cpp]
+----
+// Phase 1: Instance extensions (surface queries)
+RTX::loadInstanceExtensions(instance);
 
-Debug & Diagnostics               vkSetDebugUtilsObjectNameEXT  
-                                  vkGetDeviceFaultInfoEXT  
+// Phase 2: Device extensions (swapchain, ray tracing, descriptor buffer)
+RTX::loadDeviceExtensions(device);
 
-Memory Copy (EXT promoted)        vkCopyMemoryToImageEXT  
-                                  vkCopyImageToMemoryEXT  
+// Debug dump — full RT & descriptor buffer status
+RTX::dumpRayTracingSupport(physicalDevice);
+----
 
-Loading Flow
+Usage — clean macro calls:
 
-main.cpp / init flow  
-├── createVulkanInstance()  
-│   └── loadInstanceExtensions(instance) → surface queries only  
-├── createLogicalDeviceAndSelectGPU()  
-│   └── loadDeviceExtensions(device) → swapchain, ray tracing, sync2, etc.  
-├── createGlobalDescriptorPool() → uses sealed device  
-└── VulkanRenderer init → uses sealed pipelines, descriptors, etc.  
+[source,cpp]
+----
+// Ray tracing pipeline creation
+VK_CREATE_RT_PIPELINES(device, pipelineCache, deferredOp, count, pCreateInfos, pPipeline, ...);
 
-Usage Examples
+// Trace rays dispatch
+VK_CMD_TRACE_RAYS(cmd, pRaygenShaderBindingTable, pMissShaderBindingTable,
+                  pHitShaderBindingTable, pCallableShaderBindingTable,
+                  width, height, depth);
 
-Preferred: use macros
-VK_CMD_TRACE_RAYS(cmd, &raygenRegion, &missRegion, &hitRegion, &callableRegion, width, height, 1);
-VK_CREATE_RT_PIPELINES(device, pipelineCache, 1, &pipelineInfo, nullptr, &pipeline);
+// Descriptor buffer bind
+VK_CMD_BIND_DESCRIPTOR_BUFFERS(cmd, count, pBindingInfos);
+VK_CMD_SET_DESCRIPTOR_BUFFER_OFFSETS(cmd, pipelineBindPoint, layout, firstSet, count, pBufferIndices, pOffsets);
+VK_GET_DESCRIPTOR(device, pGetInfo, size, pOutDescriptor);
+----
 
-Or direct (safe)
-if (g_ext.vkCmdTraceRaysKHR) {
-    g_ext.vkCmdTraceRaysKHR(cmd, ...);
-}
+== Usage
 
-Why This Beats the Competition
+In `main.cpp` or renderer init:
 
-Area                          AMOURANTH RTX                              Typical Engines                              Win
+[source,cpp]
+----
+// After instance creation
+RTX::loadInstanceExtensions(instance);
 
-Extension Loading             Centralized, split instance/device, optional log clean  Scattered vkGet*ProcAddr calls, crash on missing  Zero red herrings, easy debug, safe optionals
+// After device creation
+RTX::loadDeviceExtensions(device);
 
-Macro Usage                   Clean, readable macros for all extensions  Raw function pointer calls everywhere                Less typing, fewer typos, consistent style
+// Debug info
+RTX::dumpRayTracingSupport(physicalDevice);
 
-Null Safety                   All pointers start null, optional log on missing  Crash or undefined behavior on missing            Production-stable, no surprise crashes
+// Clean calls everywhere
+VK_CREATE_RT_PIPELINES(...);
+VK_CMD_TRACE_RAYS(cmd, ...);
+VK_GET_DESCRIPTOR(...);
+----
 
-Vulkan 1.4 Readiness          Full support for promoted extensions (dynamic rendering, sync2)  Stuck on old patterns                            Future-proof, modern code
-
-Log Clarity                   LOG_INFO on optional missing, no fatal spam  Red fatal logs for every missing optional            Clean console, focus on real issues
-
-Future Extensions
-
-- Add mesh shading (VK_EXT_mesh_shader)
-- Shader execution reordering (VK_NV_shader_invocation_reorder)
-- Extension toggle via Options::Debug
-- GPU calculator flex — 1×1 dispatch math
-
-Pink photons eternal — empire complete — AMOURANTH FOREVER
+Empire unbroken.  
+AMOURANTH FOREVER 💖
