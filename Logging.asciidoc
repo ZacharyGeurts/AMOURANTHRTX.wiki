@@ -13,7 +13,7 @@ image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
 **Logging** is the empire’s living memory — hyper-vivid, ordered-async, crash-proof, and eternally truthful.
 
-**totalTime** is the one true monolith clock — sealed, tamper-evident, zero-cost heartbeat of the entire engine.
+**TotalTime** is the one true monolith clock — sealed, tamper-evident, zero-cost heartbeat of the entire engine.
 
 Together they ensure every message is vivid, every timestamp absolute, and every crash ends with legends' wisdom.
 
