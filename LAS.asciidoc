@@ -1,4 +1,5 @@
 = AMOURANTH RTX Engine — Light Acceleration System (LAS)
+Lights And Stu0xFF  
 Zachary Robert Geurts <gzac5314@gmail.com>
 v30.25 — January 30, 2026
 :sectnums:
