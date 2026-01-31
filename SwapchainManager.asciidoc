@@ -1,130 +1,124 @@
-= AMOURANTH RTX ENGINE — SwapchainManager
+= AMOURANTH RTX Engine — Swapchain Manager
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.75 — January 27, 2026
+v30.78 — January 30, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
 :imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
 
-The **SwapchainManager** is the self-healing, deferred-recreate swapchain handler for the AMOURANTH RTX Engine.  
-It creates, recreates, and manages the swapchain with HDR preference, direct storage attempts (STORAGE_BIT when supported), and synchronous PRESENT_SRC_KHR transitions — all without semaphores or fences.
+image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
-SwapchainManager provides global access with fire-and-forget acquire/present — no wait objects, no timeline values, no binary semaphores.
+**Swapchain Manager** is the final bridge between eternal HDR rendering and the physical display in the AMOURANTH RTX Engine.
+
+Self-healing. Deferred recreation. Direct storage attempt. Validation clean. Empire stable.
+
+== At a Glance
+
+[cols="1,3",options="header"]
+|===
+| Feature                     | Description
+| HDR output                  | `R32G32B32A32_SFLOAT` target — high precision, linear space
+| Self-healing                | Auto-detects out-of-date/suboptimal — triggers recreate on next frame
+| Deferred recreation         | Only recreates when needed — no unnecessary `vkDeviceWaitIdle`
+| Direct storage attempt      | Tries `VK_IMAGE_USAGE_STORAGE_BIT` for zero-copy write (if driver allows)
+| Reusable cmd buffer         | Persistent `presentCmd` — reset each frame — final `PRESENT_SRC_KHR` transition
+| Reused semaphore            | Single persistent acquire semaphore — no destroy-in-use crashes
+| Cached stone handles        | `stone_device()`, `stone_graphics_queue()`, `stone_swapchain()` cached per frame — stable
+| Grouped StoneKey sealing    | `stone_seal_swapchain_resources()` — images/views/extent/count locked
+| LAS integration             | Calls `LAS::instance().onResize()` on recreate — keeps TLAS clean
+| Empire-first                | Validation clean, no device lost, predictable — pink photons breathe free
+|===
 
 == Philosophy
 
-SwapchainManager treats the swapchain as empire presentation infrastructure:
+Swapchain Manager is the empire's final gate — connecting pure light to the physical world:
 
-* **Only create/recreate what is needed** — lazy on first use, deferred on out-of-date/suboptimal errors.
-* **Always know when it's ready** — `ensureReady()` checks validity and recreates only if necessary.
-* **No semaphores/fences** — acquire/present are fire-and-forget — driver ordering + synchronous PRESENT_SRC_KHR transition.
-* **Direct storage attempt** — queries `VK_IMAGE_USAGE_STORAGE_BIT` support before creation — enables ray tracing directly into swapchain images when possible.
-* **Synchronous transition** — transient command buffer transition `UNDEFINED → PRESENT_SRC_KHR` right before present — guarantees no undefined layout validation errors.
-* **Deferred recreate** — caller handles error codes — no mid-frame panic.
-* **Explicit control** — creation/recreation explicit, no automatic background recreation.
-* **Transient pool for transitions** — driver-reused command buffers — no per-present allocation.
-* **totalTime compatible** — no time-dependent logic here — absolute time pushed by renderer.
+* **HDR first** — `R32G32B32A32_SFLOAT` target — no sRGB compression until blit
+* **Self-healing** — detects `OUT_OF_DATE`/`SUBOPTIMAL`/`SURFACE_LOST` — recreates seamlessly
+* **Deferred recreation** — only when needed — avoids unnecessary `vkDeviceWaitIdle`
+* **Direct storage attempt** — probes `VK_IMAGE_USAGE_STORAGE_BIT` — zero-copy write if driver supports
+* **Reusable cmd buffer** — persistent `presentCmd` reset each frame — final `PRESENT_SRC_KHR` transition in main path
+* **Persistent semaphore** — single acquire semaphore reused forever — no destroy-while-pending crashes
+* **Cached stone handles** — `stone_device()` etc. cached per frame — avoids StoneKey races
+* **Grouped StoneKey sealing** — images/views/extent/count locked via `stone_seal_swapchain_resources`
+* **LAS awareness** — calls `onResize()` on recreate — keeps acceleration structures fresh
+* **Empire-first** — validation clean, no device lost, predictable — pink photons breathe free
 
-SwapchainManager is truthful: it creates only when needed, enables direct write when supported, transitions explicitly before present, and returns errors for caller to handle — no hidden sync objects.
+== Core Components
 
-== Core Features
-
-* Self-healing swapchain — recreates on out-of-date/suboptimal/surface lost
-* Deferred recreate — caller sets flag on error, engine recreates at next safe point
-* Direct storage path — `VK_IMAGE_USAGE_STORAGE_BIT` enabled if driver supports (ray-to-swapchain)
-* Synchronous PRESENT_SRC_KHR transition — transient cmd buffer barrier before every present
-* HDR preference — tries SRGB formats first
-* FIFO present mode — smooth, low-latency default
-* Transient pool for present transitions — driver reuses cmd buffers
-* No semaphores/fences — acquire/present fire-and-forget
-* StoneKey sealing — swapchain, extent, images, views all sealed
-* Error handling — logs device lost, suboptimal, etc. — caller decides action
+[cols="1,2,3",options="header"]
+|===
+| Component               | Purpose                                   | Key Methods / Members
+| `SwapchainManager`      | HDR → swapchain bridge                    | `create()`, `ensureReady()`, `recreate()`, `acquireNextImage()`, `presentImage()`
+| HDR Target              | Eternal render target — float precision   | `hdrOutputImage_`, `hdrOutputView_`
+| Reusable Present Cmd    | Persistent cmd buffer — reset each frame  | `presentCmd` (static) — final layout transition
+| Persistent Semaphore    | Single acquire semaphore — reused forever | `acquireSemaphore` (static) — no destroy-in-use
+| Cached Handles          | Stable per-frame access — no races        | `stone_device()`, `stone_graphics_queue()`, `stone_swapchain()`
+| Grouped Sealing         | Locks images/views/extent/count           | `stone_seal_swapchain_resources(images, views, extent, count)`
+| LAS Integration         | Triggers TLAS rebuild on resize           | `LAS::instance().onResize()` on recreate
+|===
 
 == How It Works
 
-=== Public Interface
+Swapchain Manager creates, heals, and presents — validation clean:
 
 [source,cpp]
 ----
-static void ensureReady(uint32_t w, uint32_t h) noexcept
-static VkResult acquireNextImage(uint32_t* pImageIndex) noexcept
-static void presentImage(VkQueue queue, uint32_t imageIndex) noexcept
-static void recreate(uint32_t width, uint32_t height, std::string_view reason = "") noexcept
-static bool isReady() noexcept
-static VkSwapchainKHR swapchain() noexcept
-static VkExtent2D extent() noexcept
-static uint32_t imageCount() noexcept
-static VkImage image(uint32_t i) noexcept
-static VkImageView view(uint32_t i) noexcept
+// Initial create — HDR target + swapchain
+SwapchainManager::create(window, width, height);
+
+// Per-frame ensure — recreate if needed
+SwapchainManager::ensureReady(width_, height_);
+
+// Acquire — single reused semaphore
+VkResult res = SwapchainManager::acquireNextImage(&imageIndex, &acquireSemaphore);
+
+// Present — reusable cmd buffer with final transition
+SwapchainManager::presentImage(queue, imageIndex, acquireSemaphore, swapchain);
+
+// Recreate on out-of-date/suboptimal
+if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR) {
+    vkDeviceWaitIdle(dev);
+    SwapchainManager::recreate(width, height, "out-of-date");
+}
 ----
 
-Called from renderer:
-
-- `ensureReady(w, h)` — checks validity, recreates if needed
-- `acquireNextImage(&imageIndex)` — no semaphore/fence
-- `presentImage(queue, imageIndex)` — synchronous transition + present, no wait
-
-=== totalTime Compatibility
-
-SwapchainManager has no time-dependent logic — it works purely with absolute time pushed by VulkanRenderer:
+Direct storage probe — zero-copy attempt:
 
 [source,cpp]
 ----
-// In VulkanRenderer::pew()
-float totalTime = static_cast<float>(RTX::TotalTime::get().seconds());
-
-// ... trace rays and compute both receive totalTime via push constant
+if (caps.supportedUsageFlags & VK_IMAGE_USAGE_STORAGE_BIT) {
+    if (vkGetPhysicalDeviceImageFormatProperties(...) == VK_SUCCESS) {
+        directWriteEnabled = true;
+        usage |= VK_IMAGE_USAGE_STORAGE_BIT;
+    }
+}
 ----
-
-No deltaTime or frame timing here — SwapchainManager is presentation-only.
-
-=== Synchronous PRESENT_SRC_KHR Transition
-
-Before every present:
-
-- Transient cmd buffer allocated (driver reuses)
-- Transition `UNDEFINED → PRESENT_SRC_KHR` with memory barrier
-- Submit to queue (no fence)
-- Present immediately (no wait semaphore)
-
-This guarantees validation-clean present — no undefined layout errors.
 
 == Usage
 
+In `main.cpp` or renderer:
+
 [source,cpp]
 ----
-// In renderer loop
-SwapchainManager::ensureReady(width_, height_);
-if (!SwapchainManager::isReady()) return;
+// Launch
+RTX::SwapchainManager::create(window, pixelWidth, pixelHeight);
 
-// Acquire (no semaphore)
+// Per frame
+RTX::SwapchainManager::ensureReady(currentWidth, currentHeight);
+
+// Acquire & present (from renderer)
 uint32_t imageIndex;
-VkResult res = SwapchainManager::acquireNextImage(&imageIndex);
-if (res != VK_SUCCESS) {
-    if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR) {
-        needsSwapchainRecreate_ = true;
-    }
-    return;
+VkSemaphore sem;
+VkResult res = RTX::SwapchainManager::acquireNextImage(&imageIndex, &sem);
+if (res == VK_SUCCESS) {
+    // ... render to HDR ...
+    RTX::SwapchainManager::presentImage(queue, imageIndex, sem, swapchain);
 }
-
-// ... trace rays, blit to swapchain image(imageIndex) ...
-
-// Present (no wait semaphore)
-SwapchainManager::presentImage(stone_graphics_queue(), imageIndex);
 ----
-
-== Current State
-
-- No semaphores/fences — acquire/present fire-and-forget
-- Synchronous PRESENT_SRC_KHR transition — validation clean
-- Direct storage attempt — STORAGE_BIT enabled when supported
-- Deferred recreate — caller handles errors safely
-- Transient pool — driver reuses cmd buffers for transitions
-- HDR preference — SRGB formats prioritized
-- StoneKey sealing — swapchain, extent, images, views protected
-
-SwapchainManager delivers stable, zero-sync presentation — globally accessible, self-healing, and built for the empire's needs.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
