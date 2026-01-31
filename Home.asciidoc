@@ -86,3 +86,7 @@ stone_seal_device_resources(...);
 stone_seal_final();                      // EMPIRE SEALED
 renderer = std::make_unique<RTX::VulkanRenderer>(...);
 while (true) { renderer->pew(); }        // Eternal burn
+
+Then what?  
+That's it.  
+pew does not need to inhale. It just RTXs at 100% of your card.  
