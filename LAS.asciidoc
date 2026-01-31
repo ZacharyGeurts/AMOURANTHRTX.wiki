@@ -48,6 +48,34 @@ LAS is built for an **eternal, frame-free ray tracer**:
 * **D&D dice empire** — full procedural support for D4–D20 via simple AABB approximations
 * **Empire-first** — predictable, debuggable, eternal — pink photons breathe free
 
+== GLM & mat4 — The Quiet Hero
+
+LAS leans heavily on **GLM (OpenGL Mathematics)** — a header-only, modern C++ math library that mirrors GLSL semantics.
+
+Why GLM? Because in an eternal ray tracer, **transforms are sacred** — every instance, every procedural, every mesh needs precise, composable, readable 4x4 matrices. GLM delivers exactly that:
+
+* `glm::mat4` is the hero of instance transforms — clean, type-safe, no raw arrays
+* `glm::translate`, `glm::rotate`, `glm::scale` compose naturally — empire-readable code
+* Column-major by default — matches Vulkan/GLSL — no transpose surprises
+* Zero-cost abstraction — inlines perfectly in release builds
+* SIMD-friendly — GLM uses SSE/AVX when available — fast without effort
+* Interoperability — `glm::mat4` → `VkTransformMatrixKHR` is trivial (column extraction)
+
+Example — real empire code:
+
+[source,cpp]
+----
+glm::mat4 transform = glm::mat4(1.0f);
+transform = glm::translate(transform, glm::vec3(5.0f, 0.0f, -10.0f));
+transform = glm::rotate(transform, glm::radians(45.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+transform = glm::scale(transform, glm::vec3(2.0f));
+
+// Pass directly — no conversion boilerplate
+LAS::instance().setInstanceTransform(meshId, transform);
+----
+
+`glm::mat4` is not just math — it's the **quiet spine** of the empire's spatial truth. Every procedural dice, every mesh, every sun/moon direction lives inside it. No raw floats. No magic numbers. Pure, eternal geometry.
+
 == Core Components
 
 [cols="1,2,3",options="header"]
@@ -56,7 +84,7 @@ LAS is built for an **eternal, frame-free ray tracer**:
 | Singleton `RTX::LAS`    | Global acceleration manager               | `instance()`, `getTLAS()`
 | Triangle BLAS           | Per-mesh bottom-level AS                  | `addMesh()`, `hotReloadMesh()`
 | Procedural AABB BLAS    | Shared AABB BLAS for all procedurals      | `addProceduralAABB()`, `addProceduralD6()`, etc.
-| Instance transforms     | Per-object world matrix - GLM mat4        | `setInstanceTransform(index, mat4)`
+| Instance transforms     | Per-object world matrix — GLM mat4 hero   | `setInstanceTransform(index, glm::mat4)`
 | Dirty flags             | Lazy rebuild trigger                      | `tlasDirty`, `pendingBlasBuilds`, `proceduralDirty`
 | Async support           | Background rebuild (optional)             | Internal `rebuildFuture` / `rebuildPromise`
 | Temp cmd buffers        | Uploads/hot-reload without global pool    | One-time cmd per operation (sync mode)
@@ -103,12 +131,12 @@ Access the eternal TLAS:
 VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();  // rebuilds if dirty (sync/async)
 ----
 
-Add triangle mesh:
+Add triangle mesh with GLM transform:
 
 [source,cpp]
 ----
 size_t meshId = LAS::instance().addMesh(std::move(mesh), materialIndex);
-LAS::instance().setInstanceTransform(meshId, glm::translate(glm::mat4(1.0f), pos));
+LAS::instance().setInstanceTransform(meshId, glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 5.0f, -10.0f)));
 ----
 
 Add procedural dice:
