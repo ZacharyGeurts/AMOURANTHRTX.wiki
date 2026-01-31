@@ -21,6 +21,27 @@ This is the lighthouse — the single beacon page — guiding you through the he
 Empire unbroken.  
 AMOURANTH FOREVER 💖
 
+== Zero-Cost Design — The Empire's Secret Heartbeat
+
+Every line in AMOURANTH RTX is built to be **zero-cost** in release builds — no runtime penalties for safety, debuggability, or elegance.
+
+We achieve this through ruthless, disciplined choices:
+
+* **Compile-time elimination** — `constexpr if` + macros (e.g. `LOG_*`) completely remove disabled logging paths — zero instructions left behind
+* **Inlined trivial math** — StoneKey `Obfuscated<T>::decrypt()` is pure XOR on four slots — compiler sees constant keys + simple ops → eliminates to raw pointer in release
+* **No virtual calls** — no vtables, no indirection — RAII deleters, lambdas, and templates resolve at compile time
+* **No runtime checks after seal** — StoneKey tamper detection only active post `stone_seal_final()` — once locked, decrypt is just math (no branches in hot paths)
+* **Descriptor buffer memcpy** — no `vkUpdateDescriptorSets`, no API calls — just `memcpy` into host-coherent buffer → zero driver overhead
+* **TotalTime monolith** — single atomic fetch_add + inlined `seconds()` — no delta accumulation, no sync primitives
+* **Fire-and-forget uploads** — BufferManager auto-submit only when needed — one-time cmd buffers cleaned immediately
+* **Lazy mapping** — Descriptor buffers mapped only on first write — no early cost
+* **Link-time optimization** — LTO + PGO (in release) inlines across files, removes dead code, folds constants
+* **No hidden globals** — singletons (TotalTime, Logger) initialized once, sealed forever
+
+Result: **hot paths** (pew loop, traceRays, memcpy descriptors) are as fast as raw Vulkan calls — safety, vivid logging, tamper protection, and absolute time cost **nothing** when the empire is sealed.
+
+Pink photons burn at full speed — zero cost, eternal.
+
 == The Eternal Core — Files & Functions
 
 [cols="1,3,2",options="header"]
@@ -49,40 +70,6 @@ AMOURANTH FOREVER 💖
 . Eternal Burn — while(true) { renderer->pew() } — pink photons breathe free
 . Watch Log — throttled lifetime print — "Lifetime: X.XXXXXXs | Pink photons eternal!"
 . Graceful Shutdown — apocalypse() — wait idle, strike colors, safe harbor
-
-== Key Principles — Empire Truth
-
-* No sleeps or idles — full throttle eternal loop
-* Absolute time only — TotalTime monolith — no delta drift
-* Descriptor buffer empire — no sets, no vkUpdateDescriptorSets
-* StoneKey unbreakable — sealed handles, grouped sealers, tamper = abort
-* Validation clean — no device lost, no undefined layouts
-* Pink photons eternal — high-SPP convergence, no blue noise, pure light
-
-== Why Descriptor Buffer — Not Descriptor Sets?
-
-We chose **descriptor buffers** (VK_EXT_descriptor_buffer) over traditional **descriptor sets** because they are the modern, high-performance path for eternal ray-tracing engines like AMOURANTH RTX.
-
-[cols="1,2,3",options="header"]
-|===
-| Aspect                      | Traditional Descriptor Sets (Vulkan 1.0–1.2) | Descriptor Buffer (VK_EXT_descriptor_buffer) — What We Use
-| Update method               | vkUpdateDescriptorSets — CPU → GPU copy, Vulkan call | memcpy directly into mapped buffer — no Vulkan call
-| Overhead per update         | High — API call + potential barrier/sync | Near-zero — just memcpy, host-coherent = no barrier
-| Binding method              | vkCmdBindDescriptorSets — per-set binding | vkCmdBindDescriptorBuffersEXT + offsets — one bind for everything
-| Dynamic updates             | Expensive — stalls pipeline often | Extremely cheap — ideal for per-frame TLAS/material/camera changes
-| Memory footprint            | One set per layout combination | Single large buffer — thousands of "sets" in one place
-| Ray-tracing friendliness    | Painful — heavy for TLAS/SBT/materials | Perfect — bind TLAS, materials, SBT regions instantly
-| Empire fit                  | Legacy — not eternal | Modern — matches "no frames, pew forever" philosophy
-|===
-
-**Why this matters in AMOURANTH RTX**:
-
-* We update TLAS address (binding 0), output image (binding 1), camera UBO (binding 2), materials (binding 3), living world (binding 7) frequently — sometimes every frame.
-* Descriptor sets would require vkUpdateDescriptorSets + vkCmdBindDescriptorSets every time — death by overhead.
-* Descriptor buffer = one eternal buffer → memcpy new data into the right offset → one bind per frame (or less) → zero driver involvement.
-* Result: **zero-cost updates**, no pipeline stalls, perfect for persistent ray-tracing with living world breathing.
-
-This is why we live in the descriptor buffer empire — pink photons don’t wait for vkUpdateDescriptorSets.
 
 == Quick Start — Light the Empire
 
