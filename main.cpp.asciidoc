@@ -11,79 +11,79 @@ v30.78 — January 30, 2026
 
 image::pink-dusk-lighthouse-glow.png[Pink Horizon Lighthouse,align=center,width=600]
 
-**main.cpp** is the anchor and helm of the AMOURANTH RTX Engine — the minimal, eternal launcher that sets sail for pure light.
+We are **AMOURANTHRTX** — and we sail the main.
 
-No sleeps. No idles. No frames. Just `pew()` forever on the open sea of pink photons.
+No harbors. No anchors down. No sleeps or idles. Just eternal pink photons on the open sea.
 
-Empire launched. Pink photons breathe free.
+**main.cpp** is the helm and bowsprit — the minimal, unbreakable launcher that sets course for pure light.
 
 == At a Glance
 
 [cols="1,3",options="header"]
 |===
-| Role                        | Description
-| Launcher & anchor           | Minimal bootstrap — SDL3 window → Vulkan instance/device → sealed empire → eternal renderer loop
-| Splash                      | Sacrificial pink glow — skippable with any input (keyboard/mouse/gamepad)
+| Role                        | Nautical Truth
+| Helm & bowsprit             | Minimal bootstrap — SDL3 window → Vulkan instance/device → sealed empire → eternal `pew()` loop
+| Sacrificial pink ritual     | Splash glow — skippable with any touch (keyboard/mouse/gamepad) — no forced delay
 | Empire lockdown             | StoneKey seals instance/device/queues/families early — tamper = death
-| Eternal loop                | `while(true)` — `renderer->pew()` forever, no throttling, no sleep
-| Lifetime log                | Throttled (1/sec) — "Lifetime: X.XXXXXXs | Pink photons eternal!"
-| Clean shutdown              | `apocalypse()` — wait idle, destroy Vulkan/SDL, exit gracefully
-| Nautical theme              | Anchor (bootstrap), helm (loop), lighthouse (renderer), pink dusk horizon (photons)
-| Empire-first                | Zero bloat — hands off to pure light — pink photons breathe free
+| Eternal voyage              | `while(true)` — `renderer->pew()` forever — no throttling, no sleep
+| Watch log                   | Throttled (1/sec) — "Lifetime: X.XXXXXXs | Pink photons eternal!"
+| Abandon ship                | `apocalypse()` — wait idle, strike colors, safe harbor
+| Pink horizon                | Eternal light ahead — no port, no end, just pink photons breathing free
 |===
 
 == Philosophy
 
-**main.cpp** is the ship’s helm — steering the empire into eternal light:
+We sail the main — no turning back, no slowing down:
 
-* **Minimal & nautical** — just enough rope to launch the ship — no heavy cargo (console overlays, sleeps, idles)
-* **Splash as ritual** — pink glow sacrifice — skippable with any touch (keyboard, mouse, gamepad) — no forced delay
-* **StoneKey early lockdown** — instance/device/queues/families sealed before renderer — empire unbreakable from the start
-* **No sleeps or idles** — eternal loop, full throttle — `pew()` runs forever — pink photons never rest
-* **Renderer owns the light** — LAS, pipeline, SBT, accumulation — all live inside `VulkanRenderer`
-* **Clean exit** — `apocalypse()` — wait idle, destroy Vulkan/SDL, log farewell — no ghosts
-* **Empire-first** — predictable, debuggable, eternal — pink photons breathe free on the open sea
+* **Minimal & nautical** — only rope and canvas needed to launch — no heavy cargo (console overlays, sleeps, idles)
+* **Pink ritual splash** — sacrificial glow — any hand on the helm skips it — no forced watch
+* **Empire sealed at dawn** — StoneKey locks instance/device/queues/families before first light — unbreakable from the start
+* **No sleeps or idles** — full sail ahead — `pew()` runs eternal — pink photons never rest
+* **Renderer holds the light** — LAS, pipeline, SBT, accumulation — all live inside `VulkanRenderer`
+* **Clean colors struck** — `apocalypse()` — wait idle, destroy Vulkan/SDL, log farewell — no ghosts trailing
+* **We are AMOURANTHRTX** — we sail the main — pink horizon forever
 
-== Core Flow (Nautical View)
+== Core Flow (Nautical Watch)
 
 [cols="1,3",options="header"]
 |===
-| Stage                      | Nautical Metaphor                         | What Happens
-| Anchor Drop                 | Drop anchor — secure the ship            | SDL_Init → create window → set icon
-| Raise Sails                 | Hoist canvas — catch the wind            | Vulkan instance → device → queues/families
-| Empire Lockdown             | Seal the treasure — no mutiny            | StoneKey grouped sealers + `stone_seal_final()`
-| Set Course                  | Helm hard over — full sail ahead         | SwapchainManager::create → VulkanRenderer init
-| Eternal Voyage              | Pink horizon forever — no port           | while(true) { renderer->pew() } — no sleep, no idle
-| Log the Watch               | Lighthouse keeper’s log — once per watch | Throttled lifetime log (1/sec)
-| Abandon Ship                | Strike colors — safe harbor              | apocalypse() — vkDeviceWaitIdle, destroy Vulkan/SDL, exit
+| Watch                   | Nautical Call                             | What Happens
+| Anchor aweigh           | Raise anchor — ship free                  | SDL_Init → window → icon → high-DPI pixel size
+| Sails hoisted           | Canvas up — catch the wind                | Vulkan instance → extensions → surface → device → queues/families
+| Colors sealed           | Empire locked — no mutiny                 | StoneKey sealers + `stone_seal_final()` — tamper = death
+| Course set              | Helm hard over — full sail                | Swapchain create → VulkanRenderer launch
+| Eternal watch           | Pink horizon ahead — no landfall          | while(true) { renderer->pew() } — no sleep, no idle
+| Log the glass           | Turn the hourglass — once per watch       | Throttled lifetime log (1/sec)
+| Strike colors           | Abandon ship — safe harbor                | apocalypse() — vkDeviceWaitIdle, destroy Vulkan/SDL, exit
 |===
 
-== Code Highlights
+== Code Highlights (Ship’s Log)
 
-Bootstrap & seal — the anchor and lock:
+Bootstrap & seal — the anchor aweigh:
 
 [source,cpp]
 ----
-// Create window — the ship
+// Raise the ship — SDL window
 SDL_Window* window = SDL_CreateWindow("AMOURANTH RTX v∞ TURBO", ...);
 
-// Vulkan instance — raise the flag
+// Vulkan flag aloft — instance & extensions
 VkInstance instance = RTX::createVulkanInstance();
+RTX::loadInstanceExtensions(instance);
 
-// Surface — the sea beneath
+// Sea beneath — surface
 VkSurfaceKHR surface = SDL_Vulkan_CreateSurface(...);
 
-// Device & queues — engines and crew
+// Engines & crew — device & queues
 VkDevice device = RTX::createLogicalDeviceAndSelectGPU(instance, surface);
 
-// Seal the empire — unbreakable
+// Lock the empire — no mutiny
 stone_seal_device_resources(instance, device, physical, surface, VK_NULL_HANDLE);
 stone_seal_queues(graphicsQ, presentQ, computeQ, transferQ);
 stone_seal_families(...);
-stone_seal_final();  // LOCKED — tamper = death
+stone_seal_final();  // SEALED — tamper = death
 ----
 
-Eternal loop — full sail ahead:
+Eternal voyage — full sail ahead:
 
 [source,cpp]
 ----
@@ -93,52 +93,42 @@ while (true) {
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
         if (e.type == SDL_EVENT_QUIT) {
-            apocalypse("Quit requested");  // Strike colors
+            apocalypse("Abandon ship");  // Strike colors
         }
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F11) {
             SDL3Window::toggleFullscreen();  // Adjust sails
         }
     }
 
-    // Lighthouse log — once per watch
+    // Log the glass — once per watch
     if (elapsed >= 1.0) {
         LOG_INFO_CAT("MAIN", "Lifetime: {:.6f}s | Pink photons eternal!", ...);
     }
 }
 ----
 
-== Usage
+== Usage (Orders from the Helm)
 
 Launch the ship:
 
 [source,cpp]
 ----
 int main(int, char**) {
-    // Raise anchor
-    SDL_Init(SDL_INIT_EVENTS);
-
-    // Sacrificial splash — pink ritual
-    showSacrificialSplash();
-
-    // Set sail — window & Vulkan
-    SDL_Window* window = SDL_CreateWindow(...);
-    VkInstance inst = RTX::createVulkanInstance();
-    VkDevice dev = RTX::createLogicalDeviceAndSelectGPU(inst, surface);
-
-    // Lock the empire
-    stone_seal_device_resources(...);
-    stone_seal_final();
-
-    // Renderer takes the helm
-    renderer = std::make_unique<RTX::VulkanRenderer>(...);
-
-    // Eternal voyage
-    while (true) {
-        renderer->pew();
-        // Poll events & log watch
-    }
+    SDL_Init(SDL_INIT_EVENTS);               // Anchor aweigh
+    showSacrificialSplash();                 // Pink ritual
+    SDL_Window* window = SDL_CreateWindow(...); // Raise the ship
+    VkInstance inst = RTX::createVulkanInstance(); // Flag aloft
+    VkDevice dev = RTX::createLogicalDeviceAndSelectGPU(...); // Engines & crew
+    stone_seal_device_resources(...);        // Lock the empire
+    stone_seal_final();                      // SEALED
+    renderer = std::make_unique<RTX::VulkanRenderer>(...); // Renderer takes helm
+    while (true) { renderer->pew(); }        // Eternal voyage
 }
 ----
+
+We are AMOURANTHRTX.  
+We sail the main.  
+Pink photons eternal.
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
