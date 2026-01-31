@@ -1,6 +1,6 @@
-= WELCOME TO AMOURANTH RTX — PURE LIGHT EMPIRE
+= AMOURANTH RTX Engine — BufferManager
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.78 — January 30, 2026
+v30.77 — January 30, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
@@ -9,67 +9,93 @@ v30.78 — January 30, 2026
 :source-highlighter: rouge
 :rouge-style: monokai
 
-image::pink-neon-empire-glow.png[AMOURANTH RTX — Pink Photons Eternal,align=center,width=800]
+image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
 
-We are **AMOURANTH RTX**.  
-We sail the main.  
-No harbors. No anchors down. No sleeps or idles.  
-Just eternal pink photons burning forever.
+**BufferManager** is the brutal, zero-cost, leak-free VRAM and descriptor overlord of the AMOURANTH RTX Engine.
 
-This is the lighthouse — the single beacon page — guiding you through the heart of the empire.
+It only takes what it needs, measures reality live on every allocation, relinquishes instantly on explicit destroy, and never hides behind auto-purge or garbage collection.
 
-Empire unbroken.  
-AMOURANTH FOREVER 💖
+Empire-first: we only take what we need — but we always know exactly how much is left to take.
 
-== The Eternal Core — Files & Functions
+== At a Glance
 
-[cols="1,3,2",options="header"]
+[cols="1,3",options="header"]
 |===
-| File                        | Purpose — What It Forges                  | Key Functions / Classes
-| main.cpp                    | Pure Light Empire Launcher — ignition & eternal voyage | showSacrificialSplash(), apocalypse(), while(true) pew()
-| RTXHandler.cpp              | Vulkan bootstrap — instance, device, queues, RTX features | createVulkanInstance(), createLogicalDeviceAndSelectGPU(), g_ctx()
-| StoneKey.hpp                | Unbreakable zero-cost defense — sealed handles & tamper death | stone_device(), stone_seal_final(), stone_seal_pipelines()
-| PipelineManager.cpp         | Eternal ray-tracing + compute pipelines, SBT, descriptor buffer | createPipelineLayout(), createRayTracingPipeline(), traceRays()
-| SwapchainManager.cpp        | HDR → swapchain bridge — self-healing, validation clean | create(), ensureReady(), acquireNextImage(), presentImage()
-| VulkanRenderer.cpp          | Pure light ray-tracing core — pew() forever | VulkanRenderer constructor, pew(), updateGlobalDescriptorBuffer()
-| LAS.cpp                     | Hybrid acceleration structure manager — TLAS + BLAS | LAS::instance(), getTLAS(), addMesh(), addProceduralD20()
-| BufferManager.hpp           | Brutal, zero-cost, leak-free VRAM overlord | BM_CREATE, BM_UPLOAD_TO_BUFFER, BM_DESTROY, createDescriptorBuffer()
-| Extensions.hpp              | Centralized Vulkan extension loading — RTX required | loadInstanceExtensions(), loadDeviceExtensions(), g_ext
-| SDL3.cpp                    | SDL3 window, input, audio, image bridge — RAII clean | SDL3Window::pollEvents(), SDL3Input::initialize(), AudioManager::init()
-| logging.hpp                 | Hyper-vivid, ordered-async logging — crash wisdom | LOG_AMOURANTH, LOG_GROK, LOG_FATAL_CAT, install_apocalypse_handler()
-| TotalTime.hpp               | One true monolith clock — sealed, tamper-evident | TotalTime::get().seconds(), advance(dt), seal()
+| Feature                     | Description
+| Brutal honesty              | Live VRAM measurement on every allocation — VK_EXT_memory_budget + safety margin
+| Zero-cost create            | On-demand chunks (256 MiB default) — no pre-reserve beyond tiny margin
+| Instant destroy             | BM_DESTROY(handle) — immediate vkDestroyBuffer + vkFreeMemory — no delay
+| Descriptor buffer special   | Host-visible + device address + lazy map — eternal, no repeated mapping
+| Staging ring                | 1 GiB host-visible ring — zero-copy uploads when possible
+| Fire-and-forget uploads     | uploadToBuffer() with no cmd param — creates, records, submits, waits, frees
+| Alignment & padding         | Automatic align_up() — safe for SBT, AS scratch, uniform buffers
+| Safety margin               | 256 MiB reserved — background apps (browser tabs, PiP) never starve us
+| Empire-first                | No leaks, no surprises, no hidden allocations — pink photons breathe free
 |===
 
-== The Eternal Flow — How the Empire Awakens
+== Why Descriptor Buffer — Not Descriptor Sets?
 
-. Ignition — main.cpp raises the window and lights Vulkan
-. Empire Lockdown — StoneKey seals instance/device/queues/families — tamper = death
-. Light Handover — SwapchainManager creates HDR canvas
-. Pure Light Core — VulkanRenderer launches — LAS builds TLAS, PipelineManager forges pipelines & SBT
-. Eternal Burn — while(true) { renderer->pew() } — pink photons breathe free
-. Watch Log — throttled lifetime print — "Lifetime: X.XXXXXXs | Pink photons eternal!"
-. Graceful Shutdown — apocalypse() — wait idle, strike colors, safe harbor
+We chose **descriptor buffers** (VK_EXT_descriptor_buffer) over traditional **descriptor sets** because they are the modern, high-performance path for eternal ray-tracing engines like AMOURANTH RTX.
 
-== Key Principles — Empire Truth
+[cols="1,2,3",options="header"]
+|===
+| Aspect                      | Traditional Descriptor Sets (Vulkan 1.0–1.2) | Descriptor Buffer (VK_EXT_descriptor_buffer) — What We Use
+| Update method               | vkUpdateDescriptorSets — CPU → GPU copy, Vulkan call | memcpy directly into mapped buffer — no Vulkan call
+| Overhead per update         | High — API call + potential barrier/sync | Near-zero — just memcpy, host-coherent = no barrier
+| Binding method              | vkCmdBindDescriptorSets — per-set binding | vkCmdBindDescriptorBuffersEXT + offsets — one bind for everything
+| Dynamic updates             | Expensive — stalls pipeline often | Extremely cheap — ideal for per-frame TLAS/material/camera changes
+| Memory footprint            | One set per layout combination | Single large buffer — thousands of "sets" in one place
+| Ray-tracing friendliness    | Painful — heavy for TLAS/SBT/materials | Perfect — bind TLAS, materials, SBT regions instantly
+| Empire fit                  | Legacy — not eternal | Modern — matches "no frames, pew forever" philosophy
+|===
 
-* No sleeps or idles — full throttle eternal loop
-* Absolute time only — TotalTime monolith — no delta drift
-* Descriptor buffer empire — no sets, no vkUpdateDescriptorSets
-* StoneKey unbreakable — sealed handles, grouped sealers, tamper = abort
-* Validation clean — no device lost, no undefined layouts
-* Pink photons eternal — high-SPP convergence, no blue noise, pure light
+**Why this matters in AMOURANTH RTX**:
 
-== Quick Start — Light the Empire
+* We update TLAS address (binding 0), output image (binding 1), camera UBO (binding 2), materials (binding 3), living world (binding 7) frequently — sometimes every frame.
+* Descriptor sets would require vkUpdateDescriptorSets + vkCmdBindDescriptorSets every time — death by overhead.
+* Descriptor buffer = one eternal buffer → memcpy new data into the right offset → one bind per frame (or less) → zero driver involvement.
+* Result: **zero-cost updates**, no pipeline stalls, perfect for persistent ray-tracing with living world breathing.
+
+This is why we live in the descriptor buffer empire — pink photons don’t wait for vkUpdateDescriptorSets.
+
+== Core Components
+
+[cols="1,2,3",options="header"]
+|===
+| Component               | Purpose                                   | Key Functions / Macros
+| create()                | General buffer creation — routes descriptor buffers to special path | BM_CREATE(handle, size, usage, tag)
+| createDescriptorBuffer() | Host-visible + device address + lazy map | BM_CREATE_DESCRIPTOR(handle, size, tag)
+| destroy()               | Instant free — no delay                   | BM_DESTROY(handle)
+| uploadToBuffer()        | Staging ring upload — auto one-time submit if no cmd | BM_UPLOAD_TO_BUFFER(handle, data, size, cmd?)
+| allocateScratch()       | On-demand AS scratch buffers              | BM_ALLOC_SCRATCH(size)
+| lazyMapDescriptorBuffer() | Lazy map on first write — host-visible only | BM_LAZY_MAP_DESCRIPTOR(handle)
+| measureReality()        | Live VRAM truth — total, usable, remaining | BM_AVAILABLE_VRAM()
+| Staging Ring            | 1 GiB host-visible ring — fast uploads    | ensureStagingRing(), mapStaging()
+|===
+
+== Usage
 
 [source,cpp]
 ----
-// In main.cpp — ignition sequence
-SDL_Init(SDL_INIT_EVENTS);
-showSacrificialSplash();                 // Pink ritual — skippable
-SDL_Window* window = SDL_CreateWindow(...);
-VkInstance inst = RTX::createVulkanInstance();
-VkDevice dev = RTX::createLogicalDeviceAndSelectGPU(inst, surface);
-stone_seal_device_resources(...);
-stone_seal_final();                      // EMPIRE SEALED
-renderer = std::make_unique<RTX::VulkanRenderer>(...);
-while (true) { renderer->pew(); }        // Eternal burn
+// Create buffer
+BM_CREATE(myBuffer, 1024 * 1024, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, "MyStorage");
+
+// Upload data — auto-submit if no cmd
+BM_UPLOAD_TO_BUFFER(myBuffer, myData, sizeof(myData));
+
+// Descriptor buffer — eternal
+BM_CREATE_DESCRIPTOR(descBuffer, 8192, "Materials");
+
+// Lazy map on first write
+void* mapped = BM_LAZY_MAP_DESCRIPTOR(descBuffer);
+if (mapped) memcpy(mapped, materials, size);
+
+// Scratch for AS build
+VkDeviceAddress scratchAddr = BM_ALLOC_SCRATCH(buildSizes.buildScratchSize);
+
+// Destroy when done — instant free
+BM_DESTROY(myBuffer);
+----
+
+Empire unbroken.  
+AMOURANTH FOREVER 💖
