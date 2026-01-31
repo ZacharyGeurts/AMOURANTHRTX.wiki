@@ -22,15 +22,16 @@ No fences. No semaphores. No timeline sync. TotalTime monolith drives everything
 [cols="1,3",options="header"]
 |===
 | Feature                     | Description
-| Instance creation           | `vkCreateInstance` with SDL3 Vulkan extensions + optional validation
-| GPU selection               | Scores discrete RTX GPUs highest — fallback to any capable device
-| Logical device              | Enables `VK_EXT_descriptor_buffer`, acceleration structure, ray tracing pipeline
-| Queue families              | Graphics, present, compute (falls back to graphics), transfer (optional)
-| Sealing                     | Centralized via `StoneKey` grouped sealers — instance/device/queues/families locked
-| No timeline semaphores      | Removed completely — totalTime push constant drives timing
+| Instance creation           | `vkCreateInstance` with SDL Vulkan extensions + optional validation layers
+| GPU selection               | Scores discrete RTX GPUs highest (10000+ bonus for RTX/GeForce name) — fallback to any capable device
+| Logical device              | Enables `VK_EXT_descriptor_buffer`, `VK_KHR_acceleration_structure`, `VK_KHR_ray_tracing_pipeline`, `VK_KHR_buffer_device_address`
+| Queue families              | Graphics, present, compute (falls back to graphics), transfer (optional, falls back to graphics)
+| Sealing                     | Centralized via `StoneKey` grouped sealers — instance/device/queues/families locked after creation
+| No timeline semaphores      | Removed completely — totalTime push constant drives timing (no sync primitives)
 | Descriptor pool delay       | Delayed until first AS build — no early allocation waste
-| Validation toggle           | `Options::Debug::ENABLE_VALIDATION_LAYERS` — catches garbage early
-| Empire-first                | Minimal, stable, sealed — pink photons breathe free
+| Validation toggle           | `Options::Debug::ENABLE_VALIDATION_LAYERS` — catches garbage early (default ON)
+| Context (`g_ctx()`)         | Global state holder — physical device, queues, families — initialized after sealing
+| Empire-first                | Minimal bootstrap, sealed once, eternal — pink photons breathe free
 |===
 
 == Philosophy
@@ -42,7 +43,7 @@ RTX Handler is built for an **eternal, frame-free ray tracer**:
 * **StoneKey grouped sealers** — instance/device/queues/families locked after creation — tamper = death
 * **No timeline sync** — removed completely — totalTime pushed every frame — no fences/semaphores
 * **Descriptor buffer empire** — `VK_EXT_descriptor_buffer` enabled explicitly — no legacy sets/pools
-* **GPU scoring** — discrete RTX cards prioritized — fallback to any capable device
+* **GPU scoring** — discrete RTX cards prioritized (name check + discrete GPU bonus) — fallback to any capable device
 * **Validation toggle** — `Options::Debug::ENABLE_VALIDATION_LAYERS` — developer-first safety
 * **Empire-first** — predictable, debuggable, eternal — pink photons breathe free
 
@@ -50,12 +51,12 @@ RTX Handler is built for an **eternal, frame-free ray tracer**:
 
 [cols="1,2,3",options="header"]
 |===
-| Component               | Purpose                                   | Key Functions
-| `createVulkanInstance()` | Bootstrap instance with SDL3 extensions + validation | Returns sealed `VkInstance`
+| Component               | Purpose                                   | Key Functions / Members
+| `createVulkanInstance()` | Bootstrap instance with SDL extensions + validation toggle | Returns sealed `VkInstance`
 | `createLogicalDeviceAndSelectGPU()` | Selects RTX GPU, creates device, enables features, seals queues/families | Returns sealed `VkDevice`
-| `Context`               | Global state holder — physical device, queues, families | `g_ctx().init()` after sealing
+| `Context` (`g_ctx()`)   | Global state holder — physical device, queues, families | `setPhysicalDevice()`, `init()` after sealing
 | `findQueueFamilies()`   | Discovers graphics/present/compute/transfer families | Fallbacks: compute/transfer → graphics
-| `writeAccelerationStructureDescriptor()` | Helper for writing TLAS to descriptor set (legacy fallback) | Uses `vkUpdateDescriptorSets` — rarely used
+| `writeAccelerationStructureDescriptor()` | Legacy helper for writing TLAS to descriptor set | Uses `vkUpdateDescriptorSets` — rarely used (descriptor buffer empire)
 | StoneKey sealers        | Locks instance/device/queues/families     | `stone_seal_device_resources()`, `stone_seal_queues()`, `stone_seal_families()`
 |===
 
@@ -72,7 +73,7 @@ VkInstance inst = createVulkanInstance();  // vkCreateInstance + load extensions
 VkDevice dev = createLogicalDeviceAndSelectGPU(inst, surface);
 
 // Seal the empire — unbreakable lockdown
-stone_seal_device_resources(inst, dev, physical, surface, VK_NULL_HANDLE);
+stone_seal_device_resources(inst, dev, physical, surface, VK_NULL_HANDLE); // swapchain sealed later
 stone_seal_queues(graphicsQ, presentQ, computeQ, transferQ);
 stone_seal_families(graphicsFamily, presentFamily, transferFamily, computeFamily);
 stone_seal_final();  // LOCKED — tamper = death
@@ -90,13 +91,40 @@ if (discrete GPU) score += 10000;
 if (RTX or GeForce in name) score += 300000;
 ----
 
-Extensions forced:
+Extensions forced on:
 
 - `VK_EXT_descriptor_buffer`
 - `VK_KHR_acceleration_structure`
 - `VK_KHR_ray_tracing_pipeline`
 - `VK_KHR_buffer_device_address`
 - `VK_KHR_dynamic_rendering` (etc.)
+
+== Usage
+
+Bootstrap and seal in `main.cpp`:
+
+[source,cpp]
+----
+VkInstance inst = RTX::createVulkanInstance();
+VkDevice dev = RTX::createLogicalDeviceAndSelectGPU(inst, surface);
+
+// Seal and lock the empire
+stone_seal_device_resources(inst, dev, physical, surface, VK_NULL_HANDLE);
+stone_seal_queues(graphicsQ, presentQ, computeQ, transferQ);
+stone_seal_families(graphicsFamily, presentFamily, transferFamily, computeFamily);
+stone_seal_final();  // Empire locked — tamper = death
+
+RTX::g_ctx().init();  // Ready for renderer/LAS/pipeline
+----
+
+Access anywhere:
+
+[source,cpp]
+----
+VkDevice dev = stone_device();
+VkQueue q = stone_graphics_queue();
+VkPhysicalDevice phys = stone_physical();
+----
 
 Empire unbroken.  
 AMOURANTH FOREVER 💖
