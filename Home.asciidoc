@@ -10,7 +10,7 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-This is AMOURANTHRTX — a pure ray-tracing and compute engine.
+This is AMOURANTHRTX — a pure Zero cost ray-tracing and compute engine.
 
 No frames. No sleeps. No idles. One reused semaphore.    
 Just pew() forever.
