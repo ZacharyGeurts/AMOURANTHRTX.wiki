@@ -4,24 +4,15 @@
 
 * *Main*
 ** link:main.cpp[🧰 main.cpp]
-** link:RTXHandler[🧰 RTXHandler]
-** link:Extensions[🧰 Extensions]
-
-* *Globals*
-** link:StoneKey[💾 StoneKey]
+** link:AMOURANTHRTX[💾 AMOURANTHRTX]
+** link:ELLIE[🌈 ELLIE]
 ** link:Camera[📷 Camera]
-** link:CameraUtils[📷 CameraUtils]
-** link:Console[📷 Console]
-** link:Logging[🌈 Logging]
 ** link:OptionsMenu[🌈 OptionsMenu]
+** link:InputManager[💾 InputManager]
 
 * *Vulkan*
-** link:BufferManager[🚀 BufferManager]
-** link:LAS[💡 LAS]
-** link:MeshLoader[🌈 MeshLoader]
 ** link:PipelineManager[🚀 PipelineManager]
 ** link:Renderer[🚀 Renderer]
-** link:SwapchainManager[🚀 SwapchainManager]
 
 * *SDL3*
 ** link:SDL3[🎶 SDL3]
