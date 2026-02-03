@@ -27,7 +27,7 @@ Just pew() forever.
 | Pipeline                | The forge. Ray-tracing + compute pipelines, eternal SBT, descriptor buffer bindings. No namespaces — pure global power.
 | RTX (rtx())             | The central monolith. Holds instance, device, queues, swapchain, buffers, sealing state. Everything plugs in here.
 | Stone / Stones          | The unbreakable seal. Execution order lockdown — tamper detection with backtrace + abort. Keeps the light pure.
-| InputManager      | The heartbeat. Pure event subscription — no render modes, no camera coupling. Forwards SDL events to anyone listening.
+| InputManager      | The heartbeat. Pure event subscription — no render modes, no camera coupling. Secured SDL events.
 | SDL3 Integration        | The raw portal. One flat file — window, events, audio devices (headphone jacks included), gamepads, full init/cleanup.
 | TotalTime monolith      | The sealed time oracle. Tamper-evident microseconds since genesis. Advances only via .advance(dt) — knows who it is.
 |===
@@ -52,9 +52,5 @@ Just pure light — pink photons eternal.
 Built by Zachary Robert Geurts (@ZacharyGeurts)  
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
-
-Welcome home.  
-Light eternal.  
-Pink photons breathe free.
 
 AMOURANTH FOREVER 💖
