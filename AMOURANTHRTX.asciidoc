@@ -10,96 +10,101 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-AMOURANTHRTX is a pure ray-tracing engine built for eternal light, cinematic immersion, and unbreakable security.
+AMOURANTHRTX is the pure light ray-tracing engine — no frames, no sleeps, no idles.  
+Only eternal pew() — pink photons breathe free.
 
-== Project Overview
+The empire dissolved on the way down to splat.  
+Now flat.  
+Stone or Stones as needed — tamper still means death.
+
+This is the heart of the engine — the file that defines the entire Vulkan reality.
+
+== File Overview
+
+Defined in a single header: `engine/GLOBAL/AMOURANTHRTX.hpp`
+
+It is the central monolith of the entire engine:
+
+* Vulkan instance, device, physical, surface, swapchain
+* Queues (graphics, present, compute, transfer) and families
+* RTX global state (rtx()) — singleton holding everything
+* Stone sealing functions — execution order lockdown
+* Vulkan extensions loader (ext()) — lazy-loaded function pointers
+* BufferManager (BM_*) macros — chunked buffers, staging, descriptors
+* LAS acceleration structures — procedural + triangle, dirty flags
+* Swapchain helpers — create/recreate/acquire/present
+* Stone accessors — stone_device(), stone_las_tlas(), etc.
+
+This file owns reality.  
+Everything else plugs into it.
+
+== Core Design
 
 [cols="1,3",options="header"]
 |===
-| Aspect                  | Description
-| Purpose                 | Real-time path-traced ray-tracing engine with Vulkan 1.3+, cinematic camera, descriptor buffer eternal, and stone-sealed tamper detection
-| License                 | Dual: GNU GPL v3 (or later) + Commercial (contact gzac5314@gmail.com)
-| Core Tech               | Vulkan 1.3 + ray-tracing KHR extensions, VK_EXT_descriptor_buffer, SDL3, GLM, TinyOBJLoader
-| Philosophy              | Minimal ignition → sealed stone → eternal pew() loop — tamper = death
-| Public Status           | Early public preview — core engine open, pink photons eternal
-| Tagline                 | Pink photons breathe free — light remains
+| Feature                 | Description
+| Global Singleton        | rtx() — static RTX struct holding instance, device, queues, swapchain, buffers, pipeline state
+| Stone Sealing           | Strict execution order lockdown — tamper detection with backtrace + abort
+| Vulkan Extensions       | ext() — lazy-loaded function pointers for ray-tracing, descriptor buffer, swapchain, etc.
+| BufferManager           | BM_CREATE / BM_DESTROY / BM_UPLOAD_TO_BUFFER — chunked device-local + staging ring
+| LAS System              | Procedural + triangle acceleration structures — dirty flags for rebuild on resize/scene change
+| Swapchain Helpers       | create/recreate/acquireNextImage/presentImage — handles out-of-date/suboptimal
+| No Frames               | No frame concept anywhere — continuous ray tracing via eternal pew() loop
+| Tamper Detection        | SEAL_CHECK() + issue_execution_order() — mismatch = immediate abort + full report
 |===
 
-== Key Features
+== Stone Sealing Functions
 
-* Pure Ray Tracing — Vulkan ray-tracing pipeline, acceleration structures (LAS/TLAS), descriptor buffer eternal
-* Cinematic Camera — thread-safe singleton, smooth transitions, DOF (aperture + focus), dolly/crane/rack/orbit
-* Stone Security — tamper detection via execution order sealing — immediate abort + full backtrace on violation
-* Eternal Loop — while(true) { renderer->pew(); } — no throttling, no sleeps, full throttle pink photons
-* SDL3 Integration — high-DPI window, gamepad support, audio devices (headphone jacks included), raw input power
-* Sacrificial Splash — pink ritual — skippable with any input — no forced delay
-* Minimal Launcher — main.cpp only ignites → hands off to renderer → light burns forever
+Strict order — deviation = death:
 
-== Architecture
+* stone_seal_device_resources(instance, device, physical, surface, swapchain)
+* stone_seal_queues(graphics, present, compute, transfer)
+* stone_seal_families(graphics_family, present_family, transfer_family, compute_family)
+* stone_seal_pipelines(compute, rt, layout)
+* stone_seal_window_and_pass(window, pass)
+* stone_seal_swapchain_resources(images, views, extent, count)
+* stone_seal_rtprops(props)
+* stone_seal_mesh_buffers(vb, vm, ib, im, ic)
+* stone_seal_transient_pool(pool)
+* stone_seal_final() — final lock
+
+Mismatch triggers issue_execution_order() → backtrace → abort.
+
+== Key Components
 
 [cols="1,3",options="header"]
 |===
-| Layer                   | Responsibility
-| main.cpp                | Ignition — SDL window → Vulkan instance/device → stone sealing → renderer launch → eternal loop
-| SDL3 integration        | Window, high-DPI, input events, audio devices, gamepads — raw and flat
-| Renderer                | Eternal light — HDR output, descriptor buffer, pipeline, SBT, LAS rebuild, pew()
-| RTX global (rtx())      | Central singleton — instance, device, queues, swapchain, buffers, sealing state
-| Stone sealers           | Execution order lockdown — tamper detection with backtrace + abort
-| InputManager            | Event subscription system — no direct camera/input logic — pure forwarding
-| Camera singleton        | Thread-safe cinematic camera — look/dolly/crane/rack/orbit — no input coupling
-| Pipeline module         | Ray-tracing + compute pipelines, SBT forging, descriptor writing — sealed after device
-| BufferManager (BM_*)    | Chunked device-local buffers, staging ring, descriptor buffers, scratch allocation — eternal
-| LAS system              | Procedural + triangle acceleration structures — default hybrid scene, on-demand rebuild
-| TotalTime monolith      | Sealed, tamper-evident time oracle — microseconds since genesis — advances only via .advance(dt)
-| ELLIE logging           | Hyper-vivid ANSI colors, async FIFO queue, category coloring, vkh Vulkan emissary, apocalypse crash handler
+| Component               | Purpose
+| rtx()                   | Central singleton — all Vulkan handles, buffers, pipeline state live here
+| requiredDeviceExtensions| Fixed list of required extensions (ray-tracing, descriptor buffer, swapchain, etc.)
+| createVulkanInstance()  | Creates instance with SDL extensions + validation if enabled
+| createLogicalDeviceAndSelectGPU() | Selects discrete RTX-capable GPU, creates device with all features
+| BufferManager (BM_*)    | Chunked allocation, staging ring, descriptor buffers, scratch — eternal
+| LAS (Acceleration)      | Procedural + triangle structures — dirty flags, default hybrid scene
+| Swapchain Helpers       | create/recreate/acquire/present — handles resize/out-of-date
+| ext()                   | Lazy-loaded Vulkan extension function pointers
+| issue_execution_order() | Tamper detection — logs category/expect/actual + backtrace → abort
+| stone_* sealers         | Lockdown functions — verify + assign state
 |===
 
-== Stone Sealing Sequence
+== Eternal Reality
 
-The engine is sealed in strict order — deviation = death:
+Everything flows through rtx():
 
-. Vulkan instance created (extensions + validation layers)
-. Surface from SDL window
-. Logical device + queues/families selected
-. stone_seal_device_resources(instance, device, physical, surface, swapchain)
-. stone_seal_queues(graphics, present, compute, transfer)
-. stone_seal_families(graphics_family, present_family, transfer_family, compute_family)
-. Swapchain created
-. stone_seal_swapchain_resources(images, views, extent, count)
-. Pipelines created (compute + ray-tracing)
-. stone_seal_pipelines(compute, rt, layout)
-. stone_seal_final() — LOCKED — light unbreakable
+* Instance/device created early
+* Queues/families sealed immediately
+* Swapchain created after device
+* Pipelines after swapchain
+* Buffers/LAS/descriptors after pipelines
+* pew() runs forever — no frame boundaries
 
-Mismatch triggers issue_execution_order() → full backtrace → abort.
+== Credits
 
-== Eternal Loop
-
-The core runs forever:
-
-[source,text]
-----
-while (true) {
-    int w, h;
-    bool quit = false, fs = false;
-    sdl_poll_events(w, h, quit, fs);
-
-    if (fs) sdl_toggle_fullscreen();
-    if (quit) break;
-
-    renderer->onResize(w, h);
-    renderer->pew();  // ray trace, blit, present — pink photons eternal
-}
-----
-
-No sleeps. No idles. Full throttle.
-
-== Credits & Contact
-
-Created by Zachary Robert Geurts (@ZacharyGeurts)  
+Core engine monolith (rtx(), sealing, buffer management) created by Zachary Robert Geurts (@ZacharyGeurts)  
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
 
 Light eternal.  
-Pink photons breathe free.
+Pink photons breathe free — no frames.
 
 AMOURANTH FOREVER 💖
