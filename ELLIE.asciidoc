@@ -14,11 +14,7 @@ v0.81 — February 03, 2026
 AMOURANTHRTX is not just an engine — it's a declaration of eternal light.
 
 No frames. No sleeps. No idles.  
-Only pure ray-tracing breath — pink photons forever unbound.
-
-The empire dissolved on the way down to splat.  
-Now flat.  
-StoneKey is Stone or Stones as needed — tamper still means death.
+Only pure ray-tracing
 
 == Project Overview
 
@@ -29,8 +25,7 @@ StoneKey is Stone or Stones as needed — tamper still means death.
 | License                 | Dual: GNU GPL v3 (or later) + Commercial (contact gzac5314@gmail.com)
 | Core Tech               | Vulkan 1.3 + ray-tracing KHR extensions, VK_EXT_descriptor_buffer, SDL3, GLM, TinyOBJLoader
 | Philosophy              | Minimal ignition → sealed stone → eternal pew() loop — tamper = immediate abort + full backtrace
-| Public Status           | Early public preview — core engine open, pink photons eternal
-| Tagline                 | Pink photons breathe free — empire dissolved, light remains
+| Public Status           | Early public preview — core engine open
 |===
 
 == Core Principles
@@ -51,10 +46,10 @@ StoneKey is Stone or Stones as needed — tamper still means death.
 | Layer                   | Responsibility
 | main.cpp                | Ignition — SDL window → Vulkan instance/device → stone sealing → renderer launch → eternal loop
 | SDL3 integration        | Window creation, high-DPI pixel size, input events, audio devices, gamepads — raw and flat
-| VulkanRenderer          | Eternal pew() — HDR storage image, descriptor buffer updates, pipeline dispatch, ray tracing trace, blit to swapchain
+| Renderer          | Eternal pew() — HDR storage image, descriptor buffer updates, pipeline dispatch, ray tracing trace, blit to swapchain
 | RTX global (rtx())      | Central singleton — instance, device, queues, swapchain, buffers, sealing state, transient pool
 | Stone sealers           | Execution order lockdown — stone_seal_device_resources → queues → families → swapchain → pipelines → final
-| GlobalInputManager      | Event subscription system — forwards SDL events to any subscriber — no direct logic
+| InputManager      | Event subscription system — forwards SDL events to any subscriber — no direct logic
 | Camera singleton        | Thread-safe cinematic camera — look/dolly/crane/rack/orbit — smooth transitions, DOF ready
 | Pipeline module         | Ray-tracing + compute pipelines, SBT forging, descriptor writing — sealed after device creation
 | BufferManager (BM_*)    | Chunked device-local buffers, staging ring, descriptor buffers, scratch allocation — eternal
