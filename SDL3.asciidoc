@@ -1,6 +1,6 @@
-= AMOURANTH RTX Engine — SDL3 Integration Layer
+= AMOURANTHRTX Engine — SDL3 Integration Wiki
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.78 — January 30, 2026
+v0.81 — February 03, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
@@ -8,144 +8,92 @@ v30.78 — January 30, 2026
 :imagesdir: images
 :source-highlighter: rouge
 :rouge-style: monokai
+:experimental:
 
-image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
+SDL3 + Vulkan exploded my brain.  
 
-SDL3 Integration is the clean, modern, C++23-forward bridge for windowing, input, audio, and image loading in the AMOURANTH RTX Engine.
+It owns the single viewport, window, events, audio devices (including headphone jacks), gamepads, and full init/cleanup.
 
-It handles high-DPI windows, Vulkan surface creation, event polling (resize/minimize safe), gamepad hotplug, haptics, audio stream setup, image loading, and clean shutdown — all respecting OptionsMenu settings.
+No frames. No sleeps. No idles.  
+Pink photons breathe through SDL3 — eternal.
 
-Empire-first: minimal, stable, validation-clean, no legacy SDL2 cruft.
+== File Overview
 
-== At a Glance
+Defined in a single header: `engine/GLOBAL/SDL3.hpp` (flattened integration)
+
+It provides:
+
+* Global window (`g_window`)
+* Resize handling (`g_resize_width`, `g_resize_height`, `g_resize_requested`)
+* Audio device + stream (`g_audio_device`, `g_audio_stream`)
+* Sound loading/playback (`g_sounds`)
+* Gamepad map (`g_gamepads`)
+* Raw functions for window create/poll/toggle/destroy
+* Raw audio init/load/play/cleanup
+* Raw gamepad init/cleanup
+* One-call full init (`sdl_init_all`) and cleanup (`sdl_cleanup_all`)
+
+== Core Design
 
 [cols="1,3",options="header"]
 |===
-| Feature                     | Description
-| Window creation             | SDL3 high-DPI window — Vulkan flag, resizable, fullscreen toggle (F11)
-| Event polling               | pollEvents() — resize/minimize safe, no spam, detects real changes
-| Input handling              | Keyboard (F11 fullscreen, ESC quit, SPACE audio pause), mouse, gamepad hotplug
-| Gamepad support             | Auto-open on connect, rumble on connect (haptics toggle), button/axis callbacks
-| Audio stream                | SDL_AudioStream + default playback device — respects channels, sample rate, buffer size
-| Image loading               | IMG_Load / IMG_LoadTexture — RAII SurfacePtr / Texture classes
-| Resize handling             | Atomic flags + ensureReady() trigger — no race conditions
-| Shutdown                    | RAII deleters — SDL_DestroyWindow, SDL_CloseAudioDevice, SDL_Quit
-| Empire-first                | OptionsMenu respected, validation clean, pink photons breathe free
+| Feature                 | Description
+| Single Viewport         | One global window (`g_window`) — high-DPI, resizable, Vulkan-enabled
+| Raw Globals             | No classes — atomic resize flags, audio device/stream, sound map, gamepad map
+| Event Forwarding        | `sdl_poll_events()` forwards every SDL_Event to `INPUT.pumpEvents()`
+| Audio Raw Power         | Enumerates all playback devices (headphone jacks included), default device, stream, WAV load/play
+| Gamepad Raw Support     | Opens all detected gamepads, rumble on connect if enabled
+| No Frame Concept        | Continuous event polling — no frame delimiters, no frame pacing — eternal
+| Init / Cleanup          | `sdl_init_all()` / `sdl_cleanup_all()` — one call each for full SDL3 lifecycle
+| Resize Handling         | Atomic flags + min check — notifies renderer via `onResize()`
+| Fullscreen Toggle       | F11 key → `sdl_toggle_fullscreen()`
 |===
 
-== Philosophy
+== Key Functions
 
-SDL3 Integration is the empire’s sensory interface — eyes (window), ears (audio), hands (input):
+* sdl_window_create(width, height, title) — Creates Vulkan + high-DPI window, respects fullscreen option
+* sdl_poll_events(out_w, out_h, quit, toggle_fs) — Polls SDL, forwards events, handles resize/F11/quit
+* sdl_toggle_fullscreen() — Toggles fullscreen mode
+* sdl_window_destroy() — Destroys window safely
+* sdl_audio_init() — Initializes audio subsystem, lists devices, opens default, creates stream, resumes
+* sdl_audio_load_sound(path, name) — Loads WAV file into memory
+* sdl_audio_play_sound(name) — Plays loaded sound via stream
+* sdl_audio_cleanup() — Frees sounds, destroys stream/device
+* sdl_gamepads_init() — Opens all detected gamepads, logs, rumble if enabled
+* sdl_gamepads_cleanup() — Closes all gamepads
+* sdl_init_all(w, h, title) — Full SDL init + window + gamepads + audio
+* sdl_cleanup_all() — Full cleanup in reverse order
 
-* SDL3 only — modern API, no SDL2 legacy — success = 0, events = SDL_EVENT_*
-* High-DPI first — SDL_GetWindowSizeInPixels() — Vulkan renderer gets real resolution
-* Resize/minimize safe — pollEvents() detects real changes, ignores 0×0 spam, triggers ensureReady()
-* Input minimal — only essential bindings (F11 fullscreen, ESC quit, SPACE audio) — extensible callbacks
-* Gamepad hotplug — auto-open, rumble on connect (toggle via ENABLE_HAPTICS_FEEDBACK)
-* Audio stream — SDL_AudioStream + default device — respects AUDIO_CHANNELS, AUDIO_SAMPLE_RATE, AUDIO_BUFFER_SIZE
-* RAII everywhere — SDLWindowPtr, SurfacePtr, Texture — no leaks on shutdown
-* Empire-first — predictable, debuggable, eternal — pink photons breathe free
+== Capabilities
 
-== Core Components
+* **Single Viewport** — One eternal window — high-DPI pixel size respected
+* **Event Forwarding** — Every SDL event sent to GlobalInputManager subscribers
+* **Audio Enumeration** — Lists all playback devices (headphone jacks visible)
+* **Audio Streaming** — SDL_AudioStream for continuous playback
+* **Gamepad Auto-Open** — Up to all detected controllers, rumble support
+* **No Frame Concept** — Continuous polling — no artificial frame boundaries
+* **Resize Atomic** — Thread-safe resize flags for renderer sync
+* **Fullscreen Toggle** — F11 key support
+* **Raw & Flat** — No classes, no wrappers — pure SDL3 power
 
-[cols="1,2,3",options="header"]
-|===
-| Component               | Purpose                                   | Key Functions / Classes
-| SDL3Window              | Window & Vulkan surface                   | pollEvents(), toggleFullscreen(), destroy()
-| SDL3Initializer::SDL3Input | Input event handling & gamepad hotplug | initialize(), pollEvents(), callbacks (keyboard, mouse, gamepad)
-| SDL3Audio::AudioManager | Audio stream setup & sound playback     | init(), loadSound(), playSound()
-| AmouranthRTX::Graphics  | Image & texture loading                  | loadSurface(), loadTextureRaw(), Texture RAII class
-| RAII wrappers           | Safe resource management                  | SDLWindowPtr, SurfacePtr, Texture
-|===
+== Integration Notes
 
-== How It Works
+* Called in main.cpp:
+  ** sdl_init_all(width, height, title)
+  ** sdl_poll_events() in eternal loop
+  ** sdl_cleanup_all() on exit
+* Events forwarded to `INPUT.pumpEvents()` — subscribers handle camera/input/etc.
+* Resize flags trigger `renderer->onResize(w, h)`
+* Audio used via `sdl_audio_load_sound()` / `sdl_audio_play_sound()`
+* Gamepads raw — access via `g_gamepads` if needed
 
-Window & input polling — resize/minimize safe:
+== Credits
 
-[source,cpp]
-----
-// Poll events — no spam, detects real resize
-bool eventSeen = SDL3Window::pollEvents(outW, outH, quit, toggleFS);
+SDL3 integration created by Zachary Robert Geurts (@ZacharyGeurts)  
+Email: gzac5314@gmail.com  
+X: https://x.com/ZacharyGeurts
 
-// Fullscreen toggle (F11)
-if (toggleFS) SDL3Window::toggleFullscreen();
+Light eternal.  
+Pink photons breathe through SDL3 — no frames.
 
-// Gamepad hotplug — auto-open + rumble
-void SDL3Input::handleGamepadConnection(const SDL_GamepadDeviceEvent& e) {
-    if (e.type == SDL_EVENT_GAMEPAD_ADDED) {
-        if (SDL_Gamepad* gp = SDL_OpenGamepad(e.which)) {
-            m_gamepads[e.which] = GamepadPtr(gp);
-            if (Options::Audio::ENABLE_HAPTICS_FEEDBACK) {
-                SDL_RumbleGamepad(gp, 32768, 32768, 500);
-            }
-        }
-    }
-}
-----
-
-Audio stream — respects Options:
-
-[source,cpp]
-----
-// Init — uses Options::Audio settings
-device_ = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
-stream_ = SDL_CreateAudioStream(&desired, nullptr); // channels, rate, buffer
-SDL_BindAudioStream(device_, stream_);
-SDL_ResumeAudioDevice(device_);
-----
-
-Image loading — RAII:
-
-[source,cpp]
-----
-// Load surface — auto-destroy
-SurfacePtr surf = AmouranthRTX::Graphics::loadSurface("assets/amouranth.png");
-
-// Load texture — RAII class
-Texture tex(renderer, "assets/ammo.png");
-----
-
-== Usage — Full Integration Flow in main.cpp
-
-[source,cpp]
-----
-// Ignition — start SDL events
-SDL_Init(SDL_INIT_EVENTS);
-
-// Sacrificial splash — skippable pink ritual
-showSacrificialSplash();
-
-// Create high-DPI Vulkan window
-SDL_Window* window = SDL_CreateWindow("AMOURANTH RTX v∞ TURBO",
-                                       Options::Window::DEFAULT_WIDTH,
-                                       Options::Window::DEFAULT_HEIGHT,
-                                       SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
-
-// Input & audio subsystem init
-SDL3Initializer::SDL3Input input;
-input.initialize();
-
-// In main loop — poll events safely
-int w, h;
-bool quit = false, toggleFS = false;
-while (!quit) {
-    if (SDL3Window::pollEvents(w, h, quit, toggleFS)) {
-        if (quit) {
-            apocalypse("Quit requested");  // Safe shutdown
-        }
-        if (toggleFS) {
-            SDL3Window::toggleFullscreen();  // Toggle fullscreen
-        }
-    }
-
-    // ... renderer->pew() ...
-}
-
-// Shutdown — RAII cleans everything automatically
-// SDL3Input destructor closes gamepads
-// SDLWindowPtr destroys window
-// SDL_Quit() cleans subsystems
-----
-
-Empire unbroken.  
 AMOURANTH FOREVER 💖
