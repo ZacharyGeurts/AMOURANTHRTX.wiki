@@ -1,109 +1,111 @@
-= AMOURANTH RTX Engine — Camera System
+= AMOURANTHRTX Engine — Camera Wiki
 Zachary Robert Geurts <gzac5314@gmail.com>
-v2.0 — Updated January 24, 2026
+v0.81 — February 03, 2026
+:sectnums:
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
+:experimental:
 
-The camera is a clean, reliable singleton that gives you full control over the player's viewpoint.  
-It manages position, rotation, field of view, and depth-of-field settings in a thread-safe way with minimal overhead.
+image::pink-neon-glow-flat.png[AMOURANTHRTX Camera Core,align=center,width=600]
 
-Access it globally via the `CAM` macro — no need to pass pointers.
+The camera in AMOURANTHRTX is the eternal eye — thread-safe, cinematic, sealed, and unbound.
 
-=== Core Camera Controls
+No jitter. No lag. No compromise.  
+Pink photons see through dimensions.
 
-[cols="2,5",options="header"]
+== Camera File Overview
+
+The camera is defined in a single header: `engine/GLOBAL/camera.hpp`
+
+It is a **thread-safe singleton** — one true camera instance, accessible globally via `CAM`.
+
+Key traits:
+
+* Thread-safe mutation and reads (mutex + atomic generation counter)
+* Smooth tesseract-style transitions (position, orientation, FOV, aperture, focus)
+* Cinematic controls: look, dolly, crane, rack focus, orbit, zoom
+* Depth of field ready (aperture + focus distance)
+* Projection and view matrices cached and cheap when not dirty
+* No input coupling — pure state machine (input handled externally)
+
+== Core Design
+
+[cols="1,3",options="header"]
 |===
-| Method                          | Description
-
-| setPos(glm::vec3)               | Set absolute world position
-| move(glm::vec3 delta)           | Relative position shift
-| moveForward(float s)            | Move along current view direction
-| moveRight(float s)              | Move sideways (right/left)
-| moveUp(float s)                 | Move vertically (world up/down)
-| rotate(float yawDelta, float pitchDelta) | Mouse look (yaw left/right, pitch up/down)
-| lookAt(glm::vec3 target)        | Turn to face a specific point
-| orbit(glm::vec3 center, float distance, float yaw, float pitch) | Circle around a point at fixed distance
-| zoom(float delta)               | Adjust FOV with mouse wheel
-| setFov(float f)                 | Set field of view directly (clamped 1°–120°)
-| setAperture(float a)            | Set f-stop — lower = shallower depth of field
-| setFocusDistance(float d)       | Set focus plane distance in meters
-| view()                          | Get cached view matrix (glm::lookAt)
-| proj(float aspect)              | Get perspective projection matrix
-|===
-
-=== Smooth & Cinematic Helpers (camera_utils.hpp)
-
-[cols="2,5",options="header"]
-|===
-| Helper                          | Description
-
-| moveTo(cam, target, alpha)      | Linear interpolation toward target position
-| moveSmooth(cam, target, dt, speed) | Constant-speed movement toward target
-| setFovSmooth(cam, targetFov, dt, speed) | Smooth FOV transition
-| rackFocus(cam, targetDistance, dt, speed) | Smooth focus pull
-| dolly(cam, distance, dt, speed) | Forward/backward cinematic move
-| crane(cam, height, dt, speed)   | Up/down cinematic move
-|===
-
-=== Immersion Effects (camera_utils.hpp)
-
-[cols="2,5",options="header"]
-|===
-| Effect                          | Description
-
-| headBob(cam, speed, dt)         | Gentle vertical bob + horizontal sway (toggleable)
-| breath(cam, dt)                 | Slow, natural breathing motion (toggleable)
-| CameraShake.trigger(amp, freq, duration) | Start camera shake
-| applyShake(cam, shake, dt)      | Apply current shake offset to position
+| Feature                 | Description
+| Singleton Access        | `CAM` global reference — `Camera::get()`
+| State                   | `CameraState` struct: position, quaternion orientation, fov, aperture, focusDistance
+| Transitions             | `transitionTo(targetState, durationSec)` — smooth cubic ease-out
+| Update                  | `update(dt)` — advances ongoing transitions (call every frame)
+| Instant vs Smooth       | Setters accept `instant = true` for no transition
+| Caching                 | View matrix cached with atomic generation counter — zero cost when clean
+| Thread Safety           | Mutex on mutation, const getters copy small data safely
+| DOF Ready               | Aperture (f-stop), focus distance — perfect for path-traced bokeh
 |===
 
-=== Factory Presets (camera_utils.hpp)
+== Key Methods
 
-[cols="2,5",options="header"]
-|===
-| Preset                          | Description
+* `reset()` — Restore defaults from `Options::Camera`
+* `setPosition(p, instant)` — Move eye position
+* `lookAt(target, instant)` — Orient toward point
+* `orbit(center, distance, yaw, pitch)` — Circle around point
+* `zoom(delta)` — Smooth FOV change
+* `setFov(newFov, instant)` — Direct FOV control
+* `setAperture(a)` — Set f-stop for DOF
+* `setFocusDistance(d)` — Set focal plane
+* `dolly(amount, dt)` — Push/pull along view direction
+* `crane(amount, dt)` — Vertical lift
+* `rackFocus(target, duration)` — Smooth focus pull
+* `view()` — Cached view matrix
+* `projection(aspect)` — Perspective matrix (near 0.05, far 20000)
 
-| fpsCamera()                     | Standard first-person view from Options defaults
-| orbitCamera(center, distance)   | Orbit view around a center point
-| cinematicCamera()               | Wide-angle, shallow depth-of-field look
-| topDownCamera()                 | Straight-down overhead view
-|===
+== Usage Patterns
 
-=== Configuration (Options::Camera)
+Basic look + move:
 
-[cols="2,5",options="header"]
-|===
-| Setting                         | Default / Description
+[source,cpp]
+----
+CAM.look(-dx * sens, -dy * sens);     // Mouse delta
+CAM.moveForward(speed * dt);           // W key
+CAM.moveRight(speed * dt);             // D key
+----
 
-| START_POSITION                  | {0, 5, 15} — initial spawn point
-| DEFAULT_FOV                     | 80.0 — starting field of view
-| DEFAULT_APERTURE                | 16.0 (f/16) — deep depth of field
-| DEFAULT_FOCUS_DISTANCE          | 10.0 meters — focus plane
-| MOUSE_SENSITIVITY               | 0.14 — mouse look speed
-| INVERT_MOUSE_LOOK               | false — standard up/down
-| ZOOM_SENSITIVITY                | 1.1 — mouse wheel zoom
-| MOVEMENT_SPEED                  | 14.0 — base movement speed
-| SPRINT_MULTIPLIER               | 2.8 — sprint factor
-| ENABLE_HEAD_BOB                 | true — walking bob effect
-| HEAD_BOB_FREQUENCY              | 2.2 — bob cycle speed
-| HEAD_BOB_INTENSITY              | 0.08 — bob amplitude
-| ENABLE_BREATHING                | true — idle breathing
-| BREATHING_INTENSITY             | 0.03 — breathing amplitude
-| ENABLE_CAMERA_SHAKE             | true — shake effects enabled
-|===
+Cinematic shot:
 
-=== How It Works
+[source,cpp]
+----
+CAM.setFov(45.0f);                     // Wide cinematic
+CAM.setAperture(2.8f);                 // Shallow DOF
+CAM.setFocusDistance(8.0f);            // Mid-ground focus
+CAM.orbit(center, 10.0f, yaw, pitch);  // Circle reveal
+----
 
-- Singleton — one camera shared everywhere (CAM macro)
-- Thread-safe — mutex protects changes, atomic generation counter
-- Cached view matrix — only recomputes when position/rotation/FOV changes
-- Defaults from OptionsMenu::Camera — edit once, affects everything
-- Auto-initializes on first use — no manual setup needed
+Smooth transition:
 
-=== Tips
+[source,cpp]
+----
+CameraState target{pos, ori, 35.0f, 1.4f, 5.0f};
+CAM.transitionTo(target, 2.5f);        // 2.5s smooth shot
+----
 
-- Use CAM everywhere — it's always the active camera
-- Call movement/rotation each frame from input
-- Use camera_utils helpers for smooth or cinematic motion
-- Adjust aperture/focusDistance for artistic depth of field
-- Recompile after changing Options to apply new defaults
+== Integration Notes
 
-Pink photons eternal — empire sees with depth and clarity — AMOURANTH FOREVER
+* Call `CAM.update(dt)` every frame before `renderer->pew()`
+* No direct input in camera — handled via `GlobalInputManager` subscribers
+* Quaternion orientation avoids gimbal lock — perfect for cinematic orbits
+* DOF parameters feed directly into path tracer (aperture → lens radius, focusDistance → focal plane)
+
+== Credits
+
+Camera system created by Zachary Robert Geurts (@ZacharyGeurts)  
+Email: gzac5314@gmail.com  
+X: https://x.com/ZacharyGeurts
+
+Light eternal.  
+Pink photons see everything.
+
+AMOURANTH FOREVER 💖
