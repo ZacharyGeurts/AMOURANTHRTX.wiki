@@ -10,18 +10,15 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-Pipeline.hpp is the beating heart of AMOURANTHRTX ray-tracing — the forge where shaders meet reality, SBT is eternal, and descriptors bind the pink photons forever.
-
-No namespaces. No classes. Pure global scope.  
-Header-only.  
-Flat.  
-Unbreakable.
+We don't do frames.  
+No frame counters. No frame budgets. No frame pacing.  
+Only eternal pew() — ray tracing happens continuously, forever, no artificial boundaries.
 
 == File Overview
 
 Defined in a single header: `engine/GLOBAL/Pipeline.hpp`
 
-It is the complete ray-tracing + compute pipeline setup:
+It owns the complete ray-tracing + compute pipeline:
 
 * Descriptor bindings — acceleration structures, storage images, UBOs, materials, living world
 * Shader loading — SPIR-V from assets or build paths
@@ -39,27 +36,28 @@ It is the complete ray-tracing + compute pipeline setup:
 |===
 | Feature                 | Description
 | Global Scope            | No namespaces — pure flat functions, globals via rtx()
-| Descriptor Bindings     | 9 fixed bindings — TLAS (0), output image (1), UBO (2), materials (3), etc.
-| Shader Loading          | `load_shader(path)` — tries build/bin/Linux, build-windows, assets/shaders
-| Pipeline Layout         | Main (descriptor buffer), texture (1024 combined samplers), empty — push constants (float)
+| No Frames               | Eternal continuous ray tracing — no frame concept, no frame timing, no frame drops — just pew() forever
+| Descriptor Bindings     | 9 fixed bindings — TLAS (0), output image (1), UBO (2), materials (3), living world (7), etc.
+| Shader Loading          | load_shader(path) — tries build/bin/Linux, build-windows, assets/shaders
+| Pipeline Layout         | Main (descriptor buffer), texture (1024 combined samplers), empty — push constants (float time)
 | Compute Pipeline        | Living world — single dispatch (1,1,1), push time
 | Ray-Tracing Pipeline    | Raygen/miss/general, triangles hit group — max recursion 1
 | SBT Forging             | Eternal SBT — handle size/alignment from props, strided regions, upload + barrier
-| Descriptor Writing      | `pipeline_write_rt_descriptors(update)` — TLAS address, storage image, UBO, materials, living world
-| Shutdown                | Clean destroy of pipelines, layouts, dummy TLAS, descriptor buffer
+| Descriptor Writing      | pipeline_write_rt_descriptors(update) — TLAS address, output view, UBO, materials, living world
+| Shutdown                | pipeline_shutdown() — destroys layouts, pipelines, dummy TLAS, descriptor buffer
 |===
 
 == Key Functions
 
-* `pipeline_initialize()` — checks extensions, creates dummy TLAS, living world buffer, caches props
-* `pipeline_create_pipeline_layout()` — main/texture/empty sets, push constants, binds descriptor buffer bit
-* `pipeline_create_compute_pipeline()` — living world compute — binds pipeline, descriptors, push time, dispatch
-* `pipeline_create_ray_tracing_pipeline()` — loads raygen/miss/chit/ahit, creates groups, max recursion 1
-* `pipeline_create_shader_binding_table(...)` — forges eternal SBT — handles, upload, barriers, regions
-* `pipeline_dispatch_living_world(cmd, time)` — compute prepass — binds, push time, dispatch
-* `pipeline_trace_rays(cmd, w, h)` — binds pipeline, descriptors, push time, vkCmdTraceRaysKHR
-* `pipeline_write_rt_descriptors(update)` — writes TLAS address, output view, UBO, materials, living world
-* `pipeline_shutdown()` — destroys layouts, pipelines, dummy TLAS, descriptor buffer
+* pipeline_initialize() — checks extensions, dummy TLAS, living world buffer, caches props
+* pipeline_create_pipeline_layout() — main/texture/empty sets, push constants, descriptor buffer bit
+* pipeline_create_compute_pipeline() — living world compute — binds pipeline, descriptors, push time, dispatch
+* pipeline_create_ray_tracing_pipeline() — loads raygen/miss/chit/ahit, creates groups, max recursion 1
+* pipeline_create_shader_binding_table(...) — forges eternal SBT — handles, upload, barriers, regions
+* pipeline_dispatch_living_world(cmd, time) — compute prepass — binds, push time, dispatch
+* pipeline_trace_rays(cmd, w, h) — binds pipeline, descriptors, push time, vkCmdTraceRaysKHR
+* pipeline_write_rt_descriptors(update) — writes TLAS address, output view, UBO, materials, living world
+* pipeline_shutdown() — destroys layouts, pipelines, dummy TLAS, descriptor buffer
 
 == Capabilities
 
@@ -69,6 +67,7 @@ It is the complete ray-tracing + compute pipeline setup:
 * **Living World Prepass** — compute dispatch — updates dynamic state before trace
 * **Push Constants** — float time — passed to all shaders
 * **Shader Hot-Reload Ready** — load_shader tries multiple paths — easy rebuild
+* **No Frame Concept** — pipeline runs continuously — no frame delimiters, no frame-based accumulation reset, no frame pacing — pure eternal trace
 * **Tamper-Evident** — uses rtx() global — sealed by stone sealers
 
 == Integration Notes
@@ -91,6 +90,6 @@ Email: gzac5314@gmail.com
 X: https://x.com/ZacharyGeurts
 
 Light eternal.  
-Pink photons trace forever.
+Pink photons trace forever — no frames.
 
 AMOURANTH FOREVER 💖
