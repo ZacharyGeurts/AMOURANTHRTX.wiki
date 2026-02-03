@@ -10,8 +10,6 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-image::pink-neon-glow-flat.png[AMOURANTHRTX Flat Light,align=center,width=600]
-
 AMOURANTHRTX is a pure ray-tracing engine built for eternal light, cinematic immersion, and unbreakable security.
 
 No frames. No sleeps. No idles.  
