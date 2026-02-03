@@ -1,6 +1,6 @@
-= AMOURANTH RTX Engine — Vulkan Renderer
+= AMOURANTHRTX Engine — Renderer Wiki
 Zachary Robert Geurts <gzac5314@gmail.com>
-v30.78 — January 30, 2026
+v0.81 — February 03, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
@@ -8,129 +8,113 @@ v30.78 — January 30, 2026
 :imagesdir: images
 :source-highlighter: rouge
 :rouge-style: monokai
+:experimental:
 
-image::pink-neon-empire-glow.png[Amouranth RTX Empire,align=center,width=600]
+Renderer is the eternal flame of AMOURANTHRTX — the one true class that owns the pure light loop.
 
-**Vulkan Renderer** is the pure light ray tracing core of the AMOURANTH RTX Engine — no frames, no hidden state, just eternal `pew()`.
+No frames. No sleeps. No idles.  
+Only pew() forever — pink photons burn eternal.
 
-TotalTime monolith drives timing & accumulation. Descriptor buffer empire. No semaphores/fences. LAS rebuilds triggered automatically. Empire eternal.
+== File Overview
 
-== At a Glance
+Defined in a single header: `engine/GLOBAL/Renderer.hpp`
+
+It is the central orchestrator of rendering:
+
+* Owns HDR storage image (R32G32B32A32_SFLOAT)
+* Manages command buffer ring (triple buffering)
+* Updates camera UBO every invocation
+* Dispatches living world compute prepass
+* Traces rays via pipeline_trace_rays()
+* Blits HDR → swapchain with linear filter
+* Handles swapchain recreation on resize
+* Updates RT descriptors when needed
+* Transitions images safely
+* Submits and presents — eternal light cycle
+
+== Core Design
 
 [cols="1,3",options="header"]
 |===
-| Feature                     | Description
-| Eternal loop                | `pew()` forever — no frame counter, no per-frame reset
-| TotalTime monolith          | Single float pushed every frame — drives accumulation, animation, randomness
-| HDR output                  | `R32G32B32A32_SFLOAT` render target — blit to swapchain
-| Ring command buffers        | Reused, reset each frame — no free while pending
-| LAS integration             | `LAS::instance().getTLAS()` auto-triggers rebuild if dirty (sync/async)
-| Descriptor buffer           | Eternal — `writeRTDescriptorsToBuffer()` memcpy updates TLAS/output/UBO/materials
-| No per-image semaphores     | Single reused acquire semaphore — safe double-wait in submit/present
-| Image layout transitions    | Final `PRESENT_SRC_KHR` in main cmd buffer — validation clean
-| Camera UBO                  | `CameraSceneData` — view/proj inverse, position, totalTime, exposure
-| Dummy TLAS fallback         | Prevents crash on empty scene — created in constructor
-| Empire-first                | Predictable, debuggable, eternal — pink photons breathe free
+| Feature                 | Description
+| Class                   | VulkanRenderer — single instance, owns everything render-related
+| Constructor             | Takes width, height, SDL_Window* — initializes ring, UBO, materials, HDR image, pipeline, descriptors
+| Destructor              | Wait idle, destroy HDR image/view/memory, destroy UBO/materials, free command buffers, pipeline shutdown
+| pew()                   | The eternal loop body — advance time, handle resize, update UBO, trace rays, blit, present
+| onResize(w, h)          | Marks swapchain recreate, updates internal size
+| createOrRecreateHDRImage() | Destroys old, creates new HDR storage image matching current size
+| updateCameraUBO(time)   | Uploads view/proj/inverse matrices + position + time + random seed
+| updateGlobalDescriptorBuffer() | Writes TLAS, output view, UBO, materials to descriptor buffer
+| transitionImageLayout() | Safe barriers for undefined ↔ general ↔ transfer-src ↔ present-src
+| No Frames               | pew() runs continuously — no frame counter, no frame timing, no frame-based reset — pure eternal trace
 |===
 
-== Philosophy
+== Key Methods
 
-Vulkan Renderer is built for an **eternal, frame-free ray tracer**:
+* **Constructor** — initializes command ring, camera UBO, default materials, HDR image, pipeline, initial descriptors
+* **Destructor** — vkDeviceWaitIdle, clean destroy of all owned Vulkan resources
+* **pew()** — the heart:
+  - Advances TotalTime
+  - Handles swapchain recreate if flagged
+  - Updates camera UBO with current CAM state
+  - Acquires swapchain image
+  - Records command buffer: living world dispatch → trace rays → blit HDR to swapchain → present
+  - Submits and presents
+* **onResize(w, h)** — updates size, flags recreate
+* **createOrRecreateHDRImage()** — recreates HDR storage image on resize or init
+* **updateCameraUBO(time)** — packs CAM view/proj + position + time + seed → uploads to UBO
+* **updateGlobalDescriptorBuffer()** — writes TLAS address, HDR view, UBO, materials to descriptor buffer
+* **transitionImageLayout(cmd, image, old, new)** — inserts correct barriers for layout transitions
 
-* **No frames** — `pew()` runs forever — no frame counter, no per-frame reset
-* **TotalTime monolith** — single float advanced every call — drives accumulation, animation, randomness — no semaphores/fences/timelines
-* **Automatic LAS rebuild** — `getTLAS()` triggers sync/async rebuild if scene dirty — no explicit requests
-* **Descriptor buffer empire** — eternal buffer, lazy mapped — `vkGetDescriptorEXT` + memcpy — no sets/pools/updates
-* **Ring cmd buffers** — reused/reset each frame — no leaks, no free-while-pending
-* **Safe semaphores** — single reused acquire semaphore — waited in submit and present — no destroy-in-use
-* **Validation clean** — final `PRESENT_SRC_KHR` transition in main cmd buffer — no undefined layouts
-* **HDR first** — `R32G32B32A32_SFLOAT` target — blit to swapchain with linear filter
-* **Empire-first** — predictable, debuggable, eternal — pink photons breathe free
+== Eternal Light Cycle (pew())
 
-== Core Components
+The core loop in main.cpp:
 
-[cols="1,2,3",options="header"]
-|===
-| Component               | Purpose                                   | Key Methods / Members
-| `VulkanRenderer`        | Pure light ray tracing core               | `pew()`, constructor initializes HDR/UBO/LAS/pipeline/SBT
-| HDR Output              | Eternal render target — float precision   | `hdrOutputImage_`, `hdrOutputView_`
-| Command Ring            | Reused cmd buffers — reset each frame     | `cmdRing_`, `currentRingIndex_`
-| Camera UBO              | View/proj matrices + totalTime/exposure   | `cameraUBOHandle_`, `CameraSceneData`
-| Descriptor Buffer       | Eternal descriptors — memcpy updates      | `writeRTDescriptorsToBuffer()` via PipelineManager
-| LAS Integration         | Auto-rebuild TLAS on dirty                | `LAS::instance().getTLAS()` in `pew()`
-| PipelineManager         | Eternal pipelines & SBT                   | `pipelineManager_.traceRays()`
-| SwapchainManager        | HDR → swapchain blit & present            | `SwapchainManager::acquireNextImage()`, `presentImage()`
-| Image Transitions       | Layout safety — undefined → general → present | `transitionImageLayout()`
-|===
-
-== How It Works
-
-`pew()` is the eternal light loop — no sleep, no idle:
-
-[source,cpp]
-----
-// Advance totalTime — monolith heart
-RTX::TotalTime::get().advance(now - last_time_);
-
-// Cache stone_xxx() handles — avoid races
-VkDevice dev = stone_device();
-VkQueue q = stone_graphics_queue();
-VkSwapchainKHR sw = stone_swapchain();
-
-// Ensure swapchain ready (recreate if needed)
-SwapchainManager::ensureReady(width_, height_);
-
-// Get TLAS — auto-triggers LAS rebuild if dirty
-VkAccelerationStructureKHR tlas = LAS::instance().getTLAS();
-
-// Acquire next image
-uint32_t imageIndex;
-VkSemaphore sem = SwapchainManager::acquireNextImage(&imageIndex);
-
-// Reset & begin cmd buffer from ring
-VkCommandBuffer cmd = cmdRing_[currentRingIndex_];
-vkResetCommandBuffer(cmd, 0);
-vkBeginCommandBuffer(cmd, ...);
-
-// Dispatch living world (on-demand compute pipeline)
-pipelineManager_.dispatchLivingWorld(cmd, totalTime);
-
-// Update descriptors if needed (memcpy TLAS/output/UBO/materials)
-if (needsDescriptorUpdate_) updateGlobalDescriptorBuffer();
-
-// Trace rays — pure light path
-pipelineManager_.traceRays(cmd, width_, height_);
-
-// Blit HDR → swapchain image
-transitionImageLayout(cmd, hdrOutputImage_, GENERAL, TRANSFER_SRC);
-transitionImageLayout(cmd, swapImg, UNDEFINED, TRANSFER_DST);
-vkCmdBlitImage(cmd, hdrOutputImage_, ..., swapImg, ...);
-transitionImageLayout(cmd, swapImg, TRANSFER_DST, PRESENT_SRC_KHR);
-
-// Submit & present
-vkEndCommandBuffer(cmd);
-vkQueueSubmit(q, cmd, sem);
-SwapchainManager::presentImage(q, imageIndex, sem, sw);
-----
-
-== Usage
-
-In `main.cpp`:
-
-[source,cpp]
-----
-renderer = std::make_unique<RTX::VulkanRenderer>(pixelW, pixelH, window);
-----
-
-Eternal loop:
-
-[source,cpp]
+[source,text]
 ----
 while (true) {
-    renderer->pew();  // pure light — no sleep, no idle
-    // Event polling & quit handling
+    int w, h;
+    bool quit = false, fs = false;
+    sdl_poll_events(w, h, quit, fs);
+
+    if (fs) sdl_toggle_fullscreen();
+    if (quit) break;
+
+    renderer->onResize(w, h);
+    renderer->pew();  // HDR trace → blit → present — no frame concept
 }
 ----
 
-Empire unbroken.  
+pew() never sleeps. It traces rays every invocation — continuous light, no artificial frame boundaries.
+
+== Capabilities
+
+* **HDR Output** — R32G32B32A32_SFLOAT storage image — path-traced radiance
+* **Command Ring** — Triple-buffered command buffers — no stalls
+* **Camera Sync** — UBO updated every pew() with current CAM state
+* **Living World Prepass** — Compute dispatch before trace — dynamic updates
+* **Ray Tracing** — pipeline_trace_rays() — raygen/miss/hit via eternal SBT
+* **Blit** — Linear filter HDR → swapchain — tone mapping later
+* **Swapchain Handling** — Recreate on resize, acquire/present via Swapchain helpers
+* **Descriptor Updates** — Only when needed — TLAS/output/UBO/materials
+* **No Frame Concept** — Continuous rendering — no accumulation reset, no frame pacing — eternal trace
+
+== Integration Notes
+
+* Created in main.cpp after stone sealing and swapchain creation
+* pew() called in eternal loop — no dt, no frame timing
+* onResize() called on SDL resize events
+* Uses global CAM for UBO — no direct input coupling
+* Uses rtx() global for device/queues/pipeline/SBT/descriptors
+* Uses Swapchain helpers for acquire/present/recreate
+
+== Credits
+
+Renderer system created by Zachary Robert Geurts (@ZacharyGeurts)  
+Email: gzac5314@gmail.com  
+X: https://x.com/ZacharyGeurts
+
+Light eternal.  
+Pink photons burn forever — no frames.
+
 AMOURANTH FOREVER 💖
