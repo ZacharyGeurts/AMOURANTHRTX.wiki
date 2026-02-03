@@ -18,7 +18,7 @@ Defined in a single header: `engine/GLOBAL/AMOURANTHRTX.hpp`
 
 It is the central monolith of the entire engine:
 
-* Vulkan instance, device, physical, surface, swapchain
+* Instance, device, physical, surface, swapchain
 * Queues (graphics, present, compute, transfer) and families
 * RTX global state (rtx()) — singleton holding everything
 * Stone sealing functions — execution order lockdown
@@ -28,7 +28,7 @@ It is the central monolith of the entire engine:
 * Swapchain helpers — create/recreate/acquire/present
 * Stone accessors — stone_device(), stone_las_tlas(), etc.
 
-This file owns reality.  
+This file owns all of RTX reality.  
 Everything else plugs into it.
 
 == Core Design
