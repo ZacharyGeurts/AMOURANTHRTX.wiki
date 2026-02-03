@@ -10,14 +10,7 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-AMOURANTHRTX is the pure light ray-tracing engine — no frames, no sleeps, no idles.  
-Only eternal pew() — pink photons breathe free.
-
-The empire dissolved on the way down to splat.  
-Now flat.  
-Stone or Stones as needed — tamper still means death.
-
-This is the heart of the engine — the file that defines the entire Vulkan reality.
+AMOURANTHRTX is the pure light ray-tracing engine
 
 == File Overview
 
