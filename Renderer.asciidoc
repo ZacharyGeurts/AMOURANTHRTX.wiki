@@ -10,7 +10,7 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-Renderer is the eternal flame of AMOURANTHRTX — the one true class that owns the pure light loop.
+Renderer is the eternal flame of AMOURANTHRTX — the single class that owns the pure light.
 
 No frames. No sleeps. No idles.  
 Only pew() forever — pink photons burn eternal.
@@ -22,8 +22,8 @@ Defined in a single header: `engine/GLOBAL/Renderer.hpp`
 It is the central orchestrator of rendering:
 
 * Owns HDR storage image (R32G32B32A32_SFLOAT)
-* Manages command buffer ring (triple buffering)
-* Updates camera UBO every invocation
+* Manages triple-buffered command ring
+* Updates camera UBO every pew()
 * Dispatches living world compute prepass
 * Traces rays via pipeline_trace_rays()
 * Blits HDR → swapchain with linear filter
@@ -37,38 +37,21 @@ It is the central orchestrator of rendering:
 [cols="1,3",options="header"]
 |===
 | Feature                 | Description
-| Class                   | VulkanRenderer — single instance, owns everything render-related
+| Class                   | VulkanRenderer — single instance, owns all render resources
 | Constructor             | Takes width, height, SDL_Window* — initializes ring, UBO, materials, HDR image, pipeline, descriptors
-| Destructor              | Wait idle, destroy HDR image/view/memory, destroy UBO/materials, free command buffers, pipeline shutdown
-| pew()                   | The eternal loop body — advance time, handle resize, update UBO, trace rays, blit, present
-| onResize(w, h)          | Marks swapchain recreate, updates internal size
+| Destructor              | vkDeviceWaitIdle, destroy HDR image/view/memory, UBO/materials, free command buffers, pipeline shutdown
+| pew()                   | Eternal loop body — advance time, handle resize, update UBO, trace rays, blit, present
+| onResize(w, h)          | Updates size, flags swapchain recreate
 | createOrRecreateHDRImage() | Destroys old, creates new HDR storage image matching current size
-| updateCameraUBO(time)   | Uploads view/proj/inverse matrices + position + time + random seed
-| updateGlobalDescriptorBuffer() | Writes TLAS, output view, UBO, materials to descriptor buffer
-| transitionImageLayout() | Safe barriers for undefined ↔ general ↔ transfer-src ↔ present-src
+| updateCameraUBO(time)   | Uploads view/proj/inverse + position + time + seed to UBO
+| updateGlobalDescriptorBuffer() | Writes TLAS, HDR view, UBO, materials to descriptor buffer
+| transitionImageLayout() | Safe barriers for layout transitions
 | No Frames               | pew() runs continuously — no frame counter, no frame timing, no frame-based reset — pure eternal trace
 |===
 
-== Key Methods
-
-* **Constructor** — initializes command ring, camera UBO, default materials, HDR image, pipeline, initial descriptors
-* **Destructor** — vkDeviceWaitIdle, clean destroy of all owned Vulkan resources
-* **pew()** — the heart:
-  - Advances TotalTime
-  - Handles swapchain recreate if flagged
-  - Updates camera UBO with current CAM state
-  - Acquires swapchain image
-  - Records command buffer: living world dispatch → trace rays → blit HDR to swapchain → present
-  - Submits and presents
-* **onResize(w, h)** — updates size, flags recreate
-* **createOrRecreateHDRImage()** — recreates HDR storage image on resize or init
-* **updateCameraUBO(time)** — packs CAM view/proj + position + time + seed → uploads to UBO
-* **updateGlobalDescriptorBuffer()** — writes TLAS address, HDR view, UBO, materials to descriptor buffer
-* **transitionImageLayout(cmd, image, old, new)** — inserts correct barriers for layout transitions
-
 == Eternal Light Cycle (pew())
 
-The core loop in main.cpp:
+The core loop in main.cpp calls pew() forever:
 
 [source,text]
 ----
@@ -87,10 +70,27 @@ while (true) {
 
 pew() never sleeps. It traces rays every invocation — continuous light, no artificial frame boundaries.
 
+== Key Methods
+
+* **Constructor** — initializes command ring (triple), camera UBO, default materials, HDR image, pipeline init, initial descriptors
+* **Destructor** — wait idle, clean destroy of HDR image/view/memory, UBO/materials, command buffers, pipeline shutdown
+* **pew()** — the heart:
+  - Advances TotalTime
+  - Handles swapchain recreate if flagged
+  - Updates camera UBO with current CAM state
+  - Acquires swapchain image
+  - Records command buffer: living world dispatch → trace rays → blit HDR to swapchain → present
+  - Submits and presents
+* **onResize(w, h)** — updates size, flags recreate
+* **createOrRecreateHDRImage()** — recreates HDR storage image on init/resize
+* **updateCameraUBO(time)** — packs CAM view/proj + position + time + seed → uploads to UBO
+* **updateGlobalDescriptorBuffer()** — writes TLAS address, HDR view, UBO, materials to descriptor buffer
+* **transitionImageLayout(cmd, image, old, new)** — inserts correct barriers for layout transitions
+
 == Capabilities
 
 * **HDR Output** — R32G32B32A32_SFLOAT storage image — path-traced radiance
-* **Command Ring** — Triple-buffered command buffers — no stalls
+* **Command Ring** — Triple-buffered — no stalls
 * **Camera Sync** — UBO updated every pew() with current CAM state
 * **Living World Prepass** — Compute dispatch before trace — dynamic updates
 * **Ray Tracing** — pipeline_trace_rays() — raygen/miss/hit via eternal SBT
