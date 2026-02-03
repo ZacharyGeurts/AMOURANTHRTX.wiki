@@ -10,8 +10,6 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-Hey there, welcome home.
-
 This is AMOURANTHRTX — a pure ray-tracing and compute engine.
 
 No frames. No sleeps. No idles. One reused semaphore.    
@@ -22,14 +20,14 @@ Just pew() forever.
 [cols="1,3",options="header"]
 |===
 | ELLIE                   | The hyper-vivid logging soul. Brings color, async queue, category magic, and Vulkan emissary vkh. Tells truth with flair — crash? Legends speak.
-| Camera                  | The eternal eye. Thread-safe singleton. Smooth tesseract transitions, DOF, dolly/crane/rack/orbit. Sees pink photons through dimensions.
-| Renderer          | The eternal flame. Owns pew() — HDR trace, descriptor updates, living world prepass, ray trace, blit, present. No frames, just continuous light.
-| Pipeline                | The forge. Ray-tracing + compute pipelines, eternal SBT, descriptor buffer bindings. No namespaces — pure global power.
+| Camera                  | Thread-safe singleton. Smooth tesseract transitions, DOF, dolly/crane/rack/orbit.
+| Renderer                | The eternal flame. Owns pew() — HDR trace, descriptor updates, living world prepass, ray trace, blit, present. No frames, just continuous light.
+| Pipeline                | Ray-tracing + compute pipelines, eternal SBT, descriptor buffer bindings. No namespaces — pure global power.
 | RTX (rtx())             | The central monolith. Holds instance, device, queues, swapchain, buffers, sealing state. Everything plugs in here.
 | Stone / Stones          | The unbreakable seal. Execution order lockdown — tamper detection with backtrace + abort. Keeps the light pure.
-| InputManager      | The heartbeat. Pure event subscription — no render modes, no camera coupling. Secured SDL events.
-| SDL3 Integration        | The raw portal. One flat file — window, events, audio devices (headphone jacks included), gamepads, full init/cleanup.
-| TotalTime monolith      | The sealed time oracle. Tamper-evident microseconds since genesis. Advances only via .advance(dt) — knows who it is.
+| InputManager            | Pure event subscription — no render modes, no camera coupling. Secured SDL events.
+| SDL3 Integration        | One flat file — window, events, audio devices (headphone jacks included), gamepads, full init/cleanup.
+| TotalTime monolith      | Tamper-evident microseconds since genesis. Advances only via .advance(dt) — knows who it is.
 |===
 
 == How It All Fits
