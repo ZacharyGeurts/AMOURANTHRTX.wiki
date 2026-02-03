@@ -11,8 +11,6 @@ v0.81 — February 03, 2026
 :experimental:
 :sectlinks:
 
-image::pink-neon-glow-flat.png[AMOURANTHRTX Flat Light,align=center,width=600]
-
 AMOURANTHRTX is not just an engine — it's a declaration of eternal light.
 
 No frames. No sleeps. No idles.  
