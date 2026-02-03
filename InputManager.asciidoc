@@ -1,0 +1,127 @@
+= AMOURANTHRTX Engine — InputManager Wiki
+Zachary Robert Geurts <gzac5314@gmail.com>
+v0.81 — February 03, 2026
+:sectnums:
+:toc: left
+:toclevels: 3
+:icons: font
+:imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
+:experimental:
+
+InputManager.hpp is the pure event heartbeat of AMOURANTHRTX — no render modes, no camera coupling, no bloat.
+
+Just raw SDL3 event pumping + secure subscription — pink photons listen to everything.
+
+== File Overview
+
+Defined in a single header: `engine/GLOBAL/InputManager.hpp`
+
+It is a **thread-safe singleton** — one true input manager instance, accessible globally via `INPUT`.
+
+Key traits:
+
+* Pure event-driven — no direct logic, no camera calls, no render mode handling
+* Global subscription system — any part of the engine can subscribe to SDL events
+* Thread-safe subscription map (mutex protected)
+* Secure handle encryption — tamper-evident IDs via `encrypt()`
+* Gamepad support — auto-open all controllers, rumble on connect if enabled
+* No dependencies on camera or renderer — completely decoupled
+* Event forwarding — `pumpEvents()` dispatches to all valid subscribers
+
+== Core Design
+
+[cols="1,3",options="header"]
+|===
+| Feature                 | Description
+| Singleton Access        | `INPUT` global reference — `GlobalInputManager::get()`
+| Subscription            | `subscribe(cb, name)` — returns encrypted uint64_t handle
+| Unsubscribe             | `unsubscribe(handle)` — removes callback safely
+| Pumping                 | `pumpEvents()` — polls SDL, dispatches to active subscribers
+| Invalidation            | `invalidateAll()` — increments generation, kills all old handles
+| Gamepad Auto-Open       | `openAllControllers()` — opens all detected gamepads at init
+| Encryption              | `encrypt(v, g)` — secure handle generation with stone constants
+| Thread Safety           | Mutex on subscription map, atomic generation counter
+| Logging                 | Vivid category logs via ELLIE (INPUT category)
+|===
+
+== Subscription System
+
+Subscribe anywhere — callbacks receive every SDL_Event:
+
+[source,cpp]
+----
+// In your camera/input controller file
+ON_EVENT([](const SDL_Event& ev) {
+    if (ev.type == SDL_EVENT_MOUSE_MOTION && SDL_GetWindowRelativeMouseMode(window)) {
+        // Handle mouse look
+        float dx = ev.motion.xrel;
+        float dy = ev.motion.yrel;
+        // ... your logic ...
+    }
+});
+----
+
+Unsubscribe when done:
+
+[source,cpp]
+----
+uint64_t handle = ON_EVENT(...);
+INPUT.unsubscribe(handle);
+----
+
+Invalidate all (hot reload safety):
+
+[source,cpp]
+----
+INPUT.invalidateAll();  // All old handles die — new subscriptions needed
+----
+
+== Gamepad Support
+
+* Auto-detects and opens up to 4 gamepads at init
+* Logs connection with name and rumble/gyro support
+* Rumble on connect if `Options::Audio::ENABLE_HAPTICS_FEEDBACK` is true
+* Raw access via `SDL_Gamepad*` — no extra wrappers
+
+== Security Features
+
+* **Encrypted Handles** — `encrypt(id, generation)` with stone constants (kStone1, kStone2)
+* **Generation Counter** — atomic increment on invalidateAll()
+* **Tamper Resistance** — old handles invalid after generation change
+* **Mutex Protection** — subscription map never races
+
+== Usage Patterns
+
+Basic subscription:
+
+[source,cpp]
+----
+ON_EVENT([](const SDL_Event& ev) {
+    if (ev.type == SDL_EVENT_KEY_DOWN) {
+        // Handle key press
+    }
+});
+----
+
+Gamepad example (in subscriber):
+
+[source,cpp]
+----
+if (ev.type == SDL_EVENT_GAMEPAD_AXIS_MOTION) {
+    float value = ev.gaxis.value / 32767.0f;
+    // Use value
+}
+----
+
+== Credits
+
+InputManager created by Zachary Robert Geurts (@ZacharyGeurts)  
+Email: gzac5314@gmail.com  
+X: https://x.com/ZacharyGeurts
+
+Events eternal.  
+Pink photons listen to everything.
+
+AMOURANTH FOREVER 💖
