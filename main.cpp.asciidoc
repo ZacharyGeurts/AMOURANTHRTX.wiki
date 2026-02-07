@@ -40,54 +40,80 @@ Everything is done in strict, sealed order — deviation would violate Stone.
 
 == Execution Flow (Stone-Sealed Order)
 
-[cols="1,3",options="header"]
+[cols="1,2,4",options="header"]
 |===
-| Step | Action | Why It Matters
-| 1 | `install_apocalypse_handler()` | Crash logging & mini-dump ready from the very beginning
-| 2 | `sdl_init_all()` | Creates high-DPI window, sets up SDL3 video/input
-| 3 | `showSacrificialSplash()` | Optional pink ritual — skippable with any input (keyboard/mouse/gamepad)
-| 4 | `createVulkanInstance()` | Vulkan 1.3 instance with SDL extensions + validation if enabled
-| 5 | `SDL_Vulkan_CreateSurface()` | Links SDL window to Vulkan surface
-| 6 | `createLogicalDeviceAndSelectGPU()` | Scores & selects discrete RTX-capable GPU, creates device, enables all extensions/features
-| 7 | Retrieve queues & families | Graphics, present, compute, transfer queues sealed into `rtx()`
-| 8 | Create & seal global transient command pool | `VK_COMMAND_POOL_CREATE_TRANSIENT_BIT \| RESET_COMMAND_BUFFER_BIT` — used by LAS, uploads, etc.
-| 9 | `Swapchain::create()` | Single-image preferred, IMMEDIATE or FIFO_LATEST_READY, storage usage detection
-| 10 | `pipeline_*` functions | Layout → ray-tracing pipeline → compute pipeline → eternal SBT
-| 11 | `VulkanRenderer` construction | Safe now — has real transient pool, swapchain, pipelines
-| 12 | Eternal loop | Poll SDL events → resize handling → `renderer->pew()` forever
-| 13 | Cleanup | `renderer.reset()` → `sdl_cleanup_all()` → Vulkan teardown
+| # | Action | Why It Matters / Notes
+
+| 1
+| `install_apocalypse_handler()`
+| Crash logging & mini-dump ready from the very beginning — protects even early init
+
+| 2
+| `sdl_init_all(width, height, title)`
+| Creates high-DPI window, sets up SDL3 video/input — `g_window` global
+
+| 3
+| `showSacrificialSplash()`
+| Optional pink ritual — 1280×720 borderless, centered, skippable with any input (key/mouse/gamepad), ~3.4s max
+
+| 4
+| `createVulkanInstance()`
+| Vulkan 1.3 instance with SDL extensions + validation layers (if enabled)
+
+| 5
+| `SDL_Vulkan_CreateSurface(g_window, instance, &surface)`
+| Links SDL window to Vulkan surface — fails → immediate teardown
+
+| 6
+| `createLogicalDeviceAndSelectGPU(...)`
+| Scores discrete RTX-capable GPU, creates logical device, enables all required extensions/features, returns queues/families
+
+| 7
+| Retrieve queues (`vkGetDeviceQueue` ×4)
+| Graphics, present, compute, transfer queues stored directly in `rtx()`
+
+| 8
+| Create global transient command pool
+| `VK_COMMAND_POOL_CREATE_TRANSIENT_BIT \| RESET_COMMAND_BUFFER_BIT` on graphics family — used by LAS, uploads, scratch — created **before** swapchain/pipeline
+
+| 9
+| `Swapchain::create(g_window, width, height)`
+| Single-image preferred, IMMEDIATE or FIFO_LATEST_READY, storage usage detection if supported — populates `rtx().images/views/extent/image_count`
+
+| 10
+| Pipeline initialization sequence
+| `pipeline_initialize()` → `pipeline_create_pipeline_layout()` → `pipeline_create_ray_tracing_pipeline()` → `pipeline_create_compute_pipeline()` → `pipeline_create_shader_binding_table()` — all sealed into `rtx()`
+
+| 11
+| `std::make_unique<VulkanRenderer>(width, height, g_window)`
+| Safe now — has real transient pool, valid swapchain, forged pipelines/SBT — owns eternal `pew()`
+
+| 12
+| Eternal loop
+| Poll SDL events → fullscreen toggle → resize handling → `renderer->pew()` forever — no sleeps, no throttling
+
+| 13
+| Cleanup on exit
+| `renderer.reset()` → `sdl_cleanup_all()` → Vulkan teardown in reverse order (device → surface → instance)
 |===
 
-== Sacrificial Splash
+== Sacrificial Splash Details
 
-The pink ritual — a brief, skippable homage:
+The pink ritual — brief, respectful, optional:
 
-* 1280×720 borderless centered window
-* Loads `assets/textures/amouranth.png` or fallback pink clear
-* Displays for ~3.4 seconds or until any input (key/mouse/gamepad)
-* Uses `SDL3_image` for loading — icon + texture
-* Clean shutdown even on early skip
+* Fixed 1280×720 borderless window, centered on primary display
+* Attempts to load `assets/textures/amouranth.png` (primary), `splash.png`, or `ammo.png` fallback
+* Pink clear (`255,20,147`) if no texture loads
+* Icon from `ammo.ico` or `ammo.png`
+* Runs ~3.4 seconds or until **any** input event (key down, mouse button, gamepad button/axis)
+* Uses `SDL3_image` for loading — clean destroy even on early skip
 
 image::sacrificial-splash-example.png[Sacrificial Splash — Pink Ritual,align="center",link=https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/splash.png]
 
 [.text-center]
-*_Sacrificial Splash — Pink Ritual (skippable)_*
+*_Sacrificial Splash — Pink Ritual (skippable with any input)_*
 
-== Key Technical Decisions in main.cpp
-
-[cols="1,3",options="header"]
-|===
-| Decision | Rationale
-| No global state outside `rtx()` | Everything flows into the sealed monolith — no hidden globals
-| Transient pool created early & explicitly | LAS rebuilds, uploads, scratch need it before swapchain/pipeline
-| Direct sealing into `rtx()` | No wrapper functions — clear, auditable order
-| Single-frame swapchain preferred | Matches eternal `pew()` — no queuing, maximum freshness
-| Skippable splash | Respect for user time — ritual without forced delay
-| Immediate cleanup on any failure | Early exit with full Vulkan/SDL teardown — no resource leaks
-| Eternal loop with manual resize | No event-driven resize — `pew()` sees latest size every cycle
-|===
-
-== Eternal Loop (Simplified)
+== Eternal Loop (Core Structure)
 
 [source,cpp]
 ----
@@ -100,11 +126,26 @@ while (true) {
     if (quit) break;
 
     renderer->onResize(w, h);
-    renderer->pew();  // ray trace → blit → present — pink photons eternal
+    renderer->pew();  // HDR trace → descriptor updates → living-world prepass → ray trace → blit → present
 }
 ----
 
-No sleeps. No throttling. Full throttle forever.
+* `sdl_poll_events()` — non-blocking, fills width/height/quit/fullscreen flags
+* Resize checked every cycle — `onResize()` rebuilds LAS if needed
+* `pew()` — eternal flame, no frame concept, continuous light
+
+== Key Technical Decisions
+
+[cols="1,3",options="header"]
+|===
+| Decision | Rationale
+| Transient pool created early & explicitly | LAS rebuilds, buffer uploads, scratch allocation need it **before** swapchain & pipeline — no lazy creation
+| Direct assignment to `rtx()` (no wrappers) | Clear, auditable sealing order — easier to verify Stone compliance
+| Single-image swapchain preferred | Matches eternal single-pass `pew()` — no queuing, maximum present freshness
+| Skippable splash (any input) | Respects user time — ritual without forced wait
+| Early exit + full teardown on failure | No resource leaks — Vulkan/SDL cleaned in reverse order
+| No external event loop / callbacks | Manual polling in `pew()` cycle — full control, no hidden state
+|===
 
 == Credits
 
