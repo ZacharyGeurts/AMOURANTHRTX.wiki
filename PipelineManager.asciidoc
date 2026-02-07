@@ -3,93 +3,92 @@ Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 03, 2026
 :sectnums:
 :toc: left
-:toclevels: 3
+:toclevels: 4
 :icons: font
 :imagesdir: images
 :source-highlighter: rouge
 :rouge-style: monokai
 :experimental:
+:sectlinks:
+:linkattrs:
 
-We don't do frames.  
-No frame counters. No frame budgets. No frame pacing.  
-Only eternal pew() — ray tracing happens continuously, forever, no artificial boundaries.
+The Pipeline module forges the eternal shaders, layouts, pipelines, and descriptor bindings that power the ray-tracing and compute heart of AMOURANTHRTX.
+
+No per-frame recreation. No legacy descriptor sets.  
+Eternal SBT, descriptor buffer only, sealed once — light flows forever.
 
 == File Overview
 
-Defined in a single header: `engine/GLOBAL/Pipeline.hpp`
+Defined in: `engine/Pipeline.hpp` (and likely `Pipeline.cpp` for heavier functions)
 
-It owns the complete ray-tracing + compute pipeline:
+This file owns:
 
-* Descriptor bindings — acceleration structures, storage images, UBOs, materials, living world
-* Shader loading — SPIR-V from assets or build paths
-* Dummy TLAS — safe fallback when scene empty
-* Pipeline layout — main + texture + empty sets, push constants
-* Compute pipeline — living world dispatch
-* Ray-tracing pipeline — raygen, miss, closest hit, any hit
-* SBT forging — eternal shader binding table, strided regions
-* Descriptor writing — RT update with TLAS, output view, UBO, materials, living world
-* Shutdown — clean destruction of all pipeline resources
+* Main descriptor bindings layout (9 slots: TLAS, output image, camera UBO, materials, living world, etc.)
+* `RTDescriptorUpdate` struct for safe TLAS/HDR/UBO/materials passing
+* Shader loading from multiple fallback paths (`build/bin`, `assets/shaders`)
+* Dummy TLAS creation (safety net for pipeline forging)
+* Property caching (ray-tracing limits, descriptor buffer offsets/sizes)
+* Pipeline layout with push constants + main/empty/texture sets
+* Compute pipeline (living world simulation)
+* Ray-tracing pipeline (raygen/miss/chit/ahit)
+* Eternal Shader Binding Table (SBT) forging + upload
+* Living world compute dispatch
+* Ray-tracing dispatch (`vkCmdTraceRaysKHR`)
+* Descriptor buffer writing (`vkGetDescriptorEXT`)
+* Shutdown cleanup (layouts, dummy TLAS, buffers)
 
-== Core Design
+Everything is initialized once after device/swapchain — then reused eternally.
+
+== Core Components
 
 [cols="1,3",options="header"]
 |===
-| Feature                 | Description
-| Global Scope            | No namespaces — pure flat functions, globals via rtx()
-| No Frames               | Eternal continuous ray tracing — no frame concept, no frame timing, no frame drops — just pew() forever
-| Descriptor Bindings     | 9 fixed bindings — TLAS (0), output image (1), UBO (2), materials (3), living world (7), etc.
-| Shader Loading          | load_shader(path) — tries build/bin/Linux, build-windows, assets/shaders
-| Pipeline Layout         | Main (descriptor buffer), texture (1024 combined samplers), empty — push constants (float time)
-| Compute Pipeline        | Living world — single dispatch (1,1,1), push time
-| Ray-Tracing Pipeline    | Raygen/miss/general, triangles hit group — max recursion 1
-| SBT Forging             | Eternal SBT — handle size/alignment from props, strided regions, upload + barrier
-| Descriptor Writing      | pipeline_write_rt_descriptors(update) — TLAS address, output view, UBO, materials, living world
-| Shutdown                | pipeline_shutdown() — destroys layouts, pipelines, dummy TLAS, descriptor buffer
+| Component / Function                     | Purpose
+| `kMainBindings`                          | Fixed 9-binding layout: TLAS (0), storage image (1), camera UBO (2), materials (3), living world (7+), etc.
+| `RTDescriptorUpdate`                     | Struct to safely pass TLAS, HDR view, UBO, materials buffer to descriptor writer
+| `load_shader()`                          | Loads SPIR-V from build/bin or assets/shaders paths — validates size % 4 == 0
+| `create_dummy_tlas()`                    | Minimal TLAS for pipeline creation safety (required even if scene empty)
+| `cache_descriptor_properties()`          | Caches `VK_EXT_descriptor_buffer` sizes/alignments once
+| `cache_ray_tracing_properties()`         | Caches shader group handle size/alignment/base alignment
+| `pipeline_initialize()`                  | Early setup: dummy TLAS, living world buffer, property caches
+| `pipeline_create_pipeline_layout()`      | Creates main/texture/empty layouts + pipeline layout with push constants
+| `pipeline_create_compute_pipeline()`     | Forges living-world compute pipeline (`living_world.spv`)
+| `pipeline_create_ray_tracing_pipeline()` | Forges RT pipeline with raygen/miss/chit/ahit shaders
+| `pipeline_create_shader_binding_table()` | Forges eternal SBT — uploads handles, sets regions, marks forged
+| `pipeline_dispatch_living_world()`       | Binds compute pipeline, descriptor buffer, push time, dispatches 1×1×1
+| `pipeline_trace_rays()`                  | Binds RT pipeline, dispatches `vkCmdTraceRaysKHR` with eternal SBT regions
+| `pipeline_write_rt_descriptors()`        | Writes TLAS, HDR storage image, UBO, materials, living world to mapped descriptor buffer
+| `pipeline_shutdown()`                    | Destroys layouts, dummy TLAS/buffer, unmapped descriptor buffer
 |===
 
-== Key Functions
+== Eternal SBT Forging
 
-* pipeline_initialize() — checks extensions, dummy TLAS, living world buffer, caches props
-* pipeline_create_pipeline_layout() — main/texture/empty sets, push constants, descriptor buffer bit
-* pipeline_create_compute_pipeline() — living world compute — binds pipeline, descriptors, push time, dispatch
-* pipeline_create_ray_tracing_pipeline() — loads raygen/miss/chit/ahit, creates groups, max recursion 1
-* pipeline_create_shader_binding_table(...) — forges eternal SBT — handles, upload, barriers, regions
-* pipeline_dispatch_living_world(cmd, time) — compute prepass — binds, push time, dispatch
-* pipeline_trace_rays(cmd, w, h) — binds pipeline, descriptors, push time, vkCmdTraceRaysKHR
-* pipeline_write_rt_descriptors(update) — writes TLAS address, output view, UBO, materials, living world
-* pipeline_shutdown() — destroys layouts, pipelines, dummy TLAS, descriptor buffer
+* Created once after RT pipeline
+* Uses `vkGetRayTracingShaderGroupHandlesKHR` to fetch raw handles
+* Uploaded via `Memory::uploadToBuffer` (transient or provided cmd)
+* Aligned regions: raygen / miss / hit — base alignment enforced
+* Stored in `rtx()`: `sbt_address`, `sbt_size`, `raygen_sbt_region`, etc.
+* Reused forever — no recreation
 
-== Capabilities
+== Descriptor Buffer Usage
 
-* **Descriptor Buffer Eternal** — VK_EXT_descriptor_buffer — no descriptor sets, just buffer offsets
-* **SBT Forged Once** — eternal binding table — strided regions for raygen/miss/hit
-* **Dummy TLAS** — safe fallback — prevents crashes when scene empty
-* **Living World Prepass** — compute dispatch — updates dynamic state before trace
-* **Push Constants** — float time — passed to all shaders
-* **Shader Hot-Reload Ready** — load_shader tries multiple paths — easy rebuild
-* **No Frame Concept** — pipeline runs continuously — no frame delimiters, no frame-based accumulation reset, no frame pacing — pure eternal trace
-* **Tamper-Evident** — uses rtx() global — sealed by stone sealers
-
-== Integration Notes
-
-* Called from main.cpp after device sealing:
-  ** pipeline_initialize()
-  ** pipeline_create_pipeline_layout()
-  ** pipeline_create_ray_tracing_pipeline()
-  ** pipeline_create_compute_pipeline()
-  ** pipeline_create_shader_binding_table()
-* Used in renderer->pew():
-  ** pipeline_dispatch_living_world()
-  ** pipeline_trace_rays()
-* Descriptors updated via pipeline_write_rt_descriptors() when needed
+* `VK_EXT_descriptor_buffer` exclusive — no traditional sets
+* Persistent mapped buffer (`descriptor_buffer_handle`)
+* Bindings written via `vkGetDescriptorEXT` + offsets from `vkGetDescriptorSetLayoutBindingOffsetEXT`
+* TLAS → acceleration structure address
+* HDR output → storage image view
+* Camera UBO → uniform buffer address
+* Materials / living world → storage buffer addresses
 
 == Credits
 
-Pipeline system created by Zachary Robert Geurts (@ZacharyGeurts)  
+Pipeline module — descriptor bindings, eternal SBT, shader loading, compute/RT pipelines, descriptor writing — created by  
+Zachary Robert Geurts (@ZacharyGeurts)
+
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
 
 Light eternal.  
-Pink photons trace forever — no frames.
+Pink photons breathe free — no frames.
 
 AMOURANTH FOREVER 💖
