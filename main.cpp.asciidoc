@@ -1,82 +1,120 @@
-= AMOURANTHRTX Engine — Public Wiki
+= AMOURANTHRTX Engine — main.cpp Wiki
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 03, 2026
 :sectnums:
 :toc: left
-:toclevels: 3
+:toclevels: 4
 :icons: font
 :imagesdir: images
 :source-highlighter: rouge
 :rouge-style: monokai
 :experimental:
+:sectlinks:
+:linkattrs:
 
-AMOURANTHRTX is a pure ray-tracing engine built for eternal light, cinematic immersion, and unbreakable security.
+`main.cpp` is the ignition point of AMOURANTHRTX — the minimal, sacred spark that creates the window, initializes Vulkan, seals the stone in strict order, and hands control to the eternal `pew()` loop.
 
-No frames. No sleeps. No idles.  
-Just pew() forever — pink photons breathe free.
+No bloat. No frameworks. No unnecessary classes.  
+Just pure light — sealed, eternal, unbreakable.
 
-== Project Overview
+== File Overview
+
+Defined in: `main.cpp`
+
+This file is responsible for:
+
+* Installing the apocalypse crash handler
+* Initializing SDL3 (video + events)
+* Displaying the skippable Sacrificial Splash (pink ritual)
+* Creating Vulkan instance + surface
+* Selecting and creating logical device + queues
+* Sealing core Vulkan state directly into `rtx()`
+* Creating the global transient command pool (early, explicit, once)
+* Initializing the swapchain
+* Forging pipelines + eternal SBT
+* Instantiating the `VulkanRenderer`
+* Running the eternal loop: poll events → resize → `pew()`
+* Graceful cleanup on exit
+
+Everything is done in strict, sealed order — deviation would violate Stone.
+
+== Execution Flow (Stone-Sealed Order)
 
 [cols="1,3",options="header"]
 |===
-| Aspect                  | Description
-| Purpose                 | Real-time ray-tracing engine with Vulkan, SDL3, high-DPI support, cinematic camera, and stone-sealed security
-| License                 | Dual: GNU GPL v3 (or later) + Commercial (contact gzac5314@gmail.com)
-| Core Tech               | Vulkan 1.3, ray-tracing (KHR extensions), descriptor buffers (EXT), SDL3, GLM
-| Philosophy              | Minimal launcher → sealed stone → eternal light loop — tamper = death
-| Public Status           | Early public preview — core engine open, pink photons eternal
+| Step | Action | Why It Matters
+| 1 | `install_apocalypse_handler()` | Crash logging & mini-dump ready from the very beginning
+| 2 | `sdl_init_all()` | Creates high-DPI window, sets up SDL3 video/input
+| 3 | `showSacrificialSplash()` | Optional pink ritual — skippable with any input (keyboard/mouse/gamepad)
+| 4 | `createVulkanInstance()` | Vulkan 1.3 instance with SDL extensions + validation if enabled
+| 5 | `SDL_Vulkan_CreateSurface()` | Links SDL window to Vulkan surface
+| 6 | `createLogicalDeviceAndSelectGPU()` | Scores & selects discrete RTX-capable GPU, creates device, enables all extensions/features
+| 7 | Retrieve queues & families | Graphics, present, compute, transfer queues sealed into `rtx()`
+| 8 | Create & seal global transient command pool | `VK_COMMAND_POOL_CREATE_TRANSIENT_BIT \| RESET_COMMAND_BUFFER_BIT` — used by LAS, uploads, etc.
+| 9 | `Swapchain::create()` | Single-image preferred, IMMEDIATE or FIFO_LATEST_READY, storage usage detection
+| 10 | `pipeline_*` functions | Layout → ray-tracing pipeline → compute pipeline → eternal SBT
+| 11 | `VulkanRenderer` construction | Safe now — has real transient pool, swapchain, pipelines
+| 12 | Eternal loop | Poll SDL events → resize handling → `renderer->pew()` forever
+| 13 | Cleanup | `renderer.reset()` → `sdl_cleanup_all()` → Vulkan teardown
 |===
 
-== Key Features
+== Sacrificial Splash
 
-* Pure Ray Tracing — Vulkan ray-tracing pipeline, acceleration structures (LAS/TLAS), descriptor buffer eternal
-* Cinematic Camera — thread-safe singleton, smooth transitions, DOF (aperture + focus), dolly/crane/rack orbit
-* Stone Security — tamper detection via execution order sealing — immediate abort + full backtrace on violation
-* Eternal Loop — while(true) { renderer->pew(); } — no throttling, no sleeps, full throttle pink photons
-* SDL3 Integration — high-DPI window, gamepad support, audio devices (headphone jacks included), raw input power
-* Sacrificial Splash — pink ritual — skippable with any input — no forced delay
-* Minimal Launcher — main.cpp only ignites → hands off to renderer → light burns forever
+The pink ritual — a brief, skippable homage:
 
-== Architecture
+* 1280×720 borderless centered window
+* Loads `assets/textures/amouranth.png` or fallback pink clear
+* Displays for ~3.4 seconds or until any input (key/mouse/gamepad)
+* Uses `SDL3_image` for loading — icon + texture
+* Clean shutdown even on early skip
+
+image::sacrificial-splash-example.png[Sacrificial Splash — Pink Ritual,align="center",link=https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/splash.png]
+
+[.text-center]
+*_Sacrificial Splash — Pink Ritual (skippable)_*
+
+== Key Technical Decisions in main.cpp
 
 [cols="1,3",options="header"]
 |===
-| Layer                   | Responsibility
-| main.cpp                | Ignition — SDL window → Vulkan instance/device → stone sealing → renderer launch → eternal loop
-| SDL3 integration        | Window, high-DPI, input events, audio devices, gamepads — raw and flat
-| VulkanRenderer          | Eternal light — HDR output, descriptor buffer, pipeline, SBT, LAS rebuild, pew()
-| RTX global (rtx())      | Central singleton — instance, device, queues, swapchain, buffers, sealing state
-| Stone sealers           | Execution order lockdown — tamper detection with backtrace + abort
-| InputManager            | Event subscription system — no direct camera/input logic — pure forwarding
-| Camera singleton        | Thread-safe cinematic camera — look/dolly/crane/rack/orbit — no input coupling
-| Pipeline module         | Ray-tracing + compute pipelines, SBT forging, descriptor writing — sealed after device
+| Decision | Rationale
+| No global state outside `rtx()` | Everything flows into the sealed monolith — no hidden globals
+| Transient pool created early & explicitly | LAS rebuilds, uploads, scratch need it before swapchain/pipeline
+| Direct sealing into `rtx()` | No wrapper functions — clear, auditable order
+| Single-frame swapchain preferred | Matches eternal `pew()` — no queuing, maximum freshness
+| Skippable splash | Respect for user time — ritual without forced delay
+| Immediate cleanup on any failure | Early exit with full Vulkan/SDL teardown — no resource leaks
+| Eternal loop with manual resize | No event-driven resize — `pew()` sees latest size every cycle
 |===
 
-== Stone Lockdown Order
+== Eternal Loop (Simplified)
 
-The engine is sealed in strict sequence — any deviation = immediate termination + full report:
+[source,cpp]
+----
+while (true) {
+    int w, h;
+    bool quit = false, fs = false;
+    sdl_poll_events(w, h, quit, fs);
 
-. Vulkan instance created
-. Surface from SDL window
-. Logical device + queues/families selected
-. stone_seal_device_resources(instance, device, physical, surface, swapchain)
-. stone_seal_queues(graphics, present, compute, transfer)
-. stone_seal_families(graphics_family, present_family, transfer_family, compute_family)
-. Swapchain created
-. stone_seal_swapchain_resources(images, views, extent, count)
-. Pipelines created (compute, ray-tracing)
-. stone_seal_pipelines(compute, rt, layout)
-. stone_seal_final() — LOCKED — light unbreakable
+    if (fs) sdl_toggle_fullscreen();
+    if (quit) break;
 
-Any mismatch in sealed values triggers issue_execution_order() → backtrace → abort.
+    renderer->onResize(w, h);
+    renderer->pew();  // ray trace → blit → present — pink photons eternal
+}
+----
 
-== Credits & Contact
+No sleeps. No throttling. Full throttle forever.
 
-Created by Zachary Robert Geurts (@ZacharyGeurts)  
+== Credits
+
+`main.cpp` — ignition sequence, stone sealing order, eternal loop, sacrificial splash — created by  
+Zachary Robert Geurts (@ZacharyGeurts)
+
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
 
 Light eternal.  
-Pink photons breathe free.
+Pink photons breathe free — no frames.
 
 AMOURANTH FOREVER 💖
