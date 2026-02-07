@@ -49,6 +49,38 @@ Everything else in the engine plugs into this monolith.
 | Eternal SBT             | Shader binding table forged once, addressed via device address; reused across all trace dispatches
 |===
 
+== Why Triangles Are Effectively Dead (Procedural AABB Dominance)
+
+Triangles are minimized or completely eliminated for most scene content in favor of procedural AABBs. This is a deliberate design choice for performance, scalability, and zero-overhead philosophy.
+
+[cols="1,3",options="header"]
+|===
+| Aspect                          | Triangles (Traditional)                              | Procedural AABBs (AMOURANTHRTX Default)
+| Loading & Memory Footprint      | Full vertex + index buffers uploaded to GPU          | Only AABB min/max + transform + type/material stored (tiny `UniversalPrimitive`)
+| Acceleration Structure          | Per-mesh BLAS with `VK_GEOMETRY_TYPE_TRIANGLES_KHR`  | Single cheap AABB per object → `VK_GEOMETRY_TYPE_AABBS_KHR` in TLAS
+| Build Cost                      | Expensive BVH construction for high-poly meshes      | Extremely fast — just bounds + transform upload
+| Trace Cost                      | Fast built-in intersection + barycentrics            | Cheap slab-test cull → custom intersection shader (sphere, cylinder, die, etc.)
+| Dynamic / Living World Fit      | Hard to update procedurally (requires rebuild)       | GPU compute can evolve bounds, type, destruction param → mark dirty → incremental TLAS
+| Default Scene Content           | Optional via `las_triangle_meshes` (rarely used)     | 100% procedural: planes, billboards, spheres, cylinders, cones, dice (D4–D100)
+| Geometry Detail                 | Exact high-frequency (scanned assets)                | Infinite mathematical detail via intersection shader (no vertex memory cost)
+| Loading Flow (OBJ / Mesh)       | `tiny_obj_loader` → compute AABB → discard triangles | GLM-based tight AABB computation → padding → `UniversalPrimitive` → procedural path
+|===
+
+Key loading functions that kill triangles:
+
+* `loadOBJ()` — parses vertices/indices but only computes GLM AABB (`glm::min`/`glm::max` loop) → discards triangle data
+* `addAABBFromMesh()` — takes mesh → computes AABB → pushes as procedural `UniversalPrimitive`
+* `createPlane()`, `createBillboard()` — generate minimal quad/plane → immediate AABB only
+* `addProceduralAABB()` — direct mathematical primitives (sphere, cylinder, cone, dice) → no triangles ever
+
+Result: Triangles never reach GPU memory as indexed geometry for core content. Only fallback support exists for rare high-poly static cases via `InternalMesh` + triangle BLAS.
+
+This trade-off enables:
+- Drastically lower VRAM usage
+- Faster acceleration structure rebuilds
+- Full GPU-driven living world simulation (compute evolves AABBs directly)
+- Infinite procedural detail without poly count explosion
+
 == Stone Sealing Functions
 
 Execution order is locked down strictly — any deviation causes immediate termination:
