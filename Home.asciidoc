@@ -25,6 +25,7 @@ No traditional frame loop, no sleeps, no idling — continuous execution via a s
 | InputManager           | Event subscription system processing decoupled SDL3 events (no direct camera coupling).
 | SDL3 Integration       | Single-file window creation, event pumping, audio device enumeration, gamepad support, full init/cleanup.
 | TotalTime              | Tamper-evident monotonic microsecond timer. Only advances via `.advance(dt)` calls.
+| Living World           | Persistent, GPU-resident simulation state updated via compute shaders each eternal cycle. Drives dynamic elements (procedural generation, physics, destruction, animation, material evolution) without CPU round-trips. Stored in large device-local buffers (e.g. `living_world_buffer_handle`), accessed via descriptor buffer bindings. Updated in prepass before ray tracing to feed fresh data into shaders.
 |===
 
 == Execution Flow
@@ -33,20 +34,25 @@ No traditional frame loop, no sleeps, no idling — continuous execution via a s
 * SDL3 provides window, event pump, audio devices, gamepad input
 * InputManager distributes events → subscribers (e.g., Camera movement)
 * Camera updates view/projection matrices
-* Pipeline maintains shaders, SBT, descriptor buffer bindings
-* Renderer executes continuous cycle: update descriptors → ray-trace → blit to swapchain → present
-* RTX singleton owns all Vulkan objects and global buffers
+* Pipeline maintains shaders, SBT, descriptor buffer bindings (including Living World bindings)
+* Renderer executes continuous cycle:
+  ** Descriptor updates (including Living World buffer addresses and offsets)
+  ** Living World prepass: dispatch compute shaders to evolve simulation state on GPU
+  ** Ray trace pass: uses updated Living World data for dynamic geometry, materials, lighting
+  ** Blit to swapchain → present
+* RTX singleton owns all Vulkan objects, global buffers (including Living World buffers)
 * Stone enforces execution order integrity
 * ELLIE logs all subsystems with category filtering and color
 
 == Key Technical Decisions
 
 * *Zero-overhead philosophy*: No per-frame allocations, no idle waits, single-frame swapchain with IMMEDIATE or FIFO_LATEST_READY present mode for maximum freshness.
-* *Memory management*: Chunked device-local allocation (default 256 MiB chunks), host-visible persistent mapping for small uniforms, descriptor buffers, conservative VRAM budgeting with driver footprint measurement.
-* *Acceleration structures*: Hybrid TLAS containing both triangle BLAS instances and procedural AABBs (spheres, cylinders, dice, etc.). Rebuilt only when dirty flags are set.
-* *Descriptor handling*: `VK_EXT_descriptor_buffer` exclusively — no traditional descriptor sets.
-* *Shader binding table*: Eternal, forged once, addressed via device addresses.
-* *Synchronization*: Minimal barriers, single reused acquire semaphore, memory barriers only where required for AS visibility.
+* *Memory management*: Chunked device-local allocation (default 256 MiB chunks), host-visible persistent mapping for small uniforms, descriptor buffers, conservative VRAM budgeting with driver footprint measurement. Living World uses large, persistent device-local buffers resized dynamically to maximize available GPU memory.
+* *Acceleration structures*: Hybrid TLAS containing both triangle BLAS instances and procedural AABBs (spheres, cylinders, dice, etc.). Rebuilt only when dirty flags are set. Living World compute can mark procedural elements dirty for incremental rebuilds.
+* *Descriptor handling*: `VK_EXT_descriptor_buffer` exclusively — no traditional descriptor sets. Living World buffers bound via descriptor buffer offsets.
+* *Shader binding table*: Eternal, forged once, addressed via device addresses. Compute and raygen/miss/hit shaders can share bindings.
+* *Synchronization*: Minimal barriers, single reused acquire semaphore, memory barriers only where required for AS visibility and Living World compute → ray-trace handoff.
+* *Living World as compute*: Fully GPU-driven simulation. No CPU simulation overhead. Compute shaders update state in-place or to ping-pong buffers each cycle. Enables realtime procedural worlds, destruction simulation, particle systems, AI behaviors, dynamic lighting adaptation — all fed directly into the ray-tracing pass.
 
 == Vulkan Extensions Used
 
