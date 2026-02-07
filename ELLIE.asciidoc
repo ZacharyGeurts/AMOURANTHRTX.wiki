@@ -13,6 +13,8 @@ v0.81 — February 03, 2026
 
 ELLIE is the hyper-vivid, asynchronous logging backbone of AMOURANTHRTX.  
 https://www.twitch.tv/elliefier  
+https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/Screenshot%20from%202026-02-05%2021-32-45.png  
+https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/Screenshot%20from%202026-02-05%2021-40-57.png  
 
 It delivers colorful, ordered, thread-safe terminal output with category tinting, Vulkan validation routing, precise timing via TotalTime, and legendary crash apocalypse handling.
 
