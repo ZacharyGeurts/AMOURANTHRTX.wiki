@@ -1,111 +1,87 @@
-= AMOURANTHRTX Engine — Camera Wiki
+= AMOURANTHRTX Engine — Camera System
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 03, 2026
 :sectnums:
 :toc: left
-:toclevels: 3
+:toclevels: 4
 :icons: font
 :imagesdir: images
 :source-highlighter: rouge
 :rouge-style: monokai
 :experimental:
+:sectlinks:
+:linkattrs:
 
-image::pink-neon-glow-flat.png[AMOURANTHRTX Camera Core,align=center,width=600]
+The Camera system delivers smooth, cinematic control with thread-safe state, smooth transitions, and high-quality depth-of-field parameters — optimized for real-time ray tracing.
 
-The camera in AMOURANTHRTX is the eternal eye — thread-safe, cinematic, sealed, and unbound.
+It is a singleton designed for simplicity, safety, and performance: one true camera state, atomic generation for caching, mutex-protected updates, and cached view matrix.
 
-No jitter. No lag. No compromise.  
-Pink photons see through dimensions.
+== Overview
 
-== Camera File Overview
+Defined in: engine/camera.hpp
 
-The camera is defined in a single header: `engine/GLOBAL/camera.hpp`
+Key features:
+* Thread-safe singleton (accessed via CAM)
+* Smooth interpolation between current and target states (position, orientation, FOV, aperture, focus)
+* Cinematic movement helpers: dolly, crane, zoom, rack focus, look-at
+* Cached view matrix with generation invalidation
+* DOF parameters: aperture (f-stop) and focus distance
+* Reset to defaults from OptionsMenu
 
-It is a **thread-safe singleton** — one true camera instance, accessible globally via `CAM`.
+No external dependencies beyond GLM and the engine's logging system.
 
-Key traits:
-
-* Thread-safe mutation and reads (mutex + atomic generation counter)
-* Smooth tesseract-style transitions (position, orientation, FOV, aperture, focus)
-* Cinematic controls: look, dolly, crane, rack focus, orbit, zoom
-* Depth of field ready (aperture + focus distance)
-* Projection and view matrices cached and cheap when not dirty
-* No input coupling — pure state machine (input handled externally)
-
-== Core Design
+== Main Interface
 
 [cols="1,3",options="header"]
 |===
-| Feature                 | Description
-| Singleton Access        | `CAM` global reference — `Camera::get()`
-| State                   | `CameraState` struct: position, quaternion orientation, fov, aperture, focusDistance
-| Transitions             | `transitionTo(targetState, durationSec)` — smooth cubic ease-out
-| Update                  | `update(dt)` — advances ongoing transitions (call every frame)
-| Instant vs Smooth       | Setters accept `instant = true` for no transition
-| Caching                 | View matrix cached with atomic generation counter — zero cost when clean
-| Thread Safety           | Mutex on mutation, const getters copy small data safely
-| DOF Ready               | Aperture (f-stop), focus distance — perfect for path-traced bokeh
+| Method / Helper                     | Description
+
+| CAM.reset()                         | Resets to starting position, orientation, FOV, aperture, and focus from OptionsMenu
+| CAM.transitionTo(targetState, durationSec) | Begins smooth transition to new state over given seconds (cubic ease-out)
+| CAM.update(dt)                      | Advances transition progress (call every frame)
+| CAM.setPosition(pos, instant)       | Sets position instantly or with smooth transition
+| CAM.setFov(newFov, instant)         | Sets field of view (clamped 1–120°), instant or smooth
+| CAM.setAperture(a)                  | Sets DOF aperture (f-stop), instant
+| CAM.setFocusDistance(d)             | Sets DOF focus distance, instant
+| CAM.lookAt(target, instant)         | Orients camera to look at point, instant or smooth
+| CAM.dolly(amount, dt)               | Moves forward/back along view direction
+| CAM.crane(amount, dt)               | Moves up/down vertically
+| CAM.zoom(delta)                     | Adjusts FOV (negative = zoom in)
+| CAM.rackFocus(target, duration)     | Smoothly changes focus distance
+| CAM.view()                          | Returns current view matrix (cached)
+| CAM.projection(aspect)              | Returns perspective projection matrix
+| CAM.position() / forward() / right() / up() | Thread-safe getters for current position and basis vectors
+| CAM.fov() / aperture() / focusDistance() | Thread-safe getters for current parameters
 |===
 
-== Key Methods
+== Global Helpers (Inline Wrappers)
 
-* `reset()` — Restore defaults from `Options::Camera`
-* `setPosition(p, instant)` — Move eye position
-* `lookAt(target, instant)` — Orient toward point
-* `orbit(center, distance, yaw, pitch)` — Circle around point
-* `zoom(delta)` — Smooth FOV change
-* `setFov(newFov, instant)` — Direct FOV control
-* `setAperture(a)` — Set f-stop for DOF
-* `setFocusDistance(d)` — Set focal plane
-* `dolly(amount, dt)` — Push/pull along view direction
-* `crane(amount, dt)` — Vertical lift
-* `rackFocus(target, duration)` — Smooth focus pull
-* `view()` — Cached view matrix
-* `projection(aspect)` — Perspective matrix (near 0.05, far 20000)
+CAM_RESET()  
+CAM_POS()  
+CAM_FWD()  
+CAM_LOOK_AT(target)  
+CAM_DOLLY(amount, dt)  
+CAM_CRANE(amount, dt)  
+CAM_ZOOM(delta)  
+CAM_FOV(f)  
+CAM_FOCUS(d)  
+CAM_APERTURE(a)  
+CAM_RACK(target, duration)
 
-== Usage Patterns
+These are inline convenience functions that call the corresponding CAM methods.
 
-Basic look + move:
+== Design Notes
 
-[source,cpp]
-----
-CAM.look(-dx * sens, -dy * sens);     // Mouse delta
-CAM.moveForward(speed * dt);           // W key
-CAM.moveRight(speed * dt);             // D key
-----
-
-Cinematic shot:
-
-[source,cpp]
-----
-CAM.setFov(45.0f);                     // Wide cinematic
-CAM.setAperture(2.8f);                 // Shallow DOF
-CAM.setFocusDistance(8.0f);            // Mid-ground focus
-CAM.orbit(center, 10.0f, yaw, pitch);  // Circle reveal
-----
-
-Smooth transition:
-
-[source,cpp]
-----
-CameraState target{pos, ori, 35.0f, 1.4f, 5.0f};
-CAM.transitionTo(target, 2.5f);        // 2.5s smooth shot
-----
-
-== Integration Notes
-
-* Call `CAM.update(dt)` every frame before `renderer->pew()`
-* No direct input in camera — handled via `GlobalInputManager` subscribers
-* Quaternion orientation avoids gimbal lock — perfect for cinematic orbits
-* DOF parameters feed directly into path tracer (aperture → lens radius, focusDistance → focal plane)
+* Thread safety: All state changes protected by mutex; getters lock briefly
+* Caching: View matrix cached with atomic generation counter — recomputed only when invalidated
+* Transitions: Cubic ease-out interpolation for position, slerp for orientation, linear for FOV/aperture/focus
+* DOF ready: Aperture and focus distance exposed for ray-tracing shaders
+* No external polling: update(dt) called once per frame from renderer
 
 == Credits
 
-Camera system created by Zachary Robert Geurts (@ZacharyGeurts)  
+Camera system — thread-safe singleton, smooth cinematic transitions, DOF parameters, movement helpers — developed by  
+Zachary Robert Geurts (@ZacharyGeurts)
+
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
-
-Light eternal.  
-Pink photons see everything.
-
-AMOURANTH FOREVER 💖
