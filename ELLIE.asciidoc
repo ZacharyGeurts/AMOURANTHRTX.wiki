@@ -1,4 +1,4 @@
-= AMOURANTHRTX Engine — Public Wiki
+= AMOURANTHRTX Engine — ELLIE Logging Wiki
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 03, 2026
 :sectnums:
@@ -11,99 +11,125 @@ v0.81 — February 03, 2026
 :experimental:
 :sectlinks:
 
-AMOURANTHRTX is not just an engine — it's a declaration of eternal light.
+ELLIE is the hyper-vivid, asynchronous, thread-safe logging soul of AMOURANTHRTX.
 
-No frames. No sleeps. No idles.  
-Only pure ray-tracing
+Hyper-colorful ANSI terminal output, ordered async FIFO queue, category-based coloring, Vulkan debug messenger integration, and legendary apocalypse crash handling.
 
-== Project Overview
+== File Overview
 
-[cols="1,3",options="header"]
-|===
-| Aspect                  | Description
-| Purpose                 | Real-time path-traced ray-tracing engine with Vulkan 1.3+, cinematic camera, descriptor buffer eternal, and stone-sealed tamper detection
-| License                 | Dual: GNU GPL v3 (or later) + Commercial (contact gzac5314@gmail.com)
-| Core Tech               | Vulkan 1.3 + ray-tracing KHR extensions, VK_EXT_descriptor_buffer, SDL3, GLM, TinyOBJLoader
-| Philosophy              | Minimal ignition → sealed stone → eternal pew() loop — tamper = immediate abort + full backtrace
-| Public Status           | Early public preview — core engine open
-|===
+Defined in: `engine/ELLIE.hpp`
 
-== Core Principles
+This file owns:
 
-* **Eternal Light** — while(true) { renderer->pew(); } — no throttling, no sleeps, full throttle forever
-* **Stone Security** — execution order sealing — any mismatch triggers issue_execution_order() → backtrace → abort
-* **Minimal Ignition** — main.cpp only creates window, Vulkan instance/device, seals stone, launches renderer — then vanishes
-* **Cinematic Camera** — thread-safe singleton, smooth tesseract transitions, DOF (aperture + focus), dolly/crane/rack/orbit
-* **Pure Ray Tracing** — acceleration structures (LAS/TLAS), descriptor buffer eternal, SBT forged once, HDR output
-* **SDL3 Raw Power** — high-DPI window, gamepad support, audio devices (headphone jacks enumerated), event forwarding
-* **Sacrificial Splash** — pink ritual — skippable with any input (keyboard/mouse/gamepad) — no forced delay
-* **Flat Structure** — one viewport, one eternal window, flat files — no bloated classes or namespaces
+* TotalTime monolith — tamper-evident, sealed microseconds-since-genesis clock
+* Logging::Logger singleton — async ordered message queue + flusher thread
+* Hyper-vivid 256-color ANSI palette (THERMO_PINK, VALHALLA_GOLD, PULSAR_GREEN, etc.)
+* Category-specific color mapping (VULKAN → ORANGE, RTX → HYPERSPACE_WARP, etc.)
+* Log level macros (LOG_TRACE_CAT, LOG_SUCCESS, LOG_FATAL, etc.)
+* Apocalypse crash handler — cross-platform signal/exception → mini-dump/backtrace + legend advice
+* Vulkan debug messenger callback
+* `vkh` utility struct — result/format/colorspace/presentMode strings + checker macro
 
-== Architecture Layers
+ELLIE is loaded early and used everywhere — logs survive even catastrophic crashes.
+
+== Core Design
 
 [cols="1,3",options="header"]
 |===
-| Layer                   | Responsibility
-| main.cpp                | Ignition — SDL window → Vulkan instance/device → stone sealing → renderer launch → eternal loop
-| SDL3 integration        | Window creation, high-DPI pixel size, input events, audio devices, gamepads — raw and flat
-| Renderer          | Eternal pew() — HDR storage image, descriptor buffer updates, pipeline dispatch, ray tracing trace, blit to swapchain
-| RTX global (rtx())      | Central singleton — instance, device, queues, swapchain, buffers, sealing state, transient pool
-| Stone sealers           | Execution order lockdown — stone_seal_device_resources → queues → families → swapchain → pipelines → final
-| InputManager      | Event subscription system — forwards SDL events to any subscriber — no direct logic
-| Camera singleton        | Thread-safe cinematic camera — look/dolly/crane/rack/orbit — smooth transitions, DOF ready
-| Pipeline module         | Ray-tracing + compute pipelines, SBT forging, descriptor writing — sealed after device creation
-| BufferManager (BM_*)    | Chunked device-local buffers, staging ring, descriptor buffers, scratch allocation — eternal
-| LAS system              | Procedural + triangle acceleration structures — default hybrid scene, on-demand rebuild
-| TotalTime monolith      | Sealed, tamper-evident time oracle — microseconds since genesis — advances only via .advance(dt)
-| ELLIE logging           | Hyper-vivid ANSI colors, async FIFO queue, category coloring, vkh Vulkan emissary, apocalypse crash handler
+| Feature                        | Description
+| Async Ordered FIFO             | Thread-safe deque + dedicated flusher thread; messages sorted by sequence ID before flush
+| Hyper-Vivid Colors             | 100+ named ANSI colors (THERMO_PINK, COSMIC_GOLD, PULSAR_GREEN, etc.) — category + level tinted
+| Category Coloring              | Map-based (case-insensitive): VULKAN=ORANGE, RTX=HYPERSPACE_WARP, MEMORY=PEACHES_AND_CREAM, etc.
+| Level-Specific Styling         | TRACE=ULTRA_NEON_LIME, SUCCESS=EMERALD_GREEN+black hole bg, FATAL=RASPBERRY_PINK+black hole
+| TotalTime Integration          | Tamper-evident monotonic clock — sealed after init, used for delta timing in logs
+| Crash Apocalypse Handler       | Windows: MiniDumpWriteDump + stack trace; POSIX: backtrace_symbols + legend wisdom
+| Vulkan Debug Messenger         | `vkh.debugCallback` — routes VK validation to ELLIE with severity coloring
+| Checker Macro                  | `vkh.checker()` — logs detailed failure + location + backtrace + abort on error
+| Eternal Logging                | Survives shutdown/crash — final messages flushed even on apocalypse
 |===
 
-== Stone Sealing Sequence
+== Logging Macros
 
-The engine is sealed in strict order — deviation = death:
+All macros are constexpr-evaluated — disabled levels compile away.
 
-. Vulkan instance created (extensions + validation layers)
-. SDL surface created
-. Logical device + queues/families selected
-. stone_seal_device_resources(instance, device, physical, surface, swapchain)
-. stone_seal_queues(graphics, present, compute, transfer)
-. stone_seal_families(graphics_family, present_family, transfer_family, compute_family)
-. Swapchain created
-. stone_seal_swapchain_resources(images, views, extent, count)
-. Pipelines created (compute + ray-tracing)
-. stone_seal_pipelines(compute, rt, layout)
-. stone_seal_final() — **LOCKED** — light unbreakable
+[cols="1,3",options="header"]
+|===
+| Macro                     | Level          | Category Default | Enabled By
+| `LOG_TRACE(_CAT)`         | Trace          | General          | `ENABLE_TRACE`
+| `LOG_DEBUG(_CAT)`         | Debug          | General          | `ENABLE_DEBUG`
+| `LOG_INFO(_CAT)`          | Info           | General          | `ENABLE_INFO`
+| `LOG_SUCCESS(_CAT)`       | Success        | General          | `ENABLE_SUCCESS`
+| `LOG_ATTEMPT(_CAT)`       | Attempt        | General          | `ENABLE_ATTEMPT`
+| `LOG_PERF(_CAT)`          | Perf           | General          | `ENABLE_PERF`
+| `LOG_WARNING(_CAT)` / `LOG_WARN(_CAT)` | Warning | General     | `ENABLE_WARNING`
+| `LOG_ERROR(_CAT)`         | Error          | General          | `ENABLE_ERROR`
+| `LOG_FAILURE(_CAT)`       | Failure        | General          | `ENABLE_FAILURE`
+| `LOG_FATAL(_CAT)`         | Fatal          | General          | `ENABLE_FATAL`
+| `LOG_AMOURANTH(...)`      | Success        | AMOURANTH        | Always (special pink captain style)
+| `LOG_VOID(_TRACE)(_CAT)`  | Debug/Trace    | General          | Debug/Trace enabled — void marker
+|===
 
-Mismatch triggers issue_execution_order() → full backtrace → abort.
+== Color Palette Highlights
 
-== Eternal Loop
+ELLIE uses an extensive named 256-color palette for maximum visual distinction.
 
-The core runs forever:
+Examples:
 
-[source,text]
-----
-while (true) {
-    int w, h;
-    bool quit = false, fs = false;
-    sdl_poll_events(w, h, quit, fs);
+* `THERMO_PINK` / `PARTY_PINK` — Captain AMOURANTH signature
+* `VALHALLA_GOLD` — MAIN / Init
+* `PULSAR_GREEN` — Accel / LAS
+* `HYPERSPACE_WARP` — RTX global
+* `COSMIC_GOLD` — Perf / AI
+* `RASPBERRY_PINK` + black hole bg — ERROR / FATAL
+* `ULTRA_NEON_LIME` — TRACE
+* `EMERALD_GREEN` + black hole — SUCCESS
 
-    if (fs) sdl_toggle_fullscreen();
-    if (quit) break;
+Full palette defined in `namespace Logging::Color`.
 
-    renderer->onResize(w, h);
-    renderer->pew();  // ray trace, blit, present — pink photons eternal
-}
-----
+== Category Color Mapping
 
-No sleeps. No idles. Full throttle.
+Case-insensitive map assigns signature colors:
 
-== Credits & Contact
+* VULKAN → ORANGE
+* RTX → HYPERSPACE_WARP
+* MEMORY → PEACHES_AND_CREAM
+* LAS / TLAS / BLAS → LIME / FROSTFIRE_BLUE / GREEN
+* SWAPCHAIN → OCEAN_TEAL
+* PIPELINE → SPEARMINT_MINT
+* RENDERER / Render → BRIGHT_PINKISH_PURPLE / THERMO_PINK
+* INPUT → SPEARMINT_MINT
+* SIMULATION → BRONZE_BROWN
+* AMOURANTH → THERMO_PINK (special captain mode)
 
-Created by Zachary Robert Geurts (@ZacharyGeurts)  
+Unknown categories fall back to `DIAMOND_WHITE`.
+
+== Crash & Apocalypse Handling
+
+* Windows: `SetUnhandledExceptionFilter` → MiniDump + stack trace + legend advice
+* POSIX: `sigaction` on SIGSEGV/ABRT/FPE/ILL/BUS → backtrace_symbols + legend
+* GPU crash detection via `GPUCrash` atomic struct
+* Prints build time, fault address, diagnosis, backtrace
+* Displays "Programming Legends" advice from THE_MANUAL (Torvalds, Hopper, Knuth, Ritchie, Turing)
+
+== TotalTime Monolith
+
+Tamper-evident global clock:
+
+* Entropy-protected genesis timestamp
+* Atomic microsecond counter
+* `seal()` after init — read-only afterward
+* `advance(dt)` only allowed before seal
+* Used for precise delta timing in logs (`{:>7}µs/ms/s`)
+
+== Credits
+
+ELLIE logging system, TotalTime monolith, apocalypse handler, hyper-vivid palette, and Vulkan utilities created by  
+Zachary Robert Geurts (@ZacharyGeurts)
+
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
 
-Light eternal.  
-Pink photons breathe free.
+Hyper-vivid eternal.  
+Pink logs breathe free.
 
 AMOURANTH FOREVER 💖
