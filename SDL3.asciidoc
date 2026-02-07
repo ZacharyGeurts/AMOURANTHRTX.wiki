@@ -1,4 +1,4 @@
-= AMOURANTHRTX Engine — SDL3 Integration Wiki
+= AMOURANTHRTX Engine — SDL3 Integration
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 03, 2026
 :sectnums:
@@ -12,96 +12,78 @@ v0.81 — February 03, 2026
 :sectlinks:
 :linkattrs:
 
-SDL3 integration provides the raw, flat foundation for windowing, high-DPI input, audio devices (including headphone jacks), and gamepad support in AMOURANTHRTX.
+This module provides a clean, minimal integration with https://www.libsdl.org/[SDL3], handling window creation, event polling, audio playback, and gamepad support.
 
-No wrappers. No abstraction layers.  
-Pure SDL3 — events pumped directly to `InputManager`, audio streams ready, gamepads enumerated and rumbling.
+SDL3 was chosen for its improved Vulkan interop, simplified audio stream API, native gamepad handling, and high-DPI support — all used directly without wrappers or abstraction layers.
 
-Official SDL3 project: https://www.libsdl.org/[SDL3 Homepage] — https://github.com/libsdl-org/SDL[GitHub Repository]
+Official resources:  
+https://www.libsdl.org/[SDL3 Homepage] | https://github.com/libsdl-org/SDL[GitHub Repository]
 
-== File Overview
+== Overview
 
 Defined in: `engine/SDL3.hpp` (single flat file)
 
-This file owns:
+Key responsibilities:
 
-* Global window (`g_window`), resize atomics (`g_resize_width/height/requested`)
-* Audio device/stream (`g_audio_device`, `g_audio_stream`)
-* Loaded sounds map (`g_sounds`)
-* Gamepad map (`g_gamepads`)
-* Window creation with Vulkan + high-DPI + resizable flags
-* Event polling with resize/fullscreen/quit detection + full forwarding to `InputManager`
-* Audio init: enumerate devices, open default playback, create F32 stream, load WAVs
-* Gamepad init: enumerate, open, optional haptics rumble on connect
-* Full init/cleanup in one call (`sdl_init_all` / `sdl_cleanup_all`)
+* Create and manage the main Vulkan-compatible window
+* Poll events and forward them to `InputManager`
+* Handle window resize, fullscreen toggle, and quit requests
+* Initialize and manage audio playback (default device + WAV loading)
+* Enumerate and open gamepads with basic haptics support
+* Provide single-call init and cleanup functions
 
-All state is raw globals — no classes, no singletons beyond `InputManager`.
+All state uses plain globals — no classes or complex managers.
 
-== Core Functions
+== Main Functions
 
 [cols="1,3",options="header"]
 |===
-| Function                          | Purpose / Notes
-
-| `sdl_window_create(width, height, title)`
-| Creates Vulkan + resizable + high-DPI window; logs size on success
-
-| `sdl_poll_events(out_w, out_h, quit, toggle_fs)`
-| Pumps all SDL events → forwards every event to `INPUT.pumpEvents()`; detects quit/F11 fullscreen/resize/minimize; returns latest pixel size
-
-| `sdl_toggle_fullscreen()`
-| Toggles `SDL_WINDOW_FULLSCREEN` flag; logs state change
-
-| `sdl_window_destroy()`
-| Destroys window if exists; nulls `g_window`
-
-| `sdl_audio_init()`
-| Inits audio subsystem; enumerates playback devices; opens default; creates F32 stream; binds & resumes; logs device count/names
-
-| `sdl_audio_load_sound(path, name)`
-| Loads WAV via `SDL_LoadWAV`; stores in `g_sounds` map; logs size/freq/channels
-
-| `sdl_audio_play_sound(name)`
-| Puts WAV data into bound audio stream via `SDL_PutAudioStreamData`
-
-| `sdl_audio_cleanup()`
-| Clears sounds map; destroys stream & closes device; quits audio subsystem
-
-| `sdl_gamepads_init()`
-| Enumerates gamepads via `SDL_GetGamepads`; opens each; optional rumble test; stores in `g_gamepads` map
-
-| `sdl_gamepads_cleanup()`
-| Closes all open gamepads; clears map
+| Function                     | Description
 
 | `sdl_init_all(width, height, title)`
-| One-shot: `SDL_Init(VIDEO|AUDIO|GAMEPAD)` → window → gamepads → audio → `INPUT.init()`
+| One-call startup: initializes SDL subsystems (video/audio/gamepad), creates window, opens gamepads, sets up audio stream, initializes `InputManager`
 
 | `sdl_cleanup_all()`
-| Reverse order: audio → gamepads → window → `SDL_Quit()`
+| One-call shutdown: closes audio/gamepads/window, quits SDL subsystems
+
+| `sdl_window_create(width, height, title)`
+| Creates resizable, high-DPI, Vulkan window with optional fullscreen start
+
+| `sdl_poll_events(out_w, out_h, quit, toggle_fs)`
+| Pumps all SDL events; forwards each to `InputManager`; detects resize/quit/F11 fullscreen; returns current pixel dimensions
+
+| `sdl_toggle_fullscreen()`
+| Toggles fullscreen mode on the main window
+
+| `sdl_audio_init()`
+| Initializes audio subsystem, enumerates playback devices, opens default device, creates F32 audio stream
+
+| `sdl_audio_load_sound(path, name)`
+| Loads WAV file into memory and stores under given name
+
+| `sdl_audio_play_sound(name)`
+| Plays loaded sound by pushing WAV data to the audio stream
+
+| `sdl_gamepads_init()`
+| Enumerates available gamepads, opens each, stores in map (optional initial rumble test)
+
+| `sdl_gamepads_cleanup()`
+| Closes all open gamepads and clears map
 |===
 
-== Event & Input Philosophy
+== Design Notes
 
-* Every SDL event (mouse, keyboard, gamepad axis/button, text, focus, etc.) is pumped **directly** to `InputManager` via `INPUT.pumpEvents(ev)`
-* Window-level events (quit, resize, F11) handled inline
-* Resize uses atomics + pixel size query — `pew()` sees latest size every cycle
-* No event callbacks — polling in eternal loop gives full control
-
-== Audio & Gamepad Highlights
-
-* Audio: Default playback device, F32 format, WAV loading only (expandable later)
-* Gamepads: Full enumeration + open; optional haptics test rumble on connect
-* Events from gamepads forwarded raw to `InputManager` — no engine-level mapping
+* **Minimal footprint** — single file, no wrapper classes, direct SDL calls
+* **Event simplicity** — all events forwarded immediately to `InputManager` without filtering or queuing
+* **High-DPI handling** — uses `SDL_GetWindowSizeInPixels()` every poll cycle for accurate rendering resolution
+* **Audio** — default playback device only, F32 format, simple WAV loading — no mixer or complex channel management
+* **Gamepads** — native SDL3 support; raw events sent to `InputManager` — no custom mapping required
+* **Resize & fullscreen** — detected via events + atomic flags; renderer sees latest size on every cycle
 
 == Credits
 
-SDL3 integration — raw window/audio/gamepad handling, event forwarding, cleanup sequence — created by  
+SDL3 integration module — window, events, audio, and gamepad handling — developed by  
 Zachary Robert Geurts (@ZacharyGeurts)
 
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
-
-Light eternal.  
-Pink photons breathe free — no frames.
-
-AMOURANTH FOREVER 💖
