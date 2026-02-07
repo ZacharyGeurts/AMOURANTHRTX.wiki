@@ -10,94 +10,106 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-AMOURANTHRTX is the pure light ray-tracing engine
+AMOURANTHRTX is a pure, zero-overhead Vulkan ray-tracing and compute engine.
+
+No frames. No sleeps. No idles. Eternal `pew()` loop with one reused semaphore.
 
 == File Overview
 
 Defined in a single header: `engine/GLOBAL/AMOURANTHRTX.hpp`
 
-It is the central monolith of the entire engine:
+This file is the central monolith of the engine. It owns:
 
-* Instance, device, physical, surface, swapchain
-* Queues (graphics, present, compute, transfer) and families
-* RTX global state (rtx()) — singleton holding everything
-* Stone sealing functions — execution order lockdown
-* Vulkan extensions loader (ext()) — lazy-loaded function pointers
-* BufferManager (BM_*) macros — chunked buffers, staging, descriptors
-* LAS acceleration structures — procedural + triangle, dirty flags
-* Swapchain helpers — create/recreate/acquire/present
-* Stone accessors — stone_device(), stone_las_tlas(), etc.
+* Vulkan instance, physical device, logical device, surface, swapchain
+* All queues (graphics, present, compute, transfer) and their family indices
+* Global singleton `rtx()` — holds every major Vulkan object and engine state
+* Stone sealing system — strict execution-order lockdown and tamper detection
+* `ext()` — lazy-loaded Vulkan extension function pointers
+* Buffer management primitives (chunked allocation, descriptor buffers, staging, scratch)
+* LAS (acceleration structure) state — procedural + triangle meshes, dirty flags
+* Swapchain helpers — creation, recreation, acquire, present
+* Stone accessors and validation helpers
 
-This file owns all of RTX reality.  
-Everything else plugs into it.
+Everything else in the engine plugs into this monolith.
 
 == Core Design
 
 [cols="1,3",options="header"]
 |===
 | Feature                 | Description
-| Global Singleton        | rtx() — static RTX struct holding instance, device, queues, swapchain, buffers, pipeline state
-| Stone Sealing           | Strict execution order lockdown — tamper detection with backtrace + abort
-| Vulkan Extensions       | ext() — lazy-loaded function pointers for ray-tracing, descriptor buffer, swapchain, etc.
-| BufferManager           | BM_CREATE / BM_DESTROY / BM_UPLOAD_TO_BUFFER — chunked device-local + staging ring
-| LAS System              | Procedural + triangle acceleration structures — dirty flags for rebuild on resize/scene change
-| Swapchain Helpers       | create/recreate/acquireNextImage/presentImage — handles out-of-date/suboptimal
-| No Frames               | No frame concept anywhere — continuous ray tracing via eternal pew() loop
-| Tamper Detection        | SEAL_CHECK() + issue_execution_order() — mismatch = immediate abort + full report
+| Global Singleton        | `rtx()` — static `RTX` struct containing instance, device, queues, swapchain, buffers, pipeline state, LAS, descriptor addresses, and more
+| Stone Sealing           | Execution order enforcement via sealed state variables; any deviation triggers tamper detection, backtrace logging, and abort
+| Vulkan Extensions       | `ext()` singleton lazily loads function pointers for ray-tracing, acceleration structures, descriptor buffers, swapchain, dynamic rendering, debug utils
+| Buffer Management       | Chunked device-local allocation (256 MiB default), persistent host-visible small uniforms, dedicated descriptor buffer path, automatic `SHADER_DEVICE_ADDRESS` usage
+| LAS System              | Hybrid top-level acceleration structure (TLAS) combining triangle BLAS instances and procedural AABBs; rebuilt only on dirty flags (resize, scene change, procedural update)
+| Swapchain Helpers       | `createOrRecreateSwapchain()`, `acquireNextImage()`, `presentImage()`; prefers `IMMEDIATE` or `FIFO_LATEST_READY`, handles out-of-date/suboptimal/minimized states
+| No Frame Concept        | Continuous ray-tracing compute cycle via eternal `pew()` — no traditional begin/end frame boundaries
+| Tamper Detection        | `SEAL_CHECK()` macros + `issue_execution_order()` — logs expected vs actual state, captures stacktrace, aborts on violation
+| Descriptor Buffer       | Exclusive use of `VK_EXT_descriptor_buffer` — no legacy descriptor sets; large mapped persistent buffer for all bindings
+| Eternal SBT             | Shader binding table forged once, addressed via device address; reused across all trace dispatches
 |===
 
 == Stone Sealing Functions
 
-Strict order — deviation = death:
+Execution order is locked down strictly — any deviation causes immediate termination:
 
-* stone_seal_device_resources(instance, device, physical, surface, swapchain)
-* stone_seal_queues(graphics, present, compute, transfer)
-* stone_seal_families(graphics_family, present_family, transfer_family, compute_family)
-* stone_seal_pipelines(compute, rt, layout)
-* stone_seal_window_and_pass(window, pass)
-* stone_seal_swapchain_resources(images, views, extent, count)
-* stone_seal_rtprops(props)
-* stone_seal_mesh_buffers(vb, vm, ib, im, ic)
-* stone_seal_transient_pool(pool)
-* stone_seal_final() — final lock
+* `stone_seal_device_resources(instance, device, physical, surface, swapchain)`
+* `stone_seal_queues(graphics, present, compute, transfer)`
+* `stone_seal_families(graphics_family, present_family, transfer_family, compute_family)`
+* `stone_seal_pipelines(compute, rt, layout)`
+* `stone_seal_window_and_pass(window, pass)`
+* `stone_seal_swapchain_resources(images, views, extent, count)`
+* `stone_seal_rtprops(props)`
+* `stone_seal_mesh_buffers(vb, vm, ib, im, ic)`
+* `stone_seal_transient_pool(pool)`
+* `stone_seal_final()` — final lock after all resources sealed
 
-Mismatch triggers issue_execution_order() → backtrace → abort.
+Mismatch calls `issue_execution_order()` → logs category/expect/actual + full stacktrace → `std::abort()`.
 
-== Key Components
+== Key Components in AMOURANTHRTX.hpp
 
 [cols="1,3",options="header"]
 |===
-| Component               | Purpose
-| rtx()                   | Central singleton — all Vulkan handles, buffers, pipeline state live here
-| requiredDeviceExtensions| Fixed list of required extensions (ray-tracing, descriptor buffer, swapchain, etc.)
-| createVulkanInstance()  | Creates instance with SDL extensions + validation if enabled
-| createLogicalDeviceAndSelectGPU() | Selects discrete RTX-capable GPU, creates device with all features
-| BufferManager (BM_*)    | Chunked allocation, staging ring, descriptor buffers, scratch — eternal
-| LAS (Acceleration)      | Procedural + triangle structures — dirty flags, default hybrid scene
-| Swapchain Helpers       | create/recreate/acquire/present — handles resize/out-of-date
-| ext()                   | Lazy-loaded Vulkan extension function pointers
-| issue_execution_order() | Tamper detection — logs category/expect/actual + backtrace → abort
-| stone_* sealers         | Lockdown functions — verify + assign state
+| Component / Function                  | Purpose
+| `rtx()`                               | Central singleton — owns instance, device, queues, swapchain, buffers map, LAS state, descriptor buffer handle, SBT regions, dirty flags
+| `requiredDeviceExtensions`            | Fixed array of 8 mandatory extensions (swapchain, ray-tracing, acceleration, buffer device address, descriptor buffer, etc.)
+| `createVulkanInstance()`              | Creates instance with SDL Vulkan extensions + optional validation layers
+| `createLogicalDeviceAndSelectGPU()`   | Enumerates GPUs, scores discrete RTX-capable devices, enables all required features/extensions, creates logical device, retrieves queues
+| `QueueFamilyIndices`                  | Tracks graphics, present, compute, transfer families (falls back intelligently)
+| `Memory::create()`, `createChunk()`   | Chunked device-local buffers, automatic descriptor buffer routing, small uniform persistent mapping, VRAM safety margin checks
+| `Memory::uploadToBuffer()`            | Staging upload path (transient or external cmd), persistent mapped fast-path, external cmd support
+| `Memory::measureReality()`            | Queries driver VRAM budget/usage, logs detailed heap/type info, computes usable VRAM
+| `ext()`                               | Singleton lazy-loader for all required Vulkan extension functions (ray-tracing, AS build, descriptor buffer, dynamic rendering, etc.)
+| `Swapchain::createOrRecreateSwapchain()` | Handles creation/recreation, prefers IMMEDIATE → FIFO_LATEST_READY, single-image mode when possible, storage usage detection
+| `LAS state (las_*)`                   | `las_tlas`, `las_procedural_primitives`, `las_triangle_meshes`, dirty flags (`las_tlas_dirty`, `las_pending_blas_builds`, `las_procedural_dirty`)
+| `ensureReady()` (LAS)                 | Rebuilds procedural buffer, pending BLAS, TLAS when dirty; records into transient or external cmd buffer
+| `issue_execution_order()`             | Tamper handler — formats detailed violation message + stacktrace → logs via ELLIE → aborts
+| `stone_*` seal functions              | Assign and verify sealed state; used in strict initialization order
 |===
 
 == Eternal Reality
 
-Everything flows through rtx():
+Initialization order enforced by Stone:
 
-* Instance/device created early
-* Queues/families sealed immediately
-* Swapchain created after device
-* Pipelines after swapchain
-* Buffers/LAS/descriptors after pipelines
-* pew() runs forever — no frame boundaries
+1. Instance created
+2. Physical device + families selected
+3. Logical device + queues created
+4. Queues and families sealed
+5. Swapchain created
+6. Swapchain resources sealed
+7. Pipelines forged
+8. Buffers, LAS, descriptors allocated
+9. Final seal → `pew()` runs forever
+
+No frame counters, no per-frame resets — only continuous light evolution.
 
 == Credits
 
-Core engine monolith (rtx(), sealing, buffer management) created by Zachary Robert Geurts (@ZacharyGeurts)  
+Core monolith (`rtx()`, Stone sealing, buffer management, LAS foundations, swapchain helpers, extension loading) created by  
+Zachary Robert Geurts (@ZacharyGeurts)  
+
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
 
 Light eternal.  
 Pink photons breathe free — no frames.
-
-AMOURANTH FOREVER 💖
