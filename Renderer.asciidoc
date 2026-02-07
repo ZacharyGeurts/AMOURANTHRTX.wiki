@@ -19,7 +19,7 @@ Just pure, sealed, infinite light evolution.
 
 == File Overview
 
-Defined in: `engine/renderer.hpp` (and likely `renderer.cpp` for implementation details)
+Defined in: `engine/renderer.hpp`
 
 This class owns:
 
