@@ -10,7 +10,9 @@ v0.81 — February 03, 2026
 :rouge-style: monokai
 :experimental:
 
-AMOURANTHRTX is a pure, zero-overhead Vulkan ray-tracing and compute engine.
+AMOURANTHRTX is a pure, zero-overhead Vulkan ray-tracing and compute engine.  
+Under 3000 lines of dense AI coding.  
+This is actually the big file.  
 
 No frames. No sleeps. No idles. Eternal `pew()` loop with one reused semaphore.
 
