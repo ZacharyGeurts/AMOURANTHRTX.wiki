@@ -1,54 +1,78 @@
-= AMOURANTHRTX Engine — Home Wiki
+= AMOURANTHRTX Engine — Technical Overview
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 03, 2026
 :sectnums:
 :toc: left
 :toclevels: 3
 :icons: font
-:imagesdir: images
 :source-highlighter: rouge
 :rouge-style: monokai
-:experimental:
 
-This is AMOURANTHRTX — a pure Zero cost ray-tracing and compute engine.
+A zero-overhead Vulkan ray-tracing and compute engine built in modern C++23.
+No traditional frame loop, no sleeps, no idling — continuous execution via a single reused semaphore and an eternal `pew()` render cycle.
 
-No frames. No sleeps. No idles. One reused semaphore.    
-Just pew() forever.
-
-== Meet the Crew
+== Core Components
 
 [cols="1,3",options="header"]
 |===
-| ELLIE                   | The hyper-vivid logging soul. Brings color, async queue, category magic, and Vulkan emissary vkh. Tells truth with flair — crash? Legends speak.
-| Camera                  | Thread-safe singleton. Smooth tesseract transitions, DOF, dolly/crane/rack/orbit.
-| Renderer                | The eternal flame. Owns pew() — HDR trace, descriptor updates, living world prepass, ray trace, blit, present. No frames, just continuous light.
-| Pipeline                | Ray-tracing + compute pipelines, eternal SBT, descriptor buffer bindings. No namespaces — pure global power.
-| RTX (rtx())             | The central monolith. Holds instance, device, queues, swapchain, buffers, sealing state. Everything plugs in here.
-| Stone / Stones          | The unbreakable seal. Execution order lockdown — tamper detection with backtrace + abort. Keeps the light pure.
-| InputManager            | Pure event subscription — no render modes, no camera coupling. Secured SDL events.
-| SDL3 Integration        | One flat file — window, events, audio devices (headphone jacks included), gamepads, full init/cleanup.
-| TotalTime monolith      | Tamper-evident microseconds since genesis. Advances only via .advance(dt) — knows who it is.
+| Component              | Role
+| ELLIE                  | Asynchronous, thread-safe, category-based logging system with vivid ANSI coloring and Vulkan debug messenger integration.
+| Camera                 | Thread-safe singleton handling position, orientation, cinematic movement (dolly, crane, rack, orbit), and DOF parameters.
+| Renderer               | Owns the eternal `pew()` loop: HDR path trace → descriptor updates → living-world prepass → ray trace → blit → present.
+| Pipeline               | Manages ray-tracing and compute pipelines, eternal SBT forging, descriptor buffer bindings. Global scope only — no namespaces.
+| RTX (rtx())            | Central singleton holding instance, physical device, logical device, queues, swapchain, buffers, and global state.
+| Stone / Stones         | Tamper-detection system using constexpr checks, execution-order lockdown, backtrace capture, and immediate abort on violation.
+| InputManager           | Event subscription system processing decoupled SDL3 events (no direct camera coupling).
+| SDL3 Integration       | Single-file window creation, event pumping, audio device enumeration, gamepad support, full init/cleanup.
+| TotalTime              | Tamper-evident monotonic microsecond timer. Only advances via `.advance(dt)` calls.
 |===
 
-== How It All Fits
+== Execution Flow
 
-* main.cpp — lights the spark → seals stone → hands off to renderer → eternal pew()
-* SDL3 — opens the viewport, pumps events, plays sound, feels gamepads
-* InputManager — catches events, lets subscribers (like camera movement) react
-* Camera — sees the world, smooth cinematic moves
-* Pipeline — forges shaders, binds descriptors, traces rays
-* Renderer — runs the eternal loop: trace → blit → present
-* RTX — holds the reality (instance/device/queues/buffers)
-* Stone — locks it all down — tamper = death
-* ELLIE — watches everything, logs in vivid color, crashes with legends
+* `main.cpp` → Vulkan instance creation → physical/logical device selection → Stone sealing → handover to Renderer → eternal `pew()`
+* SDL3 provides window, event pump, audio devices, gamepad input
+* InputManager distributes events → subscribers (e.g., Camera movement)
+* Camera updates view/projection matrices
+* Pipeline maintains shaders, SBT, descriptor buffer bindings
+* Renderer executes continuous cycle: update descriptors → ray-trace → blit to swapchain → present
+* RTX singleton owns all Vulkan objects and global buffers
+* Stone enforces execution order integrity
+* ELLIE logs all subsystems with category filtering and color
 
-No bloat. No frames.  
-Just pure light — pink photons eternal.
+== Key Technical Decisions
 
-== Credits & Contact
+* *Zero-overhead philosophy*: No per-frame allocations, no idle waits, single-frame swapchain with IMMEDIATE or FIFO_LATEST_READY present mode for maximum freshness.
+* *Memory management*: Chunked device-local allocation (default 256 MiB chunks), host-visible persistent mapping for small uniforms, descriptor buffers, conservative VRAM budgeting with driver footprint measurement.
+* *Acceleration structures*: Hybrid TLAS containing both triangle BLAS instances and procedural AABBs (spheres, cylinders, dice, etc.). Rebuilt only when dirty flags are set.
+* *Descriptor handling*: `VK_EXT_descriptor_buffer` exclusively — no traditional descriptor sets.
+* *Shader binding table*: Eternal, forged once, addressed via device addresses.
+* *Synchronization*: Minimal barriers, single reused acquire semaphore, memory barriers only where required for AS visibility.
 
-Built by Zachary Robert Geurts (@ZacharyGeurts)  
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
+== Vulkan Extensions Used
 
-AMOURANTH FOREVER 💖
+*Required device extensions*
+
+- VK_KHR_swapchain
+- VK_KHR_acceleration_structure
+- VK_KHR_ray_tracing_pipeline
+- VK_KHR_deferred_host_operations
+- VK_KHR_buffer_device_address
+- VK_EXT_descriptor_indexing
+- VK_EXT_descriptor_buffer
+- VK_EXT_memory_budget
+
+*Optional*
+
+- VK_EXT_present_mode_fifo_latest_ready (enabled when available)
+
+== Build & Platform
+
+* CMake + MinGW64 on Windows
+* Provided `linux.sh` for Linux builds
+* SDL3 for cross-platform windowing and input
+
+== Contact
+
+Zachary Robert Geurts (@ZacharyGeurts) +
+gzac5314@gmail.com +
+https://x.com/ZacharyGeurts
