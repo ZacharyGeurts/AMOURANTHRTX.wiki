@@ -1,120 +1,109 @@
-= AMOURANTHRTX Engine — Renderer Wiki
+= AMOURANTHRTX Engine — VulkanRenderer Wiki
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 03, 2026
 :sectnums:
 :toc: left
-:toclevels: 3
+:toclevels: 4
 :icons: font
 :imagesdir: images
 :source-highlighter: rouge
 :rouge-style: monokai
 :experimental:
+:sectlinks:
+:linkattrs:
 
-Renderer is the eternal flame of AMOURANTHRTX — the single class that owns the pure light.
+`VulkanRenderer` is the eternal flame of AMOURANTHRTX — the class that owns the `pew()` loop, drives continuous ray tracing, manages HDR output, updates descriptors, handles resize, and ensures safe resource lifetime across frames.
 
-No frames. No sleeps. No idles.  
-Only pew() forever — pink photons burn eternal.
+No per-frame allocations. No sleeps. No idles.  
+Just pure, sealed, infinite light evolution.
 
 == File Overview
 
-Defined in a single header: `engine/GLOBAL/Renderer.hpp`
+Defined in: `engine/renderer.hpp` (and likely `renderer.cpp` for implementation details)
 
-It is the central orchestrator of rendering:
+This class owns:
 
-* Owns HDR storage image (R32G32B32A32_SFLOAT)
-* Manages triple-buffered command ring
-* Updates camera UBO every pew()
-* Dispatches living world compute prepass
-* Traces rays via pipeline_trace_rays()
-* Blits HDR → swapchain with linear filter
-* Handles swapchain recreation on resize
-* Updates RT descriptors when needed
-* Transitions images safely
-* Submits and presents — eternal light cycle
+* HDR storage image + view (R32G32B32A32_SFLOAT)
+* Command buffer ring (transient pool, reset-able)
+* Camera UBO (persistent device-local, uploaded each cycle)
+* Default materials descriptor buffer
+* Deferred resource queue (acquire semaphores + fences)
+* Resize handling & swapchain recreation flagging
+* The sacred `pew()` method — eternal cycle heart
 
-== Core Design
+Lifetime: constructed after pipelines/SBT sealed, destroyed on exit with full wait-idle + cleanup.
+
+== Core Components
 
 [cols="1,3",options="header"]
 |===
-| Feature                 | Description
-| Class                   | VulkanRenderer — single instance, owns all render resources
-| Constructor             | Takes width, height, SDL_Window* — initializes ring, UBO, materials, HDR image, pipeline, descriptors
-| Destructor              | vkDeviceWaitIdle, destroy HDR image/view/memory, UBO/materials, free command buffers, pipeline shutdown
-| pew()                   | Eternal loop body — advance time, handle resize, update UBO, trace rays, blit, present
-| onResize(w, h)          | Updates size, flags swapchain recreate
-| createOrRecreateHDRImage() | Destroys old, creates new HDR storage image matching current size
-| updateCameraUBO(time)   | Uploads view/proj/inverse + position + time + seed to UBO
-| updateGlobalDescriptorBuffer() | Writes TLAS, HDR view, UBO, materials to descriptor buffer
-| transitionImageLayout() | Safe barriers for layout transitions
-| No Frames               | pew() runs continuously — no frame counter, no frame timing, no frame-based reset — pure eternal trace
+| Member                          | Purpose
+| `window_`, `width_`, `height_`  | SDL window reference + current pixel dimensions
+| `minimized_`                    | Skip rendering when window is 0×0 or out-of-date
+| `destroyed_`                    | Guard against double-destroy
+| `last_time_`                    | For precise delta timing → `TotalTime::advance()`
+| `cmdRing_`                      | Ring of primary command buffers (size 3) from transient pool — reset each cycle
+| `cameraUBOHandle_`              | Persistent uniform buffer for `CameraSceneData` (view/proj matrices, position, time, seed, etc.)
+| `defaultMaterialsHandle_`       | Descriptor buffer with simple `Material` array (albedo/emissive)
+| `hdrOutputImage_ / View / Memory` | Main ray-tracing target — storage + transfer src, recreated on resize
+| `deferredResources_`            | Queue of acquire semaphores + fences — cleaned when safe (extra frame deferral)
+| `needsDescriptorUpdate_`        | Flag to rewrite global descriptor buffer (TLAS/HDR/UBO bindings)
+| `needsSwapchainRecreate_`       | Flag for resize → HDR recreation + descriptor refresh
 |===
 
-== Eternal Light Cycle (pew())
+== pew() — The Eternal Cycle
 
-The core loop in main.cpp calls pew() forever:
+The heart of the engine — runs forever unless quit/minimized.
 
-[source,text]
-----
-while (true) {
-    int w, h;
-    bool quit = false, fs = false;
-    sdl_poll_events(w, h, quit, fs);
+Flow (simplified):
 
-    if (fs) sdl_toggle_fullscreen();
-    if (quit) break;
+1. Advance `TotalTime` with real delta
+2. Clean completed deferred resources (semaphores/fences)
+3. Early out if minimized or swapchain invalid
+4. Acquire next swapchain image + fresh semaphore
+5. Create render-finished semaphore + fence
+6. Update `CameraSceneData` UBO (matrices, position, time, random seed)
+7. Check TLAS validity — present empty if missing
+8. Reset & begin command buffer from ring
+9. Dispatch living-world compute → barrier → update descriptors if needed
+10. Transition HDR → GENERAL → trace rays → TRANSFER_SRC
+11. Transition swapchain image → TRANSFER_DST → blit HDR → PRESENT_SRC
+12. End & submit command buffer (wait acquire, signal render-finished + fence)
+13. Present image (signal render-finished)
+14. Defer acquire semaphore cleanup to next cycles
+15. Handle flagged resize (recreate HDR, refresh descriptors)
 
-    renderer->onResize(w, h);
-    renderer->pew();  // HDR trace → blit → present — no frame concept
-}
-----
+Key safety features:
 
-pew() never sleeps. It traces rays every invocation — continuous light, no artificial frame boundaries.
+* Fresh acquire semaphore each cycle — avoids VUID re-use
+* Deferred cleanup — semaphores/fences destroyed only after fence signaled + extra frame
+* `vkDeviceWaitIdle` on resize/shutdown — prevents use-after-free
+* `VK_ERROR_DEVICE_LOST` detection — logs fatal + flags recreate
 
-== Key Methods
+== Resize Handling (`onResize()`)
 
-* **Constructor** — initializes command ring (triple), camera UBO, default materials, HDR image, pipeline init, initial descriptors
-* **Destructor** — wait idle, clean destroy of HDR image/view/memory, UBO/materials, command buffers, pipeline shutdown
-* **pew()** — the heart:
-  - Advances TotalTime
-  - Handles swapchain recreate if flagged
-  - Updates camera UBO with current CAM state
-  - Acquires swapchain image
-  - Records command buffer: living world dispatch → trace rays → blit HDR to swapchain → present
-  - Submits and presents
-* **onResize(w, h)** — updates size, flags recreate
-* **createOrRecreateHDRImage()** — recreates HDR storage image on init/resize
-* **updateCameraUBO(time)** — packs CAM view/proj + position + time + seed → uploads to UBO
-* **updateGlobalDescriptorBuffer()** — writes TLAS address, HDR view, UBO, materials to descriptor buffer
-* **transitionImageLayout(cmd, image, old, new)** — inserts correct barriers for layout transitions
+* Called every `pew()` cycle with latest SDL-reported size
+* If zero size → set `minimized_ = true` → skip rendering
+* If changed → update internal `width_ / height_`, flag `needsSwapchainRecreate_`
+* Actual recreation deferred to next `pew()` (HDR image + descriptors)
 
-== Capabilities
+== Resource Lifetime & Cleanup
 
-* **HDR Output** — R32G32B32A32_SFLOAT storage image — path-traced radiance
-* **Command Ring** — Triple-buffered — no stalls
-* **Camera Sync** — UBO updated every pew() with current CAM state
-* **Living World Prepass** — Compute dispatch before trace — dynamic updates
-* **Ray Tracing** — pipeline_trace_rays() — raygen/miss/hit via eternal SBT
-* **Blit** — Linear filter HDR → swapchain — tone mapping later
-* **Swapchain Handling** — Recreate on resize, acquire/present via Swapchain helpers
-* **Descriptor Updates** — Only when needed — TLAS/output/UBO/materials
-* **No Frame Concept** — Continuous rendering — no accumulation reset, no frame pacing — eternal trace
-
-== Integration Notes
-
-* Created in main.cpp after stone sealing and swapchain creation
-* pew() called in eternal loop — no dt, no frame timing
-* onResize() called on SDL resize events
-* Uses global CAM for UBO — no direct input coupling
-* Uses rtx() global for device/queues/pipeline/SBT/descriptors
-* Uses Swapchain helpers for acquire/present/recreate
+* HDR image/view/memory — destroyed & recreated on resize/shutdown
+* Command buffers — freed on destroy (transient pool owns them)
+* Deferred queue — cleaned incrementally when fences signal
+* UBO/materials buffers — destroyed via `Memory::destroy()`
+* Semaphores/fences — created fresh per frame, destroyed deferred
 
 == Credits
 
-Renderer system created by Zachary Robert Geurts (@ZacharyGeurts)  
+`VulkanRenderer` class — eternal `pew()` loop, HDR management, command ring, deferred cleanup, resize handling — created by  
+Zachary Robert Geurts (@ZacharyGeurts)
+
 Email: gzac5314@gmail.com  
 X: https://x.com/ZacharyGeurts
 
 Light eternal.  
-Pink photons burn forever — no frames.
+Pink photons breathe free — no frames.
 
 AMOURANTH FOREVER 💖
