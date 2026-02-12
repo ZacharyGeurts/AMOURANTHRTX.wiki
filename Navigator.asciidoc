@@ -1,4 +1,4 @@
-= AMOURANTHRTX Engine — canvas.comp Compute Shader
+= AMOURANTHRTX Engine — Navigator.hpp (Main Entry Point)
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.81 — February 12, 2026
 :sectnums:
@@ -12,79 +12,81 @@ v0.81 — February 12, 2026
 :sectlinks:
 :linkattrs:
 
-canvas.comp is the single compute shader in AMOURANTHRTX. It writes to the HDR canvas storage image (binding 0) and updates the living world state buffer (binding 2).
+navigator.hpp is the main entry point of AMOURANTHRTX. It initializes SDL, Vulkan, swapchain, pipeline, and RayCanvas, then runs the main loop.
+
+No separate .cpp file — all logic is inline in this header. Developers include it and call navigator_main(argc, argv) from their own main.cpp.
 
 == File Location
 
-Navigator/compute/canvas.comp
+Navigator/Navigator.hpp
 
-Compiled to: build/bin/Linux/compute/canvas.spv (or Windows equivalent)
+== Overview
 
-== Shader Specifications
+This header:
 
-* GLSL version: 460
-* Required extensions: GL_EXT_buffer_reference, GL_EXT_scalar_block_layout
-* Workgroup size: 16 × 16 × 1
-* Dispatch grid: (width + 15) / 16 × (height + 15) / 16 × 1
-* Push constant: single float totalTime (engine absolute time in seconds)
+* Installs crash handler and starts logger
+* Initializes SDL and creates window
+* Displays optional splash screen
+* Creates Vulkan instance, surface, logical device, and queues
+* Sets up transient command pool
+* Creates single-image swapchain
+* Initializes minimal engine memory
+* Configures single compute pipeline
+* Creates RayCanvas instance
+* Runs main loop: event polling, resize handling, canvas dispatch, blit, present
+* Cleans up on exit
 
-== Resource Bindings
+== Main Functions
 
-[cols="1,4,2,2",options="header"]
-|===
-| Binding | Resource Type             | Access     | Description
-| 0       | Storage Image (rgba32f)   | Write      | HDR canvas output image
-| 1       | Uniform Buffer            | Read       | Camera matrices, position, parameters
-| 2       | Storage Buffer (scalar)   | Read/Write | Living world state (sun, wind, weather, seed)
-|===
+showSacrificialSplash()  
+Displays splash window (~3.4s or until input). Loads icon/texture from assets. Fallback to hot pink if assets missing.
 
-== Push Constant Layout
+EngineMemoryInit()  
+Placeholder for future buffer setup. Currently logs only.
 
-layout(push_constant) uniform PushConstants
-{
-    float totalTime;
-} pc;
+navigator_main(int argc, char* argv[])  
+Engine entry point. Returns exit code (0 on clean exit, 1 on failure).
 
-== Living World Buffer Layout (Binding 2)
+== Main Loop Structure
+```
+while (true) {
+    Poll SDL events (resize, quit, fullscreen toggle)
+    raycanvas->onResize(w, h) — recreate HDR if needed
+    raycanvas->maybeUpdateCanvas() — dispatch compute, blit, present
+    Print status ~1 Hz: resolution, delta time, FPS estimate, VRAM usage
+}
+```
+Exits on SDL quit event.
 
-layout(set = 0, binding = 2, scalar) buffer restrict coherent LivingWorldBuffer
-{
-    vec4  sunDirAndIntensity;
-    vec4  windDirAndSpeed;
-    float temperature;
-    float humidity;
-    float airPressure;
-    float cloudDensity;
-    uint  frameSeed;
-    uint  padding;
-} world;
+== Initialization Sequence
 
-== Main Execution Flow
+1. Install crash handler + start logger
+2. SDL init + window creation
+3. Splash screen display
+4. Vulkan instance + surface creation
+5. Logical device + queue family selection
+6. Transient command pool
+7. Single-image swapchain
+8. Engine memory init
+9. Pipeline setup (single compute shader)
+10. RayCanvas creation
+11. Camera reset
+12. Enter main loop
 
-1. Get invocation ID and canvas size
-2. Early out if outside bounds
-3. Read totalTime
-4. Compute day/night cycle (sun direction/intensity)
-5. Generate wind (layered noise + gusts)
-6. Calculate temperature, humidity, pressure, cloud density
-7. Generate frame seed (LCG)
-8. Write test pattern + noise to HDR canvas
+== Cleanup on Exit
 
-== Current Output (Test Pattern)
+* Destroy RayCanvas (HDR image, descriptors, buffers)
+* Shutdown Pipeline (pipeline, layout, descriptor set layout)
+* SDL cleanup (window, subsystems)
 
-vec2 uv = vec2(pixel) / vec2(canvasSize);
-vec3 col = 0.5 + 0.5 * cos(t + uv.xyx + vec3(0,2,4));
+== Global Objects
 
-uint n = world.frameSeed ^ (pixel.x + pixel.y * 73856093u);
-// LCG hash...
-float noise = float(n) / 4294967295.0;
-col += (noise - 0.5) * 0.1;
-
-imageStore(hdrCanvas, pixel, vec4(col, 1.0));
+std::unique_ptr<RayCanvas> raycanvas  
+Persistent canvas object — owns HDR image, descriptors, dispatch logic.
 
 == Credits
 
-canvas.comp shader — HDR write (binding 0), world state update (binding 2), time-based simulation — created by  
+Navigator.hpp — main entry point, SDL/Vulkan initialization, main loop, splash, orchestration — created by  
 Zachary Robert Geurts (@ZacharyGeurts)
 
 Email: gzac5314@gmail.com  
