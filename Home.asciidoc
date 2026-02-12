@@ -31,8 +31,6 @@ It is built from the ground up for 2025–2026 hardware and APIs, using:
 * GLM for math
 * TinyOBJLoader for basic mesh loading (AABB extraction)
 
-The engine is intentionally minimal and single-shader focused during early development, with a clear path toward hybrid compute + ray-tracing pipelines.
-
 == Project Goals (2026 Horizon)
 
 * Single-shader compute as core rendering primitive
@@ -46,14 +44,7 @@ The engine is intentionally minimal and single-shader focused during early devel
 
 == AI Development Philosophy
 
-This engine is being developed with modern AI-assisted workflows in mind:
-
-* Code generation and refactoring via large language models
-* Continuous validation through Vulkan layers and unit tests
-* Iterative feature addition with immediate visual feedback
-* Documentation-first approach (this wiki generated in parallel)
-* Emphasis on correctness and safety (no undefined behavior, no leaks)
-* Sealed architecture — once a component works, it is not recreated per frame
+This engine is being developed with modern AI-assisted workflows in mind.
 
 AI tools help accelerate:
 
@@ -61,28 +52,6 @@ AI tools help accelerate:
 * CMake configuration and cross-platform toolchain setup
 * Crash debugging via backtrace analysis
 * Wiki/documentation generation from code comments
-* Refactoring legacy patterns into modern Vulkan idioms
-
-== Getting Started
-
-1. Build on Linux host (native or cross-compile to Windows)
-2. Run `bin/Linux/Navigator` (or `wine bin/Windows/Navigator.exe`)
-3. Watch console logs for initialization success
-4. Observe HDR canvas output (initially test pattern + noise)
-
-Key files to read first:
-
-* `Navigator/Navigator.hpp` — main entry point and orchestration
-* `Navigator/engine/Pipeline.hpp` — single compute shader pipeline
-* `Navigator/compute/canvas.comp` — the only shader
-* `Navigator/engine/RayCanvas.hpp` — persistent HDR canvas manager
-* `Navigator/engine/AMOURANTHRTX.hpp` — global context and helpers
-
-== Navigation
-
-* xref:pipeline.adoc[Pipeline Module] — compute pipeline, bindings, dispatch
-* xref:raycanvas.adoc[RayCanvas Module] — HDR canvas, descriptors, resize
-* xref:canvas-comp.adoc[canvas.comp Shader] — single compute shader details
-* xref:memory.adoc[Memory Management] — buffer creation, upload, VRAM tracking
+* Rewriting entire files.  
 
 AMOURANTH FOREVER 💖
