@@ -1,0 +1,100 @@
+= RayCanvas — Persistent Progressive Compute Canvas
+Zachary Robert Geurts <gzac5314@gmail.com>
+v0.81 — February 12, 2026
+:sectnums:
+:toc: left
+:toclevels: 4
+:icons: font
+:imagesdir: images
+:source-highlighter: rouge
+:rouge-style: monokai
+:experimental:
+:sectlinks:
+:linkattrs:
+
+`RayCanvas` is the eternal rendering heartbeat of AMOURANTH RTX — the class that owns the single compute shader pipeline, persistent HDR canvas, descriptor updates, resize handling, and safe blitting to the swapchain.
+
+No per-frame allocations. No redundant transitions. No validation errors.  
+Just sealed, infinite, single-shader light evolution.
+
+== File Overview
+
+Defined in: `Navigator/engine/RayCanvas.hpp`
+
+This class owns:
+
+* Persistent HDR storage image (R32G32B32A32_SFLOAT)
+* Camera UBO (host-visible, uploaded each frame)
+* Default materials buffer (optional, can be removed)
+* Descriptor pool + set matching Pipeline layout
+* Transient command buffers for dispatch + blit
+* Resize recreation of HDR + descriptor refresh
+* Blit from HDR → swapchain image
+
+Lifetime: constructed after `Pipeline` and swapchain init, destroyed on exit with full wait-idle + cleanup.
+
+== Core Components
+
+[cols="1,3",options="header"]
+|===
+| Member                          | Purpose
+| `window_`, `width_`, `height_`  | SDL window reference + current resolution
+| `minimized_`, `destroyed_`      | Skip rendering when window is 0×0 or shutting down
+| `firstFrame_`                   | Special genesis seal handling on first dispatch
+| `cameraUBOHandle_`              | Persistent uniform buffer for `CameraSceneData`
+| `defaultMaterialsHandle_`       | Optional storage buffer for simple `Material` array
+| `hdrOutputImage_ / View / Memory` | Main compute target — storage + transfer src, recreated on resize
+| `descriptorPool_`, `descriptorSet_` | Single set matching Pipeline::main_descriptor_layout
+|===
+
+== maybeUpdateCanvas() — The Per-Frame Heart
+
+Flow (simplified):
+
+1. Early out if minimized or swapchain not ready
+2. Seal `TotalTime` on first frame
+3. Update `CameraSceneData` UBO (view/proj matrices, position, time, seed)
+4. Begin transient command buffer
+5. Update descriptor set (HDR view + camera UBO + world buffer)
+6. Transition HDR → GENERAL
+7. Bind pipeline layout + descriptor set
+8. Dispatch single canvas compute shader
+9. Transition HDR → TRANSFER_SRC
+10. Blit HDR → swapchain image
+11. Submit + present
+12. Handle resize flag if needed
+
+Key safety features:
+
+* Fresh command buffer each frame (transient pool, one-time submit)
+* `vkDeviceWaitIdle` on resize/shutdown
+* Descriptor set updated **every frame** with current HDR view
+* Type-safe writes matching current `Pipeline.hpp` bindings (0=image, 1=UBO, 2=world)
+
+== onResize() — Safe Recreation
+
+* Called every frame with latest SDL-reported size
+* If size = 0 → set `minimized_ = true`
+* If changed → wait idle, recreate swapchain + HDR image + view + memory
+* Re-allocate descriptor set bindings with new HDR view
+* Flag minimized state to skip dispatch
+
+== Resource Lifetime & Cleanup
+
+* HDR image/view/memory — destroyed & recreated on resize/shutdown
+* Descriptor pool/set — destroyed on shutdown
+* UBO/materials buffers — cleaned via `Memory::destroy()`
+* Transient command buffers — freed after submit/wait
+
+== Credits
+
+`RayCanvas` class — persistent HDR canvas, single-shader dispatch, descriptor sync, resize handling, blit-to-swapchain — created by  
+Zachary Robert Geurts (@ZacharyGeurts)
+
+Email: gzac5314@gmail.com  
+X: https://x.com/ZacharyGeurts
+
+Light eternal.  
+Pink photons breathe free — no frames.
+
+AMOURANTH FOREVER 💖
