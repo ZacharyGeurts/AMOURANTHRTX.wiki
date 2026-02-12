@@ -30,9 +30,6 @@ It is built from the ground up for 2025–2026 hardware and APIs, using:
 * SDL3 for windowing and input
 * GLM for math
 * TinyOBJLoader for basic mesh loading (AABB extraction)
-
-== Overview
-
 * Single-shader compute as core rendering primitive
 * Progressive refinement of HDR canvas (no per-frame full redraw)
 * Eternal SBT and descriptor buffers (sealed once, reused forever)
