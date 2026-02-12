@@ -12,7 +12,7 @@ v0.81 — February 12, 2026
 :sectlinks:
 :linkattrs:
 
-`RayCanvas` is the eternal rendering heartbeat of AMOURANTH RTX — the class that owns the single compute shader pipeline, persistent HDR canvas, descriptor updates, resize handling, and safe blitting to the swapchain.
+`RayCanvas` the class that owns the single compute shader pipeline, persistent HDR canvas, descriptor updates, resize handling, and safe blitting to the swapchain.
 
 No per-frame allocations. No redundant transitions. No validation errors.  
 Just sealed, infinite, single-shader light evolution.
