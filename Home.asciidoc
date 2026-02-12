@@ -31,7 +31,7 @@ It is built from the ground up for 2025–2026 hardware and APIs, using:
 * GLM for math
 * TinyOBJLoader for basic mesh loading (AABB extraction)
 
-== Project Goals (2026 Horizon)
+== Overview
 
 * Single-shader compute as core rendering primitive
 * Progressive refinement of HDR canvas (no per-frame full redraw)
