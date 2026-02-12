@@ -4,6 +4,7 @@
 
 * *Main*
 ** link:main.cpp[🧰 main.cpp]
+** link:Navigator[🧰 Navigator]
 ** link:AMOURANTHRTX[💾 AMOURANTHRTX]
 ** link:ELLIE[🌈 ELLIE]
 ** link:Camera[📷 Camera]
