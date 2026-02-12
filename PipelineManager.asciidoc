@@ -12,7 +12,7 @@ v0.81 — February 12, 2026
 :sectlinks:
 :linkattrs:
 
-The `Pipeline` module creates and manages the Vulkan shaders, layouts, pipelines, and bindings that drive the compute and ray-tracing work of AMOURANTHRTX.
+The `Pipeline` header creates and manages the Vulkan shaders, layouts, pipelines, and bindings that drive the compute and ray-tracing work of AMOURANTHRTX.
 
 Single compute shader only — `canvas.spv`.  
 No per-frame recreation. No legacy descriptor sets.  
