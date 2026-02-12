@@ -9,10 +9,8 @@
 ** link:Camera[📷 Camera]
 ** link:OptionsMenu[🌈 OptionsMenu]
 ** link:InputManager[💾 InputManager]
-
-* *Vulkan*
 ** link:PipelineManager[🚀 PipelineManager]
-** link:Renderer[🚀 Renderer]
+** link:RayCanvas[🚀 RayCanvas]
 
 * *SDL3*
 ** link:SDL3[🎶 SDL3]
