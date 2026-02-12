@@ -11,6 +11,7 @@
 ** link:InputManager[💾 InputManager]
 ** link:PipelineManager[🚀 PipelineManager]
 ** link:RayCanvas[🚀 RayCanvas]
+** link:canvas.spv[🚀 canvas.spv]
 
 * *SDL3*
 ** link:SDL3[🎶 SDL3]
