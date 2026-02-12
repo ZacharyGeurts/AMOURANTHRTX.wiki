@@ -18,23 +18,23 @@ canvas.comp is the single compute shader in AMOURANTHRTX. It writes to the HDR c
 
 Navigator/compute/canvas.comp
 
-Compiled to: build/bin/Linux/compute/canvas.spv (or Windows equivalent)
+Compiled to: build/bin/Linux/compute/canvas.spv (or Windows equivalent via CMake)
 
 == Shader Specifications
 
-GLSL version: 460
-Extensions: GL_EXT_buffer_reference, GL_EXT_scalar_block_layout
-Workgroup size: local_size_x = 16, local_size_y = 16, local_size_z = 1
-Dispatch grid: (width + 15) / 16 × (height + 15) / 16 × 1
-Push constant: float totalTime (engine absolute time in seconds)
+* GLSL version: 460
+* Required extensions: GL_EXT_buffer_reference, GL_EXT_scalar_block_layout
+* Workgroup size: 16 × 16 × 1
+* Dispatch grid: (width + 15) / 16 × (height + 15) / 16 × 1
+* Push constant: single float totalTime (engine absolute time in seconds)
 
 == Resource Bindings
 
-[cols="1,4,2,2",options="header"]
+[cols="1,3,2,2",options="header"]
 |===
-| Binding | Type                      | Access     | Purpose
+| Binding | Resource Type             | Access     | Description
 | 0       | Storage Image (rgba32f)   | Write      | HDR canvas output image
-| 1       | Uniform Buffer            | Read       | Camera data (view/proj matrices, position, etc.)
+| 1       | Uniform Buffer            | Read       | Camera matrices, position, parameters
 | 2       | Storage Buffer (scalar)   | Read/Write | Living world state (sun, wind, weather, seed)
 |===
 
