@@ -46,7 +46,7 @@ layout(push_constant) uniform PushConstants
 } pc;
 
 == Living World Buffer Layout (Binding 2)
-
+```
 layout(set = 0, binding = 2, scalar) buffer restrict coherent LivingWorldBuffer
 {
     vec4  sunDirAndIntensity;
@@ -58,7 +58,7 @@ layout(set = 0, binding = 2, scalar) buffer restrict coherent LivingWorldBuffer
     uint  frameSeed;
     uint  padding;
 } world;
-
+```
 == Main Execution Flow
 
 1. Get invocation ID and canvas size
