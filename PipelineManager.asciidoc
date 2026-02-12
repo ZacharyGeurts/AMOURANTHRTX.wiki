@@ -1,6 +1,6 @@
-= AMOURANTHRTX Engine — Pipeline Wiki
+= AMOURANTHRTX Engine — Pipeline Module
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 03, 2026
+v0.81 — February 12, 2026
 :sectnums:
 :toc: left
 :toclevels: 4
@@ -12,77 +12,83 @@ v0.81 — February 03, 2026
 :sectlinks:
 :linkattrs:
 
-The Pipeline module forges the eternal shaders, layouts, pipelines, and descriptor bindings that power the ray-tracing and compute heart of AMOURANTHRTX.
+The `Pipeline` module creates and manages the Vulkan shaders, layouts, pipelines, and bindings that drive the compute and ray-tracing work of AMOURANTHRTX.
 
+Single compute shader only — `canvas.spv`.  
 No per-frame recreation. No legacy descriptor sets.  
-Eternal SBT, descriptor buffer only, sealed once — light flows forever.
+Layouts and pipelines sealed once at startup — resources reused forever.
 
 == File Overview
 
-Defined in: `engine/Pipeline.hpp` (and likely `Pipeline.cpp` for heavier functions)
+Defined in: `Navigator/engine/Pipeline.hpp`
 
 This file owns:
 
-* Main descriptor bindings layout (9 slots: TLAS, output image, camera UBO, materials, living world, etc.)
-* `RTDescriptorUpdate` struct for safe TLAS/HDR/UBO/materials passing
-* Shader loading from multiple fallback paths (`build/bin`, `assets/shaders`)
-* Dummy TLAS creation (safety net for pipeline forging)
-* Property caching (ray-tracing limits, descriptor buffer offsets/sizes)
-* Pipeline layout with push constants + main/empty/texture sets
-* Compute pipeline (living world simulation)
-* Ray-tracing pipeline (raygen/miss/chit/ahit)
-* Eternal Shader Binding Table (SBT) forging + upload
-* Living world compute dispatch
-* Ray-tracing dispatch (`vkCmdTraceRaysKHR`)
-* Descriptor buffer writing (`vkGetDescriptorEXT`)
-* Shutdown cleanup (layouts, dummy TLAS, buffers)
+* Descriptor set layout bindings (optimized: storage image at 0, camera UBO at 1, optional storage buffer at 2)
+* Shader loading from fallback paths (`compute/`, `build/bin/*/compute/`, `assets/shaders/compute/`)
+* Shader module creation (`vkCreateShaderModule`)
+* Pipeline layout with push constants (single float: `totalTime`)
+* Compute pipeline creation (`vkCreateComputePipelines`)
+* Dispatch function (`dispatch_canvas`) — grid dispatch with push constant
+* Shutdown cleanup (pipeline, layout, descriptor set layout)
 
-Everything is initialized once after device/swapchain — then reused eternally.
+Everything is initialized once after device creation — then reused eternally.
 
 == Core Components
 
 [cols="1,3",options="header"]
 |===
 | Component / Function                     | Purpose
-| `kMainBindings`                          | Fixed 9-binding layout: TLAS (0), storage image (1), camera UBO (2), materials (3), living world (7+), etc.
-| `RTDescriptorUpdate`                     | Struct to safely pass TLAS, HDR view, UBO, materials buffer to descriptor writer
-| `load_shader()`                          | Loads SPIR-V from build/bin or assets/shaders paths — validates size % 4 == 0
-| `create_dummy_tlas()`                    | Minimal TLAS for pipeline creation safety (required even if scene empty)
-| `cache_descriptor_properties()`          | Caches `VK_EXT_descriptor_buffer` sizes/alignments once
-| `cache_ray_tracing_properties()`         | Caches shader group handle size/alignment/base alignment
-| `pipeline_initialize()`                  | Early setup: dummy TLAS, living world buffer, property caches
-| `pipeline_create_pipeline_layout()`      | Creates main/texture/empty layouts + pipeline layout with push constants
-| `pipeline_create_compute_pipeline()`     | Forges living-world compute pipeline (`living_world.spv`)
-| `pipeline_create_ray_tracing_pipeline()` | Forges RT pipeline with raygen/miss/chit/ahit shaders
-| `pipeline_create_shader_binding_table()` | Forges eternal SBT — uploads handles, sets regions, marks forged
-| `pipeline_dispatch_living_world()`       | Binds compute pipeline, descriptor buffer, push time, dispatches 1×1×1
-| `pipeline_trace_rays()`                  | Binds RT pipeline, dispatches `vkCmdTraceRaysKHR` with eternal SBT regions
-| `pipeline_write_rt_descriptors()`        | Writes TLAS, HDR storage image, UBO, materials, living world to mapped descriptor buffer
-| `pipeline_shutdown()`                    | Destroys layouts, dummy TLAS/buffer, unmapped descriptor buffer
+| `kCanvasBindings`                        | Fixed 3-binding layout: storage image (0), uniform buffer (1), storage buffer (2)
+| `COMPUTE_PUSH_MASK`                      | Shader stage flags for push constants (compute only)
+| `load_canvas_shader()`                   | Loads `canvas.spv` from fallback paths, validates size, creates shader module
+| `create_pipeline_layout()`               | Creates descriptor set layout + pipeline layout with single push constant (float `totalTime`)
+| `create_canvas_pipeline()`               | Creates compute pipeline from `canvas.spv`, destroys temp module after
+| `dispatch_canvas()`                      | Binds pipeline, pushes `totalTime`, dispatches compute grid `(width+15)/16 × (height+15)/16 × 1`
+| `initialize()`                           | Placeholder for future setup (currently just logs)
+| `shutdown()`                             | Destroys pipeline, layout, descriptor set layout
 |===
 
-== Eternal SBT Forging
+== Descriptor Bindings (Current Layout)
 
-* Created once after RT pipeline
-* Uses `vkGetRayTracingShaderGroupHandlesKHR` to fetch raw handles
-* Uploaded via `Memory::uploadToBuffer` (transient or provided cmd)
-* Aligned regions: raygen / miss / hit — base alignment enforced
-* Stored in `rtx()`: `sbt_address`, `sbt_size`, `raygen_sbt_region`, etc.
-* Reused forever — no recreation
+[cols="1,3,2",options="header"]
+|===
+| Binding | Type                     | Usage
+| 0       | Storage Image            | HDR canvas output (primary write target)
+| 1       | Uniform Buffer           | Camera matrices, position, time, seed
+| 2       | Storage Buffer           | Living world state (sun/wind/weather/seed — written once per frame)
+|===
 
-== Descriptor Buffer Usage
+This layout is minimal and optimized for the single `canvas.spv` compute shader.  
+No TLAS, no textures, no bindless — yet.
 
-* `VK_EXT_descriptor_buffer` exclusive — no traditional sets
-* Persistent mapped buffer (`descriptor_buffer_handle`)
-* Bindings written via `vkGetDescriptorEXT` + offsets from `vkGetDescriptorSetLayoutBindingOffsetEXT`
-* TLAS → acceleration structure address
-* HDR output → storage image view
-* Camera UBO → uniform buffer address
-* Materials / living world → storage buffer addresses
+== Shader Loading & Validation
+
+* Searches multiple paths in order: `compute/`, `build/bin/Linux/compute/`, `build/bin/Windows/compute/`, `assets/shaders/compute/`, `shaders/compute/`
+* Validates file exists, is regular, `tellg()` succeeds, size > 0, size % 4 == 0, size ≤ 64 MiB
+* Reads into `std::vector<uint32_t>` (SPIR-V words)
+* Creates `VkShaderModule` — logs success with path and size
+
+== Pipeline Creation Flow
+
+1. `initialize()` — placeholder (logs only)
+2. `create_pipeline_layout()` — descriptor set layout + pipeline layout + push constant (4 bytes `totalTime`)
+3. `load_canvas_shader()` — loads `canvas.spv`, creates module
+4. `create_canvas_pipeline()` — builds compute pipeline, destroys temp module
+5. `dispatch_canvas()` — binds pipeline, pushes time, dispatches grid
+
+== Shutdown & Cleanup
+
+* Destroys compute pipeline
+* Destroys pipeline layout
+* Destroys descriptor set layout
+* Logs completion
+
+All Vulkan objects are destroyed safely — no leaks.
 
 == Credits
 
-Pipeline module — descriptor bindings, eternal SBT, shader loading, compute/RT pipelines, descriptor writing — created by  
+`Pipeline` module — single compute shader loading, bindings, layout, pipeline creation, dispatch — created by  
 Zachary Robert Geurts (@ZacharyGeurts)
 
 Email: gzac5314@gmail.com  
