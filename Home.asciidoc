@@ -9,6 +9,7 @@ v0.1-beta (March 2026)
 == Welcome to AMOURANTHRTX
 
 AMOURANTHRTX is a high-performance, zero-operational-cost RTX engine built for raw ray-tracing power and unbreakable security.
+Have Grok write some fun comp shaders.  
 
 Focused on Vulkan 1.4+, C++23, and extreme efficiency, it targets theoretical infinite FPS through decoupled components, const-expr memory protection, and zero-cost runtime checks.
 
@@ -59,8 +60,5 @@ See build instructions and toolchain details in the repository.
 * GitHub Repository: {repo-url}[AMOURANTHRTX]
 * Issues & PRs: {repo-url}/issues[Open here]
 * Development updates: https://x.com/ZacharyGeurts[@ZacharyGeurts on X]
-* Wiki Home: link:/wiki[You're here!]
-
-Next: individual file documentation pages (RayCanvas.adoc, Pipeline.adoc, ELLIE.adoc, etc.)
 
 Happy tracing 💖
