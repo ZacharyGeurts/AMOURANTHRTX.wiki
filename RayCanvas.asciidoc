@@ -76,12 +76,4 @@ The canvas is progressive: it keeps accumulating / refining each frame without r
 * `OptionsMenu.hpp` — Config values (exposure, sky, etc.)
 * `Pipeline.hpp` — Compute pipeline + dispatch
 
-== Related Wiki Pages
-
-* link:Home.adoc[Home]
-* link:Navigator.adoc[Navigator.hpp — main entry]
-* link:AMOURANTHRTX.adoc[AMOURANTHRTX.hpp — Vulkan core]
-* link:Pipeline.adoc[Pipeline namespace — shader dispatch]
-* link:ELLIE.adoc[ELLIE logging system]
-
 AMOURANTH FOREVER 💖
