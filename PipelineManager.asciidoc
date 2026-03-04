@@ -1,100 +1,78 @@
-= AMOURANTHRTX Engine — Pipeline Module
+= Pipeline (namespace)
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 12, 2026
-:sectnums:
+v0.91-beta (March 2026)
 :toc: left
-:toclevels: 4
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
-:sectlinks:
-:linkattrs:
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
-The `Pipeline` header creates and manages the Vulkan shaders, layouts, pipelines, and bindings that drive the compute and ray-tracing work of AMOURANTHRTX.
+== Overview
 
-Single compute shader only — `canvas.spv`.  
-No per-frame recreation. No legacy descriptor sets.  
-Layouts and pipelines sealed once at startup — resources reused forever.
+The `Pipeline` namespace (in `Pipeline.hpp`) manages the **single compute pipeline** used by the entire AMOURANTHRTX engine in its current toy/progressive single-shader mode.
 
-== File Overview
+It is responsible for:
 
-Defined in: `Navigator/engine/Pipeline.hpp`
+* Defining descriptor bindings (5 slots: HDR image, camera UBO, living world, materials, primitives)
+* Creating descriptor set layout + pipeline layout (with 8-byte push constants)
+* Loading `canvas.spv` (the only shader)
+* Lazy-creating the compute pipeline on first dispatch
+* Dispatching the shader with time + frame seed push constants
+* Clean shutdown of all pipeline objects
 
-This file owns:
+Everything is initialized once and reused forever — zero per-frame cost beyond dispatch.
 
-* Descriptor set layout bindings (optimized: storage image at 0, camera UBO at 1, optional storage buffer at 2)
-* Shader loading from fallback paths (`compute/`, `build/bin/*/compute/`, `assets/shaders/compute/`)
-* Shader module creation (`vkCreateShaderModule`)
-* Pipeline layout with push constants (single float: `totalTime`)
-* Compute pipeline creation (`vkCreateComputePipelines`)
-* Dispatch function (`dispatch_canvas`) — grid dispatch with push constant
-* Shutdown cleanup (pipeline, layout, descriptor set layout)
+== Key Elements
 
-Everything is initialized once after device creation — then reused eternally.
-
-== Core Components
-
-[cols="1,3",options="header"]
+[cols="1,4",options="header"]
 |===
-| Component / Function                     | Purpose
-| `kCanvasBindings`                        | Fixed 3-binding layout: storage image (0), uniform buffer (1), storage buffer (2)
-| `COMPUTE_PUSH_MASK`                      | Shader stage flags for push constants (compute only)
-| `load_canvas_shader()`                   | Loads `canvas.spv` from fallback paths, validates size, creates shader module
-| `create_pipeline_layout()`               | Creates descriptor set layout + pipeline layout with single push constant (float `totalTime`)
-| `create_canvas_pipeline()`               | Creates compute pipeline from `canvas.spv`, destroys temp module after
-| `dispatch_canvas()`                      | Binds pipeline, pushes `totalTime`, dispatches compute grid `(width+15)/16 × (height+15)/16 × 1`
-| `initialize()`                           | Placeholder for future setup (currently just logs)
-| `shutdown()`                             | Destroys pipeline, layout, descriptor set layout
+| Component                  | Description
+| `kCanvasBindings[5]`       | Fixed descriptor bindings matching the shader (storage image + 4 buffers)
+| `PushConstants`            | 8-byte struct: `float time`, `uint frameSeed` — pushed every frame
+| `main_descriptor_layout`   | Descriptor set layout (created once in `initialize()`)
+| `pipeline_layout`          | Pipeline layout with push constant range (created in `create_pipeline_layout()`)
+| `canvas_pipeline`          | The actual `VkPipeline` object (lazy-created in `create_canvas_pipeline()`)
+| `load_canvas_shader()`     | Searches multiple paths for `canvas.spv`, loads SPIR-V binary
+| `dispatch_canvas()`        | Binds pipeline, pushes constants, dispatches with 16×16 workgroups
+| `shutdown()`               | Destroys pipeline, layout, descriptor layout — called from `RayCanvas` destructor
 |===
 
-== Descriptor Bindings (Current Layout)
+== Initialization Flow
 
-[cols="1,3,2",options="header"]
-|===
-| Binding | Type                     | Usage
-| 0       | Storage Image            | HDR canvas output (primary write target)
-| 1       | Uniform Buffer           | Camera matrices, position, time, seed
-| 2       | Storage Buffer           | Living world state (sun/wind/weather/seed — written once per frame)
-|===
+. `Pipeline::initialize()` → creates descriptor set layout (called once)
+. `Pipeline::create_pipeline_layout()` → creates layout + push constant range
+. `Pipeline::create_canvas_pipeline()` → loads shader → creates compute pipeline (lazy, on first dispatch)
+. `dispatch_canvas(cmd, w, h, time)` → ensures pipeline exists → binds → pushes 8 bytes → dispatches
 
-This layout is minimal and optimized for the single `canvas.spv` compute shader.  
-No TLAS, no textures, no bindless — yet.
+All steps are idempotent and thread-safe (no concurrent creation).
 
-== Shader Loading & Validation
+== Shader Expectations
 
-* Searches multiple paths in order: `compute/`, `build/bin/Linux/compute/`, `build/bin/Windows/compute/`, `assets/shaders/compute/`, `shaders/compute/`
-* Validates file exists, is regular, `tellg()` succeeds, size > 0, size % 4 == 0, size ≤ 64 MiB
-* Reads into `std::vector<uint32_t>` (SPIR-V words)
-* Creates `VkShaderModule` — logs success with path and size
+The shader (`canvas.spv`) must match exactly:
 
-== Pipeline Creation Flow
+* Entry point: `main`
+* Descriptor set 0 with bindings 0–4 as defined in `kCanvasBindings`
+* Push constant block of 8 bytes: `float time; uint frameSeed;`
 
-1. `initialize()` — placeholder (logs only)
-2. `create_pipeline_layout()` — descriptor set layout + pipeline layout + push constant (4 bytes `totalTime`)
-3. `load_canvas_shader()` — loads `canvas.spv`, creates module
-4. `create_canvas_pipeline()` — builds compute pipeline, destroys temp module
-5. `dispatch_canvas()` — binds pipeline, pushes time, dispatches grid
+Dispatch uses 16×16 local workgroup size → `(width+15)/16`, `(height+15)/16`, 1
 
-== Shutdown & Cleanup
+== Error Handling
 
-* Destroys compute pipeline
-* Destroys pipeline layout
-* Destroys descriptor set layout
-* Logs completion
+* Shader not found → fatal log + null module → pipeline creation fails
+* `vkCreate*` failures → logged via `vkh.checker()` → pipeline remains null
+* Dispatch aborts gracefully if pipeline creation failed
 
-All Vulkan objects are destroyed safely — no leaks.
+== Dependencies
 
-== Credits
+* `AMOURANTHRTX.hpp` — Vulkan context (`rtx()`)
+* `ELLIE.hpp` — Logging (`LOG_XXX_CAT`)
+* `vkh` helpers — result checking / string conversion
 
-`Pipeline` module — single compute shader loading, bindings, layout, pipeline creation, dispatch — created by  
-Zachary Robert Geurts (@ZacharyGeurts)
+== Related Wiki Pages
 
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
-
-Light eternal.  
-Pink photons breathe free — no frames.
+* link:Home.adoc[Home]
+* link:RayCanvas.adoc[RayCanvas.hpp — compute canvas owner]
+* link:Navigator.adoc[Navigator.hpp — main entry & orchestration]
+* link:AMOURANTHRTX.adoc[AMOURANTHRTX.hpp — Vulkan core]
+* link:ELLIE.adoc[ELLIE logging system]
 
 AMOURANTH FOREVER 💖
