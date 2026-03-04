@@ -1,149 +1,75 @@
-= AMOURANTHRTX Engine — Public Wiki
+= AMOURANTHRTX.hpp
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 03, 2026
-:sectnums:
+v0.91-beta (March 2026)
 :toc: left
-:toclevels: 3
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
-AMOURANTHRTX is a pure, zero-overhead Vulkan ray-tracing and compute engine.  
-Under 3000 lines of dense AI coding.  
-This is actually the big file.  
+== Overview
 
-No frames. No sleeps. No idles. Eternal `pew()` loop with one reused semaphore.
+`AMOURANTHRTX.hpp` is the **core Vulkan bootstrap and runtime context header** — the beating heart of the entire engine.
 
-== File Overview
+It defines:
 
-Defined in a single header: `engine/GLOBAL/AMOURANTHRTX.hpp`
+* Global Vulkan context (`rtx()` singleton)
+* Required extensions and features for 2026 Vulkan 1.4+
+* Low-level Vulkan helpers (instance creation, device selection, queue families)
+* Memory management namespace (`Memory::`)
+* Swapchain abstraction (`Swapchain` struct)
+* Procedural geometry support (`UniversalPrimitive`, `GeometryType`)
+* Extension function loader (`ext()` singleton)
+* Acceleration structure helpers (`ensureReady()`, `getAS()`)
+* Engine init/cleanup (`initRTX()`, `cleanupRTX()`)
 
-This file is the central monolith of the engine. It owns:
+This file is included by almost everything else and provides the foundation for zero-cost, secure, high-performance ray tracing.
 
-* Vulkan instance, physical device, logical device, surface, swapchain
-* All queues (graphics, present, compute, transfer) and their family indices
-* Global singleton `rtx()` — holds every major Vulkan object and engine state
-* Stone sealing system — strict execution-order lockdown and tamper detection
-* `ext()` — lazy-loaded Vulkan extension function pointers
-* Buffer management primitives (chunked allocation, descriptor buffers, staging, scratch)
-* LAS (acceleration structure) state — procedural + triangle meshes, dirty flags
-* Swapchain helpers — creation, recreation, acquire, present
-* Stone accessors and validation helpers
+== Key Components
 
-Everything else in the engine plugs into this monolith.
-
-== Core Design
-
-[cols="1,3",options="header"]
+[cols="1,4",options="header"]
 |===
-| Feature                 | Description
-| Global Singleton        | `rtx()` — static `RTX` struct containing instance, device, queues, swapchain, buffers, pipeline state, LAS, descriptor addresses, and more
-| Stone Sealing           | Execution order enforcement via sealed state variables; any deviation triggers tamper detection, backtrace logging, and abort
-| Vulkan Extensions       | `ext()` singleton lazily loads function pointers for ray-tracing, acceleration structures, descriptor buffers, swapchain, dynamic rendering, debug utils
-| Buffer Management       | Chunked device-local allocation (256 MiB default), persistent host-visible small uniforms, dedicated descriptor buffer path, automatic `SHADER_DEVICE_ADDRESS` usage
-| LAS System              | Hybrid top-level acceleration structure (TLAS) combining triangle BLAS instances and procedural AABBs; rebuilt only on dirty flags (resize, scene change, procedural update)
-| Swapchain Helpers       | `createOrRecreateSwapchain()`, `acquireNextImage()`, `presentImage()`; prefers `IMMEDIATE` or `FIFO_LATEST_READY`, handles out-of-date/suboptimal/minimized states
-| No Frame Concept        | Continuous ray-tracing compute cycle via eternal `pew()` — no traditional begin/end frame boundaries
-| Tamper Detection        | `SEAL_CHECK()` macros + `issue_execution_order()` — logs expected vs actual state, captures stacktrace, aborts on violation
-| Descriptor Buffer       | Exclusive use of `VK_EXT_descriptor_buffer` — no legacy descriptor sets; large mapped persistent buffer for all bindings
-| Eternal SBT             | Shader binding table forged once, addressed via device address; reused across all trace dispatches
+| Component                  | Purpose
+| `rtx()`                    | Singleton global Vulkan state (instance, device, queues, swapchain, buffers, etc.)
+| `ext()`                    | Lazy-loaded Vulkan extension function pointers (instance + device)
+| `Memory` namespace         | Buffer creation, upload, destruction, scratch allocation, VRAM budgeting
+| `Swapchain` struct         | Multi-image swapchain management with present timing estimation
+| `UniversalPrimitive`       | Unified procedural geometry data for BLAS (AABB + transform + type + material)
+| `ensureReady()`            | Builds/updates bottom-level acceleration structure (LAS) on demand
+| `initRTX()` / `cleanupRTX()` | One-call engine bootstrap and shutdown
 |===
 
-== Why Triangles Are Effectively Dead (Procedural AABB Dominance)
+== Core Features
 
-Triangles are minimized or completely eliminated for most scene content in favor of procedural AABBs. This is a deliberate design choice for performance, scalability, and zero-overhead philosophy.
+* **Vulkan 1.4 baseline** — stable ray tracing, buffer device address, descriptor buffers
+* **Smart GPU selection** — prefers discrete > integrated, scores by memory + extensions
+* **Zero-cost abstractions** — most operations are inline/noexcept, host-visible where cheap
+* **Procedural BLAS support** — AABBs computed from transformed primitives, lazy rebuild
+* **VRAM reality tracking** — measures usable memory with safety margin
+* **Extension loading** — uses SDL's `vkGetInstanceProcAddr` + device proc addr fallback
+* **Transient command pool** — for one-shot uploads and acceleration structure builds
 
-[cols="1,3",options="header"]
-|===
-| Aspect                          | Triangles (Traditional)                              | Procedural AABBs (AMOURANTHRTX Default)
-| Loading & Memory Footprint      | Full vertex + index buffers uploaded to GPU          | Only AABB min/max + transform + type/material stored (tiny `UniversalPrimitive`)
-| Acceleration Structure          | Per-mesh BLAS with `VK_GEOMETRY_TYPE_TRIANGLES_KHR`  | Single cheap AABB per object → `VK_GEOMETRY_TYPE_AABBS_KHR` in TLAS
-| Build Cost                      | Expensive BVH construction for high-poly meshes      | Extremely fast — just bounds + transform upload
-| Trace Cost                      | Fast built-in intersection + barycentrics            | Cheap slab-test cull → custom intersection shader (sphere, cylinder, die, etc.)
-| Dynamic / Living World Fit      | Hard to update procedurally (requires rebuild)       | GPU compute can evolve bounds, type, destruction param → mark dirty → incremental TLAS
-| Default Scene Content           | Optional via `las_triangle_meshes` (rarely used)     | 100% procedural: planes, billboards, spheres, cylinders, cones, dice (D4–D100)
-| Geometry Detail                 | Exact high-frequency (scanned assets)                | Infinite mathematical detail via intersection shader (no vertex memory cost)
-| Loading Flow (OBJ / Mesh)       | `tiny_obj_loader` → compute AABB → discard triangles | GLM-based tight AABB computation → padding → `UniversalPrimitive` → procedural path
-|===
+== Important Implementation Notes
 
-Key loading functions that kill triangles:
+* `rtx()` is a Meyers singleton — thread-safe static initialization
+* `ext()` loads functions only once, after instance/device exist
+* `Memory::createBuffer()` — handles alignment, device address, host-visible hints, SBT special casing
+* `Swapchain` uses a `Handle` wrapper for safety + provides smoothed refresh estimation
+* `ensureReady()` computes world AABBs correctly from local AABB + transform matrix
+* No global state pollution — everything lives in `rtx()` or statics inside namespaces
 
-* `loadOBJ()` — parses vertices/indices but only computes GLM AABB (`glm::min`/`glm::max` loop) → discards triangle data
-* `addAABBFromMesh()` — takes mesh → computes AABB → pushes as procedural `UniversalPrimitive`
-* `createPlane()`, `createBillboard()` — generate minimal quad/plane → immediate AABB only
-* `addProceduralAABB()` — direct mathematical primitives (sphere, cylinder, cone, dice) → no triangles ever
+== Dependencies
 
-Result: Triangles never reach GPU memory as indexed geometry for core content. Only fallback support exists for rare high-poly static cases via `InternalMesh` + triangle BLAS.
+* Vulkan headers (`vulkan/vulkan.h`)
+* SDL3 + SDL3_vulkan
+* GLM for math
+* Standard library containers + utilities
 
-This trade-off enables:
-- Drastically lower VRAM usage
-- Faster acceleration structure rebuilds
-- Full GPU-driven living world simulation (compute evolves AABBs directly)
-- Infinite procedural detail without poly count explosion
+== Related Wiki Pages
 
-== Stone Sealing Functions
+* link:Home.adoc[Home]
+* link:Navigator.adoc[Navigator.hpp — main entry point]
+* link:RayCanvas.adoc[RayCanvas.hpp — compute canvas]
+* link:Pipeline.adoc[Pipeline namespace — shader pipeline]
+* link:ELLIE.adoc[ELLIE logging system]
 
-Execution order is locked down strictly — any deviation causes immediate termination:
-
-* `stone_seal_device_resources(instance, device, physical, surface, swapchain)`
-* `stone_seal_queues(graphics, present, compute, transfer)`
-* `stone_seal_families(graphics_family, present_family, transfer_family, compute_family)`
-* `stone_seal_pipelines(compute, rt, layout)`
-* `stone_seal_window_and_pass(window, pass)`
-* `stone_seal_swapchain_resources(images, views, extent, count)`
-* `stone_seal_rtprops(props)`
-* `stone_seal_mesh_buffers(vb, vm, ib, im, ic)`
-* `stone_seal_transient_pool(pool)`
-* `stone_seal_final()` — final lock after all resources sealed
-
-Mismatch calls `issue_execution_order()` → logs category/expect/actual + full stacktrace → `std::abort()`.
-
-== Key Components in AMOURANTHRTX.hpp
-
-[cols="1,3",options="header"]
-|===
-| Component / Function                  | Purpose
-| `rtx()`                               | Central singleton — owns instance, device, queues, swapchain, buffers map, LAS state, descriptor buffer handle, SBT regions, dirty flags
-| `requiredDeviceExtensions`            | Fixed array of 8 mandatory extensions (swapchain, ray-tracing, acceleration, buffer device address, descriptor buffer, etc.)
-| `createVulkanInstance()`              | Creates instance with SDL Vulkan extensions + optional validation layers
-| `createLogicalDeviceAndSelectGPU()`   | Enumerates GPUs, scores discrete RTX-capable devices, enables all required features/extensions, creates logical device, retrieves queues
-| `QueueFamilyIndices`                  | Tracks graphics, present, compute, transfer families (falls back intelligently)
-| `Memory::create()`, `createChunk()`   | Chunked device-local buffers, automatic descriptor buffer routing, small uniform persistent mapping, VRAM safety margin checks
-| `Memory::uploadToBuffer()`            | Staging upload path (transient or external cmd), persistent mapped fast-path, external cmd support
-| `Memory::measureReality()`            | Queries driver VRAM budget/usage, logs detailed heap/type info, computes usable VRAM
-| `ext()`                               | Singleton lazy-loader for all required Vulkan extension functions (ray-tracing, AS build, descriptor buffer, dynamic rendering, etc.)
-| `Swapchain::createOrRecreateSwapchain()` | Handles creation/recreation, prefers IMMEDIATE → FIFO_LATEST_READY, single-image mode when possible, storage usage detection
-| `LAS state (las_*)`                   | `las_tlas`, `las_procedural_primitives`, `las_triangle_meshes`, dirty flags (`las_tlas_dirty`, `las_pending_blas_builds`, `las_procedural_dirty`)
-| `ensureReady()` (LAS)                 | Rebuilds procedural buffer, pending BLAS, TLAS when dirty; records into transient or external cmd buffer
-| `issue_execution_order()`             | Tamper handler — formats detailed violation message + stacktrace → logs via ELLIE → aborts
-| `stone_*` seal functions              | Assign and verify sealed state; used in strict initialization order
-|===
-
-== Eternal Reality
-
-Initialization order enforced by Stone:
-
-1. Instance created
-2. Physical device + families selected
-3. Logical device + queues created
-4. Queues and families sealed
-5. Swapchain created
-6. Swapchain resources sealed
-7. Pipelines forged
-8. Buffers, LAS, descriptors allocated
-9. Final seal → `pew()` runs forever
-
-No frame counters, no per-frame resets — only continuous light evolution.
-
-== Credits
-
-Core monolith (`rtx()`, Stone sealing, buffer management, LAS foundations, swapchain helpers, extension loading) created by  
-Zachary Robert Geurts (@ZacharyGeurts)  
-
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
-
-Light eternal.  
-Pink photons breathe free — no frames.
+AMOURANTH FOREVER 💖
