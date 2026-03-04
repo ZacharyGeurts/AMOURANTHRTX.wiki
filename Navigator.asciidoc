@@ -85,12 +85,4 @@ Everything is kept minimal, zero-cost where possible, and crash-resilient.
 * `engine/Pipeline.hpp`
 * SDL3 + SDL3_image (for splash)
 
-== Related Wiki Pages
-
-* link:Home.adoc[Home]
-* link:RayCanvas.adoc[RayCanvas.hpp]
-* link:Pipeline.adoc[Pipeline namespace]
-* link:ELLIE.adoc[ELLIE logging]
-* link:AMOURANTHRTX.adoc[Core Vulkan context (rtx())]
-
 AMOURANTH FOREVER 💖
