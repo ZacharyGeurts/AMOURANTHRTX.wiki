@@ -101,9 +101,9 @@ float focusDist  = CAM.focusDistance();
 
 == Related Wiki Pages
 
-* link:Home.adoc[Home]
-* link:RayCanvas.adoc[RayCanvas.hpp — uses CAM for ray generation]
-* link:Navigator.adoc[Navigator.hpp — calls CAM.reset()]
-* link:ELLIE.adoc[ELLIE logging — used for camera messages]
+* link:Home [Home]
+* link:RayCanvas [RayCanvas.hpp — uses CAM for ray generation]
+* link:Navigator [Navigator.hpp — calls CAM.reset()]
+* link:ELLIE [ELLIE logging — used for camera messages]
 
 AMOURANTH FOREVER 💖
