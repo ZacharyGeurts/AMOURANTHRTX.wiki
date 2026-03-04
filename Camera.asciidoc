@@ -1,87 +1,109 @@
-= AMOURANTHRTX Engine — Camera System
+= camera.hpp — The One True Camera
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 03, 2026
-:sectnums:
+v0.91-beta (March 2026)
 :toc: left
-:toclevels: 4
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
-:sectlinks:
-:linkattrs:
-
-The Camera system delivers smooth, cinematic control with thread-safe state, smooth transitions, and high-quality depth-of-field parameters — optimized for real-time ray tracing.
-
-It is a singleton designed for simplicity, safety, and performance: one true camera state, atomic generation for caching, mutex-protected updates, and cached view matrix.
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
 == Overview
 
-Defined in: engine/camera.hpp
+camera.hpp defines **THE ONE TRUE CAMERA** — a thread-safe, genesis-timed, cinematic singleton that drives all ray generation in AMOURANTHRTX.
 
-Key features:
-* Thread-safe singleton (accessed via CAM)
-* Smooth interpolation between current and target states (position, orientation, FOV, aperture, focus)
-* Cinematic movement helpers: dolly, crane, zoom, rack focus, look-at
-* Cached view matrix with generation invalidation
-* DOF parameters: aperture (f-stop) and focus distance
-* Reset to defaults from OptionsMenu
+It is not just a matrix provider; it is a living, breathing entity:
 
-No external dependencies beyond GLM and the engine's logging system.
+* Smooth transitions between states (position, orientation, FOV, aperture, focus)
+* Genesis-clock relative motion (no external dt needed)
+* Cached view matrix with atomic invalidation
+* Cinematic helpers: dolly, crane, zoom, rack focus, lookAt
+* Secure getters (const, locked) + inline wrappers (CAM_POS, CAM_FWD, etc.)
 
-== Main Interface
+Accessed globally via CAM reference — secure, no macro hell.
 
-[cols="1,3",options="header"]
+== Core Philosophy
+
+* All motion and transitions are relative to TotalTime::seconds() (genesis clock)
+* No external delta-time — camera self-updates using sealed time
+* Smooth cubic ease-out transitions for cinematic feel
+* Thread-safe setters/getters (mutex + atomic generation)
+* View matrix cached + invalidated on any change
+* Designed for progressive rendering — smooth camera motion without jitter
+
+== Key Features
+
+[cols="1,4",options="header"]
 |===
-| Method / Helper                     | Description
-
-| CAM.reset()                         | Resets to starting position, orientation, FOV, aperture, and focus from OptionsMenu
-| CAM.transitionTo(targetState, durationSec) | Begins smooth transition to new state over given seconds (cubic ease-out)
-| CAM.update(dt)                      | Advances transition progress (call every frame)
-| CAM.setPosition(pos, instant)       | Sets position instantly or with smooth transition
-| CAM.setFov(newFov, instant)         | Sets field of view (clamped 1–120°), instant or smooth
-| CAM.setAperture(a)                  | Sets DOF aperture (f-stop), instant
-| CAM.setFocusDistance(d)             | Sets DOF focus distance, instant
-| CAM.lookAt(target, instant)         | Orients camera to look at point, instant or smooth
-| CAM.dolly(amount, dt)               | Moves forward/back along view direction
-| CAM.crane(amount, dt)               | Moves up/down vertically
-| CAM.zoom(delta)                     | Adjusts FOV (negative = zoom in)
-| CAM.rackFocus(target, duration)     | Smoothly changes focus distance
-| CAM.view()                          | Returns current view matrix (cached)
-| CAM.projection(aspect)              | Returns perspective projection matrix
-| CAM.position() / forward() / right() / up() | Thread-safe getters for current position and basis vectors
-| CAM.fov() / aperture() / focusDistance() | Thread-safe getters for current parameters
+| Feature                      | Description
+| Genesis-relative timing      | Uses TotalTime::get().seconds() — no dt param needed
+| Smooth state transitions     | targetState → currentState over duration (cubic ease-out)
+| Thread-safe access           | Mutex on state, atomic generation for cache invalidation
+| Cinematic helpers            | dolly(), crane(), zoom(), rackFocus(), lookAt()
+| Cached view matrix           | ensureCached() — regenerated only when needed
+| Inline wrappers              | CAM_POS(), CAM_FWD(), CAM_ZOOM(), CAM_RACK(), etc.
 |===
 
-== Global Helpers (Inline Wrappers)
+== Usage Examples
 
-CAM_RESET()  
-CAM_POS()  
-CAM_FWD()  
-CAM_LOOK_AT(target)  
-CAM_DOLLY(amount, dt)  
-CAM_CRANE(amount, dt)  
-CAM_ZOOM(delta)  
-CAM_FOV(f)  
-CAM_FOCUS(d)  
-CAM_APERTURE(a)  
-CAM_RACK(target, duration)
+=== Basic Reset & Look
 
-These are inline convenience functions that call the corresponding CAM methods.
+[source,cpp]
+----
+CAM.reset();                    // Back to start position/orientation/FOV
+CAM.lookAt(glm::vec3(0,0,0));   // Look at origin (smooth)
+----
 
-== Design Notes
+=== Smooth Camera Movement
 
-* Thread safety: All state changes protected by mutex; getters lock briefly
-* Caching: View matrix cached with atomic generation counter — recomputed only when invalidated
-* Transitions: Cubic ease-out interpolation for position, slerp for orientation, linear for FOV/aperture/focus
-* DOF ready: Aperture and focus distance exposed for ray-tracing shaders
-* No external polling: update(dt) called once per frame from renderer
+[source,cpp]
+----
+CAM.dolly(5.0f);                // Move forward 5 units (scaled by time)
+CAM.crane(2.0f);                // Move up 2 units
+CAM.zoom(-10.0f);               // Zoom in (reduce FOV)
+CAM.rackFocus(5.0f, 3.0f);      // Rack focus to 5m over 3 seconds
+----
 
-== Credits
+=== In Render Loop
 
-Camera system — thread-safe singleton, smooth cinematic transitions, DOF parameters, movement helpers — developed by  
-Zachary Robert Geurts (@ZacharyGeurts)
+[source,cpp]
+----
+CAM.update();                   // Advance transitions using genesis time
 
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
+// In shader or UBO update
+glm::mat4 view = CAM.view();
+glm::mat4 proj = CAM.projection(aspect);
+glm::vec3 pos  = CAM.position();
+----
+
+=== Query State
+
+[source,cpp]
+----
+glm::vec3 fwd = CAM.forward();      // Normalized forward vector
+float currentFov = CAM.fov();
+float aperture   = CAM.aperture();
+float focusDist  = CAM.focusDistance();
+----
+
+== Internal Details
+
+* CameraState struct holds position, orientation (quat), fov, aperture, focusDistance
+* currentState_ vs targetState_ — interpolated over transitionDurationSec_
+* transitionProgress_ [0..1] — cubic ease-out for cinematic motion
+* viewCache_ + generation_ — atomic invalidation, mutex-protected recalc
+* Inline wrappers (CAM_POS, CAM_FWD, etc.) — convenience without macros
+
+== Dependencies
+
+* GLM (matrices, quats, transforms)
+* ELLIE.hpp (logging)
+* OptionsMenu.hpp (default values)
+* TotalTime (from ELLIE.hpp)
+
+== Related Wiki Pages
+
+* link:Home.adoc[Home]
+* link:RayCanvas.adoc[RayCanvas.hpp — uses CAM for ray generation]
+* link:Navigator.adoc[Navigator.hpp — calls CAM.reset()]
+* link:ELLIE.adoc[ELLIE logging — used for camera messages]
+
+AMOURANTH FOREVER 💖
