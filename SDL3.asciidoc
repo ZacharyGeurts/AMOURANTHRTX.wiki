@@ -1,89 +1,111 @@
-= AMOURANTHRTX Engine — SDL3 Integration
+= SDL3 Integration (SDL3.hpp)
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 03, 2026
-:sectnums:
+v0.91-beta (March 2026)
 :toc: left
-:toclevels: 4
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
-:sectlinks:
-:linkattrs:
-
-This module provides a clean, minimal integration with https://www.libsdl.org/[SDL3], handling window creation, event polling, audio playback, and gamepad support.
-
-SDL3 was chosen for its improved Vulkan interop, simplified audio stream API, native gamepad handling, and high-DPI support — all used directly without wrappers or abstraction layers.
-
-Official resources:  
-https://www.libsdl.org/[SDL3 Homepage] | https://github.com/libsdl-org/SDL[GitHub Repository]
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
 == Overview
 
-Defined in: `engine/SDL3.hpp` (single flat file)
+SDL3.hpp is the raw, elegant, and eternal bridge between AMOURANTHRTX and SDL3 — the glorious next-generation windowing, input, audio, and gamepad library that powers the engine's front end.
 
-Key responsibilities:
+This file celebrates SDL3: fast, modern, cross-platform, and finally free of the legacy cruft that plagued SDL2. It handles:
 
-* Create and manage the main Vulkan-compatible window
-* Poll events and forward them to `InputManager`
-* Handle window resize, fullscreen toggle, and quit requests
-* Initialize and manage audio playback (default device + WAV loading)
-* Enumerate and open gamepads with basic haptics support
-* Provide single-call init and cleanup functions
+* Window creation with Vulkan flags and high-DPI support
+* Event polling (resize, quit, fullscreen toggle)
+* Audio device + stream setup for simple WAV playback
+* Gamepad enumeration, opening, and rumble feedback
+* Clean subsystem init / cleanup in one call pair
 
-All state uses plain globals — no classes or complex managers.
+Everything is minimal, zero-cost where possible, and crash-resilient — pure SDL3 glory.
 
-== Main Functions
+== Why SDL3 is Worth Celebrating
 
-[cols="1,3",options="header"]
+SDL3 (2025–2026 era) is a massive leap forward:
+
+* Cleaner API — no more SDL_Surface/SDL_Texture mess for basic windows
+* Native high-DPI / pixel-perfect support out of the box
+* Unified event system — SDL_EVENT_XXX enums, no more magic numbers
+* Better audio — SDL_AudioStream is simple and powerful
+* Gamepad API is finally sane — SDL_Gamepad* instead of joypads
+* Vulkan integration is first-class — SDL_WINDOW_VULKAN just works
+* No more global state nightmares — subsystems are explicit
+* Future-proof — active development, dropping legacy platforms
+
+In AMOURANTHRTX, SDL3 is not just a dependency — it's the heartbeat of user interaction.
+
+== Key Functions
+
+[cols="1,4",options="header"]
 |===
-| Function                     | Description
-
-| `sdl_init_all(width, height, title)`
-| One-call startup: initializes SDL subsystems (video/audio/gamepad), creates window, opens gamepads, sets up audio stream, initializes `InputManager`
-
-| `sdl_cleanup_all()`
-| One-call shutdown: closes audio/gamepads/window, quits SDL subsystems
-
-| `sdl_window_create(width, height, title)`
-| Creates resizable, high-DPI, Vulkan window with optional fullscreen start
-
-| `sdl_poll_events(out_w, out_h, quit, toggle_fs)`
-| Pumps all SDL events; forwards each to `InputManager`; detects resize/quit/F11 fullscreen; returns current pixel dimensions
-
-| `sdl_toggle_fullscreen()`
-| Toggles fullscreen mode on the main window
-
-| `sdl_audio_init()`
-| Initializes audio subsystem, enumerates playback devices, opens default device, creates F32 audio stream
-
-| `sdl_audio_load_sound(path, name)`
-| Loads WAV file into memory and stores under given name
-
-| `sdl_audio_play_sound(name)`
-| Plays loaded sound by pushing WAV data to the audio stream
-
-| `sdl_gamepads_init()`
-| Enumerates available gamepads, opens each, stores in map (optional initial rumble test)
-
-| `sdl_gamepads_cleanup()`
-| Closes all open gamepads and clears map
+| Function                     | Purpose
+| sdl_init_all(w, h, title)    | One-call startup: SDL_Init → window → gamepads → audio → InputManager
+| sdl_cleanup_all()            | Reverse shutdown: audio → gamepads → window → SDL_Quit
+| sdl_window_create()          | Creates resizable, Vulkan, high-DPI window (fullscreen optional)
+| sdl_poll_events()            | Polls all events, forwards to InputManager, detects resize/quit/fullscreen
+| sdl_toggle_fullscreen()      | Toggles fullscreen mode cleanly
+| sdl_audio_init()             | Opens default playback device + creates bound audio stream
+| sdl_audio_load_sound()       | Loads WAV files into memory (name → SoundData)
+| sdl_audio_play_sound()       | Queues WAV data to stream (non-blocking)
+| sdl_gamepads_init()          | Enumerates + opens all connected gamepads + optional rumble test
 |===
 
-== Design Notes
+== Usage in Navigator
 
-* **Minimal footprint** — single file, no wrapper classes, direct SDL calls
-* **Event simplicity** — all events forwarded immediately to `InputManager` without filtering or queuing
-* **High-DPI handling** — uses `SDL_GetWindowSizeInPixels()` every poll cycle for accurate rendering resolution
-* **Audio** — default playback device only, F32 format, simple WAV loading — no mixer or complex channel management
-* **Gamepads** — native SDL3 support; raw events sent to `InputManager` — no custom mapping required
-* **Resize & fullscreen** — detected via events + atomic flags; renderer sees latest size on every cycle
+Called from navigator_main():
 
-== Credits
+[source,cpp]
+----
+sdl_init_all(Options::Window::DEFAULT_WIDTH,
+             Options::Window::DEFAULT_HEIGHT,
+             "AMOURANTHRTX");
+----
 
-SDL3 integration module — window, events, audio, and gamepad handling — developed by  
-Zachary Robert Geurts (@ZacharyGeurts)
+In main loop:
 
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
+[source,cpp]
+----
+bool quit = false, toggle_fs = false;
+int w = 0, h = 0;
+sdl_poll_events(w, h, quit, toggle_fs);
+if (toggle_fs) sdl_toggle_fullscreen();
+raycanvas->onResize(w, h);
+----
+
+On exit:
+
+[source,cpp]
+----
+raycanvas.reset();
+sdl_cleanup_all();
+----
+
+== Audio Celebration
+
+SDL3 audio is beautiful in its simplicity:
+
+* SDL_OpenAudioDevice() → default playback
+* SDL_CreateAudioStream() → desired spec (F32, stereo, 48kHz)
+* SDL_BindAudioStream() → connects stream to device
+* SDL_PutAudioStreamData() → fire-and-forget WAV bytes
+
+No callbacks, no manual mixing — just queue and forget. Perfect for a toy engine.
+
+== Gamepad Love
+
+SDL_GetGamepads() → array of IDs  
+SDL_OpenGamepad(id) → SDL_Gamepad*  
+SDL_RumbleGamepad() → instant haptic feedback  
+Events auto-pumped to InputManager — zero boilerplate
+
+== Final Thoughts
+
+SDL3 is not just a library — it's freedom.
+
+It lets AMOURANTHRTX focus on ray tracing beauty while handling the real world with grace: windows that resize, audio that plays, gamepads that rumble, inputs that feel alive.
+
+Thank you, SDL team.  
+You made 2026 feel like the future.
+
+AMOURANTH FOREVER 💖
