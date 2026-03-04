@@ -1,218 +1,92 @@
-= AMOURANTHRTX Engine — ELLIE Logging Wiki
+= ELLIE.hpp
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 03, 2026
-:sectnums:
+v0.91-beta (March 2026)
 :toc: left
-:toclevels: 4
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
-:sectlinks:
-:experimental:
-:linkattrs:
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
-ELLIE is the hyper-vivid, asynchronous logging backbone of AMOURANTHRTX.
+== Overview
 
-Hyper-colorful ANSI terminal output, ordered async FIFO queue, category-based coloring, Vulkan debug messenger integration, precise timing via TotalTime, and legendary apocalypse crash handling.
+`ELLIE.hpp` is the ultra-fast, colorful, async logging & crash-handling backbone of AMOURANTHRTX.
 
-== Inspiration & Visual Examples
+Inspired by Ellie Fier — vivid, fearless, zero-compromise.
 
-ELLIE draws heavy stylistic inspiration from https://www.twitch.tv/elliefier[Ellie Fier]'s vibrant, high-energy streaming aesthetic.
+It provides:
 
-Here are real-time captures of ELLIE in action during engine development:
+* Hyper-vivid ANSI-colored console output
+* Category-based filtering & coloring
+* Async FIFO logging (non-blocking, thread-safe)
+* File logging (`amouranth_engine.log`)
+* Cross-platform crash handler with backtrace + minidump
+* Legendary programming quotes on crash
+* `TotalTime` monolith — sealed genesis clock
+* Vulkan result/format/layout helpers (`vkh`)
 
-image::Screenshot from 2026-02-05 21-32-45.png[ELLIE Logging — Multi-category vivid output in terminal,align="center",link=https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/Screenshot%20from%202026-02-05%2021-32-45.png]
+Everything is constexpr-configurable and zero-cost when disabled.
 
-[.text-center]
-*_ELLIE Logging — Multi-category vivid output in terminal_*
+== Key Features
 
-image::Screenshot from 2026-02-05 21-40-57.png[ELLIE Logging — Crash apocalypse handler & legend advice,align="center",link=https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/Screenshot%20from%202026-02-05%2021-40-57.png]
-
-[.text-center]
-*_ELLIE Logging — Crash apocalypse handler & legend advice_*
-
-== File Overview
-
-Defined in: `engine/ELLIE.hpp`
-
-ELLIE owns:
-
-* `TotalTime` monolith — sealed, tamper-evident microseconds-since-genesis clock
-* `Logging::Logger` singleton — async FIFO queue with ordered flushing
-* Extensive 256-color ANSI palette with named constants
-* Category-to-color mapping table
-* Log level macros with category variants
-* Cross-platform crash handler (MiniDump on Windows, backtrace on POSIX)
-* `vkh` utility struct — rich string converters + fatal checker macro
-* Vulkan debug messenger callback
-* GPU crash detection struct
-
-Loaded early — logs persist through shutdown and crashes.
-
-== Core Components
-
-[cols="1,3",options="header"]
+[cols="1,4",options="header"]
 |===
-| Component                  | Purpose
-| `TotalTime`                | Atomic, sealed monotonic clock — deltas in µs/ms/s for log timing; tamper-protected entropy check
-| `Logging::Logger`          | Singleton with async deque + flusher thread; sorts by sequence ID before flush; terminal + file output
-| Color palette              | 100+ named ANSI sequences (THERMO_PINK, VALHALLA_GOLD, PULSAR_GREEN, HYPERSPACE_WARP, etc.)
-| Category color map         | Case-insensitive lookup: VULKAN=ORANGE, RTX=HYPERSPACE_WARP, MEMORY=PEACHES_AND_CREAM, etc.
-| Log level styling          | TRACE=ULTRA_NEON_LIME, SUCCESS=EMERALD_GREEN+black hole bg, FATAL=RASPBERRY_PINK+black hole
-| Crash handler              | Windows: MiniDump + stack trace; POSIX: backtrace_symbols + legend advice from programming icons
-| `vkh` struct               | Vulkan helpers: result/format/colorspace/presentMode strings + `checker()` fatal macro
-| `GPUCrash`                 | Atomic struct to detect & describe GPU faults (null SBT, destroyed resources, etc.)
+| Feature                    | Description
+| Async Logging              | Non-blocking queue + dedicated flusher thread
+| 256-color ANSI palette     | Hyper-vivid, category-aware colors (AMOURANTH pink!)
+| Category system            | `LOG_XXX_CAT("VULKAN", "...")` — colored per subsystem
+| Crash handler              | SIGSEGV/SIGABRT/etc → backtrace + quote + minidump (Windows)
+| TotalTime monolith         | One true clock — sealed on first frame, entropy-protected
+| Formatter specializations  | `VkResult`, `VkFormat`, `glm::mat4`, etc. in `std::format`
+| Validation callback        | Vulkan debug messenger → colored logs
 |===
 
-== Logging Macros
+== Configuration Macros
 
-Macros are constexpr-evaluated — disabled levels compile away.
+All log levels are independently toggleable at compile time:
 
-[cols="1,3,2",options="header"]
-|===
-| Macro                     | Level       | Category Default | Notes
-| `LOG_TRACE(_CAT)`         | Trace       | General          | Ultra neon lime
-| `LOG_DEBUG(_CAT)`         | Debug       | General          | Arctic cyan
-| `LOG_INFO(_CAT)`          | Info        | General          | Platinum gray
-| `LOG_SUCCESS(_CAT)`       | Success     | General          | Emerald green + black hole bg
-| `LOG_ATTEMPT(_CAT)`       | Attempt     | General          | Quantum purple
-| `LOG_PERF(_CAT)`          | Perf        | General          | Cosmic gold
-| `LOG_WARNING(_CAT)`       | Warning     | General          | Amber yellow
-| `LOG_ERROR(_CAT)`         | Error       | General          | Crimson magenta + black hole
-| `LOG_FATAL(_CAT)`         | Fatal       | General          | Raspberry pink + black hole
-| `LOG_AMOURANTH(...)`      | Success     | AMOURANTH        | Thermo pink captain style
-| `LOG_VOID(_TRACE)(_CAT)`  | Debug/Trace | General          | Void marker for debug points
-|===
+[source,cpp]
+----
+constexpr bool ENABLE_TRACE   = true;
+constexpr bool ENABLE_DEBUG   = true;
+// ... up to ENABLE_FATAL
+----
 
-== vkh Utility Functions
+Macros expand to no-ops when disabled → zero runtime cost.
 
-`vkh` provides rich string conversion and fatal checking:
+== Logging Usage Examples
 
-* `vkh.result(VkResult)` — human-readable names (VK_SUCCESS, VK_ERROR_OUT_OF_DEVICE_MEMORY, etc.)
-* `vkh.format(VkFormat)` — descriptive names (B8G8R8A8_SRGB -- Perfect, R16G16B16A16_SFLOAT -- FP16 HDR Boss)
-* `vkh.colorspace(VkColorSpaceKHR)` — sRGB Nonlinear -- Standard, HDR10 ST2084 -- PQ, etc.
-* `vkh.presentMode(VkPresentModeKHR)` — IMMEDIATE -- Tearing Allowed, MAILBOX -- Triple Buffer -- Best
-* `vkh.checker(condition, call, msg, ...)` — fatal log + location + abort on failure; auto-detects VkResult/pointer/bool/int
+[source,cpp]
+----
+LOG_SUCCESS_CAT("AMOURANTH", "Genesis sealed — eternal canvas begins 💖");
+LOG_ERROR_CAT("VULKAN", "vkCreateInstance failed: {}", vkh.result(res));
+LOG_AMOURANTH("SINGLE SHADER SEAL FORGED — CANVAS ACTIVE 💖");
+LOG_TRACE_CAT("MEMORY", "Allocated buffer {} bytes (tag: {})", size, tag);
+----
 
-== Crash Apocalypse Handling
+== Crash Handling
 
-* Windows → `SetUnhandledExceptionFilter` → MiniDumpWriteDump + limited stack trace
-* POSIX → `sigaction` on SIGSEGV/ABRT/FPE/ILL/BUS → backtrace_symbols + formatted legend
-* Displays build timestamp, fault address, GPU crash diagnosis (if flagged)
-* Shows "Programming Legends" advice (Torvalds, Hopper, Knuth, Ritchie, Turing)
-* Safe async-signal printing via `safe_write` / `safe_writeln`
+On unhandled exception/signal:
 
-== TotalTime Monolith
+* Saves minidump (Windows) or prints backtrace (Linux)
+* Shows fault address, signal/code, build timestamp
+* Prints legendary programming quote (Torvalds, Hopper, Knuth, Ritchie, Turing)
+* Final message: `"Fix the forever bug."`
 
-* Entropy-seeded genesis timestamp
-* Atomic µs counter — only advances via `.advance(dt)` before sealing
-* `.seal()` locks it read-only
-* Used for precise log deltas (`{:>7}µs`, ms, s, m, h auto-scaling)
+== TotalTime Usage
 
-== Credits
+[source,cpp]
+----
+double now = TotalTime::get().seconds();      // runtime seconds
+TotalTime::get().seal();                      // lock time on first frame
+print_total_time("[GENESIS] ");               // pretty-print sealed time
+----
 
-ELLIE logging, TotalTime, apocalypse handler, color palette, vkh utilities, and crash system created by  
-Zachary Robert Geurts (@ZacharyGeurts)
+Protected against tampering via entropy check.
 
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
+== Related Wiki Pages
 
-Hyper-vivid eternal.  
-Pink logs breathe free.
-
-AMOURANTH FOREVER 💖
-
-It delivers colorful, ordered, thread-safe terminal output with category tinting, Vulkan validation routing, precise timing via TotalTime, and legendary crash apocalypse handling.
-
-== File Overview
-
-Defined in: `engine/ELLIE.hpp`
-
-ELLIE owns:
-
-* `TotalTime` monolith — sealed, tamper-evident microseconds-since-genesis clock
-* `Logging::Logger` singleton — async FIFO queue with ordered flushing
-* Extensive 256-color ANSI palette with named constants
-* Category-to-color mapping table
-* Log level macros with category variants
-* Cross-platform crash handler (MiniDump on Windows, backtrace on POSIX)
-* `vkh` utility struct — rich string converters + fatal checker macro
-* Vulkan debug messenger callback
-* GPU crash detection struct
-
-Loaded early — logs persist through shutdown and crashes.
-
-== Core Components
-
-[cols="1,3",options="header"]
-|===
-| Component                  | Purpose
-| `TotalTime`                | Atomic, sealed monotonic clock — deltas in µs/ms/s for log timing; tamper-protected entropy check
-| `Logging::Logger`          | Singleton with async deque + flusher thread; sorts by sequence ID; terminal + file output
-| Color palette              | 100+ named ANSI sequences (THERMO_PINK, VALHALLA_GOLD, PULSAR_GREEN, HYPERSPACE_WARP, etc.)
-| Category color map         | Case-insensitive lookup: VULKAN=ORANGE, RTX=HYPERSPACE_WARP, MEMORY=PEACHES_AND_CREAM, etc.
-| Log level styling          | TRACE=ULTRA_NEON_LIME, SUCCESS=EMERALD_GREEN+black hole bg, FATAL=RASPBERRY_PINK+black hole
-| Crash handler              | Windows: MiniDump + stack trace; POSIX: backtrace_symbols + legend advice from programming icons
-| `vkh` struct               | Vulkan helpers: result/format/colorspace/presentMode strings + `checker()` fatal macro
-| `GPUCrash`                 | Atomic struct to detect & describe GPU faults (null SBT, destroyed resources, etc.)
-|===
-
-== Logging Macros
-
-Macros are constexpr-evaluated — disabled levels vanish at compile time.
-
-[cols="1,3,2",options="header"]
-|===
-| Macro                     | Level       | Category Default | Notes
-| `LOG_TRACE(_CAT)`         | Trace       | General          | Ultra neon lime
-| `LOG_DEBUG(_CAT)`         | Debug       | General          | Arctic cyan
-| `LOG_INFO(_CAT)`          | Info        | General          | Platinum gray
-| `LOG_SUCCESS(_CAT)`       | Success     | General          | Emerald green + black hole bg
-| `LOG_ATTEMPT(_CAT)`       | Attempt     | General          | Quantum purple
-| `LOG_PERF(_CAT)`          | Perf        | General          | Cosmic gold
-| `LOG_WARNING(_CAT)`       | Warning     | General          | Amber yellow
-| `LOG_ERROR(_CAT)`         | Error       | General          | Crimson magenta + black hole
-| `LOG_FATAL(_CAT)`         | Fatal       | General          | Raspberry pink + black hole
-| `LOG_AMOURANTH(...)`      | Success     | AMOURANTH        | Thermo pink captain style
-| `LOG_VOID(_TRACE)(_CAT)`  | Debug/Trace | General          | Void marker for debug points
-|===
-
-== vkh Utility Struct
-
-`vkh` provides rich string conversion and fatal checking:
-
-* `vkh.result(VkResult)` — human-readable names (VK_SUCCESS, VK_ERROR_OUT_OF_DEVICE_MEMORY, etc.)
-* `vkh.format(VkFormat)` — descriptive names (B8G8R8A8_SRGB -- Perfect, R16G16B16A16_SFLOAT -- FP16 HDR Boss)
-* `vkh.colorspace(VkColorSpaceKHR)` — sRGB Nonlinear -- Standard, HDR10 ST2084 -- PQ, etc.
-* `vkh.presentMode(VkPresentModeKHR)` — IMMEDIATE -- Tearing Allowed, MAILBOX -- Triple Buffer -- Best
-* `vkh.checker(condition, call, msg, ...)` — fatal log + location + abort on failure; auto-detects VkResult/pointer/bool/int
-
-== Crash Apocalypse Handling
-
-* Windows → `SetUnhandledExceptionFilter` → MiniDumpWriteDump + limited stack trace
-* POSIX → `sigaction` on SIGSEGV/ABRT/FPE/ILL/BUS → backtrace_symbols + formatted legend
-* Displays build timestamp, fault address, GPU crash diagnosis (if flagged)
-* Shows "Programming Legends" advice (Torvalds, Hopper, Knuth, Ritchie, Turing)
-* Safe async-signal printing via `safe_write` / `safe_writeln`
-
-== TotalTime Monolith
-
-* Entropy-seeded genesis timestamp
-* Atomic µs counter — only advances via `.advance(dt)` before sealing
-* `.seal()` locks it read-only
-* Used for precise log deltas (`{:>7}µs`, ms, s, m, h auto-scaling)
-
-== Credits
-
-ELLIE logging, TotalTime, apocalypse handler, color palette, vkh utilities, and crash system created by  
-Zachary Robert Geurts (@ZacharyGeurts)
-
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
-
-Hyper-vivid eternal.  
-Pink logs breathe free.
+* link:Home.adoc[Home]
+* link:Navigator.adoc[Navigator.hpp — main entry]
+* link:AMOURANTHRTX.adoc[AMOURANTHRTX.hpp — Vulkan core]
+* link:RayCanvas.adoc[RayCanvas.hpp — compute canvas]
 
 AMOURANTH FOREVER 💖
