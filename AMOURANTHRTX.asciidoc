@@ -64,12 +64,4 @@ This file is included by almost everything else and provides the foundation for 
 * GLM for math
 * Standard library containers + utilities
 
-== Related Wiki Pages
-
-* link:Home.adoc[Home]
-* link:Navigator.adoc[Navigator.hpp — main entry point]
-* link:RayCanvas.adoc[RayCanvas.hpp — compute canvas]
-* link:Pipeline.adoc[Pipeline namespace — shader pipeline]
-* link:ELLIE.adoc[ELLIE logging system]
-
 AMOURANTH FOREVER 💖
