@@ -67,12 +67,4 @@ Dispatch uses 16×16 local workgroup size → `(width+15)/16`, `(height+15)/16`,
 * `ELLIE.hpp` — Logging (`LOG_XXX_CAT`)
 * `vkh` helpers — result checking / string conversion
 
-== Related Wiki Pages
-
-* link:Home.adoc[Home]
-* link:RayCanvas.adoc[RayCanvas.hpp — compute canvas owner]
-* link:Navigator.adoc[Navigator.hpp — main entry & orchestration]
-* link:AMOURANTHRTX.adoc[AMOURANTHRTX.hpp — Vulkan core]
-* link:ELLIE.adoc[ELLIE logging system]
-
 AMOURANTH FOREVER 💖
