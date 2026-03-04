@@ -1,93 +1,205 @@
-= AMOURANTHRTX Engine — canvas.comp Compute Shader
+= canvas.comp — The Single Compute Shader
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 12, 2026
-:sectnums:
+v0.91-beta (March 2026)
 :toc: left
-:toclevels: 4
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
-:sectlinks:
-:linkattrs:
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
-canvas.comp is the single compute shader in AMOURANTHRTX. It writes to the HDR canvas storage image (binding 0) and updates the living world state buffer (binding 2).
+== Overview
 
-== File Location
+canvas.comp is the only shader currently used in AMOURANTHRTX — a single compute shader written in GLSL that drives the entire progressive ray-traced rendering.
 
-Navigator/compute/canvas.comp
+It is compiled to SPIR-V as canvas.spv and dispatched by Pipeline::dispatch_canvas() every frame.
 
-Compiled to: build/bin/Linux/compute/canvas.spv (or Windows equivalent via CMake)
+This wiki page is both documentation and a beginner-to-intermediate tutorial on writing compute shaders for Vulkan ray tracing / path tracing in a toy engine like this one.
 
-== Shader Specifications
+== Shader Responsibilities
 
-* GLSL version: 460
-* Required extensions: GL_EXT_buffer_reference, GL_EXT_scalar_block_layout
-* Workgroup size: 16 × 16 × 1
-* Dispatch grid: (width + 15) / 16 × (height + 15) / 16 × 1
-* Push constant: single float totalTime (engine absolute time in seconds)
+The shader must:
 
-== Resource Bindings
+* Read camera uniforms (matrices, position, time, seed)
+* Read living world data (sun, sky, fog, etc.)
+* Sample the 8000-material library
+* Intersect procedural primitives (via UniversalPrimitive buffer)
+* Perform path tracing / ray marching / whatever beauty you want
+* Accumulate radiance into the persistent HDR storage image (binding 0)
+* Use push constants for time and per-frame seed
 
-[cols="1,3,2,2",options="header"]
-|===
-| Binding | Resource Type             | Access     | Description
-| 0       | Storage Image (rgba32f)   | Write      | HDR canvas output image
-| 1       | Uniform Buffer            | Read       | Camera matrices, position, parameters
-| 2       | Storage Buffer (scalar)   | Read/Write | Living world state (sun, wind, weather, seed)
-|===
+Everything else (swapchain blit, tonemapping, UI) happens outside the shader.
 
-== Push Constant Layout
+== File Location & Compilation
 
-layout(push_constant) uniform PushConstants
-{
-    float totalTime;
-} pc;
+Typical location: compute/canvas.comp
 
-== Living World Buffer Layout (Binding 2)
+Compile with glslangValidator (recommended flags):
+glslangValidator -G -o compute/canvas.spv compute/canvas.comp
+
+Or use shaderc / spirv-as / dxc — but glslang is most Vulkan-friendly.
+
+Add to .gitignore: canvas.spv (commit source only, build artifact)
+
+== Basic Shader Skeleton (GLSL 460+)
 ```
-layout(set = 0, binding = 2, scalar) buffer restrict coherent LivingWorldBuffer
-{
-    vec4  sunDirAndIntensity;
-    vec4  windDirAndSpeed;
-    float temperature;
-    float humidity;
-    float airPressure;
-    float cloudDensity;
+#version 460
+#extension GL_EXT_ray_tracing : require           // if using ray queries
+#extension GL_EXT_buffer_reference : require      // for device addresses
+#extension GL_EXT_scalar_block_layout : require   // tighter packing
+
+// Push constants (exactly 8 bytes — matches C++)
+layout(push_constant) uniform Push {
+    float time;
     uint  frameSeed;
-    uint  padding;
+} push;
+
+// Descriptor set 0 — fixed bindings from Pipeline.hpp
+layout(set = 0, binding = 0, rgba32f) uniform image2D hdrOutput;          // storage image
+
+layout(set = 0, binding = 1) uniform CameraUBO {
+    mat4 viewInverse;
+    mat4 projInverse;
+    mat4 view;
+    mat4 proj;
+    vec4 cameraPos;
+    vec4 prevCameraPos;
+    double exposure;
+    double genesisTime;
+    uint randomSeed;
+    int maxDepth;
+} camera;
+
+layout(set = 0, binding = 2) readonly buffer LivingWorld {
+    vec4 sunDirAndIntensity;
+    vec4 skyDayTop;
+    vec4 skyDayHorizon;
+    vec4 skyNight;
+    vec4 groundColorDay;
+    vec4 groundColorNight;
+    float dayNightFactor;
+    float cloudDensity;
+    float fogDensity;
+    float temperature;
+    uint frameSeed;
 } world;
+
+layout(set = 0, binding = 3) readonly buffer Materials {
+    // Your Material struct here (alignas(16))
+} materials[];
+
+layout(set = 0, binding = 4) readonly buffer Primitives {
+    // UniversalPrimitive structs
+} primitives[];
+
+// Main entry point
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+void main() {
+    uvec3 pixel = gl_GlobalInvocationID;
+    if (pixel.x >= imageSize(hdrOutput).x || pixel.y >= imageSize(hdrOutput).y)
+        return;
+
+    // Your path tracing / ray marching magic starts here
+
+    // 1. Generate primary ray using camera matrices + pixel coord + jitter
+    vec2 uv = (vec2(pixel.xy) + 0.5 + hash2(push.frameSeed + pixel.xy)) / vec2(imageSize(hdrOutput));
+    vec3 rayDir = normalize((camera.projInverse * vec4(uv * 2.0 - 1.0, -1.0, 1.0)).xyz);
+    rayDir = normalize((camera.viewInverse * vec4(rayDir, 0.0)).xyz);
+
+    // 2. Trace / march / sample environment
+    vec3 color = vec3(0.0);
+    // ... your beauty code ...
+
+    // 3. Accumulate into persistent HDR image (progressive)
+    vec4 prev = imageLoad(hdrOutput, ivec2(pixel.xy));
+    vec4 accum = prev + vec4(color, 1.0);           // simple accumulate
+    // Or: accum = mix(prev, vec4(color,1), 1.0/samplesSoFar);
+
+    imageStore(hdrOutput, ivec2(pixel.xy), accum);
+}
 ```
-== Main Execution Flow
+== Tutorial: How to Actually Write / Modify Compute Shaders
 
-1. Get invocation ID and canvas size
-2. Early out if outside bounds
-3. Read totalTime
-4. Compute day/night cycle (sun direction/intensity)
-5. Generate wind (layered noise + gusts)
-6. Calculate temperature, humidity, pressure, cloud density
-7. Generate frame seed (LCG)
-8. Write test pattern + noise to HDR canvas
+Step 1: Get Something on Screen Fast
 
-== Current Output (Test Pattern)
+Start with a trivial shader that just writes a color gradient:
+```
+vec3 col = vec3(uv.x, uv.y, 0.5 + 0.5*sin(push.time));
+imageStore(hdrOutput, ivec2(pixel.xy), vec4(col, 1.0));
+```
+Compile → run → you should see a smooth gradient changing over time.
 
-vec2 uv = vec2(pixel) / vec2(canvasSize);
-vec3 col = 0.5 + 0.5 * cos(t + uv.xyx + vec3(0,2,4));
+Step 2: Add Camera Ray Generation
 
-uint n = world.frameSeed ^ (pixel.x + pixel.y * 73856093u);
-// LCG hash...
-float noise = float(n) / 4294967295.0;
-col += (noise - 0.5) * 0.1;
+Use the inverse projection + view matrices:
+```
+vec2 jitter = hash2(push.frameSeed + pixel.xy);           // need a hash function
+vec3 rayOrigin = camera.cameraPos.xyz;
+vec3 rayDir = normalize(mat3(camera.viewInverse) * (camera.projInverse * vec4(uv*2.-1., -1., 1.)).xyz);
+```
+Step 3: Simple Environment Lighting
+```
+Sky + sun:
 
-imageStore(hdrCanvas, pixel, vec4(col, 1.0));
+vec3 sky = mix(world.skyNight.rgb, world.skyDayTop.rgb, world.dayNightFactor);
+vec3 sun = world.sunDirAndIntensity.rgb * world.sunDirAndIntensity.w;
+float sunDot = max(0.0, dot(rayDir, world.sunDirAndIntensity.xyz));
+vec3 env = sky + sun * pow(sunDot, 32.0);
+color = env;
+```
+Step 4: Add Procedural Intersection
 
-== Credits
+Loop over primitives[], test ray vs sphere/plane/etc using type:
+```
+for (uint i = 0; i < primitives.length(); ++i) {
+    UniversalPrimitive prim = primitives[i];
+    if (prim.type == 1) { // sphere
+        // sphere intersection math here
+    }
+}
+```
+Step 5: Path Tracing Basics
 
-canvas.comp shader — HDR write (binding 0), world state update (binding 2), time-based simulation — created by  
-Zachary Robert Geurts (@ZacharyGeurts)
+Add bounce loop:
+```
+vec3 throughput = vec3(1.0);
+for (int bounce = 0; bounce < 4; ++bounce) {
+    // intersect scene
+    // if hit → material eval, update throughput, new ray
+    // else → env light → break
+}
+color = throughput * envLight;
+```
+Step 6: Accumulation & Noise Reduction
 
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
+Use progressive accumulation:
+```
+uint spp = uint(imageLoad(hdrOutput, ivec2(pixel.xy)).a + 1.0);
+vec3 contrib = color / float(spp);
+vec4 prev = imageLoad(hdrOutput, ivec2(pixel.xy));
+imageStore(hdrOutput, ivec2(pixel.xy), vec4(prev.rgb + contrib, float(spp)));
+```
+Step 7: Debug Tips
+
+Use imageStore with bright obvious colors for debugging hits
+Add if (pixel.x == 0 && pixel.y == 0) { ... } to debug single pixel
+Use push constants to toggle debug modes (uint debugMode = push.frameSeed & 0xF;)
+
+Common Pitfalls
+
+Wrong binding numbers → black screen
+Push constant size mismatch → garbage data
+Forgetting imageBarrier / layout transitions in host code
+Not handling gl_GlobalInvocationID bounds → out-of-bounds writes
+SPIR-V validation errors → run spirv-val canvas.spv
+
+Next Steps
+
+Implement a simple ray-sphere intersection
+Add one emissive sphere
+Add basic Russian roulette termination
+Experiment with importance sampling the sun
+Move to temporal reprojection / denoising
+
+Have fun — start simple, iterate fast.
 
 AMOURANTH FOREVER 💖
