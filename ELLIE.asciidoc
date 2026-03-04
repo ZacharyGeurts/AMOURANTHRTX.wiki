@@ -82,11 +82,4 @@ print_total_time("[GENESIS] ");               // pretty-print sealed time
 
 Protected against tampering via entropy check.
 
-== Related Wiki Pages
-
-* link:Home.adoc[Home]
-* link:Navigator.adoc[Navigator.hpp — main entry]
-* link:AMOURANTHRTX.adoc[AMOURANTHRTX.hpp — Vulkan core]
-* link:RayCanvas.adoc[RayCanvas.hpp — compute canvas]
-
 AMOURANTH FOREVER 💖
