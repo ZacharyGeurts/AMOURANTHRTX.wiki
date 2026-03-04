@@ -1,88 +1,109 @@
-= AMOURANTHRTX Engine — InputManager
+= InputManager (GlobalInputManager)
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 03, 2026
-:sectnums:
+v0.91-beta (March 2026)
 :toc: left
-:toclevels: 4
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
-:sectlinks:
-:linkattrs:
-
-InputManager collects SDL3 events and distributes them to subscribers while providing action bindings and real-time input state queries.
-
-Events are forwarded directly without filtering or extra layers. The system is thread-safe and supports hot-reload via generation invalidation.
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
 == Overview
 
-Defined in: engine/InputManager.hpp
+GlobalInputManager (accessed via INPUT macro) is the secure, thread-safe, subscription-based input system of AMOURANTHRTX.
 
-Key features:
-* Singleton access via INPUT
-* Subscription-based event callbacks with unique handles
-* Action-to-key bindings with press checks
-* Keyboard and gamepad state queries
-* Automatic gamepad connect/disconnect handling (up to 4 slots)
-* Analog stick and trigger values with deadzone
-* Generation counter for safe hot-reload / reconfiguration
+It lives in SDL3.hpp (for now) and provides:
 
-== Main Interface
+* Raw SDL3 event pumping
+* Action binding (keyboard + future gamepad)
+* Callback subscription model (add/remove listeners dynamically)
+* Gamepad hotplug support (connect/disconnect events)
+* State queries (isActionPressed, getLeftStick, getRightTrigger)
+* Generation-based invalidation for hot reload safety
+* Encrypted handles to prevent stale callback abuse
 
-[cols="1,3",options="header"]
-|===
-| Method / Macro                              | Description
+Designed for zero-cost unsubscribe, async safety, and future remapping/UI.
 
-| INPUT.subscribe(Callback cb, name)          | Registers callback to receive every SDL_Event; returns handle
-| INPUT.unsubscribe(uint64_t handle)          | Removes callback using its handle
-| INPUT.pumpEvents(const SDL_Event& ev)       | Forwards event to all active subscribers and updates internal state
-| INPUT.invalidateAll()                       | Invalidates all current subscriptions (for hot reload)
-| INPUT.bindAction(action, scancode)          | Maps action name to keyboard scancode
-| INPUT.isActionPressed(action)               | Returns true if bound key is held down
-| INPUT.isActionJustPressed(action)           | Returns true if bound key was pressed this frame
-| INPUT.getLeftStick(slot = 0, deadzone = 0.15f) | Returns normalized left stick vector (-1..1) with deadzone
-| INPUT.getRightTrigger(slot = 0, deadzone = 0.1f) | Returns right trigger value (0..1) with deadzone
-| INPUT.isConnected(slot)                     | Checks if gamepad is active in slot (0–3)
-|===
+== Core Philosophy
+
+* Events are pumped once per frame from sdl_poll_events()
+* All listeners get every event — filter inside your callback
+* Actions are high-level ("jump", "shoot") — bound to scancodes
+* Gamepads auto-detected, up to 4 slots, rumble + gyro queried
+* Generation counter invalidates all handles on hot reload/reinit
+* Minimal state — relies on SDL_GetKeyboardState / SDL_GetGamepadAxis
 
 == Usage Examples
 
-Subscribe to all events:
+=== Subscribe to All Events
 
+[source,cpp]
+----
 INPUT.subscribe([](const SDL_Event& ev) {
     if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.scancode == SDL_SCANCODE_ESCAPE) {
-        // Handle escape
+        // quit logic
     }
-});
+}, "Escape Handler");
+----
 
-Bind and check actions:
+=== Bind & Query Actions
 
+[source,cpp]
+----
 INPUT.bindAction("jump", SDL_SCANCODE_SPACE);
 
+// In update loop
 if (INPUT.isActionPressed("jump")) {
-    // Jump logic
+    player->velocity.y += 5.0f;
 }
+----
 
-Shorthand macro:
+=== Gamepad Stick + Trigger
 
-ON_EVENT([](const SDL_Event& ev) {
-    // Named subscription using #cb
-});
+[source,cpp]
+----
+glm::vec2 move = INPUT.getLeftStick(0, 0.2f);     // deadzone 0.2
+float fire = INPUT.getRightTrigger(0, 0.1f);
 
-== Gamepad Handling
+player->move(move * speed * dt);
+if (fire > 0.5f) player->shoot();
+----
 
-* Up to 4 simultaneous controllers
-* Auto-open on connect, auto-close on disconnect
-* Rumble and gyro capability detection
-* Raw axis/button events forwarded to subscribers
-* Analog values normalized with deadzone
+=== Unsubscribe / Invalidate
 
-== Credits
+[source,cpp]
+----
+uint64_t handle = INPUT.subscribe(myCallback, "MySystem");
+// later...
+INPUT.unsubscribe(handle);
 
-InputManager module — event subscription, action bindings, gamepad support, state queries — developed by  
-Zachary Robert Geurts (@ZacharyGeurts)
+// Or invalidate everything (hot reload / reset)
+INPUT.invalidateAll();
+----
 
-Email: gzac5314@gmail.com  
-X: https://x.com/ZacharyGeurts
+== Key Features
+
+* Subscription model — add/remove callbacks by encrypted handle
+* Thread-safe pumping — mutex around callback list
+* Generation invalidation — old callbacks auto-ignored after reload
+* Action system — string → scancode mapping (expandable to gamepad)
+* Gamepad support — 4 slots, auto open/close, rumble/gyro detection
+* Zero-allocation hot path — callbacks stored once, pumped efficiently
+
+== Internal Details
+
+* Encrypted handles (rotl + XOR stones) — prevents use-after-free bugs
+* Mutable mutex for callback list — safe concurrent subscribe/unsubscribe
+* SDL_GetKeyboardState cached internally — no per-frame query cost
+* Gamepad state via SDL_GetGamepadAxis — deadzone-normalized
+* PumpEvents called from sdl_poll_events() — single source of truth
+
+== Future Expansion Ideas
+
+* Full gamepad button/action binding
+* Axis remapping + sensitivity curves
+* Input replay/recording for debugging
+* Multiple input contexts (UI vs gameplay)
+* Haptic feedback patterns for events
+
+For now: simple, secure, extensible — ready for glory.
+
+AMOURANTH FOREVER 💖
