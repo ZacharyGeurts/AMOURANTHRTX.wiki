@@ -1,54 +1,66 @@
-= Welcome to AMOURANTHRTX Engine Wiki
+= AMOURANTHRTX Zero Engine
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.81 — February 12, 2026
-:sectnums:
+v0.1-beta (March 2026)
 :toc: left
-:toclevels: 3
+:sectnums:
 :icons: font
-:imagesdir: images
-:source-highlighter: rouge
-:rouge-style: monokai
-:experimental:
-:sectlinks:
-:linkattrs:
-:sectanchors:
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
-== Overview
+== Welcome to AMOURANTHRTX
 
-AMOURANTHRTX is a Vulkan-based real-time rendering engine focused on progressive compute and ray-tracing techniques.  
+AMOURANTHRTX is a high-performance, zero-operational-cost RTX engine built for raw ray-tracing power and unbreakable security.
 
-It is built from the ground up for 2025–2026 hardware and APIs, using:
+Focused on Vulkan 1.4+, C++23, and extreme efficiency, it targets theoretical infinite FPS through decoupled components, const-expr memory protection, and zero-cost runtime checks.
 
-* Vulkan 1.3+ core
-* VK_KHR_acceleration_structure
-* VK_KHR_ray_tracing_pipeline
-* VK_EXT_descriptor_buffer (bindless-style descriptors)
-* Single eternal compute shader (`canvas.comp`) as primary rendering path
-* Persistent HDR canvas for progressive refinement
-* Minimal global state (living world buffer, camera UBO)
-* No legacy descriptor sets — everything via descriptor buffers
-* SDL3 for windowing and input
-* GLM for math
-* TinyOBJLoader for basic mesh loading (AABB extraction)
-* Single-shader compute as core rendering primitive
-* Progressive refinement of HDR canvas (no per-frame full redraw)
-* Eternal SBT and descriptor buffers (sealed once, reused forever)
-* Procedural geometry + procedural lighting only (no triangle meshes initially)
-* Living world simulation (sun, wind, weather) updated once per frame
-* Full Vulkan validation-layer safety at startup and runtime
-* Cross-platform (Linux native + Windows via MinGW cross-compile)
-* Developer-friendly: header-only core logic, clear module separation
+*AMOURANTH FOREVER* 💖
 
-== AI Development Philosophy
+== Key Characteristics
 
-This engine is being developed with modern AI-assisted workflows in mind.
+* Next-generation path tracing & compute pipeline
+* Zero-cost security model (tamper detection, const-expr guards)
+* Cross-platform (Linux primary SDK, MinGW Windows cross-compile)
+* Progressive single-shader canvas with living world simulation
+* Robust logging via ELLIE.hpp
 
-AI tools help accelerate:
+== License
 
-* Shader writing and binding layout synchronization
-* CMake configuration and cross-platform toolchain setup
-* Crash debugging via backtrace analysis
-* Wiki/documentation generation from code comments
-* Rewriting entire files.  
+Dual licensed — choose what fits your use:
 
-AMOURANTH FOREVER 💖
+[cols="1,3",options="header"]
+|===
+| License Type     | Details
+| Open Source      | GPL v3.0 or later — free for any purpose, source must remain open
+| Commercial       | Proprietary/commercial use requires 3% revenue share license (contact author)
+|===
+
+Commercial users: 3% fee; alternatively support via donations to Amouranth (2/3 forwarded).
+
+== Quick Start
+
+[source,bash]
+----
+git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
+cd AMOURANTHRTX
+chmod +x linux.sh
+./linux.sh --help
+----
+
+See build instructions and toolchain details in the repository.
+
+== Project Structure Overview
+
+* `include/engine/` — Core engine headers (RayCanvas, Pipeline, etc.)
+* `ELLIE.hpp` — Ultra-fast logging & debugging
+* `linux.sh` — Build helper script
+* Wiki pages — Detailed file-by-file documentation (in progress)
+
+== Links & Community
+
+* GitHub Repository: {repo-url}[AMOURANTHRTX]
+* Issues & PRs: {repo-url}/issues[Open here]
+* Development updates: https://x.com/ZacharyGeurts[@ZacharyGeurts on X]
+* Wiki Home: link:/wiki[You're here!]
+
+Next: individual file documentation pages (RayCanvas.adoc, Pipeline.adoc, ELLIE.adoc, etc.)
+
+Happy tracing 💖
