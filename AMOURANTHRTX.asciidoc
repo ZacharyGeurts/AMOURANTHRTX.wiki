@@ -8,60 +8,72 @@ v0.91-beta (March 2026)
 
 == Overview
 
-`AMOURANTHRTX.hpp` is the **core Vulkan bootstrap and runtime context header** — the beating heart of the entire engine.
+`AMOURANTHRTX.hpp` is the **central Vulkan bootstrap, runtime context, and low-level abstraction header** — the single most important file in the engine.
 
-It defines:
+It provides:
 
-* Global Vulkan context (`rtx()` singleton)
-* Required extensions and features for 2026 Vulkan 1.4+
-* Low-level Vulkan helpers (instance creation, device selection, queue families)
-* Memory management namespace (`Memory::`)
-* Swapchain abstraction (`Swapchain` struct)
-* Procedural geometry support (`UniversalPrimitive`, `GeometryType`)
-* Extension function loader (`ext()` singleton)
-* Acceleration structure helpers (`ensureReady()`, `getAS()`)
-* Engine init/cleanup (`initRTX()`, `cleanupRTX()`)
+* Global Vulkan state singleton (`rtx()`)
+* Required 2026 Vulkan 1.4+ extensions and features
+* Smart GPU & queue family selection
+* Memory management (`Memory::` namespace)
+* Robust swapchain handling (`Swapchain` struct)
+* Procedural geometry primitives (`UniversalPrimitive`)
+* Extension function loader (`ext()`)
+* Bottom-level acceleration structure (BLAS) helpers
+* One-call engine init & cleanup
 
-This file is included by almost everything else and provides the foundation for zero-cost, secure, high-performance ray tracing.
+Almost every other file in the project includes this header.
 
 == Key Components
 
 [cols="1,4",options="header"]
 |===
 | Component                  | Purpose
-| `rtx()`                    | Singleton global Vulkan state (instance, device, queues, swapchain, buffers, etc.)
-| `ext()`                    | Lazy-loaded Vulkan extension function pointers (instance + device)
-| `Memory` namespace         | Buffer creation, upload, destruction, scratch allocation, VRAM budgeting
-| `Swapchain` struct         | Multi-image swapchain management with present timing estimation
-| `UniversalPrimitive`       | Unified procedural geometry data for BLAS (AABB + transform + type + material)
-| `ensureReady()`            | Builds/updates bottom-level acceleration structure (LAS) on demand
-| `initRTX()` / `cleanupRTX()` | One-call engine bootstrap and shutdown
+| `rtx()`                    | Thread-safe Meyers singleton holding instance, device, queues, swapchain, buffers, AS state, etc.
+| `ext()`                    | Lazy-loaded Vulkan extension function pointers (instance + device level)
+| `Memory::` namespace       | Buffer creation, host/device uploads, scratch allocation, VRAM budgeting & reality check
+| `Swapchain` struct         | Swapchain creation/recreation, image/view management, present timing estimation, internal→window blit scaling
+| `UniversalPrimitive`       | Unified procedural geometry (AABB + transform + type + material index) for BLAS
+| `ensureReady()`            | On-demand BLAS rebuild with world AABB computation from transformed primitives
+| `initRTX()` / `cleanupRTX()` | Full engine bootstrap and safe shutdown
 |===
 
-== Core Features
+== Core Features & Improvements (v0.91-beta)
 
-* **Vulkan 1.4 baseline** — stable ray tracing, buffer device address, descriptor buffers
-* **Smart GPU selection** — prefers discrete > integrated, scores by memory + extensions
-* **Zero-cost abstractions** — most operations are inline/noexcept, host-visible where cheap
-* **Procedural BLAS support** — AABBs computed from transformed primitives, lazy rebuild
-* **VRAM reality tracking** — measures usable memory with safety margin
-* **Extension loading** — uses SDL's `vkGetInstanceProcAddr` + device proc addr fallback
-* **Transient command pool** — for one-shot uploads and acceleration structure builds
+* **Vulkan 1.4 baseline** — ray tracing, buffer device address, descriptor buffers, stable since 2024
+* **Internal vs window resolution separation** — ray tracing runs at fixed `Options::Rendering::INTERNAL_WIDTH`/`HEIGHT`, output is scaled to window/swapchain size via linear blit
+* **Robust swapchain handling** — detects minimization, handles out-of-date/suboptimal states, prefers Mailbox → Immediate → FIFO
+* **Smart GPU selection** — scores discrete > integrated by memory + extension support
+* **Procedural BLAS** — computes world-space AABBs correctly using transformed local corners
+* **Memory safety** — host-visible hinting, device address always enabled, staging upload + cleanup pattern
+* **Timing & refresh estimation** — smoothed present interval for stable frame pacing
+* **Zero-cost abstractions** — `noexcept`, inline where possible, minimal runtime overhead
 
-== Important Implementation Notes
+== Implementation Notes
 
-* `rtx()` is a Meyers singleton — thread-safe static initialization
-* `ext()` loads functions only once, after instance/device exist
-* `Memory::createBuffer()` — handles alignment, device address, host-visible hints, SBT special casing
-* `Swapchain` uses a `Handle` wrapper for safety + provides smoothed refresh estimation
-* `ensureReady()` computes world AABBs correctly from local AABB + transform matrix
-* No global state pollution — everything lives in `rtx()` or statics inside namespaces
+* `rtx()` uses Meyers singleton (static local) → thread-safe, zero-cost lazy init
+* `ext()` loads functions only once after instance/device creation using SDL Vulkan helpers
+* `Memory::createBuffer()` handles:
+  - Alignment & device address bit
+  - Host-visible for small/uniform/storage buffers
+  - Special casing for SBT (min size, alignment)
+* `Swapchain::scaleBlit()` performs internal HDR → window blit with proper layout transitions
+* `ensureReady()` uses `VkAabbPositionsKHR` (Vulkan 1.3+ standard) for procedural AABBs
+* No global variables outside `rtx()` and statics in namespaces — clean shutdown
 
 == Dependencies
 
-* Vulkan headers (`vulkan/vulkan.h`)
-* SDL3 + SDL3_vulkan
-* GLM for math
-* Standard library containers + utilities
+* Vulkan 1.4+ headers (`vulkan/vulkan.h`)
+* SDL3 + `SDL_vulkan.h`
+* GLM (`glm/glm.hpp` & extensions)
+* Standard library (`<vector>`, `<optional>`, `<mutex>`, `<unordered_map>`, etc.)
+
+== Recent Fixes (March 2026)
+
+* Fixed `Swapchain::Handle` static initializer issue → `inline static Handle swapchain{};`
+* Corrected log typo `present_mode` → `presentMode` in swapchain creation log
+* Made `transitionImageLayout` globally accessible for `Swapchain::scaleBlit`
+* Separated internal render resolution from window size (configurable via `Options::Rendering`)
+* Consistent staging buffer pattern instead of missing `uploadAndCleanup`
 
 AMOURANTH FOREVER 💖
