@@ -8,72 +8,95 @@ v0.91-beta (March 2026)
 
 == Overview
 
-`RayCanvas.hpp` implements the **persistent progressive compute canvas** — the primary rendering surface of AMOURANTHRTX in single-shader mode.
+`RayCanvas.hpp` implements the **persistent progressive single-shader compute canvas** — the primary rendering surface in toy/playground mode of AMOURANTHRTX.
 
-It is a self-contained class that:
+Key responsibilities:
 
-* Owns a persistent HDR storage image (`VK_FORMAT_R32G32B32A32_SFLOAT`)
-* Manages camera UBO, living world buffer, materials library, primitives buffer
+* Owns a persistent HDR storage image (`VK_FORMAT_R32G32B32A32_SFLOAT`) at fixed internal resolution
+* Manages camera UBO, living world data, 8000-material library, procedural primitives buffer
 * Dispatches the single compute shader (`canvas.spv`) via `Pipeline`
-* Blits HDR → swapchain with linear filtering
-* Handles resize, minimization, swapchain out-of-date recovery
-* Drives time progression with `TotalTime` fallback to smoothed refresh interval
+* Handles blit + linear upscale from internal HDR → window/swapchain resolution
+* Manages resize, minimization, swapchain out-of-date/suboptimal recovery
+* Drives progressive time advancement with fallback to smoothed refresh interval
 
-The canvas is progressive: it keeps accumulating / refining each frame without reset.
+The canvas is fully progressive: each frame refines/accumulates without reset, relying on temporal stability in the shader.
 
 == Class Structure
 
 [cols="1,4",options="header"]
 |===
-| Member / Method              | Purpose
-| `RayCanvas(int w, int h, SDL_Window*)` | Constructor: creates buffers, materials (8000 procedural variations), HDR image, descriptor set, pipeline
-| `~RayCanvas()`               | Cleanup: destroys HDR image/view/memory, buffers, descriptor pool/set
-| `maybeUpdateCanvas()`        | Main per-frame entry: acquire image, dispatch compute, blit HDR → swapchain, present
-| `onResize(int w, int h)`     | Recreates swapchain + HDR image on window resize
-| `createPersistentHDR()`      | Allocates persistent HDR storage image + view
-| `updateCameraUBO(double now)`| Uploads inverse matrices, position, exposure, random seed
-| `updateLivingWorldBuffer(double now)` | Day/night cycle, sun direction, sky/ground colors, fog, temperature
-| `updateDescriptorSet()`      | Binds HDR image + all buffers to descriptor set
+| Member / Method                    | Purpose
+| `RayCanvas(int winW, int winH, SDL_Window*)` | Constructor: initializes swapchain, buffers, 8000 materials, HDR image, descriptors, pipeline
+| `~RayCanvas()`                     | Safe cleanup: waits idle, destroys HDR resources, buffers, descriptors
+| `maybeUpdateCanvas()`              | Per-frame main loop: time update, UBOs, acquire, dispatch, blit, present
+| `onResize(int w, int h)`           | Recreates swapchain on window size change (HDR stays at internal res)
+| `createPersistentHDR()`            | Allocates persistent HDR image + view at internal resolution
+| `updateCameraUBO(double now)`      | Uploads view/proj matrices, inverse, position, exposure, random seed
+| `updateLivingWorldBuffer(double now)` | Updates day/night cycle, sun dir/intensity, sky/ground colors, fog, temperature
+| `updateDescriptorSet()`            | Rebinds HDR view + all buffers to descriptor set
+| `transitionImageLayout(...)`       | Helper for image layout transitions (GENERAL ↔ TRANSFER_SRC/DST ↔ PRESENT)
 |===
 
 == Rendering Pipeline Flow (in `maybeUpdateCanvas()`)
 
-. Check minimized / destroyed → early return if needed
-. Advance time with fallback to `Swapchain::smoothedRefresh_s`
+. Early exit if destroyed or minimized (zero-size window)
+. Poll current window size → force resize if changed or previously minimized
+. Advance time (`TotalTime` + fallback to `Swapchain::smoothedRefresh_s`)
 . Update camera UBO + living world buffer
-. Acquire next swapchain image (with fence)
-. Transition HDR to GENERAL
-. Bind descriptor set + dispatch compute shader (16×16 workgroups)
-. Transition HDR to TRANSFER_SRC_OPTIMAL
-. Transition swapchain image to TRANSFER_DST_OPTIMAL
-. Blit HDR → swapchain (linear filter)
-. Transition swapchain image to PRESENT_SRC_KHR
+. Acquire next swapchain image (fenced)
+. Transition HDR image to `GENERAL`
+. Bind descriptor set + dispatch compute shader at internal resolution
+. Transition HDR to `TRANSFER_SRC_OPTIMAL`
+. Blit HDR → current swapchain image via `Swapchain::scaleBlit` (linear filter + layout transitions)
 . Present with `vkQueuePresentKHR`
-. Update smoothed refresh estimate on success
+. On success: update smoothed refresh estimate
+
+== Internal vs Window Resolution
+
+Since v0.91:
+
+* Rendering happens at fixed `Options::Rendering::INTERNAL_WIDTH` × `INTERNAL_HEIGHT`
+* Swapchain / window can be any size (resize, fullscreen, borderless)
+* Final blit uses linear filtering to upscale/downscale HDR output
+* Benefits:
+  - Consistent quality/perf independent of window size
+  - Easier to tune render cost vs quality
+  - No need to recreate pipeline/descriptors on every resize
 
 == Materials Library
 
-* Starts with 6 hand-crafted base materials (gold, dark rough, glass, emissive, subsurface, thin-film)
-* Generates 8000 procedural variations:
-** Hue shifts, roughness/metallic randomization
-** Procedural noise types (procType 1–6)
-** Random emissives, thin-film thickness/IOR
-* All uploaded once to host-visible storage buffer
+* Starts with 6 hand-crafted Disney-principled bases:
+  - Metallic gold
+  - Dark rough dielectric
+  - Clear glass (high transmission)
+  - Neon emissive
+  - Translucent subsurface
+  - Thin-film iridescent
+* Procedurally generates ~8000 variations:
+  - Hue/roughness/metallic randomization
+  - Random procedural noise types (procType 1–6)
+  - Occasional random emissives
+  - Thin-film thickness/IOR variation
+* Uploaded once to host-visible storage buffer (no per-frame upload)
 
-== Key Optimizations
+== Key Optimizations & Robustness
 
-* Host-visible buffers for materials / primitives / living world → no staging on every frame
-* Persistent HDR image → no recreation per frame
-* Transient command buffers + immediate submit/wait → simple but low overhead
-* Smoothed refresh timing → "pump when TV wants it, sleep/inc time otherwise"
-* Minimal synchronization (only fences on acquire)
+* Persistent HDR image → never recreated per frame, only on internal res change
+* Host-visible buffers for materials/primitives/living world → direct memcpy when mapped
+* Staging upload pattern for non-mapped buffers → safe, explicit cleanup
+* Minimization/out-of-date recovery:
+  - Polls `SDL_GetWindowSize` every frame
+  - Forces `vkDeviceWaitIdle` + swapchain recreation on mismatch
+  - Skips rendering only when truly 0×0
+* Time progression robust against stalls (`TotalTime` + refresh fallback)
+* Minimal synchronization: transient cmd buffers + fence per acquire/present
 
 == Dependencies
 
-* `AMOURANTHRTX.hpp` — Vulkan context (`rtx()`)
-* `ELLIE.hpp` — Logging
-* `camera.hpp` — `CAM` global
-* `OptionsMenu.hpp` — Config values (exposure, sky, etc.)
-* `Pipeline.hpp` — Compute pipeline + dispatch
+* `AMOURANTHRTX.hpp` — Vulkan context (`rtx()`), `Swapchain`, `Memory`, `ext()`
+* `ELLIE.hpp` — Logging macros
+* `camera.hpp` — Global `CAM` for view/projection
+* `OptionsMenu.hpp` — Config (exposure, sky params, internal resolution)
+* `Pipeline.hpp` — Compute pipeline creation + dispatch
 
 AMOURANTH FOREVER 💖
