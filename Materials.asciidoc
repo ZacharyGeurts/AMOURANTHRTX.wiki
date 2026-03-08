@@ -1,6 +1,6 @@
 = AMOURANTHRTX Materials Library
 Zachary Robert Geurts <gzac5314@gmail.com>
-v1.0 (March 2026 – OpenPBR 1.2+ aligned)
+v1.0 – March 2026 (OpenPBR 1.2+ aligned)
 :toc: left
 :sectnums:
 :icons: font
@@ -8,18 +8,16 @@ v1.0 (March 2026 – OpenPBR 1.2+ aligned)
 
 == Overview
 
-The materials system in *AMOURANTHRTX* is a modern, production-oriented layered model heavily inspired by **OpenPBR 1.2** (2024–2025), Disney Principled BSDF extensions, and recent SIGGRAPH/EON research (2025–2026).
+The materials system in *AMOURANTHRTX* is a layered physically-based shading model inspired by **OpenPBR 1.2**, Disney Principled BSDF (extended), and recent production trends (2025–2026).
 
-Key features:
+Main features:
 
-* Single `MaterialLayer` struct matches OpenPBR / Disney parameters + 2025–2026 extensions
-* Full `Material` supports up to **5 layers** with linear blend factors
-* Extensive `flags` bitfield for shader fast-paths (skip transmission, SSS, coat, fuzz, etc. when zero)
-* Procedural noise / neural-baked hints per layer (`procType`)
-* Deterministic preset library + optional runtime procedural variation
-* Designed for path-traced / real-time hybrid rendering
-
-Materials are defined in `Materials.hpp` and uploaded once at startup to a storage buffer.
+* `MaterialLayer` holds all shading parameters in one struct
+* `Material` blends up to **5 layers** with per-layer weights
+* `flags` bitfield enables shader fast-paths (skip expensive features when not used)
+* Procedural noise support per layer
+* All presets are `constexpr`, compile-time, deterministic
+* Materials uploaded once at startup to a storage buffer
 
 == Core Structures
 
@@ -27,98 +25,90 @@ Materials are defined in `Materials.hpp` and uploaded once at startup to a stora
 
 [cols="1,5,2",options="header"]
 |===
-| Field                        | Description / OpenPBR–Disney alignment                          | Typical Range / Notes
-| `baseColor`                  | Albedo / diffuse color + opacity in `.a`                        | [0–1]⁴
+| Field                        | Description / Alignment                                         | Typical Range / Notes
+| `baseColor`                  | Albedo / tint (`.a` = opacity)                                  | [0–1]⁴
 | `emissiveColor`              | Emissive RGB + strength in `.a`                                 | [0–∞]⁴
-| `metallic`                   | 0 = dielectric / 1 = conductor                                  | 0.0–1.0
-| `roughness`                  | Base GGX roughness                                              | 0.0–1.0
-| `specular`                   | Specular amount / F0 scale (non-metals)                         | 0.0–1.0 (default 0.5 ≈ IOR 1.5)
-| `specularTint`               | Tint for non-metal specular                                     | 0.0–1.0
-| `ior`                        | Dielectric index of refraction                                  | 1.0–2.5 (glass 1.45–1.55)
-| `transmission`               | Transmission strength (dielectric refraction)                   | 0.0–1.0
-| `transmissionRoughness`      | Rough refraction (frosted / volumetric blur)                    | 0.0–1.0
+| `metallic`                   | 0 = dielectric, 1 = conductor                                   | 0.0–1.0
+| `roughness`                  | GGX microfacet roughness                                        | 0.0–1.0
+| `specular`                   | Specular intensity / F₀ scale                                   | 0.0–1.0 (0.5 ≈ IOR 1.5)
+| `specularTint`               | Non-metal specular tint                                         | 0.0–1.0
+| `ior`                        | Dielectric index of refraction                                  | 1.0–2.5
+| `transmission`               | Transmission strength                                           | 0.0–1.0
+| `transmissionRoughness`      | Rough refraction blurring                                       | 0.0–1.0
 | `thinFilm`                   | Thin-film iridescence strength                                  | 0.0–1.0
 | `thinFilmThickness_nm`       | Film thickness (nm) for interference                            | 200–1000
-| `subsurface`                 | Subsurface scattering strength (Burley / EON)                   | 0.0–1.0
+| `subsurface`                 | Subsurface scattering strength                                  | 0.0–1.0
 | `subsurfaceColor`            | SSS tint                                                        | —
-| `subsurfaceRadiusScale`      | Scatter radius multiplier (higher = softer)                     | 0.5–2.5+
-| `coat`                       | Clearcoat / top gloss layer strength                            | 0.0–1.0
+| `subsurfaceRadiusScale`      | Scatter distance multiplier                                     | 0.5–3.0
+| `coat`                       | Clearcoat layer strength                                        | 0.0–1.0
 | `coatRoughness`              | Clearcoat roughness                                             | 0.0–0.5
-| `coatIOR`                    | Decoupled clearcoat IOR                                         | 1.3–1.6
-| `fuzz`                       | Sheen / microflake fuzz strength (OpenPBR evolved)              | 0.0–1.0
-| `fuzzTint`                   | Fuzz color tint                                                 | —
+| `coatIOR`                    | Clearcoat IOR (decoupled)                                       | 1.3–1.6
+| `fuzz`                       | Sheen / microflake fuzz strength                                | 0.0–1.0
+| `fuzzTint`                   | Fuzz color                                                      | —
 | `fuzzRoughness`              | Fuzz lobe spread                                                | 0.0–1.0
-| `anisotropy`                 | GGX anisotropy (-1..1)                                          | -1.0–1.0
+| `anisotropy`                 | GGX anisotropy strength (-1..1)                                 | -1.0–1.0
 | `anisoRotation`              | Anisotropy tangent rotation (radians)                           | 0–2π
-| `specularHaze`               | Smudged / hazy specular (OpenPBR 1.2+)                          | 0.0–1.0
+| `specularHaze`               | Smudged/hazy specular (OpenPBR 1.2+)                            | 0.0–1.0
 | `hazeSpread`                 | Haze lobe width                                                 | 0.0–1.0
 | `retroReflection`            | Retro-reflective tail (moon bounce / road sign)                 | 0.0–1.0
-| `emissionWeight`             | Emission intensity scale (nits-aware)                           | 0.0–10.0+
+| `emissionWeight`             | Emission intensity scale (nits-aware)                           | 0.0–10+
 | `procType`                   | Procedural type (0=none, 1=Perlin, 2=neural-bake, 3=LTC hint)   | 0–N
-| `procScale` / `procStrength` | Noise frequency & intensity                                     | —
-| `procOffsetSeed`             | Per-material noise offset seed                                  | —
-| `flags`                      | Optimization bitfield (see below)                               | uint32_t
+| `procScale`/`procStrength`   | Noise frequency & intensity                                     | —
+| `procOffsetSeed`             | Noise offset seed                                               | —
+| `flags`                      | Bitfield – fast-path hints (see below)                          | uint32_t
 |===
 
-=== MaterialFlags Bitfield
+=== MaterialFlags Bitfield (Shader Optimization)
 
-[cols="1,5",options="header"]
+[cols="1,2,1,4",options="header"]
 |===
-| Bit | Flag                       | Meaning / Shader fast-path
-| 0   | `TRANSMISSION`             | Enable refraction / thin-film transmission
-| 1   | `SUBSURFACE`               | Enable Burley/EON subsurface
-| 2   | `CLEARCOAT`                | Enable decoupled clearcoat layer
-| 3   | `FUZZ`                     | Enable OpenPBR fuzz / sheen
-| 4   | `THIN_FILM`                | Enable thin-film iridescence
-| 5   | `ANISOTROPY`               | Enable anisotropic GGX
-| 6   | `EMISSIVE`                 | Material emits light
-| 7   | `PROCEDURAL`               | Layer uses procedural noise / neural hint
-| 8   | `VOLUMETRIC_HINT`          | Hint for volumetric SSS / path-traced volume
-| 9   | `DOUBLE_SIDED`             | Render both sides (thin leaves, hair cards…)
-| 10  | `SPECULAR_HAZE`            | Enable smudged/hazy reflection
-| 11  | `RETROREFLECTION`          | Enable retro-reflective tail
-| 12  | `THIN_WALLED`              | Special single-sided transmissive mode
+| Bit | Flag Name              | Value       | Purpose / What the shader must evaluate
+| 0   | TRANSMISSION           | 1 << 0      | Refraction, rough transmission, thin-film transmission
+| 1   | SUBSURFACE             | 1 << 1      | Burley/EON subsurface scattering
+| 2   | CLEARCOAT              | 1 << 2      | Decoupled clearcoat layer (top gloss)
+| 3   | FUZZ                   | 1 << 3      | OpenPBR fuzz / evolved sheen / microflake
+| 4   | THIN_FILM              | 1 << 4      | Thin-film interference / iridescence
+| 5   | ANISOTROPY             | 1 << 5      | Anisotropic GGX microfacet distribution
+| 6   | EMISSIVE               | 1 << 6      | Material emits light (emissiveColor)
+| 7   | PROCEDURAL             | 1 << 7      | Layer uses procedural noise or baked hint
+| 8   | VOLUMETRIC_HINT        | 1 << 8      | Hint for volumetric/path-traced SSS or media
+| 9   | DOUBLE_SIDED           | 1 << 9      | Render both sides (thin geometry)
+| 10  | SPECULAR_HAZE          | 1 << 10     | Smudged/hazy reflection lobe
+| 11  | RETROREFLECTION        | 1 << 11     | Retro-reflective tail / moon bounce
+| 12  | THIN_WALLED            | 1 << 12     | Single-sided transmissive special case
 |===
 
 === Material
 
 * Array of up to 5 `MaterialLayer`s
-* `layerBlendFactors[5]` — per-layer weights (usually normalized to sum ≈ 1.0)
-* Allows complex Disney/OpenPBR-style layering (metal base + coat + fuzz overlay + thin-film, etc.)
+* `layerBlendFactors[5]` — linear blending weights (usually sum to ~1.0)
+* Enables realistic material combinations (metal + coat + fuzz + iridescence, etc.)
 
 == Preset Library (namespace Materials)
 
-All presets use **designated initializers in declaration order** (C++20 compliant).
+All presets are `constexpr` and written with declaration-order designated initializers.
 
 === Core Production Presets
 
-* `OpenPBR_DielectricBase` — clean dielectric (plastic, ceramic)
-* `OpenPBR_Metal` — generic conductor (gold example)
+* `OpenPBR_DielectricBase` – clean dielectric (plastic, ceramic, painted surface)
+* `OpenPBR_Metal` – generic conductor (gold example)
 
 === 2026 Disney/Pixar Stylized Presets
 
-* `DisneyCartoonSkin` — soft cartoon skin with strong SSS + fuzz rim
-* `DisneyVelvetFabric` — deep velvet with evolved sheen/fuzz
-* `PixarToyPlastic` — glossy toy plastic with clearcoat + specular haze
-* `OpenPBR_GlossyPaint` — candy car paint with metallic + coat
+* `DisneyCartoonSkin` – soft cartoon skin (strong SSS + fuzz rim bounce)
+* `DisneyVelvetFabric` – deep velvet (heavy fuzz/sheen)
+* `PixarToyPlastic` – glossy toy plastic (clearcoat + specular haze)
+* `OpenPBR_GlossyPaint` – candy automotive paint (metallic + coat)
 
-=== 2026+ Advanced / Specialized Presets
+=== 2026+ Specialized Presets
 
-* `OpenPBR_FrostedGlass` — etched / sandblasted glass with transmission roughness + milky SSS
+* `OpenPBR_FrostedGlass` – etched/sandblasted/translucent glass (high transmission roughness + milky SSS)
 
 === Layered Combination Examples
 
-* `DisneyPrincessGown` — velvet body + glossy satin trim
-* `CartoonCharacterSkin` — enhanced cartoon skin with retro rim
-* `ShinyRetroRobot` — red candy paint + chrome accents
-* `FrostedGlassObject` — single-layer frosted glass
-
-== Future Directions (2026–2027)
-
-* Full OpenPBR 1.3 / SIGGRAPH 2026 compliance (hair, fabric, volumetric media)
-* Neural-baked procedural (`procType = 2`) with small MLP weights in buffer
-* LTC / CLTC analytical area-light hints (`procType = 3`)
-* GPU-driven material graph evaluation (move blending to shader)
-* Infinite procedural variation via hash(materialIndex + seed)
+* `DisneyPrincessGown` – velvet main body + glossy satin trim
+* `CartoonCharacterSkin` – cartoon skin with enhanced rim bounce
+* `ShinyRetroRobot` – red candy paint + chrome accents
+* `FrostedGlassObject` – single-layer frosted glass
 
 AMOURANTH FOREVER 💖
