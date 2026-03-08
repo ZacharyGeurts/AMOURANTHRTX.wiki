@@ -1,6 +1,6 @@
 = RayCanvas
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.91-beta (March 2026)
+v1.0 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
@@ -8,75 +8,84 @@ v0.91-beta (March 2026)
 
 == Overview
 
-`RayCanvas` is the **persistent progressive single-shader compute canvas** — the heart of the real-time ray tracing / path tracing playground mode in *AMOURANTHRTX*.
+`RayCanvas` is the **persistent progressive single-shader compute renderer** — the core real-time rendering engine in *AMOURANTHRTX*.
 
-It is responsible for:
+It drives the entire presentation loop using a single monolithic compute shader (`canvas.spv`), accumulating samples progressively into a high-dynamic-range buffer without per-frame resets.
 
-* Maintaining a persistent high-dynamic-range accumulation buffer
-* Driving progressive refinement without reset
-* Managing swapchain, resize, minimization, and out-of-date recovery
-* Coordinating camera, time, living-world parameters, and the 8000+ material library
-* Dispatching the single monolithic compute shader (`canvas.spv`)
-* Blitting + linearly upscaling the internal HDR result to the presentation surface
+Key responsibilities:
 
-The rendering is fully progressive: each frame accumulates new samples into the same HDR image, relying on the shader's temporal stability logic.
+* Persistent HDR accumulation (`R32G32B32A32_SFLOAT`)
+* Automatic swapchain management and resize recovery (SDL3-native)
+* Material library upload and dynamic updates
+* Camera/time integration
+* Compute dispatch → HDR → blit → present
+* Temporal stability support (previous-frame HDR copy)
 
-== Key Features
+Rendering is fully progressive: each frame adds new samples to the existing accumulation buffer.
 
-* Fixed internal render resolution (independent of window size)
-* Persistent HDR buffer (`R32G32B32A32_SFLOAT`) — never recreated per frame
-* Automatic swapchain recreation & minimization recovery
-* Smooth time progression even during stalls or low refresh rates
-* One compute dispatch → one blit → present (minimal synchronization)
-* Flipped Y-axis blit to match Vulkan presentation coordinate system
-* Previous-frame HDR copy support (for temporal reuse / reprojection / denoising)
+== Features
 
-== Class Responsibilities
+* Fixed internal render resolution (decoupled from window size)
+* Persistent HDR buffer — survives window resizes and minimization
+* SDL3-native resize handling — polls pixel size every frame, recreates HDR targets only when needed
+* One compute dispatch per frame → linear blit to swapchain
+* Y-axis flip during blit (matches Vulkan presentation coordinates)
+* Previous-frame HDR copy (for temporal reuse, reprojection, denoising)
+* Dynamic material library — supports runtime replacement and addition
+* Shader hot-reload watcher (filesystem timestamp check)
 
-[cols="1,4",options="header"]
-|===
-| Member / Method                     | Purpose
-| `RayCanvas(int w, int h, SDL_Window*)` | Initializes swapchain, HDR images, materials, descriptors, pipeline
-| `~RayCanvas()`                      | Safe Vulkan cleanup (wait idle + destroy everything)
-| `maybeUpdateCanvas()`               | Main per-frame logic: resize check → time → UBOs → acquire → dispatch → blit → present
-| `onResize(int w, int h)`            | Recreates swapchain + HDR images on size change (internal res may stay fixed)
-| `createPersistentHDR()`             | Allocates main HDR accumulation image + view
-| `createPreviousHDR()`               | Allocates previous-frame HDR copy (for temporal algorithms)
-| `buildMaterialLibrary()`            | Generates / uploads ~8000 procedural material variations
-| `updateDescriptorSet()`             | Binds current HDR storage image to compute descriptor set
-| `copyHDRtoPrevious()`               | Copies current HDR → previous HDR before new accumulation
-|===
+== Rendering Flow (`maybeUpdateCanvas()`)
 
-== Rendering Pipeline (per-frame flow in `maybeUpdateCanvas()`)
-
-. Skip if destroyed or window minimized (0×0)
-. Detect size change / minimization recovery → recreate swapchain + HDR if needed
-. Advance time (`TotalTime` + fallback to smoothed refresh interval)
-. Update camera matrices / exposure / seed
+. Poll current window pixel size (`SDL_GetWindowSizeInPixels`)
+. If minimized (0×0) → skip frame
+. If size changed → recreate HDR targets + descriptor set + clear
+. Advance time (`TotalTime` + smoothed refresh fallback)
 . Acquire next swapchain image
 . Transition HDR to `GENERAL`
 . Copy current HDR → previous HDR (if not first frame)
 . Bind descriptor set → dispatch compute at internal resolution
 . Transition HDR to `TRANSFER_SRC_OPTIMAL`
-. Blit (linear filter, Y-flipped) HDR → swapchain image
+. Blit (linear, Y-flipped) HDR → swapchain image
 . Present
+
+== Class Members & Methods
+
+[cols="1,4",options="header"]
+|===
+| Member / Method                     | Purpose
+| `RayCanvas(int w, int h, SDL_Window*)` | Initializes swapchain, HDR images, materials, descriptors, pipeline
+| `~RayCanvas()`                      | Safe Vulkan cleanup (wait idle + destroy all resources)
+| `maybeUpdateCanvas()`               | Main per-frame loop: size poll → time → dispatch → blit → present
+| `buildMaterialLibrary()`            | Uploads initial material library (supports layered OpenPBR)
+| `updateMaterial(uint32_t, const Material&)` | Replaces single material (partial upload)
+| `addMaterial(const Material&)`      | Appends new material (grows buffer if needed)
+| `createPersistentHDR()`             | Allocates main HDR accumulation image + view
+| `createPreviousHDR()`               | Allocates previous-frame HDR copy
+| `updateDescriptorSet()`             | Binds current HDR storage image + material buffer
+| `copyHDRtoPrevious()`               | Copies current HDR → previous HDR
+| `clearHDRImages()`                  | Clears HDR and previous HDR to black
+|===
 
 == Internal vs Presentation Resolution
 
-Since v0.91:
-
 * **Internal resolution** — fixed (`Options::Rendering::INTERNAL_WIDTH × INTERNAL_HEIGHT`)
-* **Window/swapchain resolution** — arbitrary (user resizable, fullscreen, etc.)
-* Final blit uses linear filtering → quality consistent regardless of window size
-* Greatly simplifies resize handling (no pipeline recreation on every resize)
+* **Presentation resolution** — dynamic (SDL3 window size, fullscreen, resize)
+* Final blit uses linear filtering → consistent quality regardless of window size
 
 == Dependencies
 
-* `AMOURANTHRTX.hpp` — global Vulkan context, `Swapchain`, `Memory`, extensions
-* `ELLIE.hpp` — logging
+* `AMOURANTHRTX.hpp` — Vulkan context, `Swapchain`, `Memory`, extensions
+* `ELLIE.hpp` — logging (`LOG_*_CAT`)
 * `Camera.hpp` — global `CAM` camera state
-* `OptionsMenu.hpp` — config (exposure, internal res, sky params…)
-* `Pipeline.hpp` — compute pipeline creation & dispatch
+* `OptionsMenu.hpp` — config (internal res, exposure, etc.)
+* `Pipeline.hpp` — compute pipeline & dispatch
 * `Materials.hpp` — material definitions & library builder
+
+== Notes
+
+* No manual `onResize()` — SDL3 resize is handled automatically via pixel size polling
+* Material updates are partial (offset uploads) — fast for runtime editing
+* Shader hot-reload via filesystem watcher — edit `canvas.spv` → next frame reloads
+* Temporal accumulation prep (previous HDR copy) — ready for denoising/reprojection
 
 AMOURANTH FOREVER 💖
