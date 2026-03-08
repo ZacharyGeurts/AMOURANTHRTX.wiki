@@ -1,0 +1,97 @@
+= Pipeline
+Zachary Robert Geurts <gzac5314@gmail.com>
+v1.0 (March 2026)
+:toc: left
+:sectnums:
+:icons: font
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+
+== Overview
+
+`Pipeline` is the **Vulkan compute pipeline manager** for the real-time ray tracing canvas in *AMOURANTHRTX*.
+
+It owns:
+
+* Descriptor set layout and pipeline layout creation
+* Shader module loading (SPV from disk)
+* Compute pipeline creation / hot-reload
+* Push constant structure (`PushConstants`)
+* Dispatch to the single compute shader (`canvas.spv`)
+
+The pipeline is bound once at startup and hot-reloadable during development.
+
+== Key Features
+
+* Descriptor bindings for output image + material library + future buffers
+* Push constants for time, camera, frame seed, material index
+* Hot-reload support (`hot_reload_shader()`) — reloads SPV without restart
+* Automatic pipeline recreation on shader change or invalid state
+* Clean shutdown (destroys pipeline, layout, descriptor layout)
+* Transient command buffer helpers for staging / copies
+
+== Structures
+
+=== PushConstants
+
+[cols="1,3,2",options="header"]
+|===
+| Field                  | Description                                      | Type
+| `time`                 | Total elapsed time (seconds)                     | `float`
+| `frameSeed`            | Per-frame RNG seed                               | `uint32_t`
+| `cameraPos`            | World-space camera position                      | `glm::vec3`
+| `_pad0`                | Padding for vec3 alignment                       | `float`
+| `cameraQuat`           | Camera orientation quaternion (xyzw)             | `glm::vec4`
+| `cameraFov`            | Vertical field of view (degrees)                 | `float`
+| `materialLibraryIndex` | Index into material storage buffer               | `uint32_t`
+| `_pad1[2]`             | Padding to 16-byte multiple                      | `float[2]`
+|===
+
+=== Descriptor Bindings
+
+[cols="1,3,2",options="header"]
+|===
+| Binding | Type                     | Purpose
+| 0       | `STORAGE_IMAGE`          | Output HDR image (`rgba32f`)
+| 1       | `UNIFORM_BUFFER`         | Scene uniforms (future)
+| 2       | `STORAGE_BUFFER`         | Geometry / instances (future)
+| 3       | `STORAGE_BUFFER`         | Lights / environment (future)
+| 4       | `STORAGE_BUFFER`         | Material library (`Material[]`)
+| 5       | `STORAGE_BUFFER`         | Textures / atlas (future)
+|===
+
+== Main Functions
+
+[cols="1,4",options="header"]
+|===
+| Function                            | Purpose
+| `load_canvas_shader()`              | Loads `canvas.spv` from disk (multiple path candidates)
+| `initialize()`                      | Creates descriptor set layout
+| `create_pipeline_layout()`          | Creates pipeline layout with push constants
+| `create_canvas_pipeline()`          | Creates / recreates compute pipeline from SPV
+| `dispatch_canvas()`                 | Binds pipeline → pushes constants → dispatches compute
+| `hot_reload_shader()`               | Destroys old pipeline → reloads new SPV → recreates pipeline
+| `shutdown()`                        | Destroys pipeline, layout, descriptor layout
+|===
+
+== Usage Flow
+
+1. Startup → `initialize()` → `create_pipeline_layout()` → `create_canvas_pipeline()`
+2. Per frame (from `RayCanvas::maybeUpdateCanvas()`) → `dispatch_canvas(cmd, w, h, time)`
+3. Hot-reload (dev mode) → `hot_reload_shader("compute/canvas.spv")` on file change
+4. Shutdown → `Pipeline::shutdown()`
+
+== Dependencies
+
+* `AMOURANTHRTX.hpp` — Vulkan context, `rtx()`, `ext()`, `vkh`
+* `Materials.hpp` — material buffer binding (binding 4)
+* `Camera.hpp` — camera position/quat/FOV push
+* `OptionsMenu.hpp` — (future config hooks)
+
+== Notes
+
+* No UBOs — everything is push constants or storage buffers
+* Shader hot-reload is triggered by filesystem watcher in `RayCanvas`
+* Pipeline layout is shared — safe for hot-reload without recreating descriptors
+* Binding 4 (`STORAGE_BUFFER`) points to the material library — supports dynamic updates
+
+AMOURANTH FOREVER 💖
