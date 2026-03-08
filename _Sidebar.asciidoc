@@ -11,7 +11,7 @@
 ** link:OptionsMenu[🌈 OptionsMenu]
 ** link:Materials[🌈 Materials]
 ** link:InputManager[💾 InputManager]
-** link:PipelineManager[🚀 PipelineManager]
+** link:Pipeline[🚀 Pipeline]
 ** link:RayCanvas[🚀 RayCanvas]
 ** link:canvas.comp[🚀 canvas.comp]
 
