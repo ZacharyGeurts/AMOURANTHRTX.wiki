@@ -1,4 +1,4 @@
-= RayCanvas.hpp
+= RayCanvas
 Zachary Robert Geurts <gzac5314@gmail.com>
 v0.91-beta (March 2026)
 :toc: left
@@ -8,95 +8,75 @@ v0.91-beta (March 2026)
 
 == Overview
 
-`RayCanvas.hpp` implements the **persistent progressive single-shader compute canvas** — the primary rendering surface in toy/playground mode of AMOURANTHRTX.
+`RayCanvas` is the **persistent progressive single-shader compute canvas** — the heart of the real-time ray tracing / path tracing playground mode in *AMOURANTHRTX*.
 
-Key responsibilities:
+It is responsible for:
 
-* Owns a persistent HDR storage image (`VK_FORMAT_R32G32B32A32_SFLOAT`) at fixed internal resolution
-* Manages camera UBO, living world data, 8000-material library, procedural primitives buffer
-* Dispatches the single compute shader (`canvas.spv`) via `Pipeline`
-* Handles blit + linear upscale from internal HDR → window/swapchain resolution
-* Manages resize, minimization, swapchain out-of-date/suboptimal recovery
-* Drives progressive time advancement with fallback to smoothed refresh interval
+* Maintaining a persistent high-dynamic-range accumulation buffer
+* Driving progressive refinement without reset
+* Managing swapchain, resize, minimization, and out-of-date recovery
+* Coordinating camera, time, living-world parameters, and the 8000+ material library
+* Dispatching the single monolithic compute shader (`canvas.spv`)
+* Blitting + linearly upscaling the internal HDR result to the presentation surface
 
-The canvas is fully progressive: each frame refines/accumulates without reset, relying on temporal stability in the shader.
+The rendering is fully progressive: each frame accumulates new samples into the same HDR image, relying on the shader's temporal stability logic.
 
-== Class Structure
+== Key Features
+
+* Fixed internal render resolution (independent of window size)
+* Persistent HDR buffer (`R32G32B32A32_SFLOAT`) — never recreated per frame
+* Automatic swapchain recreation & minimization recovery
+* Smooth time progression even during stalls or low refresh rates
+* One compute dispatch → one blit → present (minimal synchronization)
+* Flipped Y-axis blit to match Vulkan presentation coordinate system
+* Previous-frame HDR copy support (for temporal reuse / reprojection / denoising)
+
+== Class Responsibilities
 
 [cols="1,4",options="header"]
 |===
-| Member / Method                    | Purpose
-| `RayCanvas(int winW, int winH, SDL_Window*)` | Constructor: initializes swapchain, buffers, 8000 materials, HDR image, descriptors, pipeline
-| `~RayCanvas()`                     | Safe cleanup: waits idle, destroys HDR resources, buffers, descriptors
-| `maybeUpdateCanvas()`              | Per-frame main loop: time update, UBOs, acquire, dispatch, blit, present
-| `onResize(int w, int h)`           | Recreates swapchain on window size change (HDR stays at internal res)
-| `createPersistentHDR()`            | Allocates persistent HDR image + view at internal resolution
-| `updateCameraUBO(double now)`      | Uploads view/proj matrices, inverse, position, exposure, random seed
-| `updateLivingWorldBuffer(double now)` | Updates day/night cycle, sun dir/intensity, sky/ground colors, fog, temperature
-| `updateDescriptorSet()`            | Rebinds HDR view + all buffers to descriptor set
-| `transitionImageLayout(...)`       | Helper for image layout transitions (GENERAL ↔ TRANSFER_SRC/DST ↔ PRESENT)
+| Member / Method                     | Purpose
+| `RayCanvas(int w, int h, SDL_Window*)` | Initializes swapchain, HDR images, materials, descriptors, pipeline
+| `~RayCanvas()`                      | Safe Vulkan cleanup (wait idle + destroy everything)
+| `maybeUpdateCanvas()`               | Main per-frame logic: resize check → time → UBOs → acquire → dispatch → blit → present
+| `onResize(int w, int h)`            | Recreates swapchain + HDR images on size change (internal res may stay fixed)
+| `createPersistentHDR()`             | Allocates main HDR accumulation image + view
+| `createPreviousHDR()`               | Allocates previous-frame HDR copy (for temporal algorithms)
+| `buildMaterialLibrary()`            | Generates / uploads ~8000 procedural material variations
+| `updateDescriptorSet()`             | Binds current HDR storage image to compute descriptor set
+| `copyHDRtoPrevious()`               | Copies current HDR → previous HDR before new accumulation
 |===
 
-== Rendering Pipeline Flow (in `maybeUpdateCanvas()`)
+== Rendering Pipeline (per-frame flow in `maybeUpdateCanvas()`)
 
-. Early exit if destroyed or minimized (zero-size window)
-. Poll current window size → force resize if changed or previously minimized
-. Advance time (`TotalTime` + fallback to `Swapchain::smoothedRefresh_s`)
-. Update camera UBO + living world buffer
-. Acquire next swapchain image (fenced)
-. Transition HDR image to `GENERAL`
-. Bind descriptor set + dispatch compute shader at internal resolution
+. Skip if destroyed or window minimized (0×0)
+. Detect size change / minimization recovery → recreate swapchain + HDR if needed
+. Advance time (`TotalTime` + fallback to smoothed refresh interval)
+. Update camera matrices / exposure / seed
+. Acquire next swapchain image
+. Transition HDR to `GENERAL`
+. Copy current HDR → previous HDR (if not first frame)
+. Bind descriptor set → dispatch compute at internal resolution
 . Transition HDR to `TRANSFER_SRC_OPTIMAL`
-. Blit HDR → current swapchain image via `Swapchain::scaleBlit` (linear filter + layout transitions)
-. Present with `vkQueuePresentKHR`
-. On success: update smoothed refresh estimate
+. Blit (linear filter, Y-flipped) HDR → swapchain image
+. Present
 
-== Internal vs Window Resolution
+== Internal vs Presentation Resolution
 
 Since v0.91:
 
-* Rendering happens at fixed `Options::Rendering::INTERNAL_WIDTH` × `INTERNAL_HEIGHT`
-* Swapchain / window can be any size (resize, fullscreen, borderless)
-* Final blit uses linear filtering to upscale/downscale HDR output
-* Benefits:
-  - Consistent quality/perf independent of window size
-  - Easier to tune render cost vs quality
-  - No need to recreate pipeline/descriptors on every resize
-
-== Materials Library
-
-* Starts with 6 hand-crafted Disney-principled bases:
-  - Metallic gold
-  - Dark rough dielectric
-  - Clear glass (high transmission)
-  - Neon emissive
-  - Translucent subsurface
-  - Thin-film iridescent
-* Procedurally generates ~8000 variations:
-  - Hue/roughness/metallic randomization
-  - Random procedural noise types (procType 1–6)
-  - Occasional random emissives
-  - Thin-film thickness/IOR variation
-* Uploaded once to host-visible storage buffer (no per-frame upload)
-
-== Key Optimizations & Robustness
-
-* Persistent HDR image → never recreated per frame, only on internal res change
-* Host-visible buffers for materials/primitives/living world → direct memcpy when mapped
-* Staging upload pattern for non-mapped buffers → safe, explicit cleanup
-* Minimization/out-of-date recovery:
-  - Polls `SDL_GetWindowSize` every frame
-  - Forces `vkDeviceWaitIdle` + swapchain recreation on mismatch
-  - Skips rendering only when truly 0×0
-* Time progression robust against stalls (`TotalTime` + refresh fallback)
-* Minimal synchronization: transient cmd buffers + fence per acquire/present
+* **Internal resolution** — fixed (`Options::Rendering::INTERNAL_WIDTH × INTERNAL_HEIGHT`)
+* **Window/swapchain resolution** — arbitrary (user resizable, fullscreen, etc.)
+* Final blit uses linear filtering → quality consistent regardless of window size
+* Greatly simplifies resize handling (no pipeline recreation on every resize)
 
 == Dependencies
 
-* `AMOURANTHRTX.hpp` — Vulkan context (`rtx()`), `Swapchain`, `Memory`, `ext()`
-* `ELLIE.hpp` — Logging macros
-* `camera.hpp` — Global `CAM` for view/projection
-* `OptionsMenu.hpp` — Config (exposure, sky params, internal resolution)
-* `Pipeline.hpp` — Compute pipeline creation + dispatch
+* `AMOURANTHRTX.hpp` — global Vulkan context, `Swapchain`, `Memory`, extensions
+* `ELLIE.hpp` — logging
+* `Camera.hpp` — global `CAM` camera state
+* `OptionsMenu.hpp` — config (exposure, internal res, sky params…)
+* `Pipeline.hpp` — compute pipeline creation & dispatch
+* `Materials.hpp` — material definitions & library builder
 
 AMOURANTH FOREVER 💖
