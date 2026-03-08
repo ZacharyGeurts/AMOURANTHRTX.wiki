@@ -9,6 +9,7 @@
 ** link:ELLIE[🌈 ELLIE]
 ** link:Camera[📷 Camera]
 ** link:OptionsMenu[🌈 OptionsMenu]
+** link:Materials[🌈 Materials]
 ** link:InputManager[💾 InputManager]
 ** link:PipelineManager[🚀 PipelineManager]
 ** link:RayCanvas[🚀 RayCanvas]
