@@ -8,102 +8,98 @@ v0.91-beta (March 2026)
 
 == Overview
 
-The materials system in *AMOURANTHRTX* provides a compact yet extremely expressive Disney-principled layered material model, uploaded once as a storage buffer (~8000 variations).
+The materials system in *AMOURANTHRTX* is built around a layered Disney Principled BSDF model, closely following the conventions from Disney's physically-based shading research (2012–2015 papers and extensions).
 
-* Single material = up to 5 layers with blend factors
-* Each layer supports full Disney BSDF features + thin-film, procedural noise, emissive
-* Fast path flags for shader optimization (transmission, subsurface, emissive, etc.)
-* Procedural variations generated at startup for huge variety with low memory cost
+Key characteristics:
+
+* Single `MaterialLayer` matches Disney parameters (baseColor, metallic, roughness, specularTint, ior, transmission, subsurface, clearcoat, sheen, thin-film iridescence, anisotropy, emission…)
+* Full `Material` supports up to 5 layers with per-layer blend factors → enables complex combinations (e.g. metallic base + clearcoat + thin-film overlay)
+* Fast-path `flags` bitfield for shader optimizations (skip expensive paths like transmission or subsurface when zero)
+* Procedural noise support per layer (procType 1–N) for added detail without extra geometry
+* Deterministic library generation (seeded RNG) for reproducible results across runs/machines
+
+Materials are uploaded once at startup to a storage buffer (~10–50k variations possible with randomization, or fully procedural in-shader for effectively unlimited variety).
 
 == Core Structures
 
 === MaterialLayer (alignas 16)
 
-[cols="1,3,2",options="header"]
+[cols="1,4,2",options="header"]
 |===
-| Field                        | Description                                 | Typical Range
-| `baseColor`                  | Albedo / tint (`.a` = opacity)              | [0–1]
-| `emissive`                   | Radiant exitance + multiplier (`.a`)        | [0–∞]
-| `metallic`                   | 0 = dielectric, 1 = metal                   | 0.0–1.0
-| `roughness`                  | GGX roughness                               | 0.0–1.0
-| `specular`                   | Specular amount (F0 influence)              | 0.0–1.0
-| `ior`                        | Index of refraction                         | 1.0–2.0+
-| `transmission`               | Dielectric transmission strength            | 0.0–1.0
-| `transmissionRoughness`      | Rough refraction                            | 0.0–1.0
-| `thinFilm`                   | Thin-film interference strength             | 0.0–1.0
-| `thinFilmThickness_nm`       | Physical thickness (nm)                     | 200–1000
-| `subsurface`                 | Subsurface scattering strength              | 0.0–1.0
-| `subsurfaceColor`            | SSS tint                                    | —
-| `clearcoat`                  | Clearcoat layer strength                    | 0.0–1.0
-| `clearcoatRoughness`         | Clearcoat roughness                         | 0.0–0.5
-| `sheen`                      | Fabric/cloth sheen                          | 0.0–1.0
-| `anisotropy`                 | GGX anisotropy strength                     | -1.0–1.0
-| `procType`                   | Procedural noise type (0 = none)            | 0–6+
-| `procScale` / `procStrength` | Noise frequency & influence                 | —
-| `flags`                      | Bitfield for fast path decisions            | —
+| Field                        | Description (Disney alignment)                     | Typical Range / Notes
+| `baseColor`                  | Albedo / diffuse color, `.a` = opacity             | [0–1], Disney baseColor
+| `emissive`                   | Emissive radiance, `.a` = strength multiplier      | [0–∞]
+| `metallic`                   | 0 = dielectric, 1 = metal                          | 0.0–1.0
+| `roughness`                  | GGX microfacet roughness                           | 0.0–1.0
+| `specular`                   | Specular amount (non-metal F0 influence)           | 0.0–1.0, Disney default 0.5
+| `specularTint`               | Tint applied to specular for non-metals            | 0.0–1.0
+| `ior`                        | Index of refraction for dielectrics                | 1.0–2.0+, default 1.5
+| `transmission`               | Dielectric transmission strength                   | 0.0–1.0
+| `transmissionRoughness`      | Rough refraction blurring                          | 0.0–1.0
+| `thinFilm`                   | Thin-film interference strength                    | 0.0–1.0 (extension)
+| `thinFilmThickness_nm`       | Physical film thickness in nm                      | 200–1000 nm
+| `subsurface`                 | Subsurface scattering strength                     | 0.0–1.0
+| `subsurfaceColor`            | SSS albedo tint                                    | —
+| `subsurfaceRadiusScale`      | Scatter distance multiplier                        | 0.1–2.0+
+| `clearcoat`                  | Clearcoat layer strength (e.g. car paint)          | 0.0–1.0
+| `clearcoatRoughness`         | Clearcoat GGX roughness                            | 0.0–0.5, usually low
+| `sheen`                      | Fabric/sheen backscattering                        | 0.0–1.0
+| `sheenTint`                  | Sheen color tint                                   | —
+| `anisotropy`                 | GGX anisotropy strength (-1 to +1)                 | -1.0–1.0
+| `anisoRotation`              | Anisotropy tangent rotation (radians)              | 0–2π
+| `procType`                   | Procedural noise type (0 = none)                   | 0–N
+| `procScale`, `procStrength`  | Noise frequency and intensity                      | —
+| `procOffsetSeed`             | Noise offset randomization                         | —
+| `flags`                      | Bitfield for shader fast-paths                     | See `MaterialFlags`
 |===
 
 === Material
 
-* Up to 5 `MaterialLayer`s
-* Blend factors per layer (usually sum ≈ 1.0)
-* Allows complex combinations (metal + clearcoat, skin + emissive neon, etc.)
+* Up to 5 `MaterialLayer`s blended additively or via custom logic
+* `layerBlendFactors` control mixing weights (typically sum ≈ 1.0)
+* Enables Disney-style layering (e.g. base metal + clearcoat + iridescent film)
 
 == Predefined Base Layers
 
-The library starts with these hand-crafted base layers (expandable):
+Hand-crafted starting points in `namespace Materials`:
 
-* `Mirror` — perfect chrome
-* `PolishedGold`, `BrushedGold`
-* `MatteBlackPlastic`
-* `ClearGlass`, `FrostedGlass`
-* `Water`
-* `Jade` — translucent gem
-* `Skin` — human-like subsurface
-* `Velvet`
-* `NeonPink`, `LightBulb` — emissive
-* `SoapBubble` — thin-film iridescence
-* `CarPaintRed` — metallic + clearcoat
-* `RoughConcrete`
-* `WornLeather`
+* `Chrome` — perfect mirror-like metal
+* `PolishedGold` — smooth gold
+* `BrushedMetal` — anisotropic brushed surface
+* `MattePlastic` — dark non-reflective plastic
+* `ClearCoatedPlastic` — colored plastic with glossy clearcoat
+* `Glass` — clear dielectric
+* `FrostedGlass` — rough transmission
+* `Water` — thin water layer (low IOR)
+* `Skin` — human-like subsurface + sheen
+* `VelvetRed` — fabric with strong sheen
+* `NeonCyan` — emissive glowing material
+* `IridescentFilm` — soap-bubble thin-film interference
 
 == Layered Combination Examples
 
-[source,cpp]
-----
-// Iridescent gold
-Material IridescentGold {
-    layers[0] = Materials::PolishedGold;
-    layers[1] = Materials::SoapBubble;
-    layerBlendFactors = {0.85f, 0.15f};
-    layerCount = 2;
-};
+Defined as top-level `constexpr Material`:
 
-// Cyberpunk glowing skin
-Material CyberSkin {
-    layers[0] = Materials::Skin;
-    layers[1] = Materials::NeonPink;
-    layerBlendFactors = {0.80f, 0.20f};
-    layerCount = 2;
-};
-----
+* `CarPaintBlue` — metallic blue base + iridescent thin-film overlay
+* `WornLeatherBrown` — rough leather with subtle sheen
+* `CyberPunkSkin` — skin base + neon emissive glow blend
 
-== Procedural Variation Generation
+== Generation & Upload
 
 In `RayCanvas::buildMaterialLibrary()`:
 
-* Starts with 6–15 base layers
-* Randomizes hue, saturation, roughness, metallic, IOR, thin-film thickness…
-* Applies random procedural noise types (1–6)
-* Occasionally adds weak emissive or transmission
-* Results in ~8000 unique materials
-* Uploaded once to host-visible storage buffer
+* Starts with the hand-crafted bases above
+* Can procedurally generate thousands of variations using a seeded RNG (deterministic across runs)
+  - Perturb hue/saturation/value, roughness, IOR, thin-film thickness…
+  - Randomly add transmission, clearcoat, sheen, procedural noise, weak emission…
+* Uploads entire library to host-visible storage buffer (no per-frame cost)
 
-== Usage Pattern
+Future direction: Move to fully procedural on-GPU generation (hash materialIndex + seed → infinite unique materials with zero storage overhead).
 
-. Define / generate materials on startup
-. Upload entire library to `VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT`
-. Assign `materialIndex` to each primitive / instance
-. Shader indexes into the buffer: `materials[materialIndex]`
+== Shader Usage
+
+. Primitive/instance stores `materialIndex` (uint32_t)
+. Shader: `Material mat = materials[materialIndex];`
+. Evaluate layered BSDF (blend layers, apply flags for fast paths)
 
 AMOURANTH FOREVER 💖
