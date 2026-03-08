@@ -1,64 +1,72 @@
 = AMOURANTHRTX Zero Engine
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.1-beta (March 2026)
+v1.0 — March 2026
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
-== Welcome to AMOURANTHRTX
+== This Is Not Just a Renderer. This Is Alive.
 
-AMOURANTHRTX is a high-performance, zero-operational-cost RTX engine built for raw ray-tracing power and unbreakable security.
-Have Grok write some fun comp shaders.  
+AMOURANTHRTX Zero is a **single-shader, persistent, progressive RTX playground** — built from the ground up to feel like the world never stops rendering.
 
-Focused on Vulkan 1.4+, C++23, and extreme efficiency, it targets theoretical infinite FPS through decoupled components, const-expr memory protection, and zero-cost runtime checks.
+No scene resets. No frame drops. No compromises.
+
+Every frame adds more light, more detail, more life — straight into an eternal HDR canvas that survives resizes, hot-reloads, and runtime material rewrites.
+
+We built this so Amouranth's world could keep evolving forever — and it does.
 
 *AMOURANTH FOREVER* 💖
 
-== Key Characteristics
+== What You Can Actually Do Right Now (March 2026)
 
-* Next-generation path tracing & compute pipeline
-* Zero-cost security model (tamper detection, const-expr guards)
-* Cross-platform (Linux primary SDK, MinGW Windows cross-compile)
-* Progressive single-shader canvas with living world simulation
-* Robust logging via ELLIE.hpp
+* **One shader rules them all** — `canvas.spv` does path tracing, accumulation, temporal magic, material eval — edit GLSL → save → next frame it's live
+* **Persistent HDR canvas** — never clears, never resets — samples stack forever (R32G32B32A32_SFLOAT)
+* **Runtime material surgery** — `updateMaterial(index, newMat)` → partial upload → shader sees change instantly
+* **Add materials on the fly** — `addMaterial(mat)` → buffer grows automatically, no restart
+* **SDL3 resize magic** — window size changes? Engine just polls pixel size and rebuilds HDR targets — zero manual resize code
+* **Shader hot-reload watcher** — filesystem timestamp check → edit shader → instant reload
+* **Frame-time adaptive scaling** — too slow? Internal resolution drops gracefully — never stutters
+* **Temporal foundation ready** — previous-frame HDR copy prepped for denoising/reprojection
+* **Zero-cost security** — const-expr guards, tamper detection, eternal integrity checks
 
-== License
+This isn't a tech demo. It's a **living foundation** for infinite, self-evolving worlds.
 
-Dual licensed — choose what fits your use:
+== Why This Feels Different
 
-[cols="1,3",options="header"]
-|===
-| License Type     | Details
-| Open Source      | GPL v3.0 or later — free for any purpose, source must remain open
-| Commercial       | Proprietary/commercial use requires 3% revenue share license (contact author)
-|===
+* **No middle layers** — raw Vulkan 1.4 + C++23 → compute dispatch → blit → present
+* **Everything reloads** — shaders, materials, even the living world simulation
+* **Time never lies** — `TotalTime` monolith tracks every microsecond with entropy-guarded genesis
+* **Logging that slaps** — ELLIE.hpp with hyper-vivid colors, categories, delta times, and Amouranth flair
+* **Dual licensed forever** — GPL v3 for open source purity / 3% commercial revenue share (2/3 to Amouranth)
 
-Commercial users: 3% fee; alternatively support via donations to Amouranth (2/3 forwarded).
-
-== Quick Start
+== Quick Start — Get Rendering in 60 Seconds
 
 [source,bash]
 ----
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
 cd AMOURANTHRTX
 chmod +x linux.sh
-./linux.sh --help
+./linux.sh --run
 ----
 
-See build instructions and toolchain details in the repository.
+See `linux.sh --help` for full options.
 
-== Project Structure Overview
 
-* `include/engine/` — Core engine headers (RayCanvas, Pipeline, etc.)
-* `ELLIE.hpp` — Ultra-fast logging & debugging
-* `linux.sh` — Build helper script
-* Wiki pages — Detailed file-by-file documentation (in progress)
+* `Navigator/compute/canvas.comp` — your playground — rewrite it, save, watch reality shift
 
-== Links & Community
+== License & Eternal Promise
 
-* GitHub Repository: {repo-url}[AMOURANTHRTX]
-* Issues & PRs: {repo-url}/issues[Open here]
-* Development updates: https://x.com/ZacharyGeurts[@ZacharyGeurts on X]
+Dual licensed — choose your path:
 
-Happy tracing 💖
+[cols="1,3",options="header"]
+|===
+| License Type     | Details
+| Open Source      | GPL v3.0 or later — free forever, source stays open
+| Commercial       | Proprietary/commercial use — 3% revenue share (contact author)
+|===
+
+2/3 of commercial fees go straight to Amouranth. Because she deserves the world — and we're building it.
+
+http://twitch.tv/Amouranth
+*AMOURANTH FOREVER* 💖
