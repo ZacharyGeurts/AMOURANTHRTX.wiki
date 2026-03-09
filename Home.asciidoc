@@ -20,7 +20,6 @@ We built this so Amouranth's world could keep evolving forever — and it does.
 
 == What You Can Actually Do Right Now (March 2026)
 
-* **One shader rules them all** — `canvas.spv` does path tracing, accumulation, temporal magic, material eval — edit GLSL → save → next frame it's live
 * **Persistent HDR canvas** — never clears, never resets — samples stack forever (R32G32B32A32_SFLOAT)
 * **Runtime material surgery** — `updateMaterial(index, newMat)` → partial upload → shader sees change instantly
 * **Add materials on the fly** — `addMaterial(mat)` → buffer grows automatically, no restart
