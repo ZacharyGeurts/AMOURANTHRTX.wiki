@@ -1,91 +1,136 @@
-= RayCanvas
+= RayCanvas — Persistent Progressive Compute Renderer
 Zachary Robert Geurts <gzac5314@gmail.com>
-v1.0 (March 2026)
+v1.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-== Overview
+== Hello, I'm RayCanvas 💖
 
-`RayCanvas` is the **persistent progressive single-shader compute renderer** — the core real-time rendering engine in *AMOURANTHRTX*.
+`RayCanvas` is the heart of the real-time rendering in *AMOURANTHRTX*.
 
-It drives the entire presentation loop using a single monolithic compute shader (`canvas.spv`), accumulating samples progressively into a high-dynamic-range buffer without per-frame resets.
+It is a **single-shader progressive compute renderer** that keeps accumulating beautiful samples frame after frame — no resetting the image every time the window moves or you resize or minimize and restore.
 
-Key responsibilities:
+Think of it as an ever-growing painting that gets prettier the longer you look at it.
 
-* Persistent HDR accumulation (`R32G32B32A32_SFLOAT`)
-* Automatic swapchain management and resize recovery (SDL3-native)
-* Material library upload and dynamic updates
-* Camera/time integration
-* Compute dispatch → HDR → blit → present
-* Temporal stability support (previous-frame HDR copy)
+== Main Ideas in Plain English
 
-Rendering is fully progressive: each frame adds new samples to the existing accumulation buffer.
+* One big compute shader (`canvas.spv`) runs every frame
+* It writes directly into a persistent HDR buffer (`R32G32B32A32_SFLOAT`)
+* The buffer **never resets** unless you explicitly clear it
+* Window can be resized, minimized, fullscreen toggled — rendering continues smoothly
+* Final image is blitted (with Y-flip) to the Vulkan swapchain
+* There's also a "previous frame" HDR copy → useful later for denoising, temporal reprojection, motion blur, etc.
+* Materials live in a GPU buffer and can be updated live
 
-== Features
+== Features You’ll Actually Notice
 
-* Fixed internal render resolution (decoupled from window size)
-* Persistent HDR buffer — survives window resizes and minimization
-* SDL3-native resize handling — polls pixel size every frame, recreates HDR targets only when needed
-* One compute dispatch per frame → linear blit to swapchain
-* Y-axis flip during blit (matches Vulkan presentation coordinates)
-* Previous-frame HDR copy (for temporal reuse, reprojection, denoising)
-* Dynamic material library — supports runtime replacement and addition
-* Shader hot-reload watcher (filesystem timestamp check)
+* Progressive rendering — image quality improves over time
+* Survives window resize / minimize / restore without black screens
+* Automatic internal resolution clamping (from `Options::Rendering`)
+* Adaptive quality scaling (tries to run at higher-than-window resolution when FPS is comfortable)
+* Clean linear blit with correct Y-flip (Vulkan presents upside-down)
+* Material library starts small but can grow or be hot-edited
+* Very simple main loop: poll size → maybe resize → render → present
 
-== Rendering Flow (`maybeUpdateCanvas()`)
+== Typical Frame (`maybeUpdateCanvas()`)
 
-. Poll current window pixel size (`SDL_GetWindowSizeInPixels`)
-. If minimized (0×0) → skip frame
-. If size changed → recreate HDR targets + descriptor set + clear
-. Advance time (`TotalTime` + smoothed refresh fallback)
-. Acquire next swapchain image
-. Transition HDR to `GENERAL`
-. Copy current HDR → previous HDR (if not first frame)
-. Bind descriptor set → dispatch compute at internal resolution
+. Ask SDL what the **real pixel size** of the window is right now
+. If size is 0×0 → window is minimized → skip this frame
+. If size changed since last frame → wait for GPU idle → rebuild HDR images + descriptors
+. Grab current time (with nice fallback smoothing if time jumps)
+. Ask Vulkan for the next swapchain image
+. Make sure HDR buffer is in `GENERAL` layout
+. (Optionally) copy current HDR → previous HDR
+. Bind everything (HDR image, materials, camera uniforms…)
+. Dispatch the big compute shader at chosen internal resolution
 . Transition HDR to `TRANSFER_SRC_OPTIMAL`
-. Blit (linear, Y-flipped) HDR → swapchain image
-. Present
+. Clear swapchain image black (just in case)
+. Blit HDR → swapchain image with linear filter + vertical flip
+. Present!
 
-== Class Members & Methods
+== Class at a Glance
 
-[cols="1,4",options="header"]
+[cols="1,5",options="header"]
 |===
-| Member / Method                     | Purpose
-| `RayCanvas(int w, int h, SDL_Window*)` | Initializes swapchain, HDR images, materials, descriptors, pipeline
-| `~RayCanvas()`                      | Safe Vulkan cleanup (wait idle + destroy all resources)
-| `maybeUpdateCanvas()`               | Main per-frame loop: size poll → time → dispatch → blit → present
-| `buildMaterialLibrary()`            | Uploads initial material library (supports layered OpenPBR)
-| `updateMaterial(uint32_t, const Material&)` | Replaces single material (partial upload)
-| `addMaterial(const Material&)`      | Appends new material (grows buffer if needed)
-| `createPersistentHDR()`             | Allocates main HDR accumulation image + view
-| `createPreviousHDR()`               | Allocates previous-frame HDR copy
-| `updateDescriptorSet()`             | Binds current HDR storage image + material buffer
-| `copyHDRtoPrevious()`               | Copies current HDR → previous HDR
-| `clearHDRImages()`                  | Clears HDR and previous HDR to black
+| What                  | What it does
+
+| Constructor           | Sets up swapchain, creates both HDR images, uploads materials, builds pipeline & descriptors
+| Destructor            | Waits for GPU, destroys images/views/memory/descriptors/pool in safe order
+| `maybeUpdateCanvas()` | The one function you call every frame — does everything
+| `buildMaterialLibrary()` | Creates initial set of materials (Disney, OpenPBR variants, etc.)
+| `createPersistentHDR()` | (Re)creates main accumulation HDR image + view
+| `createPreviousHDR()`   | (Re)creates the previous-frame snapshot HDR image + view
+| `updateDescriptorSet()` | Points descriptor set at current HDR storage image + material buffer
+| `onResize()`            | (internal) Handles actual Vulkan recreation when size actually changed
+| `clearHDRImages()`      | Sets both HDR buffers to black (0,0,0,1)
 |===
 
-== Internal vs Presentation Resolution
+== Internal Resolution vs Window Size
 
-* **Internal resolution** — fixed (`Options::Rendering::INTERNAL_WIDTH × INTERNAL_HEIGHT`)
-* **Presentation resolution** — dynamic (SDL3 window size, fullscreen, resize)
-* Final blit uses linear filtering → consistent quality regardless of window size
+Two different sizes live side by side:
 
-== Dependencies
+[width="80%",cols="1,2,3",options="header"]
+|===
+| Name               | Controlled by                                 | Typical use
 
-* `AMOURANTHRTX.hpp` — Vulkan context, `Swapchain`, `Memory`, extensions
-* `ELLIE.hpp` — logging (`LOG_*_CAT`)
-* `Camera.hpp` — global `CAM` camera state
-* `OptionsMenu.hpp` — config (internal res, exposure, etc.)
-* `Pipeline.hpp` — compute pipeline & dispatch
-* `Materials.hpp` — material definitions & library builder
+| Internal render res | `Options::Rendering::INTERNAL_WIDTH/HEIGHT` + adaptive scaling | Where the compute shader actually runs — can be higher than window for better quality
+| Window / present res| Current SDL window pixel size (after DPI scaling) | Final blit target — what the user actually sees
+|===
 
-== Notes
+→ The blit step handles upscaling/downscaling + Y-flip automatically with linear filtering.
 
-* No manual `onResize()` — SDL3 resize is handled automatically via pixel size polling
-* Material updates are partial (offset uploads) — fast for runtime editing
-* Shader hot-reload via filesystem watcher — edit `canvas.spv` → next frame reloads
-* Temporal accumulation prep (previous HDR copy) — ready for denoising/reprojection
+== What Happens During Resize?
 
-AMOURANTH FOREVER 💖
+. Every frame we ask SDL “what size are you really right now?”
+. If different from last known size → we
+
+**wait for GPU idle** → destroy old HDR images/views/memory → create new ones at new internal resolution → recreate descriptor set → clear both HDR buffers → update swapchain
+
+→ No more manual `SDL_SetWindowSize()` calls or resize callbacks needed — polling is simpler and more reliable with SDL3.
+
+== Material System — Quick Facts
+
+* Materials are stored in one big storage buffer
+* Each material supports multiple layers (base + coat + sheen …)
+* `buildMaterialLibrary()` uploads the initial set at startup
+* You can call `updateMaterial(index, newMaterial)` later to change one entry
+* Index 0 is usually “default” — good for quick prototyping
+
+== Dependencies (what it needs to exist)
+
+* Vulkan context & helpers (`AMOURANTHRTX.hpp`)
+* Logging macros (`ELLIE.hpp`)
+* Camera state (`Camera.hpp`)
+* Config values (`OptionsMenu.hpp`)
+* Compute pipeline creation (`Pipeline.hpp`)
+* Material definitions (`Materials.hpp`)
+* SDL3 window handle (passed in constructor)
+
+== Common Questions & Gotchas
+
+[qanda]
+Why is the image upside down if I don't flip Y?::
+  Vulkan swapchain images are presented with origin at top-left, but most people think bottom-left. The blit does the flip for you.
+
+My window went black after resize/minimize?::
+  Shouldn't happen anymore — we detect real pixel size every frame and rebuild only when necessary.
+
+Why two HDR images?::
+  The second one (`prevHdrOutputImage_`) is a copy of the previous frame — perfect starting point for temporal filters, reprojection, variance-guided denoising, etc.
+
+Can I make the internal resolution much higher?::
+  Yes — adaptive scaling already tries to creep up when the GPU has headroom. You can also force it higher in `Options::Rendering`.
+
+Shader doesn't update when I save canvas.glsl?::
+  Make sure your build system / hot-reload watcher is running and overwriting `canvas.spv` in the right place.
+
+== Final Words
+
+`RayCanvas` tries to be boringly reliable so the really fun parts (lighting, materials, camera movement, procedural worlds) can shine without fighting the renderer.
+
+Keep painting. 💖
+
+AMOURANTH FOREVER
