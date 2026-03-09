@@ -1,205 +1,143 @@
-= canvas.comp — The Single Compute Shader
+= AMOURANTHRTX Canvas Shader — Simple Procedural World
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.91-beta (March 2026)
+v1.0 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 
-== Overview
+== Hello World — This is Your Canvas Shader 💖
 
-canvas.comp is the only shader currently used in AMOURANTHRTX — a single compute shader written in GLSL that drives the entire progressive ray-traced rendering.
+This is the **single monolithic compute shader** that paints the entire view in *AMOURANTHRTX* right now.
 
-It is compiled to SPIR-V as canvas.spv and dispatched by Pipeline::dispatch_canvas() every frame.
+It draws:
 
-This wiki page is both documentation and a beginner-to-intermediate tutorial on writing compute shaders for Vulkan ray tracing / path tracing in a toy engine like this one.
+- A smooth day/night sky with sun halo and animated clouds
+- A flat procedural grass/ground plane with noise-based variation
+- Very simple lighting (direct sun + ambient)
+- Basic specular, wetness, temperature tint, fog
+- Optional debug visualization modes
 
-== Shader Responsibilities
+No triangles, no meshes — just math, noise, and ray-plane intersection.
 
-The shader must:
+Perfect for quick experiments, mood setting, and as a clean base before you add real geometry.
 
-* Read camera uniforms (matrices, position, time, seed)
-* Read living world data (sun, sky, fog, etc.)
-* Sample the 8000-material library
-* Intersect procedural primitives (via UniversalPrimitive buffer)
-* Perform path tracing / ray marching / whatever beauty you want
-* Accumulate radiance into the persistent HDR storage image (binding 0)
-* Use push constants for time and per-frame seed
+== How It Works (Super Simple Version)
 
-Everything else (swapchain blit, tonemapping, UI) happens outside the shader.
+Every pixel:
 
-== File Location & Compilation
+1. Calculates its ray direction from the virtual camera
+2. If the ray is pointing slightly downward → hits the ground plane at y=0
+3. Otherwise → samples the sky
+4. Applies grass texture (if ground hit), lighting, specular, fog, wetness…
+5. Adds post effects (exposure, tiny vignette)
+6. Writes final color to the HDR accumulation image
 
-Typical location: compute/canvas.comp
+Because it's progressive (RayCanvas keeps old samples), the image gets smoother and less noisy the longer it runs.
 
-Compile with glslangValidator (recommended flags):
-glslangValidator -G -o compute/canvas.spv compute/canvas.comp
+== All the Tunables — Change These First!
 
-Or use shaderc / spirv-as / dxc — but glslang is most Vulkan-friendly.
+Everything interesting is defined at the top with `#define`.  
+Change any of them, recompile the shader (or hot-reload if you have it wired up), and see instant results.
 
-Add to .gitignore: canvas.spv (commit source only, build artifact)
+=== Camera & View
 
-== Basic Shader Skeleton (GLSL 460+)
-```
-#version 460
-#extension GL_EXT_ray_tracing : require           // if using ray queries
-#extension GL_EXT_buffer_reference : require      // for device addresses
-#extension GL_EXT_scalar_block_layout : require   // tighter packing
+[cols="1,2,2",options="header"]
+|===
+| Define                        | Default     | What to try / Why
 
-// Push constants (exactly 8 bytes — matches C++)
-layout(push_constant) uniform Push {
-    float time;
-    uint  frameSeed;
-} push;
+| `CAMERA_POS_X/Y/Z`            | 0, 5, 0     | Move camera around (Y = height)
+| `CAMERA_FOV`                  | 60.0        | 40–90° — lower = zoomed in, higher = wide angle
+| `CAMERA_LOOK_DOWN_OFFSET`     | -0.15       | -0.4 = look much more down, 0.0 = perfectly level
+|===
 
-// Descriptor set 0 — fixed bindings from Pipeline.hpp
-layout(set = 0, binding = 0, rgba32f) uniform image2D hdrOutput;          // storage image
+=== Sky & Lighting
 
-layout(set = 0, binding = 1) uniform CameraUBO {
-    mat4 viewInverse;
-    mat4 projInverse;
-    mat4 view;
-    mat4 proj;
-    vec4 cameraPos;
-    vec4 prevCameraPos;
-    double exposure;
-    double genesisTime;
-    uint randomSeed;
-    int maxDepth;
-} camera;
+[cols="1,2,2",options="header"]
+|===
+| Define                        | Default           | Play with
 
-layout(set = 0, binding = 2) readonly buffer LivingWorld {
-    vec4 sunDirAndIntensity;
-    vec4 skyDayTop;
-    vec4 skyDayHorizon;
-    vec4 skyNight;
-    vec4 groundColorDay;
-    vec4 groundColorNight;
-    float dayNightFactor;
-    float cloudDensity;
-    float fogDensity;
-    float temperature;
-    uint frameSeed;
-} world;
+| `SKY_DAY_ZENITH / HORIZON`    | blue-ish          | Try purple nights, orange sunsets…
+| `SKY_NIGHT_*`                 | deep blue         | Make nights feel colder or warmer
+| `SUN_HALO_POWER`              | 60.0              | 20–200 — how big/bloomy the sun is
+| `SUN_HALO_INTENSITY`          | 0.0 → 1.0+        | Currently off — try 0.6–1.5 for strong god rays
+| `SUN_HALO_EDGE_SHARPNESS`     | 0.998             | 0.99 = very soft sun disk, 0.9998 = sharp
+| `CLOUD_ANIMATION_SPEED`       | 0.05              | 0.01 = slow dreamy, 0.2 = fast windy
+| `CLOUD_COVERAGE_SCALE`        | 0.7               | 0.3 = wispy, 1.2 = almost overcast
+|===
 
-layout(set = 0, binding = 3) readonly buffer Materials {
-    // Your Material struct here (alignas(16))
-} materials[];
+=== Grass & Ground
 
-layout(set = 0, binding = 4) readonly buffer Primitives {
-    // UniversalPrimitive structs
-} primitives[];
+[cols="1,2,2",options="header"]
+|===
+| Define                        | Default           | Experiment ideas
 
-// Main entry point
-layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+| `GRASS_NOISE_SCALE1/2/3`      | 2, 5, 12          | Smaller = finer blades, larger = bigger patches
+| `GRASS_DARK / LIGHT`          | dark green / lime | Try autumn browns, alien purples…
+| `WETNESS_MULTIPLIER`          | 1.2               | 2.0 = very dark & shiny when raining
+| `TEMP_COLOR_SHIFT_STRENGTH`   | 0.5               | 1.0 = dramatic cold blue / hot orange tint
+| `SPECULAR_POWER`              | 128               | 16 = broad highlights, 512 = tiny sharp ones
+| `SPECULAR_INTENSITY`          | 0.22              | 0.0 = matte, 0.6 = wet look even when dry
+|===
 
-void main() {
-    uvec3 pixel = gl_GlobalInvocationID;
-    if (pixel.x >= imageSize(hdrOutput).x || pixel.y >= imageSize(hdrOutput).y)
-        return;
+=== Fog & Atmosphere
 
-    // Your path tracing / ray marching magic starts here
+[cols="1,2,2",options="header"]
+|===
+| Define                        | Default           | Notes
 
-    // 1. Generate primary ray using camera matrices + pixel coord + jitter
-    vec2 uv = (vec2(pixel.xy) + 0.5 + hash2(push.frameSeed + pixel.xy)) / vec2(imageSize(hdrOutput));
-    vec3 rayDir = normalize((camera.projInverse * vec4(uv * 2.0 - 1.0, -1.0, 1.0)).xyz);
-    rayDir = normalize((camera.viewInverse * vec4(rayDir, 0.0)).xyz);
+| `FOG_DENSITY_BASE`            | 0.0004            | 0.002 = thick fog very quickly
+| `FOG_DAY_COLOR`               | light cyan        | Change to orange for dusty desert feel
+| `FOG_NIGHT_COLOR`             | darker blue       | Try deep purple for spooky nights
+| `FOG_DAY_NIGHT_BLEND`         | 0.35              | 0.0 = same fog day & night, 1.0 = extreme change
+|===
 
-    // 2. Trace / march / sample environment
-    vec3 color = vec3(0.0);
-    // ... your beauty code ...
+=== Post-process
 
-    // 3. Accumulate into persistent HDR image (progressive)
-    vec4 prev = imageLoad(hdrOutput, ivec2(pixel.xy));
-    vec4 accum = prev + vec4(color, 1.0);           // simple accumulate
-    // Or: accum = mix(prev, vec4(color,1), 1.0/samplesSoFar);
+[cols="1,2,2",options="header"]
+|===
+| Define                        | Default   | Try
 
-    imageStore(hdrOutput, ivec2(pixel.xy), accum);
-}
-```
-== Tutorial: How to Actually Write / Modify Compute Shaders
+| `FINAL_EXPOSURE_BOOST`        | 1.5       | 0.8 = darker mood, 3.0 = overbright dream
+| `VIGNETTE_STRENGTH`           | 0.0       | 0.3–0.6 = classic photo edge darkening
+|===
 
-Step 1: Get Something on Screen Fast
+=== Debug Visualization (controlled from C++ `pc.debugFlags`)
 
-Start with a trivial shader that just writes a color gradient:
-```
-vec3 col = vec3(uv.x, uv.y, 0.5 + 0.5*sin(push.time));
-imageStore(hdrOutput, ivec2(pixel.xy), vec4(col, 1.0));
-```
-Compile → run → you should see a smooth gradient changing over time.
+Set these to `1` to toggle modes (or control them live from the host):
 
-Step 2: Add Camera Ray Generation
+- `DEBUG_SHOW_NORMALS` → fake rainbow normals
+- `DEBUG_SHOW_WIND` → tint by wind direction
+- `DEBUG_SHOW_WETNESS` → grayscale wetness amount
 
-Use the inverse projection + view matrices:
-```
-vec2 jitter = hash2(push.frameSeed + pixel.xy);           // need a hash function
-vec3 rayOrigin = camera.cameraPos.xyz;
-vec3 rayDir = normalize(mat3(camera.viewInverse) * (camera.projInverse * vec4(uv*2.-1., -1., 1.)).xyz);
-```
-Step 3: Simple Environment Lighting
-```
-Sky + sun:
+== Quick Start Experiments
 
-vec3 sky = mix(world.skyNight.rgb, world.skyDayTop.rgb, world.dayNightFactor);
-vec3 sun = world.sunDirAndIntensity.rgb * world.sunDirAndIntensity.w;
-float sunDot = max(0.0, dot(rayDir, world.sunDirAndIntensity.xyz));
-vec3 env = sky + sun * pow(sunDot, 32.0);
-color = env;
-```
-Step 4: Add Procedural Intersection
+. Make it midnight → set `dayNightFactor` to 0 in push constants or override sky colors
+. Heavy rain vibe → `humidity = 1.0`, `precipitationFactor = 1.0`, increase `WETNESS_MULTIPLIER`
+. Desert sunset → warm sky horizon, orange fog, reduce grass green
+. Alien planet → purple grass, pink sky, weird noise scales
+. Turn clouds off → `cloudCoverage = 0.0` or set `CLOUD_COVERAGE_SCALE = 0.0`
+. Super sharp sun → `SUN_HALO_EDGE_SHARPNESS = 0.9999`, `SUN_HALO_INTENSITY = 1.2`
 
-Loop over primitives[], test ray vs sphere/plane/etc using type:
-```
-for (uint i = 0; i < primitives.length(); ++i) {
-    UniversalPrimitive prim = primitives[i];
-    if (prim.type == 1) { // sphere
-        // sphere intersection math here
-    }
-}
-```
-Step 5: Path Tracing Basics
+== Current Limitations (Honest)
 
-Add bounce loop:
-```
-vec3 throughput = vec3(1.0);
-for (int bounce = 0; bounce < 4; ++bounce) {
-    // intersect scene
-    // if hit → material eval, update throughput, new ray
-    // else → env light → break
-}
-color = throughput * envLight;
-```
-Step 6: Accumulation & Noise Reduction
+- Only one flat plane at y=0 — no hills, no objects yet
+- No real shadows (just simple Lambert + specular)
+- No reflections / refraction
+- Sky is simple analytic — no real physically-based atmosphere
+- Clouds are 2D noise projected on sky dome (fast but fake)
 
-Use progressive accumulation:
-```
-uint spp = uint(imageLoad(hdrOutput, ivec2(pixel.xy)).a + 1.0);
-vec3 contrib = color / float(spp);
-vec4 prev = imageLoad(hdrOutput, ivec2(pixel.xy));
-imageStore(hdrOutput, ivec2(pixel.xy), vec4(prev.rgb + contrib, float(spp)));
-```
-Step 7: Debug Tips
+These are all intentional — this shader is the minimal beautiful base to build on.
 
-Use imageStore with bright obvious colors for debugging hits
-Add if (pixel.x == 0 && pixel.y == 0) { ... } to debug single pixel
-Use push constants to toggle debug modes (uint debugMode = push.frameSeed & 0xF;)
+== Next Steps People Usually Take
 
-Common Pitfalls
+* Add sphere / box ray intersection → simple scene
+* Multiple materials → mix based on hit position
+* Heightfield / noise-based terrain instead of flat plane
+* Simple analytic fog with sun shafts
+* Basic temporal reprojection using the previous HDR buffer
+* Add emissive objects or area lights
 
-Wrong binding numbers → black screen
-Push constant size mismatch → garbage data
-Forgetting imageBarrier / layout transitions in host code
-Not handling gl_GlobalInvocationID bounds → out-of-bounds writes
-SPIR-V validation errors → run spirv-val canvas.spv
-
-Next Steps
-
-Implement a simple ray-sphere intersection
-Add one emissive sphere
-Add basic Russian roulette termination
-Experiment with importance sampling the sun
-Move to temporal reprojection / denoising
-
-Have fun — start simple, iterate fast.
+Have fun breaking it and making it yours.
 
 AMOURANTH FOREVER 💖
