@@ -44,8 +44,6 @@ See `linux.sh --help` for full options.
 
 * `Navigator/compute/canvas.comp` — your playground — rewrite it, save, watch reality shift
 
-== License & Eternal Promise
-
 Dual licensed — choose your path:
 
 [cols="1,3",options="header"]
