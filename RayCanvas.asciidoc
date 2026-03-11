@@ -51,25 +51,6 @@ Think of it as an eternal canvas that keeps getting more detailed and gorgeous t
 . Blit HDR → swapchain with linear filter + Y-flip
 . Present!
 
-== Class Structure at a Glance
-
-[cols="1,5",options="header"]
-|===
-| Member / Function              | Purpose
-
-| Constructor                    | Creates swapchain, HDR images (main + prev), uploads materials, builds pipeline & descriptors
-| Destructor                     | Safe cleanup: wait idle → destroy images/views/memory/descriptors/pool
-| `maybeUpdateCanvas()`          | The only function you call every frame — polls, resizes if needed, renders, presents
-| `buildMaterialLibrary()`       | Uploads initial material set to GPU storage buffer
-| `createPersistentHDR()`        | (Re)creates main accumulation HDR image + view + memory
-| `createPreviousHDR()`          | (Re)creates previous-frame HDR snapshot image + view + memory
-| `updateDescriptorSet()`        | Binds current HDR + previous HDR + materials to descriptor set
-| `onResize()`                   | Handles Vulkan resource recreation when real size changes
-| `updateRenderResolution()`     | Calculates current internal render size from `adaptiveScale_` + options caps
-| `adjustAdaptiveScale()`        | Measures GPU time → decides to up/down sample next frame
-| `clearHDRImages()`             | Explicitly set both HDR buffers to black (0,0,0,1)
-|===
-
 == Resolution Handling (Window vs Internal)
 
 Two sizes always exist:
@@ -84,54 +65,4 @@ Two sizes always exist:
 
 → Blit step automatically handles scaling + Y-flip with linear filtering.
 
-== Resize / Fullscreen / Minimize Behavior
-
-Every frame:
-
-. SDL tells us the **true current pixel size**
-. If changed → wait for device idle → destroy old HDR resources → recreate at new internal size → rebuild descriptors → clear images → recreate swapchain
-. No manual `SDL_SetWindowSize()` calls needed — polling is reliable and simple with SDL3
-. No forced low-res reset — scale adapts naturally via `adjustAdaptiveScale()`
-
-== Material System Quick Facts
-
-* Single storage buffer holds all materials
-* Supports multi-layer materials (base + coat + sheen + …)
-* `buildMaterialLibrary()` populates initial set at startup (Disney, OpenPBR variants, etc.)
-* Can call `updateMaterial(index, newData)` later to hot-swap materials
-* Index 0 usually reserved as fallback/default
-
-== Dependencies
-
-* Vulkan context & extension helpers (`AMOURANTHRTX.hpp`)
-* Logging & utilities (`ELLIE.hpp`)
-* Camera & uniforms (`Camera.hpp`)
-* Config & menu values (`OptionsMenu.hpp`)
-* Compute pipeline & layout (`Pipeline.hpp`)
-* Material structs & presets (`Materials.hpp`)
-* SDL3 window handle (passed to constructor)
-
-== Common Gotchas & FAQ
-
-[qanda]
-Why is the image upside down without the blit flip?::
-  Vulkan swapchain images have top-left origin — most people expect bottom-left. The Y-flip happens in the blit.
-
-Window goes black after resize/fullscreen toggle?::
-  Should never happen now — we poll real pixel size every frame and rebuild only when actually needed.
-
-Why keep a previous-frame HDR copy?::
-  Future-proof for temporal accumulation, reprojection, variance-guided denoising, motion blur, etc.
-
-How do I force higher internal resolution?::
-  Increase `MaxResolutionScale` in options (default 1.2×) — adaptive logic will try to reach it when GPU load is low.
-
-Shader doesn't update after I edit canvas.comp?::
-  Ensure your build/hot-reload system recompiles to `canvas.spv` in the correct runtime path.
-
-== Final Words
-
-`RayCanvas` is intentionally boring and bulletproof so the really magical parts — lighting, materials, procedural worlds, cinematic camera — can shine without fighting the renderer.
-
-Paint forever.  
 AMOURANTH FOREVER 💖
