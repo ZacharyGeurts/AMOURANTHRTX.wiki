@@ -1,102 +1,112 @@
-= camera.hpp — The One True Camera
+= AMOURANTH RTX Camera — Cinematic Orbiting & Depth-of-Field
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.91-beta (March 2026)
+v1.0 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-== Overview
+== Welcome to the AMOURANTH Camera 💖
 
-camera.hpp defines **THE ONE TRUE CAMERA** — a thread-safe, genesis-timed, cinematic singleton that drives all ray generation in AMOURANTHRTX.
+The **Camera** is the beating heart of how players (and the renderer) experience the living world.
 
-It is not just a matrix provider; it is a living, breathing entity:
+It is a **cinematic orbiting camera** with smooth, genesis-timed transitions, depth-of-field parameters, and thread-safe access — designed to feel luxurious and film-like even during interactive movement.
 
-* Smooth transitions between states (position, orientation, FOV, aperture, focus)
-* Genesis-clock relative motion (no external dt needed)
-* Cached view matrix with atomic invalidation
-* Cinematic helpers: dolly, crane, zoom, rack focus, lookAt
-* Secure getters (const, locked) + inline wrappers (CAM_POS, CAM_FWD, etc.)
-
-Accessed globally via CAM reference — secure, no macro hell.
+No jarring snaps. No fighting the controls. Just buttery pans, dollies, cranes, racks, and orbits — all synchronized to the sealed **genesis clock** so that replays, accumulation, and temporal effects stay perfectly consistent.
 
 == Core Philosophy
 
-* All motion and transitions are relative to TotalTime::seconds() (genesis clock)
-* No external delta-time — camera self-updates using sealed time
-* Smooth cubic ease-out transitions for cinematic feel
-* Thread-safe setters/getters (mutex + atomic generation)
-* View matrix cached + invalidated on any change
-* Designed for progressive rendering — smooth camera motion without jitter
+* **Single source of truth** — one singleton `Camera` instance (`CAM`)
+* All state is **genesis-timed** — motion and transitions use `TotalTime::seconds()` (sealed clock)
+* **Smooth interpolation** for position, orientation, FOV, focus distance, aperture
+* **Thread-safe** getters/setters with minimal locking (atomic generation counter for cache invalidation)
+* **Cinematic defaults** tuned for dramatic orbiting views (slight bobbing, look-down toward water/horizon)
+* Supports **DoF-aware rendering** (aperture + focus distance passed to compute shader)
+* Never fights the accumulation — camera movement can optionally trigger gentle reset or reprojection
 
-== Key Features
+== Key Features You Feel
 
-[cols="1,4",options="header"]
+* Eternal orbiting default view — gentle sinusoidal height & distance swing
+* Look-at helper with automatic up-vector correction
+* Smooth transitions (cubic ease-out) for any parameter change
+* Dolly / crane / zoom / rack-focus cinematic controls
+* Prev-position tracking — perfect for motion vectors & temporal accumulation
+* Optional orthographic 2D projection mode (for menus / debug overlays)
+* Extremely low-latency view matrix caching (only recomputed when dirty)
+
+== Camera State
+
+Every important property lives in `CameraState`:
+
+[width="80%",cols="1,2,3",options="header"]
 |===
-| Feature                      | Description
-| Genesis-relative timing      | Uses TotalTime::get().seconds() — no dt param needed
-| Smooth state transitions     | targetState → currentState over duration (cubic ease-out)
-| Thread-safe access           | Mutex on state, atomic generation for cache invalidation
-| Cinematic helpers            | dolly(), crane(), zoom(), rackFocus(), lookAt()
-| Cached view matrix           | ensureCached() — regenerated only when needed
-| Inline wrappers              | CAM_POS(), CAM_FWD(), CAM_ZOOM(), CAM_RACK(), etc.
+| Field          | Type          | Meaning / Typical Range
+
+| position       | glm::vec3     | World-space eye location
+| orientation    | glm::quat     | Eye orientation (forward = -Z in camera space)
+| fov            | float         | Vertical field of view (degrees), 30–120
+| aperture       | float         | DoF circle-of-confusion radius multiplier (0.01–2.0+)
+| focusDistance  | float         | Distance to focal plane (meters), 0.1–∞
 |===
 
-== Usage Examples
+== Default Cinematic Orbit Behavior
 
-=== Basic Reset & Look
+Even when idle, the camera gently breathes:
 
-[source,cpp]
-----
-CAM.reset();                    // Back to start position/orientation/FOV
-CAM.lookAt(glm::vec3(0,0,0));   // Look at origin (smooth)
-----
+* **Height** oscillates ±`CAMERA_HEIGHT_SWING` around `CAMERA_BASE_HEIGHT` at `CAMERA_HEIGHT_FREQ`
+* **Distance** oscillates ±`CAMERA_DISTANCE_SWING` around `CAMERA_BASE_DISTANCE` at `CAMERA_DISTANCE_FREQ`
+* **Look target** biased downward (`CAMERA_LOOK_AT_Y_OFFSET`) toward ground/water
 
-=== Smooth Camera Movement
+This gives the eternal “floating above the scene” cinematic feel without user input.
 
-[source,cpp]
-----
-CAM.dolly(5.0f);                // Move forward 5 units (scaled by time)
-CAM.crane(2.0f);                // Move up 2 units
-CAM.zoom(-10.0f);               // Zoom in (reduce FOV)
-CAM.rackFocus(5.0f, 3.0f);      // Rack focus to 5m over 3 seconds
-----
+== Important Methods
 
-=== In Render Loop
+[width="90%",cols="2,5,3",options="header"]
+|===
+| Method                     | Purpose                                      | Transition?
 
-[source,cpp]
-----
-CAM.update();                   // Advance transitions using genesis time
+| `reset()`                  | Snap to cinematic default view               | Instant
+| `transitionTo(state, sec)` | Smoothly interpolate to any new state        | Yes (default 1.5 s)
+| `lookAt(target, instant)`  | Orient to face a point                       | Optional
+| `dolly(amount)`            | Move forward/back along view direction       | Instant (frame-rate scaled)
+| `crane(amount)`            | Move up/down in world Y                      | Instant (frame-rate scaled)
+| `zoom(delta)`              | Change FOV (negative = zoom in)              | Smooth
+| `rackFocus(target, dur)`   | Animate focus distance (DoF pull)            | Yes (default 2 s)
+| `moveForward/Right/Up`     | Direct WASD-style movement                   | Instant
+| `view()`                   | Get current view matrix (cached)             | —
+| `projection(aspect)`       | Perspective or ortho (menu toggle)           | —
+|===
 
-// In shader or UBO update
-glm::mat4 view = CAM.view();
-glm::mat4 proj = CAM.projection(aspect);
-glm::vec3 pos  = CAM.position();
-----
+== Integration with RayCanvas
 
-=== Query State
+The camera feeds directly into the compute shader uniforms every frame:
 
-[source,cpp]
-----
-glm::vec3 fwd = CAM.forward();      // Normalized forward vector
-float currentFov = CAM.fov();
-float aperture   = CAM.aperture();
-float focusDist  = CAM.focusDistance();
-----
+* `CAM_POS()` → camera position (for ray origin)
+* `CAM_PREV_POS()` → previous frame position (motion vectors, reprojection)
+* `CAM_FWD()`, `CAM_RIGHT()`, `CAM_UP()` → basis vectors
+* `CAM_FOV()` → vertical FOV
+* `CAM_APERTURE()`, `CAM_FOCUS_DISTANCE()` → DoF parameters
 
-== Internal Details
+On significant camera movement, RayCanvas can:
 
-* CameraState struct holds position, orientation (quat), fov, aperture, focusDistance
-* currentState_ vs targetState_ — interpolated over transitionDurationSec_
-* transitionProgress_ [0..1] — cubic ease-out for cinematic motion
-* viewCache_ + generation_ — atomic invalidation, mutex-protected recalc
-* Inline wrappers (CAM_POS, CAM_FWD, etc.) — convenience without macros
+* gently fade accumulation weight
+* trigger temporal reprojection using `prevPosition_`
+* reset accumulation count only when desired (menu toggle)
 
-== Dependencies
+== Thread Safety & Performance
 
-* GLM (matrices, quats, transforms)
-* ELLIE.hpp (logging)
-* OptionsMenu.hpp (default values)
-* TotalTime (from ELLIE.hpp)
+* All getters lock briefly (but view matrix uses atomic `generation_` + cache)
+* Setters are locked — safe to call from UI, input, or scripting threads
+* Cache invalidation is cheap (atomic increment)
+* No allocations during hot path (`view()`, `position()`, etc.)
+
+== Summary — Why It Feels Cinematic
+
+* Genesis-timed → motion is deterministic across replays / accumulation
+* Smooth everything → no pops during orbit, zoom, focus pull
+* DoF parameters always available → ready for bokeh in the compute shader
+* Prev-position tracking → temporal techniques just work
+* Default orbit is already beautiful — no input required
 
 AMOURANTH FOREVER 💖
