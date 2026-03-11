@@ -1,97 +1,145 @@
-= Pipeline
+= AMOURANTH RTX Pipeline — Living World Compute Core
 Zachary Robert Geurts <gzac5314@gmail.com>
 v1.0 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-== Overview
+== Welcome to the Pipeline 💖
 
-`Pipeline` is the **Vulkan compute pipeline manager** for the real-time ray tracing canvas in *AMOURANTHRTX*.
+The **Pipeline** namespace is the bridge between the living world simulation, the camera, user options, and the GPU compute shader (`canvas.spv`).
 
 It owns:
 
-* Descriptor set layout and pipeline layout creation
-* Shader module loading (SPV from disk)
-* Compute pipeline creation / hot-reload
-* Push constant structure (`PushConstants`)
-* Dispatch to the single compute shader (`canvas.spv`)
+* the **compute pipeline** (`canvas_pipeline`)
+* the **descriptor set layout** (fixed bindings for HDR output + world data)
+* the **push constant block** that delivers the entire scene state every frame
+* hot-reload support for rapid shader iteration
+* procedural sun/moon direction calculation
+* safe dispatch grid computation
 
-The pipeline is bound once at startup and hot-reloadable during development.
+Everything is designed to feel **alive**: time-of-day, wind, weather, fog, DoF, exposure, temporal accumulation — all tunable in real-time via `Options::LivingWorld` and `Options::Rendering`.
 
-== Key Features
+== Core Philosophy
 
-* Descriptor bindings for output image + material library + future buffers
-* Push constants for time, camera, frame seed, material index
-* Hot-reload support (`hot_reload_shader()`) — reloads SPV without restart
-* Automatic pipeline recreation on shader change or invalid state
-* Clean shutdown (destroys pipeline, layout, descriptor layout)
-* Transient command buffer helpers for staging / copies
+* **One compute shader, one dispatch per frame** — progressive path tracing / hybrid rendering
+* **Push constants** carry the full living world snapshot (time, camera, environment, quality)
+* **No dynamic descriptor updates** during hot path — bindings are static and immutable
+* Shader hot-reload is first-class (just save `canvas.spv` → engine picks it up)
+* **Thread-safe initialization** — safe to call `dispatch_canvas()` from main render thread
+* Designed for **progressive accumulation** — works hand-in-hand with RayCanvas persistence
 
-== Structures
+== Key Structures
 
-=== PushConstants
+=== PushConstants (alignas(16))
 
-[cols="1,3,2",options="header"]
+This 256-byte (or less) block is pushed every frame and gives the shader everything it needs.
+
+[width="90%",cols="2,3,3",options="header"]
 |===
-| Field                  | Description                                      | Type
-| `time`                 | Total elapsed time (seconds)                     | `float`
-| `frameSeed`            | Per-frame RNG seed                               | `uint32_t`
-| `cameraPos`            | World-space camera position                      | `glm::vec3`
-| `_pad0`                | Padding for vec3 alignment                       | `float`
-| `cameraQuat`           | Camera orientation quaternion (xyzw)             | `glm::vec4`
-| `cameraFov`            | Vertical field of view (degrees)                 | `float`
-| `materialLibraryIndex` | Index into material storage buffer               | `uint32_t`
-| `_pad1[2]`             | Padding to 16-byte multiple                      | `float[2]`
+| Field                  | Type              | Purpose / Typical Range
+
+| time                   | float             | Total engine seconds (genesis clock)
+| frameSeed              | u32               | Per-frame RNG seed
+| cameraPos              | glm::vec3         | Eye position
+| cameraQuat             | glm::vec4         | Orientation quaternion (xyzw)
+| cameraFovDeg           | float             | Vertical FOV in degrees
+| aspectRatio            | float             | width / height
+| exposure               | float             | Tonemapping multiplier
+| sunDir / sunIntensity  | glm::vec3 / float | Procedural daylight direction & strength
+| moonDir / moonIntensity| glm::vec3 / float | Nighttime counterpart
+| windDir / windStrength | glm::vec3 / float | Global wind vector
+| temperatureC           | float             | °C — affects haze, water, etc.
+| humidity / airPressureKPa | float          | Weather simulation inputs
+| precipitationFactor    | float             | 0–1 rain/snow influence
+| fogDensity             | float             | Exponential fog strength
+| dayNightFactor         | float             | 0–1 (midnight → noon → midnight)
+| cloudCoverage          | float             | 0–1 sky coverage
+| debugFlags             | u32               | Bitfield for shader debug views
+| samplesPerPixel        | int               | SPP target (influences noise & accumulation)
+| temporalBlendStrength  | float             | How aggressively to blend history
+| maxRayRecursion        | int               | Max path depth
 |===
 
-=== Descriptor Bindings
+=== CanvasBindings (Descriptor Set 0)
 
-[cols="1,3,2",options="header"]
+Fixed layout — matches shader `layout(set = 0, binding = ...)` exactly.
+
+[width="80%",cols="1,2,3",options="header"]
 |===
-| Binding | Type                     | Purpose
-| 0       | `STORAGE_IMAGE`          | Output HDR image (`rgba32f`)
-| 1       | `UNIFORM_BUFFER`         | Scene uniforms (future)
-| 2       | `STORAGE_BUFFER`         | Geometry / instances (future)
-| 3       | `STORAGE_BUFFER`         | Lights / environment (future)
-| 4       | `STORAGE_BUFFER`         | Material library (`Material[]`)
-| 5       | `STORAGE_BUFFER`         | Textures / atlas (future)
+| Binding | Type                  | Shader Access         | Content
+
+| 0       | storage image         | writeonly             | Persistent HDR accumulation (R32G32B32A32_SFLOAT)
+| 1       | uniform buffer        | readonly              | Scene globals (reserved / future expansion)
+| 2       | storage buffer        | readonly              | Geometry / instance data (TLAS or procedural)
+| 3       | storage buffer        | readonly              | Lights + environment (procedural sky, HDRI…)
+| 4       | storage buffer        | readonly              | Material buffer (PBR + procedural params)
+| 5       | storage buffer        | readonly              | Texture atlas indices / procedural noise LUTs
 |===
 
 == Main Functions
 
-[cols="1,4",options="header"]
+[width="90%",cols="2,5,3",options="header"]
 |===
-| Function                            | Purpose
-| `load_canvas_shader()`              | Loads `canvas.spv` from disk (multiple path candidates)
-| `initialize()`                      | Creates descriptor set layout
-| `create_pipeline_layout()`          | Creates pipeline layout with push constants
-| `create_canvas_pipeline()`          | Creates / recreates compute pipeline from SPV
-| `dispatch_canvas()`                 | Binds pipeline → pushes constants → dispatches compute
-| `hot_reload_shader()`               | Destroys old pipeline → reloads new SPV → recreates pipeline
-| `shutdown()`                        | Destroys pipeline, layout, descriptor layout
+| Function                        | Purpose                                          | Called When?
+
+| `initialize()`                  | Creates static descriptor set layout             | Once on startup
+| `create_pipeline_layout()`      | Builds pipeline layout + push constant range     | Once (lazy)
+| `create_canvas_pipeline()`      | Loads `canvas.spv` → creates compute pipeline    | Startup + hot-reload
+| `load_canvas_shader()`          | Searches multiple paths for SPIR-V binary        | During pipeline creation
+| `dispatch_canvas(cmd, w, h, t)` | Binds pipeline → pushes full state → dispatches  | Every frame
+| `hot_reload_shader(path)`       | Force reload from custom path                    | Dev tool / file watcher
+| `shutdown()`                    | Destroys pipeline, layout, descriptor layout     | On exit
+| `computeSunDirection(tod)`      | Procedural sun vector from 0–24 hour time        | Internal use
+| `computeMoonDirection(tod)`     | Opposite of sun                                  | Internal use
 |===
 
-== Usage Flow
+== Typical Frame Usage (in RayCanvas / main loop)
 
-1. Startup → `initialize()` → `create_pipeline_layout()` → `create_canvas_pipeline()`
-2. Per frame (from `RayCanvas::maybeUpdateCanvas()`) → `dispatch_canvas(cmd, w, h, time)`
-3. Hot-reload (dev mode) → `hot_reload_shader("compute/canvas.spv")` on file change
-4. Shutdown → `Pipeline::shutdown()`
+[source,cpp]
+----
+// In maybeUpdateCanvas() or similar
+VkCommandBuffer cmd = ...;  // current frame command buffer
 
-== Dependencies
+int renderWidth  = currentInternalWidth;   // adaptive resolution
+int renderHeight = currentInternalHeight;
 
-* `AMOURANTHRTX.hpp` — Vulkan context, `rtx()`, `ext()`, `vkh`
-* `Materials.hpp` — material buffer binding (binding 4)
-* `Camera.hpp` — camera position/quat/FOV push
-* `OptionsMenu.hpp` — (future config hooks)
+Pipeline::dispatch_canvas(cmd,
+                          renderWidth,
+                          renderHeight,
+                          TotalTime::get().seconds());
 
-== Notes
+// After dispatch:
+// - copy current HDR → previous HDR (if temporal)
+// - transition HDR to TRANSFER_SRC
+// - blit to swapchain with Y-flip
+----
 
-* No UBOs — everything is push constants or storage buffers
-* Shader hot-reload is triggered by filesystem watcher in `RayCanvas`
-* Pipeline layout is shared — safe for hot-reload without recreating descriptors
-* Binding 4 (`STORAGE_BUFFER`) points to the material library — supports dynamic updates
+== Hot-Reload Workflow
+
+. Edit GLSL → compile to `canvas.spv` (glslangValidator, shaderc, etc.)
+. Save file in `compute/` or `bin/.../compute/`
+. Engine auto-detects change (or call `Pipeline::hot_reload_shader()` manually)
+. Next frame: old pipeline destroyed, new one created, dispatch continues
+
+No restart needed. Accumulation survives (unless shader changes reset logic).
+
+== Integration Points
+
+* **Camera** — pulls `CAM.position()`, `CAM.orientation()`, `CAM.fov()`
+* **Options** — reads `Options::LivingWorld::*` and `Options::Rendering::*`
+* **RayCanvas** — calls `dispatch_canvas()` after resize checks
+* **Materials** — bound via storage buffer (binding 4)
+* **Temporal** — `temporalBlendStrength` controls history influence
+
+== Summary — What Makes It "Living World"
+
+* Full environment state (sun/moon, wind, weather, fog, clouds) every frame
+* Procedural lighting with smooth day/night cycle
+* Hot-reload paradise for shader developers
+* Push-constant heavy → zero descriptor binding churn
+* Ready for progressive path tracing, DoF, motion blur, temporal accumulation
 
 AMOURANTH FOREVER 💖
