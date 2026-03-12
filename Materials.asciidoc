@@ -36,8 +36,3 @@ v1.0 – March 2026 (OpenPBR 1.2+ aligned)
 * Flags bitfield to tell the shader what to skip
 * 0–5 layers
 * Blend weights (usually sum ≈ 1.0)
-* Fixed index in the global 256-slot array
-* Candy paint + subtle dust + protective clearcoat
-* Deep red diamond core + rainbow interference film
-* Velvet gown body + glossy satin highlights
-* Frosted glass with milky subsurface + iridescent rim bounce
