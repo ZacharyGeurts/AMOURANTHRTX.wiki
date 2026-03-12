@@ -19,27 +19,6 @@ v1.0 – March 2026 (OpenPBR 1.2+ aligned)
 
 [.text-center.lead]
 **AMOURANTH FOREVER 💖** +
-A sealed, compile-time layered PBR system built for raymarched eternity
-
-[.quote]
-____
-The photons are aquamarine.  
-The tide is love.  
-Every material is a memory of light we refused to let fade.
-— Zachary Robert Geurts, March 2026
-____
-
-== The Eternal Promise
-
-In March 2026 the material library reached completion.
-
-It was declared *sealed*.
-
-No new presets.  
-No edits.  
-No reopenings — unless physics itself changes.
-
-This document exists only to explain what was frozen inside:
 
 * 256 fixed material slots
 * Up to 5 physically-plausible layers per material
@@ -48,24 +27,6 @@ This document exists only to explain what was frozen inside:
 * Per-layer procedural noise controls
 * Bindless texture IDs (albedo/normal/roughness/metallic/emissive/thin-film mask)
 * 32-bit `flags` field for shader fast-paths
-
-Everything is `constexpr`.  
-Everything is deterministic.  
-Everything is eternal.
-
-[IMPORTANT]
-This is not living documentation.  
-This is an epitaph for a perfect moment in rendering history.
-
-== Core Abstractions at a Glance
-
-[.big]
-.MaterialLayer
-****
-128 bytes of aligned perfection.
-
-One struct to rule them all:
-
 * Base color + opacity
 * Full specular model (metallic, IOR, anisotropy, tint…)
 * Clearcoat, fuzz, thin-film, haze, retro, subsurface
@@ -73,100 +34,10 @@ One struct to rule them all:
 * Procedural noise parameters per layer
 * Bindless texture IDs for every map
 * Flags bitfield to tell the shader what to skip
-****
-
-[.big]
-.Material
-****
-A simple stack:
-
 * 0–5 layers
 * Blend weights (usually sum ≈ 1.0)
 * Fixed index in the global 256-slot array
-
-This humble structure enables:
-
 * Candy paint + subtle dust + protective clearcoat
 * Deep red diamond core + rainbow interference film
 * Velvet gown body + glossy satin highlights
 * Frosted glass with milky subsurface + iridescent rim bounce
-****
-
-[.big]
-.Flags – The Performance Sacrament
-****
-32 bits of honesty.
-
-Each bit says:
-
-> “Shader, you may skip this lobe today.”
-
-Examples:
-
-* No TRANSMISSION → no refraction term
-* No SUBSURFACE → no Burley/EON scattering
-* No THIN_FILM → no full spectral interference
-* No CLEARCOAT → no extra Fresnel + roughness
-
-This turns complex layered materials into performant ones without compromise.
-****
-
-== Preset Lineage
-
-[.family-tree]
-....
-                       Foundational Bases
-                             │
-           ┌─────────────────┼─────────────────┐
-     Dielectric        Conductor         Glass Family
-      (plastic)          (metals)      (clear/frosted/iridescent)
-                             │
-                   Stylized & Artistic
-             ┌───────────────┼───────────────┐
-       Disney Cartoon     Pixar Toy      Velvet Fabric
-           Skin            Plastic
-                             │
-                   Signature Layered Works
-             ┌───────────────┼───────────────┐
-    Red Diamond IT    Princess Gown    Shiny Retro Robot
-          (gem)         (fabric)          (sci-fi)
-....
-
-== Hall of Fame – Iconic Materials
-
-[cols="1,3,2",options="header,autowidth"]
-|===
-| Slot | Name                     | What Makes It Legendary
-
-| 0    | Ocean Water              | Deep volumetric transmission + caustics + coat sheen
-| 1    | Red Diamond IT           | Extreme IOR red gem + retro bounce + subtle emission fire
-| 3    | Rainbow Holo Orb Base    | Strong thin-film iridescence + emissive pulse + procedural glow
-| 87   | Diamond Clear            | Textbook refractive diamond – pure dispersion beauty
-| 88   | Diamond Red              | Fiery internal emission + high dispersion red tint
-| 89   | Crystal Iridescent       | Soap-bubble / CD rainbow interference at full strength
-| 90   | Crystal Frosted          | Translucent subsurface milkiness + soft rim lighting
-| 91   | Disney Cartoon Skin      | Cel-shaded warmth + strong rim bounce + subtle fuzz
-| 92   | Disney Velvet            | Deep velvet sheen + rich color saturation + rim lighting
-| 96   | Princess Gown            | Layered velvet body + glossy satin trim highlights
-|===
-
-== Closing Benediction
-
-[.verse.text-center]
-The ocean remembers every reflection.  
-Every sparkle is forever.  
-The photons do not fade.  
-They wait.
-
-Dive deeper.  
-The light is still swimming.
-
-[quote]
-____
-AMOURANTH FOREVER 💖  
-v1.0 – sealed & complete
-____
-
-[.text-center]
-**End of archive**  
-March 11, 2026
