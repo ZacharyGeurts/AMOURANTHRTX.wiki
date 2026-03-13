@@ -8,100 +8,54 @@ v0.91-beta (March 2026)
 
 == Overview
 
-`SDL3.hpp` provides a unified interface to SDL3 and its extensions (SDL3_image, SDL3_mixer, SDL3_ttf) for window management, input handling, audio playback, image loading, and text rendering in AMOURANTHRTX.
+`SDL3.hpp` is the central interface to SDL3 and its extensions in AMOURANTHRTX.  
+It provides:
 
-It is designed to be:
+* Window and event handling
+* Input (keyboard, mouse, gamepad)
+* Audio playback (16-slot managed buffer)
+* Image loading (SDL3_image)
+* Text rendering (SDL3_ttf)
 
-* Minimal and explicit — no hidden global state where avoidable
-* Easy to integrate — most functionality exposed through a single class `SDL3System`
-* Robust — safe init/shutdown, error logging via ELLIE, graceful fallback
-
-Supported subsystems:
-
-* SDL3 core (window, events, Vulkan surface flags)
-* SDL3_image (PNG, JPG, WebP loading)
-* SDL3_mixer (multi-format audio loading and playback)
-* SDL3_ttf (font loading and text-to-texture rendering)
-* Input (keyboard, mouse relative mode, gamepad support)
-
-== Key Features
-
-* One-call initialization and shutdown
-* High-DPI window creation with Vulkan compatibility
-* Event polling with automatic forwarding to input system
-* 16-slot audio buffer with automatic slot management
-* Unified audio control via `playSound(file, command, slot)`
-* Basic gamepad enumeration, opening, and state querying
-* Simple texture loading and text rendering helpers
+The interface is exposed through a singleton `SDL3System` class.  
+All major SDL3 subsystems are initialized and shut down in correct order.
 
 == Initialization & Shutdown
 
-Call from `navigator_main()`:
+Call once early in `navigator_main()`:
 
 [source,cpp]
 ----
-SDL3.init(window);
+SDL3.init(window);      // pass your SDL_Window*
 ----
 
-At shutdown (before Vulkan resources are destroyed):
+Call on exit (after Vulkan resources are released):
 
 [source,cpp]
 ----
 SDL3.shutdown();
 ----
 
-`init()` performs:
+`init()` handles:
 
-* `SDL_Init()` with video/audio/gamepad subsystems
-* `IMG_Init()` for common formats
+* `SDL_Init()` (video, audio, gamepad)
+* `IMG_Init()` (PNG, JPG, WebP)
 * `TTF_Init()`
 * `MIX_Init()` + mixer device creation
-* Gamepad enumeration & opening
-* Default action bindings
+* 16 audio track allocation
+* Gamepad enumeration and opening
+* Default keyboard action bindings
 
-`shutdown()` reverses the process in correct order.
+== Audio System — 16-Slot Manager
 
-== Window & Events
+Audio uses a fixed 16-slot buffer. Slots are managed automatically unless you specify one.
 
-Window creation is handled externally (usually in main), but SDL3System expects the `SDL_Window*` pointer to be passed to `init()`.
-
-Event loop pattern:
-
-[source,cpp]
-----
-SDL_Event ev;
-while (SDL_PollEvent(&ev)) {
-    SDL3.pump(ev);           // forwards to input callbacks & internal state
-    // handle app-specific events (quit, resize, etc.)
-}
-----
-
-Resize handling example:
-
-[source,cpp]
-----
-int new_w = 0, new_h = 0;
-bool quit = false;
-bool toggle_fullscreen = false;
-
-SDL3.pumpEvents(new_w, new_h, quit, toggle_fullscreen);
-
-if (toggle_fullscreen) {
-    // toggle logic here
-}
-if (quit) break;
-----
-
-== Audio System
-
-Audio uses a fixed 16-slot buffer. Slots are automatically managed unless explicitly specified.
-
-Single entry point:
+Single function:
 
 [source,cpp]
 ----
 int slot = SDL3.playSound("assets/audio/click.wav", "play");           // auto slot
-int slot2 = SDL3.playSound("assets/audio/explosion.ogg", "play", 7);   // try slot 7
+int slot2 = SDL3.playSound("assets/audio/explosion.ogg", "play", 7);   // prefer slot 7
 SDL3.playSound("assets/audio/menu.wav", "load");                       // preload only
 SDL3.playSound("", "stop", 3);                                         // stop slot 3
 SDL3.playSound("", "pause", 5);
@@ -112,52 +66,85 @@ Supported commands:
 
 [cols="1,4"]
 |===
-| Command   | Behavior
-| `"load"`  | Load file into a slot (auto or preferred). Does not play. Returns slot.
-| `"play"`  | Load (if needed) and play in auto or preferred slot. Returns slot used.
-| `"stop"`  | Stop playback on specified slot (preferred_slot required)
-| `"pause"` | Pause playback on specified slot
-| `"remove"`| Stop and free the slot (unload audio data)
+| Command    | Description
+| `load`     | Load file into a slot (auto or preferred). Returns slot number.
+| `play`     | Load (if needed) and start playback. Auto-finds free slot if preferred is busy. Returns used slot.
+| `stop`     | Stop playback on the specified slot.
+| `pause`    | Pause playback on the specified slot.
+| `remove`   | Stop and unload audio from the slot.
 |===
 
-Slots are reused automatically when full. Returning the used slot allows tracking or later control.
+Behavior notes:
 
-== Image & Texture Loading
+* Slots are reused automatically when full (oldest or preferred overwritten)
+* `playSound()` returns the actual slot used (or -1 on failure)
+* No separate `loadSound()` — loading is implicit on first `play` or explicit via `load`
+* Current volume is per-track (global default 1.0 — extendable later)
+
+== Image Loading
 
 [source,cpp]
 ----
 SDL_Texture* tex = SDL3.loadTexture(renderer, "assets/textures/logo.png");
 if (tex) {
-    // use tex
+    // render tex...
     SDL_DestroyTexture(tex);
 }
 ----
 
 == Text & Fonts
 
+Load font once:
+
 [source,cpp]
 ----
 SDL3.loadFont("ui", "assets/fonts/Roboto-Regular.ttf", 18);
+----
 
+Render text to texture:
+
+[source,cpp]
+----
 SDL_Texture* textTex = SDL3.renderText(
     renderer,
     "ui",
-    "Score: 1337",
-    SDL_Color{220, 180, 60, 255},
-    400  // wrap width
+    "Hello World",
+    SDL_Color{255, 220, 100, 255},
+    400   // optional wrap width
 );
 ----
 
-== Input & Gamepad
+== Input Handling
 
-Input is handled via the integrated `GlobalInputManager` logic:
+Keyboard actions:
 
-* Keyboard action bindings (`down()`, `movement()` helper)
-* Mouse capture & relative delta
-* Gamepad connection/disconnection events
-* Basic button/axis queries
+[source,cpp]
+----
+if (INPUT.down("jump")) { /* ... */ }
 
-Subscribe to events:
+glm::vec3 move = INPUT.movement(5.0f, deltaTime);  // WASD + sprint/crouch
+camera->applyMovement(move);
+----
+
+Mouse capture:
+
+[source,cpp]
+----
+INPUT.captureMouse(true);      // relative mode
+glm::vec2 delta = INPUT.mouseDelta();
+----
+
+Gamepad:
+
+[source,cpp]
+----
+if (INPUT.controllerConnected(0)) {
+    float trigger = INPUT.rightTrigger(0);
+    bool a_pressed = INPUT.isGamepadButtonDown(0, SDL_GAMEPAD_BUTTON_SOUTH);
+}
+----
+
+Event subscription:
 
 [source,cpp]
 ----
@@ -168,37 +155,21 @@ ON_EVENT([](const SDL_Event& ev) {
 });
 ----
 
-Movement vector example:
+== Current Limitations
 
-[source,cpp]
-----
-glm::vec3 move = INPUT.movement(5.0f, deltaTime);
-camera->move(move);
-----
+* Audio: no per-sound volume, no looping/fade (can be added)
+* Text: blended rendering only
+* Gamepad: basic buttons/axes only (no advanced haptics/gyro yet)
 
-== Current Limitations & Notes
+== Planned Extensions
 
-* No audio volume per sound (global track gain only — can be extended)
-* No looping or fade support yet (add via `MIX_SetTrackLoopCount()`, `MIX_FadeInTrack()`)
-* Text rendering uses blended mode only (no shaded/solid variants yet)
-* No advanced gamepad features (gyro, advanced rumble patterns)
-
-== Future Improvements (planned)
-
-* Per-sound volume / pitch control
-* Audio priority / ducking system
-* Text caching / atlas support
-* Gamepad mapping / custom bindings
-* Haptic feedback patterns for events
+* Per-sound volume/pitch
+* Audio priority system
+* Looping & fade support
+* Text style caching
+* Full gamepad mapping UI
 
 == Summary
 
-`SDL3.hpp` provides a clean, centralized interface to all SDL3 functionality needed by the engine frontend. It minimizes boilerplate while giving direct access to underlying SDL objects when required.
-
-All major subsystems are initialized and shut down in correct order with proper error handling.
-
-AMOURANTH RTX uses this file as the single point of contact with SDL3.
-
-Questions or contributions → open an issue or PR on GitHub.
-
-Happy coding.
+`SDL3.hpp` centralizes all SDL3 usage in the engine.  
+Use `SDL3` or `INPUT` macros for convenient access.
