@@ -14,7 +14,9 @@ This file celebrates SDL3: fast, modern, cross-platform, and finally free of the
 
 * Window creation with Vulkan flags and high-DPI support
 * Event polling (resize, quit, fullscreen toggle)
-* Audio device + stream setup for simple WAV playback
+* Audio device + stream setup (respects Options::Audio SAMPLE_RATE / CHANNELS)
+* Unified sound loading & playback (WAV native + MP3/OGG/FLAC via optional SDL3_mixer)
+* 8-slot rotational audio with database caching
 * Gamepad enumeration, opening, and rumble feedback
 * Clean subsystem init / cleanup in one call pair
 
@@ -42,13 +44,12 @@ In AMOURANTHRTX, SDL3 is not just a dependency — it's the heartbeat of user in
 | Function                     | Purpose
 | sdl_init_all(w, h, title)    | One-call startup: SDL_Init → window → gamepads → audio → InputManager
 | sdl_cleanup_all()            | Reverse shutdown: audio → gamepads → window → SDL_Quit
-| sdl_window_create()          | Creates resizable, Vulkan, high-DPI window (fullscreen optional)
-| sdl_poll_events()            | Polls all events, forwards to InputManager, detects resize/quit/fullscreen
+| sdl_window_create()          | Creates Vulkan, high-DPI window (respects START_FULLSCREEN, BORDERLESS, ALLOW_RESIZE)
+| sdl_poll_events()            | Polls all events, forwards to InputManager, detects resize/quit/fullscreen toggle
 | sdl_toggle_fullscreen()      | Toggles fullscreen mode cleanly
-| sdl_audio_init()             | Opens default playback device + creates bound audio stream
-| sdl_audio_load_sound()       | Loads WAV files into memory (name → SoundData)
-| sdl_audio_play_sound()       | Queues WAV data to stream (non-blocking)
-| sdl_gamepads_init()          | Enumerates + opens all connected gamepads + optional rumble test
+| sdl_audio_init()             | Opens default playback device + creates bound audio stream (uses Options::Audio settings)
+| sdl_play_sound(path, name, cmd, slot) | Unified load/play/control: "play", "load", "pause", "resume", "stop", "stopall" — 8 slots
+| sdl_gamepads_init()          | Enumerates + opens all connected gamepads + optional rumble test (ENABLE_HAPTICS_FEEDBACK)
 |===
 
 == Usage in Navigator
@@ -70,7 +71,8 @@ bool quit = false, toggle_fs = false;
 int w = 0, h = 0;
 sdl_poll_events(w, h, quit, toggle_fs);
 if (toggle_fs) sdl_toggle_fullscreen();
-raycanvas->onResize(w, h);
+if (quit) break;
+raycanvas->maybeUpdateCanvas();
 ----
 
 On exit:
@@ -78,32 +80,36 @@ On exit:
 [source,cpp]
 ----
 raycanvas.reset();
+Pipeline::shutdown();
 sdl_cleanup_all();
 ----
 
 == Audio Celebration
 
-SDL3 audio is beautiful in its simplicity:
+SDL3 audio is beautiful in its simplicity — and now even more powerful:
 
 * SDL_OpenAudioDevice() → default playback
-* SDL_CreateAudioStream() → desired spec (F32, stereo, 48kHz)
+* SDL_CreateAudioStream() → desired spec (respects SAMPLE_RATE / CHANNELS)
 * SDL_BindAudioStream() → connects stream to device
-* SDL_PutAudioStreamData() → fire-and-forget WAV bytes
+* SDL_PutAudioStreamData() → fire-and-forget bytes (with auto-conversion)
+* Optional SDL3_mixer → loads MP3/OGG/FLAC/MOD/etc. via Mix_LoadWAV
+* 8-slot system → independent playback, overlap allowed, database caching
+* Commands: "play" (auto-load + overlap), "load", "stop", "pause", "resume", "stopall"
 
-No callbacks, no manual mixing — just queue and forget. Perfect for a toy engine.
+No callbacks, no manual mixing — just queue and forget. Perfect for splash screens, UI clicks, and ambient effects.
 
 == Gamepad Love
 
 SDL_GetGamepads() → array of IDs  
 SDL_OpenGamepad(id) → SDL_Gamepad*  
-SDL_RumbleGamepad() → instant haptic feedback  
+SDL_RumbleGamepad() → instant haptic feedback (if ENABLE_HAPTICS_FEEDBACK)  
 Events auto-pumped to InputManager — zero boilerplate
 
 == Final Thoughts
 
 SDL3 is not just a library — it's freedom.
 
-It lets AMOURANTHRTX focus on ray tracing beauty while handling the real world with grace: windows that resize, audio that plays, gamepads that rumble, inputs that feel alive.
+It lets AMOURANTHRTX focus on ray tracing beauty while handling the real world with grace: windows that resize without black screens, audio that plays any format, gamepads that rumble, inputs that feel alive.
 
 Thank you, SDL team.  
 You made 2026 feel like the future.
