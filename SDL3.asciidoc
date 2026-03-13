@@ -8,139 +8,119 @@ v0.91-beta (March 2026)
 
 == Overview
 
-`SDL3.hpp` is the central interface to SDL3 and its extensions in AMOURANTHRTX.  
-It provides:
+SDL3.hpp is the radiant, unbreakable bridge that connects AMOURANTHRTX to the future — SDL3 itself.  
+This single header brings in the full power of SDL3 core + image + mixer + ttf, plus our custom 16-slot audio manager and integrated input system.
 
-* Window and event handling
-* Input (keyboard, mouse, gamepad)
-* Audio playback (16-slot managed buffer)
-* Image loading (SDL3_image)
-* Text rendering (SDL3_ttf)
+It handles:
 
-The interface is exposed through a singleton `SDL3System` class.  
-All major SDL3 subsystems are initialized and shut down in correct order.
+* Vulkan-ready high-DPI window + event pumping
+* Unified input (keyboard actions, mouse capture, gamepad hot-plug)
+* 16-slot rotational audio buffer with smart auto-allocation
+* One-call audio control: load/play/stop/pause/remove
+* Image loading (PNG/JPG/WebP)
+* Font loading & beautiful text rendering
 
-== Initialization & Shutdown
+Everything is clean, crash-safe, and designed to feel effortless.
 
-Call once early in `navigator_main()`:
+== Why SDL3 Feels Like Freedom
+
+SDL3 (2025–2026 main branch) is the real deal:
+
+* Clean, modern API — no legacy baggage
+* Native high-DPI, Vulkan surface flags just work
+* Audio streams + mixer = perfect for games without pain
+* Gamepad API finally sane (no more joypad confusion)
+* Explicit subsystems — no hidden globals
+* Active development — it's alive and getting better
+
+In AMOURANTHRTX, SDL3 isn't just a backend.  
+It's the living pulse of every click, sound, and controller rumble.
+
+== Key Functions
+
+[cols="1,4",options="header"]
+|===
+| Function                              | Purpose
+| SDL3.init(window)                     | One-shot startup: SDL3 core + audio + ttf + input + gamepads
+| SDL3.shutdown()                       | Safe shutdown in correct order
+| SDL3.playSound(file, cmd, slot?)      | The only audio function you need — load/play/stop/pause/remove (see below)
+| SDL3.loadTexture(renderer, path)      | Load PNG/JPG/WebP → SDL_Texture
+| SDL3.loadFont(name, path, size)       | Load font for UI text
+| SDL3.renderText(renderer, font, text, color, wrap?) | Render text → texture
+| INPUT.down(action)                    | Is action held? (WASD/jump/etc.)
+| INPUT.movement(speed, dt)             | Get WASD movement vector with sprint/crouch modifiers
+| INPUT.captureMouse(enable)            | Relative mouse mode for camera look
+| ON_EVENT(cb)                          | Subscribe to any SDL event
+|===
+
+== Audio — The 16-Slot Glory
+
+We now have a fixed **16-slot audio buffer** — smart, automatic, and user-controllable when you want it.
+
+Single entry point:
 
 [source,cpp]
 ----
-SDL3.init(window);      // pass your SDL_Window*
-----
-
-Call on exit (after Vulkan resources are released):
-
-[source,cpp]
-----
-SDL3.shutdown();
-----
-
-`init()` handles:
-
-* `SDL_Init()` (video, audio, gamepad)
-* `IMG_Init()` (PNG, JPG, WebP)
-* `TTF_Init()`
-* `MIX_Init()` + mixer device creation
-* 16 audio track allocation
-* Gamepad enumeration and opening
-* Default keyboard action bindings
-
-== Audio System — 16-Slot Manager
-
-Audio uses a fixed 16-slot buffer. Slots are managed automatically unless you specify one.
-
-Single function:
-
-[source,cpp]
-----
-int slot = SDL3.playSound("assets/audio/click.wav", "play");           // auto slot
-int slot2 = SDL3.playSound("assets/audio/explosion.ogg", "play", 7);   // prefer slot 7
-SDL3.playSound("assets/audio/menu.wav", "load");                       // preload only
+int slot = SDL3.playSound("assets/audio/click.wav", "play");           // auto-assign free slot
+int slot2 = SDL3.playSound("assets/audio/explosion.ogg", "play", 7);   // prefer slot 7 (auto-fallback if busy)
+SDL3.playSound("assets/audio/ambience.mp3", "load");                   // preload only — no play
 SDL3.playSound("", "stop", 3);                                         // stop slot 3
 SDL3.playSound("", "pause", 5);
-SDL3.playSound("", "remove", 2);                                       // free slot 2
+SDL3.playSound("", "remove", 2);                                       // stop + free slot 2
 ----
 
-Supported commands:
+Commands:
 
 [cols="1,4"]
 |===
-| Command    | Description
-| `load`     | Load file into a slot (auto or preferred). Returns slot number.
-| `play`     | Load (if needed) and start playback. Auto-finds free slot if preferred is busy. Returns used slot.
-| `stop`     | Stop playback on the specified slot.
-| `pause`    | Pause playback on the specified slot.
-| `remove`   | Stop and unload audio from the slot.
+| Command   | What it does
+| `load`    | Load file into a slot (auto or preferred). Returns the slot number used.
+| `play`    | Load (if needed) + start playback. Tries preferred slot, falls back to any free one. Returns used slot.
+| `stop`    | Stop playback on the given slot (slot required)
+| `pause`   | Pause playback on the given slot
+| `remove`  | Stop + unload audio from the slot (frees memory)
 |===
 
-Behavior notes:
+Slot rules:
 
-* Slots are reused automatically when full (oldest or preferred overwritten)
-* `playSound()` returns the actual slot used (or -1 on failure)
-* No separate `loadSound()` — loading is implicit on first `play` or explicit via `load`
-* Current volume is per-track (global default 1.0 — extendable later)
+* 16 fixed slots — when full, overwrites oldest or preferred slot
+* `playSound()` always returns the actual slot used (great for later control)
+* No separate `loadSound()` — loading happens implicitly on first play or explicitly via "load"
+* Perfect for UI clicks, weapon sounds, ambient loops, voice lines — overlap allowed
 
-== Image Loading
+== Input & Gamepad
 
-[source,cpp]
-----
-SDL_Texture* tex = SDL3.loadTexture(renderer, "assets/textures/logo.png");
-if (tex) {
-    // render tex...
-    SDL_DestroyTexture(tex);
-}
-----
-
-== Text & Fonts
-
-Load font once:
-
-[source,cpp]
-----
-SDL3.loadFont("ui", "assets/fonts/Roboto-Regular.ttf", 18);
-----
-
-Render text to texture:
-
-[source,cpp]
-----
-SDL_Texture* textTex = SDL3.renderText(
-    renderer,
-    "ui",
-    "Hello World",
-    SDL_Color{255, 220, 100, 255},
-    400   // optional wrap width
-);
-----
-
-== Input Handling
-
-Keyboard actions:
+Keyboard actions are pre-bound (WASD + sprint/crouch/jump/shoot/interact):
 
 [source,cpp]
 ----
 if (INPUT.down("jump")) { /* ... */ }
 
-glm::vec3 move = INPUT.movement(5.0f, deltaTime);  // WASD + sprint/crouch
-camera->applyMovement(move);
+glm::vec3 move = INPUT.movement(8.0f, deltaTime);   // WASD + modifiers
+camera->move(move);
 ----
 
-Mouse capture:
+Mouse look:
 
 [source,cpp]
 ----
-INPUT.captureMouse(true);      // relative mode
+INPUT.captureMouse(true);
 glm::vec2 delta = INPUT.mouseDelta();
+yaw -= delta.x * sensitivity;
+pitch -= delta.y * sensitivity;
 ----
 
-Gamepad:
+Gamepad hot-plug:
+
+* Auto-detect connect/disconnect
+* Primary controller in slot 0
+* Query buttons/triggers:
 
 [source,cpp]
 ----
 if (INPUT.controllerConnected(0)) {
-    float trigger = INPUT.rightTrigger(0);
-    bool a_pressed = INPUT.isGamepadButtonDown(0, SDL_GAMEPAD_BUTTON_SOUTH);
+    float rt = INPUT.rightTrigger(0);           // sprint analog
+    bool a = INPUT.isGamepadButtonDown(0, SDL_GAMEPAD_BUTTON_SOUTH);
 }
 ----
 
@@ -150,26 +130,42 @@ Event subscription:
 ----
 ON_EVENT([](const SDL_Event& ev) {
     if (ev.type == SDL_EVENT_WINDOW_RESIZED) {
-        // handle resize
+        // resize Vulkan swapchain here
     }
 });
 ----
 
-== Current Limitations
+== Text & Images
 
-* Audio: no per-sound volume, no looping/fade (can be added)
-* Text: blended rendering only
-* Gamepad: basic buttons/axes only (no advanced haptics/gyro yet)
+Fonts:
 
-== Planned Extensions
+[source,cpp]
+----
+SDL3.loadFont("ui", "assets/fonts/Roboto-Regular.ttf", 18);
+----
 
-* Per-sound volume/pitch
-* Audio priority system
-* Looping & fade support
-* Text style caching
-* Full gamepad mapping UI
+Text to texture:
 
-== Summary
+[source,cpp]
+----
+SDL_Texture* txt = SDL3.renderText(renderer, "ui", "AMOURANTH FOREVER", {255,180,200,255}, 600);
+----
 
-`SDL3.hpp` centralizes all SDL3 usage in the engine.  
-Use `SDL3` or `INPUT` macros for convenient access.
+Textures:
+
+[source,cpp]
+----
+SDL_Texture* logo = SDL3.loadTexture(renderer, "assets/textures/amouranth_logo.png");
+----
+
+== Final Thoughts
+
+SDL3 is the clean slate we always deserved.
+
+It lets the engine focus on ray-traced beauty while the frontend just works: smooth input, layered sounds, crisp UI text, gamepad rumble, and windows that resize without crying.
+
+16 slots. One function. Total control when you want it.
+
+Thank you SDL team — you made 2026 feel alive.
+
+AMOURANTH FOREVER 💖
