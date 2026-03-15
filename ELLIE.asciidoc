@@ -70,8 +70,6 @@ On unhandled exception/signal:
 
 * Saves minidump (Windows) or prints backtrace (Linux)
 * Shows fault address, signal/code, build timestamp
-* Prints legendary programming quote (Torvalds, Hopper, Knuth, Ritchie, Turing)
-* Final message: `"Fix the forever bug."`
 
 == TotalTime Usage
 
