@@ -1,112 +1,99 @@
-= AMOURANTH RTX Camera — Cinematic Orbiting & Depth-of-Field
+= Camera Core — Position, Orientation & Projection Math
 Zachary Robert Geurts <gzac5314@gmail.com>
-v1.0 (March 2026)
+v2.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 :imagesdir: images
 
-== Welcome to the AMOURANTH Camera 💖
+== Welcome to Camera.hpp 💖
 
-The **Camera** is the beating heart of how players (and the renderer) experience the living world.
+Camera.hpp is the **low-level, math-only camera** of **AMOURANTHRTX** — responsible for position, orientation (quaternion), projection matrices, and basic view vectors.
 
-It is a **cinematic orbiting camera** with smooth, genesis-timed transitions, depth-of-field parameters, and thread-safe access — designed to feel luxurious and film-like even during interactive movement.
+It is deliberately stateless beyond the core pose & projection params — no input handling, no animation, no orbiting logic. Those belong in higher-level controllers (Pipeline::processInput, etc.).
 
-No jarring snaps. No fighting the controls. Just buttery pans, dollies, cranes, racks, and orbits — all synchronized to the sealed **genesis clock** so that replays, accumulation, and temporal effects stay perfectly consistent.
+Designed for clean, thread-safe access in raymarching, hardware RT, path tracing, and temporal accumulation — every shader gets consistent view/proj data via PushConstants.
 
-== Core Philosophy
+AMOURANTH FOREVER 💖
 
-* **Single source of truth** — one singleton `Camera` instance (`CAM`)
-* All state is **genesis-timed** — motion and transitions use `TotalTime::seconds()` (sealed clock)
-* **Smooth interpolation** for position, orientation, FOV, focus distance, aperture
-* **Thread-safe** getters/setters with minimal locking (atomic generation counter for cache invalidation)
-* **Cinematic defaults** tuned for dramatic orbiting views (slight bobbing, look-down toward water/horizon)
-* Supports **DoF-aware rendering** (aperture + focus distance passed to compute shader)
-* Never fights the accumulation — camera movement can optionally trigger gentle reset or reprojection
+== Core Philosophy (2026 edition)
 
-== Key Features You Feel
+* **Math & state only** — no controller, no events, no side effects
+* **Singleton + thread-safe** — Camera::get() with mutex-protected state
+* **Cache-optimized view matrix** — computed lazily, invalidated on change
+* **Quaternion orientation** — avoids gimbal lock, smooth slerp support
+* **Projection flexibility** — perspective or orthographic based on GameStyle
+* **DoF params exposed** — aperture & focus distance for shader-side bokeh
+* **Reset & lookAt helpers** — quick defaults and targeting
+* **Global accessors** — CAM_POS(), CAM_FWD(), CAM_VIEW(), etc. for everywhere
 
-* Eternal orbiting default view — gentle sinusoidal height & distance swing
-* Look-at helper with automatic up-vector correction
-* Smooth transitions (cubic ease-out) for any parameter change
-* Dolly / crane / zoom / rack-focus cinematic controls
-* Prev-position tracking — perfect for motion vectors & temporal accumulation
-* Optional orthographic 2D projection mode (for menus / debug overlays)
-* Extremely low-latency view matrix caching (only recomputed when dirty)
+== CameraState — What Shaders Actually Need
 
-== Camera State
+[source,cpp]
+struct CameraState
+{
+    glm::vec3 position    {Options::Camera::StartPosition};
+    glm::quat orientation {1.0f, 0.0f, 0.0f, 0.0f};  // w,x,y,z — identity
+    float fovDeg          {Options::Camera::CurrentFOV};
+    float orthoZoom       {Options::Camera::OrthoZoom};
+    float nearPlane       {Options::Camera::NearPlane};
+    float farPlane        {Options::Camera::FarPlane};
+    float aperture        {Options::Camera::Aperture};
+    float focusDistance   {Options::Camera::FocusDistance};
+};
 
-Every important property lives in `CameraState`:
+All fields are runtime-tunable via Options::Camera or direct setters.
 
-[width="80%",cols="1,2,3",options="header"]
+== Key Methods & Accessors
+
+[width="90%",cols="1,2,3",options="header"]
 |===
-| Field          | Type          | Meaning / Typical Range
+| Method / Accessor             | Purpose                                       | Thread-safe?
 
-| position       | glm::vec3     | World-space eye location
-| orientation    | glm::quat     | Eye orientation (forward = -Z in camera space)
-| fov            | float         | Vertical field of view (degrees), 30–120
-| aperture       | float         | DoF circle-of-confusion radius multiplier (0.01–2.0+)
-| focusDistance  | float         | Distance to focal plane (meters), 0.1–∞
-|===
-
-== Default Cinematic Orbit Behavior
-
-Even when idle, the camera gently breathes:
-
-* **Height** oscillates ±`CAMERA_HEIGHT_SWING` around `CAMERA_BASE_HEIGHT` at `CAMERA_HEIGHT_FREQ`
-* **Distance** oscillates ±`CAMERA_DISTANCE_SWING` around `CAMERA_BASE_DISTANCE` at `CAMERA_DISTANCE_FREQ`
-* **Look target** biased downward (`CAMERA_LOOK_AT_Y_OFFSET`) toward ground/water
-
-This gives the eternal “floating above the scene” cinematic feel without user input.
-
-== Important Methods
-
-[width="90%",cols="2,5,3",options="header"]
-|===
-| Method                     | Purpose                                      | Transition?
-
-| `reset()`                  | Snap to cinematic default view               | Instant
-| `transitionTo(state, sec)` | Smoothly interpolate to any new state        | Yes (default 1.5 s)
-| `lookAt(target, instant)`  | Orient to face a point                       | Optional
-| `dolly(amount)`            | Move forward/back along view direction       | Instant (frame-rate scaled)
-| `crane(amount)`            | Move up/down in world Y                      | Instant (frame-rate scaled)
-| `zoom(delta)`              | Change FOV (negative = zoom in)              | Smooth
-| `rackFocus(target, dur)`   | Animate focus distance (DoF pull)            | Yes (default 2 s)
-| `moveForward/Right/Up`     | Direct WASD-style movement                   | Instant
-| `view()`                   | Get current view matrix (cached)             | —
-| `projection(aspect)`       | Perspective or ortho (menu toggle)           | —
+| CAM.position() / CAM_POS()    | World-space eye position                      | Yes
+| CAM.orientation() / CAM_ORI() | Quaternion rotation (w,x,y,z)                 | Yes
+| CAM.forward() / CAM_FWD()     | -Z direction in world space                   | Yes
+| CAM.right() / CAM_RIGHT()     | +X direction in world space                   | Yes
+| CAM.up() / CAM_UP()           | +Y direction in world space                   | Yes
+| CAM.fovDeg() / CAM_FOV()      | Vertical field of view (degrees)              | Yes
+| CAM.view() / CAM_VIEW()       | View matrix (lookAt) — cached                 | Yes
+| CAM.projection(aspect)        | Perspective or ortho matrix                   | Yes
+| CAM.lookAt(target, instant)   | Orient toward target (slerp or instant)       | Yes
+| CAM.reset()                   | Restore defaults from Options                 | Yes
+| CAM.setPosition() / setOrientation() | Direct mutation — invalidates cache     | Yes
 |===
 
-== Integration with RayCanvas
+== Projection Logic
 
-The camera feeds directly into the compute shader uniforms every frame:
+* **Perspective** (default for 3D/FirstPerson/ThirdPerson): glm::perspective(radians(fovDeg), aspect, near, far)
+* **Orthographic** (for Orthographic2D/Isometric): glm::ortho(-halfW, halfW, -halfH, halfH, near, far)
+  - halfW/halfH scaled by orthoZoom × 10.0f (tunable feel)
+* Switched based on Options::GameStyle::CurrentPerspective
 
-* `CAM_POS()` → camera position (for ray origin)
-* `CAM_PREV_POS()` → previous frame position (motion vectors, reprojection)
-* `CAM_FWD()`, `CAM_RIGHT()`, `CAM_UP()` → basis vectors
-* `CAM_FOV()` → vertical FOV
-* `CAM_APERTURE()`, `CAM_FOCUS_DISTANCE()` → DoF parameters
+== Cache & Thread Safety
 
-On significant camera movement, RayCanvas can:
+* View matrix cached — recomputed only when generation_ increments
+* std::mutex protects state mutation
+* std::atomic generation_ for fast invalidation check
+* DoF params (aperture, focusDist) not cached — read every frame
 
-* gently fade accumulation weight
-* trigger temporal reprojection using `prevPosition_`
-* reset accumulation count only when desired (menu toggle)
+== Integration Points
 
-== Thread Safety & Performance
+* Pushed to shaders via PushConstants (position, quat, fov, aspect, near/far)
+* Used in ray generation (compute & RT raygen)
+* LookAt() used by controllers for instant targeting
+* reset() called on scene load or options reset
 
-* All getters lock briefly (but view matrix uses atomic `generation_` + cache)
-* Setters are locked — safe to call from UI, input, or scripting threads
-* Cache invalidation is cheap (atomic increment)
-* No allocations during hot path (`view()`, `position()`, etc.)
+== Summary — What Makes Camera Core Special
 
-== Summary — Why It Feels Cinematic
-
-* Genesis-timed → motion is deterministic across replays / accumulation
-* Smooth everything → no pops during orbit, zoom, focus pull
-* DoF parameters always available → ready for bokeh in the compute shader
-* Prev-position tracking → temporal techniques just work
-* Default orbit is already beautiful — no input required
+* **Pure math & state** — no logic creep, clean for shaders
+* **Thread-safe singleton** — safe access from anywhere
+* **Cached view matrix** — zero cost when unchanged
+* **Quaternion everywhere** — no gimbal lock, smooth interpolation
+* **Projection flexibility** — perspective ↔ ortho via options
+* **DoF-ready** — aperture & focus exposed for shader bokeh
+* **Global macros** — CAM_POS(), CAM_FWD(), CAM_VIEW() — short & clear
+* **Forever consistent** — same camera view for raymarching & RT paths
 
 AMOURANTH FOREVER 💖
