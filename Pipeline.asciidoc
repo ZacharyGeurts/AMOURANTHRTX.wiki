@@ -97,6 +97,8 @@ This struct is **aligned to 16 bytes**, matches the C++ side exactly, and is pus
    - `stageFlags` = all relevant stages (compute / raygen / miss / closest-hit / any-hit / callable)
 3. In GLSL shaders: declare exactly the same layout
 
+image::https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/dispatch.png[alt]  
+
 [source,glsl]
 ----
 // GLSL example (compute or raygen)
