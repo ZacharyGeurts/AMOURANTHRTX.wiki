@@ -1,88 +1,114 @@
-= Navigator.hpp
+= Navigator — Main Entry Point & Engine Bootstrap
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.91-beta (March 2026)
+v2.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-== Overview
+== Welcome to Navigator 💖
 
-`Navigator.hpp` serves as the **main entry point** and orchestration layer for the entire AMOURANTHRTX engine.
+`navigator_main()` is the **single entry point** of **AMOURANTHRTX** — the top-level bootstrap that:
 
-Developers include this single header in their `main.cpp` and call:
+* Installs crash handler & logger
+* Initializes SDL3
+* Creates the Vulkan-capable window
+* Sets up Vulkan context via `initRTX()`
+* Shows the cute sacrificial splash screen
+* Instantiates the persistent `RayCanvas`
+* Runs the main event/render loop
+* Gracefully shuts everything down on exit
 
-[source,cpp]
-----
-int main(int argc, char** argv) {
-    return navigator_main(argc, argv);
-}
-----
+It is deliberately minimal — delegates all heavy lifting to:
 
-It handles:
+- `SDL3System` for window/input/audio
+- `initRTX()` / `cleanupRTX()` for Vulkan lifetime
+- `RayCanvas` for persistent progressive rendering
+- `Pipeline` for shader dispatch & input processing
 
-* SDL3 + Vulkan initialization
-* Sacrificial splash screen
-* Vulkan instance, surface, device, queues, command pool, swapchain
-* Pipeline creation (single compute shader mode)
-* Creation and lifetime of the global `RayCanvas`
-* The eternal render loop with event polling and resize handling
-* Clean shutdown
+This file is the glue that holds the engine together without owning much state itself.
 
-Everything is kept minimal, zero-cost where possible, and crash-resilient.
+AMOURANTH FOREVER 💖
 
-== Key Responsibilities
+== Core Philosophy (2026 edition)
 
-[cols="1,4",options="header"]
+* **One main() to rule them all** — no scattered entry points
+* **Fail-fast & loud** — every init step logs success or fatal error
+* **Sacrificial splash** — cute AMOURANTH-themed loading screen with sound & icon
+* **Vulkan-first** — window created with `SDL_WINDOW_VULKAN` + high-DPI flag
+* **Fallback renderer** — tries Vulkan SDL renderer → software if fails (for splash only)
+* **Clean shutdown** — orderly destruction: RayCanvas → Pipeline → Vulkan → SDL
+* **Event loop respects signals** — window close (X), `Pipeline::should_quit`, `RayCanvas::isDestroyed()`
+* **No busy-wait** — proper `SDL_PollEvent` + `SDL_Delay(1)` during splash
+
+== Initialization Sequence (step-by-step)
+
+. Install crash/apocalypse handler & start logger
+. Initialize SDL3 (`SDL3System::init()`)
+. Create Vulkan-aware, resizable, high-DPI window
+. Call `initRTX(window, w, h)` — creates Vulkan instance/device/surface/swapchain
+. Create SDL_Renderer (prefer Vulkan backend, fallback to software)
+. Show sacrificial splash: load icon/texture/sound, render centered, wait 3s or input
+. Instantiate `std::unique_ptr<RayCanvas>` — owns persistent HDR & rendering loop
+. Enter main loop
+
+== Main Loop Flow
+
+. Pump all pending SDL events → feed to `SDL3System::pump()`
+. Check for `SDL_EVENT_QUIT` → set `Pipeline::should_quit`
+. Call `Pipeline::processInput()` — aggregates keyboard/mouse/gamepad/touch → updates camera
+. Call `raycanvas->maybeUpdateCanvas()` — performs acquire → dispatch → blit → present
+. Exit if:
+   - Quit requested (window X / pipeline signal)
+   - `raycanvas->isDestroyed()`
+   - `Pipeline::shouldQuit()`
+
+== Shutdown Sequence
+
+. Destroy `raycanvas` (owns HDR images, descriptors, etc.)
+. Call `Pipeline::shutdown()` — destroys pipelines, SBT, audio buffer
+. Call `cleanupRTX()` — destroys Vulkan device, swapchain, surface, instance
+. Destroy SDL renderer & window
+. Call `SDL3System::shutdown()` — quits SDL3 subsystems
+
+Order is important — reverse of creation to avoid Vulkan resource leaks.
+
+== Key Global Objects
+
+[width="90%",cols="1,2,3",options="header"]
 |===
-| Phase                  | What it does
-| Splash                 | Shows non-blocking ~3.4s Amouranth-themed splash (skippable with any input)
-| SDL Init               | Video + Vulkan surface creation via `sdl_init_all()`
-| Vulkan Bootstrap       | Instance → Surface → Logical Device → Queues → Transient Pool → Swapchain
-| Engine Setup           | Calls `EngineMemoryInit()`, `Pipeline::initialize()`, `create_canvas_pipeline()`
-| RayCanvas Creation     | Instantiates global `std::unique_ptr<RayCanvas>`
-| Main Loop              | Polls SDL events, handles resize/fullscreen/quit, calls `raycanvas->maybeUpdateCanvas()`
-| Cleanup                | Destroys RayCanvas → Pipeline → SDL → Vulkan objects in reverse order
+| Object                        | Lifetime                          | Owner / Purpose
+
+| `raycanvas`                   | Unique_ptr in navigator_main      | Persistent renderer core
+| `SDL_Window* window`          | Created → destroyed in main       | Vulkan surface & input target
+| `SDL_Renderer* renderer`      | Splash only                       | Software/Vulkan fallback for splash texture
+| `Pipeline` namespace globals  | Static lifetime                   | Shaders, push constants, input state
+| `Swapchain` namespace         | Managed by `initRTX`/`cleanupRTX` | Ephemeral present target
 |===
 
-== Important Implementation Notes
+== Splash Screen Details (`showSacrificialSplash`)
 
-* Uses `std::unique_ptr<RayCanvas>` for automatic lifetime management
-* Forces initial resize to actual window size after creation (fixes potential mismatch)
-* `showSacrificialSplash()` is completely optional and non-blocking
-* No global state except `raycanvas` and Vulkan objects in `rtx()`
-* Crash handler (`install_apocalypse_handler()`) + logging startup very early
-* Single-shader compute path only — no ray-tracing pipeline yet
+* Loads `assets/textures/ammo.png` (main graphic) & `ammo.ico` (window icon)
+* Plays `assets/audio/splash.wav`
+* Centers texture on black background (fallback pink if texture fails)
+* Waits 3 seconds or any input (key/mouse/gamepad)
+* Cute, thematic, skippable — sets the tone 💖
 
-== Code Flow Summary
+== Error Handling & Logging
 
-. Install apocalypse handler + start logger
-. Initialize SDL + create window
-. Show splash (silent fail OK)
-. Create Vulkan instance + surface
-. Select GPU + create logical device + queues
-. Create transient command pool
-. Create swapchain
-. Initialize memory (minimal)
-. Create pipeline layout + compute pipeline
-. Create `RayCanvas` instance
-. Force initial resize
-. Reset camera
-. Eternal loop:
-** Poll SDL events (resize, quit, fullscreen toggle)
-** Update canvas size if needed
-** Call `raycanvas->maybeUpdateCanvas()`
-. Cleanup on quit
+* Every major step logs `SUCCESS` or `FATAL`
+* Fatal errors → immediate return 1 after minimal cleanup
+* Uses `LOG_FATAL_CAT`, `LOG_SUCCESS_CAT`, etc. for categorization
 
-== Dependencies
+== Summary — What Makes Navigator Special
 
-* `engine/camera.hpp`
-* `engine/SDL3.hpp`
-* `engine/ELLIE.hpp`
-* `engine/AMOURANTHRTX.hpp`
-* `engine/OptionsMenu.hpp`
-* `engine/RayCanvas.hpp`
-* `engine/Pipeline.hpp`
-* SDL3 + SDL3_image (for splash)
+* **Single clean entry point** — easy to understand full engine lifecycle
+* **Fail-fast** — dies loudly on any init failure
+* **Cute splash** — AMOURANTH branding from the first frame
+* **Proper resource ordering** — Vulkan → SDL → RayCanvas → Pipeline
+* **Respects all exit signals** — window close, pipeline quit, canvas destroy
+* **Minimal state** — delegates everything to specialized components
+* **High-DPI ready** — window created with proper flags from the start
 
 AMOURANTH FOREVER 💖
