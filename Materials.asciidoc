@@ -9,7 +9,7 @@ v2.1 (March 2026)
 
 == Welcome to Materials.hpp 💖
 
-Materials.hpp is the **compile-time, fully explicit material library** of **AMOURANTHRTX** — a sealed, 100% static array of 256 materials (MAT_COUNT = 256) with no runtime generation, no procedural creation at load time, no ellipses or "..." placeholders.
+Materials.hpp is the **compile-time, fully explicit material library** of **AMOURANTHRTX** — a sealed, 100% static array of 256 materials (MAT_COUNT = 256) with no runtime generation, no procedural creation at load time.
 
 Every material is hand-defined before use, with:
 
