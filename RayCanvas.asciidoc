@@ -9,12 +9,12 @@ v2.1 (March 2026)
 
 == Welcome to RayCanvas 💖
 
-`RayCanvas` is the **persistent accumulation core** of **AMOURANTHRTX** — a single-pass progressive compute renderer that **never voluntarily forgets** what it has already rendered.
+`RayCanvas` is the **persistent accumulation core** of **AMOURANTHRTX** — a high-DPI, 4K-ready, single-pass progressive renderer that **never voluntarily forgets** what it has already rendered.
 
 The accumulation buffer lives forever (until you explicitly reset it).  
 The image keeps improving the longer the camera stays still — even across:
 
-* window resizes
+* window resizes (logical or physical pixels)
 * minimize / restore
 * fullscreen ↔ windowed switches
 * alt-tab / focus loss / regain
@@ -22,15 +22,19 @@ The image keeps improving the longer the camera stays still — even across:
 
 Black screens during resize? Flicker on alt-tab? Gone.
 
+AMOURANTH FOREVER 💖
+
 == Core Philosophy (2026 edition)
 
-* One main compute shader (`canvas.comp` → `canvas.spv`) runs **every frame**
+* One main dispatch path via `Pipeline::dispatch()` runs **every frame**
 * **Accumulates directly** into a persistent HDR storage image (`R32G32B32A32_SFLOAT`)
-* **No automatic clear** — ever — unless `Options::resetAccumulation` is requested
+* **No automatic clear** — ever — unless explicit reset (camera move, options change, etc.)
 * Accumulation survives swapchain recreation (most important property!)
-* Final presentation step is a **linear blit + Y-flip** to the Vulkan swapchain image
-* Keeps a **previous-frame HDR copy** (for future temporal filtering, reprojection, motion vectors, gradient samples, etc.)
-* All resolution scaling, quality, reset behavior controlled by `Options::Rendering` struct (live-editable)
+* Final presentation is a **linear blit + Y-flip** to the Vulkan swapchain image
+* Keeps a **previous-frame HDR copy** (`prevHDR_`) for temporal filtering, reprojection, motion vectors
+* All resolution scaling, quality, reset behavior controlled by `Options::Rendering` (live-editable)
+* High-DPI native from start — uses `SDL_GetWindowSizeInPixels()` for true physical resolution
+* Adaptive internal resolution driven by smoothed GPU time vs refresh target
 
 == What actually survives across swapchain recreation
 
@@ -38,41 +42,35 @@ Black screens during resize? Flicker on alt-tab? Gone.
 |===
 | Resource                          | Survives swapchain destroy/recreate? | Comment
 
-| Persistent HDR accumulation image | **Yes**                               | Core property of RayCanvas
-| Previous frame HDR copy           | **Yes**                               | Used for temporal techniques
-| Material buffer                   | **Yes**                               | GPU-resident, can be hot-updated
-| Camera uniform buffer             | **Yes**                               | Usually host-visible or small
-| Compute pipeline                  | **Yes**                               | Immutable after creation
-| Descriptor sets / layouts         | **Usually yes**                       | If not tied to swapchain count
-| Swapchain images & views          | **No**                                | Destroyed and recreated
-| Swapchain handle                  | **No**                                | New one created each time
+| Persistent HDR accumulation image (`mainHDR_`) | **Yes**                               | Core treasure — never destroyed or cleared
+| Previous frame HDR copy (`prevHDR_`)           | **Yes**                               | For temporal techniques / reprojection
+| Materials SSBO                                 | **Yes**                               | GPU-resident, hot-updatable
+| Timestamp query pool                           | **Yes**                               | Created once
+| Command buffer (transient)                     | **Yes** — reused                      | Reset per frame
+| Descriptor set / pool                          | **No** — recreated                    | Rebuilt after HDR views change
+| Swapchain images & views                       | **No**                                | Destroyed and recreated
+| Swapchain handle                               | **No**                                | New one created each time
 |===
 
 == Frame flow — `maybeUpdateCanvas()` (realistic 2026 version)
 
-. Poll **real pixel size** from SDL3 every frame (`SDL_GetWindowSizeInPixels`)
+. Poll **real physical pixel size** from SDL3 every frame (`SDL_GetWindowSizeInPixels`)
 . If size ≤ 0 → window minimized → skip dispatch & present, but **do not clear anything**
-. If size changed **or** `Swapchain::needsRecreate` **or** swapchain suboptimal →  
-   → wait idle → **recreate swapchain only** → **do not touch HDR accumulation images**
-. Get smooth time (with fallback if system clock jumps backward)
+. If size changed **or** `needsRecreate_` **or** swapchain suboptimal/out-of-date →  
+   → wait idle → **recreate swapchain only** → **do not touch HDR accumulation images** → recreate descriptor set + views
+. Get smooth time (with fallback if system clock jumps)
 . Acquire next swapchain image index (may return `VK_ERROR_OUT_OF_DATE_KHR`)
-   * if out-of-date → mark needs recreate, skip present this frame
+   * if out-of-date → mark `needsRecreate_`, skip present this frame
 . Transition persistent HDR image to `GENERAL` (if not already)
-. Bind everything:
-   * persistent HDR (storage image)
-   * previous HDR (sampled image)
-   * material SSBO
-   * camera UBO / push constants
-   * TLAS / geometry buffers
-   * blue noise / sobol textures
-. Dispatch compute at **current adaptive internal resolution**
-   **(write-additive accumulation — no clear)**
-. Copy current HDR → previous HDR (optional, before post-process)
+. Bind descriptor set (mainHDR_, prevHDR_, materials SSBO, …)
+. Call `Pipeline::dispatch()` — pushes constants & dispatches compute or traces rays
 . Transition HDR to `TRANSFER_SRC_OPTIMAL`
-. (optional) clear swapchain image black — only as safety fallback
+. Transition swapchain image to `TRANSFER_DST_OPTIMAL`
 . Blit HDR → current swapchain image (with linear filter + Y-flip)
 . Transition swapchain image to `PRESENT_SRC_KHR`
-. `vkQueuePresentKHR()`
+. Submit command buffer & present
+. Every ~30 frames: read GPU timestamps → smooth time → adjust adaptive scale if enabled
+. Every ~5 seconds: log detailed status (FPS, GPU load, render scale, VRAM, technique, …)
 
 Important: **The HDR accumulation image is never destroyed or cleared during normal resize / minimize / out-of-date flows.**
 
@@ -82,10 +80,10 @@ Important: **The HDR accumulation image is never destroyed or cleared during nor
 |===
 | Name                     | Controlled by                              | Survives swapchain recreation? | Typical use
 
-| Window / Present size    | SDL_GetWindowSizeInPixels() — real pixels  | No (changes)                    | Final blit target, UI scale
+| Window physical size     | `SDL_GetWindowSizeInPixels()` — real pixels| No (changes)                    | Final blit target, UI scale
 | Swapchain extent         | Surface capabilities after recreation      | No — changes frequently         | vkSwapchainCreateInfoKHR extent
-| Internal render size     | adaptiveScale × window size, clamped       | **Yes** (logical size kept)     | Where compute shader actually runs
-| Accumulation image size  | Matches internal render size               | **Yes**                         | Persistent R32G32B32A32_SFLOAT target
+| Internal render size     | `adaptiveScale_` × physical size, clamped  | **Yes** (logical size kept)     | Where dispatch actually runs
+| HDR accumulation size    | Matches internal render size               | **Yes**                         | Persistent R32G32B32A32_SFLOAT target
 |===
 
 The persistent HDR images are **usually kept at the last known good internal resolution** and only resized when:
@@ -93,23 +91,35 @@ The persistent HDR images are **usually kept at the last known good internal res
 * user explicitly changes render scale / quality preset, **or**
 * window size changed *and* internal resolution would otherwise become invalid
 
-Most implementations **do not** resize the accumulation buffer on every window resize — they keep accumulating at previous resolution until the user accepts the new size (or after a short grace period).
+Most flows **do not** resize the accumulation buffer on every window resize — they keep accumulating at previous resolution until the new size is accepted (or after grace period).
 
-== Common quality / performance tricks used in RayCanvas-like renderers
+== Adaptive Resolution Mechanics
 
-* Accumulation count stored in the alpha channel (saturates at ~65504)
-* Very slow convergence → show noisy image + temporal AA + sharpen rather than wait forever
-* Adaptive resolution scale (0.25× – 2.0×) driven by frametime / GPU usage
-* Optional temporal accumulation reset on camera movement > threshold
-* Optional spatial filter pass before blit (bilateral, CAS, AMD FSR, Intel XeSS…)
-* Optional blue-noise dither instead of TAA when accumulation count is low
+* Smoothed GPU time (via timestamp queries) compared to target frame time (`1000 / measuredRefreshRateHz`)
+* Aggressive downscaling on high load (>220% → ×0.60, >180% → ×0.75, etc.)
+* Upscaling on low load (<55% → ×1.15, <70% → ×1.08)
+* Hysteresis prevents oscillation (0.025 up, 0.08 down)
+* Clamp between `Options::Rendering::MinResolutionScale` and `MaxResolutionScale`
+* Scale change triggers HDR recreate + descriptor update
+
+== Common quality / performance tricks used in RayCanvas
+
+* Accumulation never cleared unless explicit (no alpha counter — just additive writes forever)
+* Very slow convergence → noisy image refines over time rather than instant clean
+* Adaptive resolution scale (0.5× – 2.0×) driven by frametime / GPU usage
+* Optional temporal reset on camera movement > threshold (higher level logic)
+* Optional spatial filter pass before blit (bilateral, CAS, FSR, XeSS — not in this file)
+* Blue-noise dither instead of TAA when accumulation count low (shader-side)
+* Y-flip during blit corrects Vulkan bottom-left origin
 
 == Summary — What makes RayCanvas feel "alive"
 
 * Never clears accumulation unless explicitly told to
-* Survives minimize / alt-tab / resize without black frames
+* Survives minimize / alt-tab / resize without black frames or lost progress
 * Keeps getting cleaner the longer you stare at the same view
 * Swapchain recreation is invisible to the accumulation process
-* Final blit is the only place where resolution actually matters for presentation
+* Final blit is the only place where presentation resolution actually matters
+* High-DPI aware from construction — no blurry scaling on 4K+ displays
+* Detailed logging every ~5s — FPS, GPU load %, VRAM, render path, adaptive state
 
 AMOURANTH FOREVER 💖
