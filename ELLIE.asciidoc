@@ -80,7 +80,7 @@ Ends with "Fix the forever bug."
 
 == Logging API Usage
 
-[source,cpp]
+```
 // Basic
 LOG_INFO("Engine starting");
 
@@ -98,6 +98,7 @@ LOG_VOID_TRACE_CAT("PIPELINE", "[marker]");
 
 // Performance
 LOG_PERF_CAT("GPU", "Dispatch took {:.2f} ms", gpuMs);
+```
 
 == Summary — What Makes ELLIE SpecialAsync + vivid — beautiful, non-blocking logs with category flair
 TotalTime sealed — reliable, tamper-resistant clock for everything
