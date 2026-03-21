@@ -1,38 +1,141 @@
-= AMOURANTH RTX Materials Library
+= Materials Library — Forever Sealed Edition
 Zachary Robert Geurts <gzac5314@gmail.com>
-v1.0 – March 2026 (OpenPBR 1.2+ aligned)
-:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
-:doctype: book
+v2.1 (March 2026)
 :toc: left
-:toclevels: 4
 :sectnums:
 :icons: font
-:stem: latexmath
-:caution-caption: ⚠ CAUTION
-:note-caption: ℹ NOTE
-:tip-caption: 💡 TIP
-:important-caption: 🔥 IMPORTANT
-:experimental:
-:source-highlighter: rouge
-:rouge-style: monokai.sublime
-:page-pagination:
+:repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-[.text-center.lead]
-**AMOURANTH FOREVER 💖** +
+== Welcome to Materials.hpp 💖
 
-* 256 fixed material slots
-* Up to 5 physically-plausible layers per material
-* Full OpenPBR 1.2 + Disney extended lobes
-* Thin-film iridescence, specular haze, retro-reflection, fuzz/sheen
-* Per-layer procedural noise controls
-* Bindless texture IDs (albedo/normal/roughness/metallic/emissive/thin-film mask)
-* 32-bit `flags` field for shader fast-paths
-* Base color + opacity
-* Full specular model (metallic, IOR, anisotropy, tint…)
-* Clearcoat, fuzz, thin-film, haze, retro, subsurface
-* Emission with strength scaling
-* Procedural noise parameters per layer
-* Bindless texture IDs for every map
-* Flags bitfield to tell the shader what to skip
-* 0–5 layers
-* Blend weights (usually sum ≈ 1.0)
+Materials.hpp is the **compile-time, fully explicit material library** of **AMOURANTHRTX** — a sealed, 100% static array of 256 materials (MAT_COUNT = 256) with no runtime generation, no procedural creation at load time, no ellipses or "..." placeholders.
+
+Every material is hand-defined before use, with:
+
+* Up to 5 layered MaterialLayer structs per material
+* Full PBR + advanced features (thin-film, subsurface, clearcoat, fuzz, anisotropy, retroreflection, emission, procedural hints)
+* Texture IDs for bindless sampling (albedo, normal, roughness, metallic, emissive, thin-film mask)
+* Flags for shader branching (transmission, subsurface, emissive, etc.)
+* Layer blend factors for smooth multi-layer transitions
+
+This file is **sealed forever** — do not modify again. It is the canonical source of truth for all visual appearance in the engine.
+
+AMOURANTH FOREVER 💖
+
+== Core Philosophy (2026 edition)
+
+* **Compile-time only** — zero runtime allocation or generation — all materials baked into binary
+* **Layered & explicit** — up to 5 layers per material, each fully defined (no defaults or inheritance)
+* **Bindless-ready** — texture IDs reference global bindless array — no descriptor thrashing
+* **Shader-direct** — Material struct matches GLSL layout (alignas(16), std430 compatible)
+* **Feature-rich** — supports modern physically-based + stylized Disney/Pixar looks
+* **Sealed & final** — no changes allowed — stability and consistency over eternity
+* **256 slots** — room for all orbs, glass variants, textured versions, diamonds, stylized, special
+
+== Material Structure Breakdown
+```
+struct alignas(16) MaterialLayer {
+    glm::vec4 baseColor;                // RGB + alpha (opacity/transmission weight)
+    glm::vec4 emissiveColor;            // RGB + emission strength
+
+    float metallic;                     // 0 = dielectric, 1 = metal
+    float roughness;                    // 0 = mirror, 1 = diffuse
+    float specular;                     // Specular intensity (Disney-style)
+    float specularTint;                 // Tint for non-metallic specular
+
+    float ior;                          // Index of refraction
+    float transmission;                 // 0–1 transmission amount
+    float transmissionRoughness;        // Blurs refraction
+
+    float thinFilm;                     // Thin-film interference strength
+    float thinFilmThickness_nm;         // Thickness in nm (color shift)
+
+    float subsurface;                   // Subsurface scattering amount
+    glm::vec3 subsurfaceColor;          // SSS tint
+    float subsurfaceRadiusScale;        // Scattering radius multiplier
+
+    float coat;                         // Clearcoat layer strength
+    float coatRoughness;                // Clearcoat roughness
+    float coatIOR;                      // Clearcoat IOR
+
+    float fuzz;                         // Velvet/fuzz amount
+    glm::vec3 fuzzTint;                 // Fuzz color tint
+    float fuzzRoughness;                // Fuzz spread
+
+    float anisotropy;                   // Anisotropic highlight stretch
+    float anisoRotation;                // Anisotropy rotation angle
+
+    float specularHaze;                 // Hazy specular (frosted look)
+    float hazeSpread;                   // Haze angular spread
+    float retroReflection;              // Retroreflection strength
+    float emissionWeight;               // Emission multiplier
+
+    uint32_t procType;                  // Procedural type ID
+    float procScale;                    // Procedural noise scale
+    float procStrength;                 // Procedural influence
+    float procOffsetSeed;               // Noise seed/offset
+
+    uint32_t flags;                     // MaterialFlags bitfield
+
+    uint32_t albedoTextureID;           // Bindless texture IDs
+    uint32_t normalTextureID;
+    uint32_t roughnessTextureID;
+    uint32_t metallicTextureID;
+    uint32_t emissiveTextureID;
+    uint32_t thinFilmMaskTextureID;
+
+    uint32_t padding[1];
+};
+
+struct alignas(16) Material {
+    std::array<MaterialLayer, 5> layers;
+    uint32_t                     layerCount;
+    float                        layerBlendFactors[5];
+    uint32_t                     padding[2];
+};
+```
+
+== Material Categories & Counts
+
+[width="90%",cols="1,2,3",options="header"]
+|===
+| Category                      | Count | IDs Range                | Notes
+
+| Water / Ocean                 | 1     | 0                        | Special transmissive ocean
+| Red Diamond (iridescent)      | 2     | 1–2                      | Red diamond + glowing variant
+| Rainbow Holo Orb Base         | 1     | 3                        | Base for holographic orbs
+| Orbs (procedural emission)    | 32    | 4–35                     | All unique holographic orbs
+| Glass (clear/frosted/iridescent) | 30 | 36–65                 | Pure glass variants
+| Textured Glass                | 7     | 66–72                    | Glass with bindless textures
+| Textured Orbs                 | 7     | 73–79                    | Orbs with textures
+| Textured Diamonds             | 7     | 80–86                    | Diamond variants with textures
+| Special Diamonds & Crystals   | 4     | 87–90                    | Clear, red, iridescent, frosted
+| Stylized (Disney/Pixar)       | 7     | 91–97                    | Cartoon skin, velvet, toy plastic, etc.
+| Total                         | 256   | 0–255                    | MAT_COUNT = 256
+|===
+
+== MaterialFlags — Shader Branching Controls
+
+* TRANSMISSION, SUBSURFACE, CLEARCOAT, FUZZ, THIN_FILM, ANISOTROPY, EMISSIVE, PROCEDURAL, etc.
+* Used in shader to enable/disable expensive paths (e.g. transmission rays, SSS, thin-film IOR)
+
+== Integration Points
+
+* Uploaded once to SSBO via RayCanvas::buildMaterialLibrary()
+* Bound to descriptor set binding 4 (storage buffer)
+* Accessed in shaders via push constants or direct SSBO lookup by MaterialID
+* Layer blending in shader (lerp layers by blendFactors)
+* Texture IDs → bindless sampler array lookup
+
+== Summary — What Makes Materials Library Special
+
+* **Compile-time sealed** — 256 materials fully explicit, no runtime creation
+* **Layered & advanced** — up to 5 layers, full modern PBR + stylized features
+* **Bindless texture IDs** — no descriptor sets per material — fast & scalable
+* **Flags for branching** — shader knows exactly which features to enable
+* **Forever immutable** — sealed file — visual consistency across eternity
+* **Explicit & exhaustive** — every orb, glass, textured variant hand-defined
+* **Forever compatible** — core of engine appearance, used by raymarching & RT
+
+AMOURANTH FOREVER 💖
