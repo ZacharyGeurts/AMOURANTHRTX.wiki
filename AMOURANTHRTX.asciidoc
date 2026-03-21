@@ -1,79 +1,144 @@
-= AMOURANTHRTX.hpp
+= AMOURANTHRTX.hpp — Core Vulkan & Ray Tracing Context
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.91-beta (March 2026)
+v2.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-== Overview
+== Welcome to AMOURANTHRTX.hpp 💖
 
-`AMOURANTHRTX.hpp` is the **central Vulkan bootstrap, runtime context, and low-level abstraction header** — the single most important file in the engine.
+This single header is the beating heart of **AMOURANTHRTX** — a hybrid raymarching + hardware ray-tracing engine built for persistent progressive rendering.
 
 It provides:
 
-* Global Vulkan state singleton (`rtx()`)
-* Required 2026 Vulkan 1.4+ extensions and features
-* Smart GPU & queue family selection
-* Memory management (`Memory::` namespace)
-* Robust swapchain handling (`Swapchain` struct)
-* Procedural geometry primitives (`UniversalPrimitive`)
-* Extension function loader (`ext()`)
-* Bottom-level acceleration structure (BLAS) helpers
-* One-call engine init & cleanup
+* Global Vulkan context (`RTX` singleton)
+* Swapchain lifecycle that **never destroys persistent resources**
+* Dense-vector + free-list buffer manager with device addresses
+* Minimalist procedural geometry → bottom-level AS pipeline
+* Extension function loader
+* VRAM budget awareness
+* Header-only, GPL v3 or commercial dual license
 
-Almost every other file in the project includes this header.
+AMOURANTH FOREVER 💖
 
-== Key Components
+== Core Design Principles (2026 edition)
 
-[cols="1,4",options="header"]
+* **Persistent by default** — nothing is destroyed or cleared during window resize, minimize, alt-tab, swapchain out-of-date, or TDR recovery (unless explicitly requested)
+* **Swapchain is ephemeral** — recreated frequently, but treated as a dumb present target
+* **Accumulation images live forever** — they belong to the *render core* (RayCanvas), **not** to the swapchain
+* **Single global context** — `rtx()` singleton — no passing around huge structs
+* **Buffer handles are uint64_t** — dense vector + free list → fast lookup, safe recycling
+* **Ray tracing is optional but first-class** — fallback to pure compute raymarching when not available
+* **Minimal runtime allocation** — most things pre-reserved or use transient command buffers
+
+== Swapchain Philosophy — Why It Feels Invisible
+
+In most Vulkan toy engines the swapchain controls almost everything:  
+images → views → framebuffers → render passes → resize → panic & recreate everything.
+
+In AMOURANTHRTX the swapchain is deliberately **demoted to a dumb presenter**:
+
+* It is **recreated on every** resize, minimize→restore, DPI change, alt-tab, driver update, out-of-date/suboptimal return code
+* **No persistent resources** (accumulation images, TLAS, material buffers, noise textures, previous-frame HDR) are ever tied to swapchain lifetime
+* The HDR accumulation & previous-frame images **live at internal render resolution** and are **only resized on explicit quality preset change** or after user confirmation of new window size
+* Black frames? Flicker? Lost accumulation? **Not acceptable.**
+
+Result: you can alt-tab for 20 minutes, resize the window 50 times, get a driver TDR — the image just keeps getting cleaner the moment focus returns.
+
+== Swapchain Methods Flow (real-world 2026 behavior)
+
+.Swapchain namespace methods in call order
+[cols="1,3,4",options="header"]
 |===
-| Component                  | Purpose
-| `rtx()`                    | Thread-safe Meyers singleton holding instance, device, queues, swapchain, buffers, AS state, etc.
-| `ext()`                    | Lazy-loaded Vulkan extension function pointers (instance + device level)
-| `Memory::` namespace       | Buffer creation, host/device uploads, scratch allocation, VRAM budgeting & reality check
-| `Swapchain` struct         | Swapchain creation/recreation, image/view management, present timing estimation, internal→window blit scaling
-| `UniversalPrimitive`       | Unified procedural geometry (AABB + transform + type + material index) for BLAS
-| `ensureReady()`            | On-demand BLAS rebuild with world AABB computation from transformed primitives
-| `initRTX()` / `cleanupRTX()` | Full engine bootstrap and safe shutdown
+| Method                  | When called                                  | What it actually does                                                                 | Destroys accumulation?
+
+| `Swapchain::create()`   | Once at engine init                          | Creates initial swapchain + images + views                                            | No
+| `Swapchain::recreate()` | Window size change, out-of-date, suboptimal  | `vkDeviceWaitIdle` → cleanup old swapchain → query caps → create new one → new images/views | No
+| `Swapchain::cleanup()`  | Called only by `recreate()` or engine shutdown | Destroys views + images + swapchain handle                                            | No
+| `Swapchain::get()`      | Every frame                                  | Returns current `VkSwapchainKHR` handle                                               | -
+| `Swapchain::getExtent()`| Every frame                                  | Returns current present extent (pixels)                                               | -
 |===
 
-== Core Features & Improvements (v0.91-beta)
+Typical per-frame sequence in `maybeUpdateCanvas()`:
 
-* **Vulkan 1.4 baseline** — ray tracing, buffer device address, descriptor buffers, stable since 2024
-* **Internal vs window resolution separation** — ray tracing runs at fixed `Options::Rendering::INTERNAL_WIDTH`/`HEIGHT`, output is scaled to window/swapchain size via linear blit
-* **Robust swapchain handling** — detects minimization, handles out-of-date/suboptimal states, prefers Mailbox → Immediate → FIFO
-* **Smart GPU selection** — scores discrete > integrated by memory + extension support
-* **Procedural BLAS** — computes world-space AABBs correctly using transformed local corners
-* **Memory safety** — host-visible hinting, device address always enabled, staging upload + cleanup pattern
-* **Timing & refresh estimation** — smoothed present interval for stable frame pacing
-* **Zero-cost abstractions** — `noexcept`, inline where possible, minimal runtime overhead
+1. Poll real pixel size (`SDL_GetWindowSizeInPixels`)
+2. If size == 0 → minimized → skip dispatch & present, **do nothing else**
+3. If size changed or `Swapchain::needsRecreate` or acquire/present returns out-of-date →  
+   `Swapchain::recreate(newW, newH)`
+4. `vkAcquireNextImageKHR(…)` → may return `VK_ERROR_OUT_OF_DATE_KHR` → mark recreate & skip present
+5. Dispatch compute / ray-trace into **persistent HDR storage image** (not swapchain!)
+6. (optional) copy HDR → previous HDR for temporal filtering
+7. Blit HDR → current swapchain image (linear filter + Y-flip)
+8. `vkQueuePresentKHR()`
 
-== Implementation Notes
+The persistent HDR images are **never** touched during any of these swapchain recreation steps.
 
-* `rtx()` uses Meyers singleton (static local) → thread-safe, zero-cost lazy init
-* `ext()` loads functions only once after instance/device creation using SDL Vulkan helpers
-* `Memory::createBuffer()` handles:
-  - Alignment & device address bit
-  - Host-visible for small/uniform/storage buffers
-  - Special casing for SBT (min size, alignment)
-* `Swapchain::scaleBlit()` performs internal HDR → window blit with proper layout transitions
-* `ensureReady()` uses `VkAabbPositionsKHR` (Vulkan 1.3+ standard) for procedural AABBs
-* No global variables outside `rtx()` and statics in namespaces — clean shutdown
+== Important Vulkan Resources — Lifetime & Swapchain Relationship
 
-== Dependencies
+[cols="1,2,3,3",options="header"]
+|===
+| Resource                               | Managed by                     | Survives swapchain recreate? | Comment
 
-* Vulkan 1.4+ headers (`vulkan/vulkan.h`)
-* SDL3 + `SDL_vulkan.h`
-* GLM (`glm/glm.hpp` & extensions)
-* Standard library (`<vector>`, `<optional>`, `<mutex>`, `<unordered_map>`, etc.)
+| SwapchainKHR + images + views          | `Swapchain` namespace          | **No**                       | Ephemeral — thrown away & rebuilt often
+| Persistent HDR accumulation image      | RayCanvas compute target       | **Yes**                      | Core treasure — never tied to swapchain
+| Previous frame HDR copy                | RayCanvas temporal helper      | **Yes**                      | For motion vectors, TAA, reprojection
+| Bottom-level AS (procedural)           | `las_as`, `las_aabb_buffer`    | **Yes**                      | Only rebuilt when geometry dirty
+| Material SSBO / texture arrays         | Separate buffer system         | **Yes**                      | Hot-updatable without swapchain impact
+| Blue noise / Sobol textures            | Static or pre-allocated        | **Yes**                      | Never recreated on resize
+| Command pool (transient)               | `rtx().transient_pool`         | **Yes**                      | RESET_COMMAND_BUFFER_BIT → safe reuse
+| All device buffers (via handle system) | `Memory::createBuffer()`       | **Yes**                      | Independent of swapchain
+|===
 
-== Recent Fixes (March 2026)
+== Buffer Management (`Memory` namespace)
 
-* Fixed `Swapchain::Handle` static initializer issue → `inline static Handle swapchain{};`
-* Corrected log typo `present_mode` → `presentMode` in swapchain creation log
-* Made `transitionImageLayout` globally accessible for `Swapchain::scaleBlit`
-* Separated internal render resolution from window size (configurable via `Options::Rendering`)
-* Consistent staging buffer pattern instead of missing `uploadAndCleanup`
+* Dense `std::vector<BufferInfo>` + free-list of handles (`uint64_t`)
+* Handles are stable — destroyed buffers return their handle to the free list
+* Every buffer is created with `VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT`
+* Small buffers (< 1 MB) default to host-visible + coherent
+* Large buffers default to device-local
+* `uploadToBuffer()` uses transient staging when needed
+* `VRAMReality measureReality()` uses `VK_EXT_memory_budget` to estimate safe remaining VRAM
+
+== Procedural Geometry & Acceleration Structures
+
+* `UniversalPrimitive` — AABB + transform + type + material + destruction param
+* All geometry fed into one bottom-level AS (`las_as`)
+* Supports pure procedural hit shaders (sphere, plane, cylinder, cone, water…)
+* `las_dirty` flag → rebuild only when needed
+* SBT (shader binding table) built with `vkGetRayTracingShaderGroupHandlesKHR`
+
+== Extension & Function Loading
+
+* All required ray-tracing + swapchain + dynamic rendering extensions checked at device creation
+* Function pointers cached in global `VulkanExtensions ext()` struct — loaded exactly once after device creation
+
+== Quick Reference — Most Used Helpers
+
+[source,cpp]
+----
+// Global context
+RTX& rtx() { return …singleton…; }
+
+// Swapchain (current live handle & size)
+Swapchain::get();               // VkSwapchainKHR
+Swapchain::getExtent();         // VkExtent2D in present pixels
+
+// Safe buffer creation & upload
+uint64_t h = Memory::createBuffer(size, usage, "my cool buffer");
+Memory::uploadToBuffer(h, data, size);
+
+// VRAM estimate
+VRAMReality reality = Memory::measureReality();
+----
+
+== Summary — What Makes AMOURANTHRTX.hpp Special
+
+* Swapchain is **weak reference** — rebuilt aggressively, owns nothing important
+* Persistent images & buffers are **strong references** — live through swapchain death
+* No frame flicker, no lost accumulation, no black screens on resize/alt-tab
+* Clean separation: swapchain = presentation dumb tube, RayCanvas = persistent soul
+* Header-only, minimal dependencies, easy to embed or rip into other projects
 
 AMOURANTH FOREVER 💖
