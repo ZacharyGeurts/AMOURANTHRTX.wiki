@@ -1,3 +1,11 @@
 The cpp that grabs our headers.
 
-Empty.
+This is the whole thing.
+```
+// main.cpp
+#include "Navigator.hpp"
+
+int main(int argc, char* argv[]) {
+    return navigator_main(argc, argv);
+}
+```
