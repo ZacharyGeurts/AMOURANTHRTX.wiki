@@ -1,85 +1,108 @@
-= ELLIE.hpp
+= ELLIE — Logging, TotalTime Monolith & Apocalypse Handler
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.91-beta (March 2026)
+v2.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-image::https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/ELLIE.png[alt]  
+== Welcome to ELLIE 💖
 
-== Overview
+`ELLIE` is the **vital signs & crash guardian** of **AMOURANTHRTX** — a single, hyper-vivid, async logging system fused with:
 
-`ELLIE.hpp` is the ultra-fast, colorful, async logging & crash-handling backbone of AMOURANTHRTX.
+* The **One True Clock** (`TotalTime` monolith — sealed genesis time, entropy-protected, microsecond-precise)
+* **Ultra-colorful ANSI logging** — 100+ custom color names (AMOURANTH red-on-white, PLASMA_FUCHSIA, VANTA_BLACK…)
+* **Category-aware** colored output with thread/delta/us timestamps
+* **Async FIFO queue** — non-blocking log calls, batched flush to console + file
+* **Cross-platform crash handler** — Windows MiniDump + signal handler with programming legends advice
+* **VkResult / format / layout stringifiers** — pretty-print Vulkan enums in logs
+* **Empire** namespace — sexy Vulkan helpers (result/format/colorspace strings)
 
-Inspired by Ellie Fier — vivid, fearless, zero-compromise.
+Inspired by **Ellie Fier** (musician, livestreamer, hopeless romantic) — hence the name, the passion, the forever vibe.
 
-It provides:
+AMOURANTH FOREVER 💖
 
-* Hyper-vivid ANSI-colored console output
-* Category-based filtering & coloring
-* Async FIFO logging (non-blocking, thread-safe)
-* File logging (`amouranth_engine.log`)
-* Cross-platform crash handler with backtrace + minidump
-* Legendary programming quotes on crash
-* `TotalTime` monolith — sealed genesis clock
-* Vulkan result/format/layout helpers (`vkh`)
+== Core Philosophy (2026 edition)
 
-Everything is constexpr-configurable and zero-cost when disabled.
+* **Logging is sacred** — every message gets category, delta µs, system time, file:line, color, and flair
+* **Non-blocking by default** — async queue + jthread flusher — no main-thread stalls
+* **Hyper-vivid colors** — 50+ named ANSI escapes for categories/levels — terminal becomes art
+* **TotalTime monolith** — single sealed clock source — entropy XOR-protected against tampering
+* **Apocalypse handler** — catches segfaults, aborts, div0, illegal instr → MiniDump/backtrace + legend quotes
+* **No recursion risk** — constructor silent, startup() called explicitly after static init
+* **File + console** — dual output (amouranth_engine.log + stdout) with batch flushing
 
-== Key Features
+== Logging Levels & Colors
 
-[cols="1,4",options="header"]
+[width="90%",cols="1,2,3",options="header"]
 |===
-| Feature                    | Description
-| Async Logging              | Non-blocking queue + dedicated flusher thread
-| 256-color ANSI palette     | Hyper-vivid, category-aware colors (AMOURANTH pink!)
-| Category system            | `LOG_XXX_CAT("VULKAN", "...")` — colored per subsystem
-| Crash handler              | SIGSEGV/SIGABRT/etc → backtrace + quote + minidump (Windows)
-| TotalTime monolith         | One true clock — sealed on first frame, entropy-protected
-| Formatter specializations  | `VkResult`, `VkFormat`, `glm::mat4`, etc. in `std::format`
-| Validation callback        | Vulkan debug messenger → colored logs
+| Level         | Color Name                     | Typical Use / Visual
+
+| Trace         | ULTRA_NEON_LIME                | Verbose debug flow
+| Debug         | ARCTIC_CYAN                    | Detailed steps
+| Info          | PLATINUM_GRAY                  | Normal progress
+| Success       | EMERALD_GREEN + BLACK_HOLE bg  | Milestones / wins
+| Attempt       | QUANTUM_PURPLE                 | Trying operations
+| Perf          | COSMIC_GOLD                    | Timing / benchmarks
+| Warning       | AMBER_YELLOW                   | Recoverable issues
+| Error         | CRIMSON_MAGENTA + BLACK_HOLE   | Failures
+| Failure       | RASPBERRY_PINK + BLACK_HOLE    | Hard failures
+| Fatal         | RASPBERRY_PINK + BLACK_HOLE    | Shutdown imminent
+| AMOURANTH     | AMOURANTH red-on-white         | Special love notes
 |===
 
-== Configuration Macros
+Category colors auto-selected (e.g. VULKAN=ORANGE, RTX=HYPERSPACE_WARP, AMOURANTH=red-on-white).
 
-All log levels are independently toggleable at compile time:
+== TotalTime Monolith — The One True Clock
 
-[source,cpp]
-----
-constexpr bool ENABLE_TRACE   = true;
-constexpr bool ENABLE_DEBUG   = true;
-// ... up to ENABLE_FATAL
-----
+* Singleton with sealed genesis time (first `seal()` call locks it)
+* `us()` / `seconds()` — monotonic, high-res, thread-safe
+* Session entropy (RDTSC + time + pid) — XOR-protected against corruption
+* `seal()` — typically called on first frame → prevents drift after init
+* Used everywhere: deltas, timestamps, seeds, logs
 
-Macros expand to no-ops when disabled → zero runtime cost.
+== Apocalypse Handler — Crash with Style
 
-== Logging Usage Examples
+* Windows: MiniDumpWriteDump → .dmp file + console report
+* Linux: sigaction(SIGSEGV/ABRT/FPE/ILL/BUS) → backtrace + legend quote
+* Prints:
+  - Signal / exception code
+  - Fault address
+  - Build date/time
+  - GPU crash diagnosis (if detected)
+  - Stack trace / backtrace
+  - Quote from programming legend (Torvalds, Hopper, Knuth, Ritchie, Turing)
 
-[source,cpp]
-----
-LOG_SUCCESS_CAT("AMOURANTH", "Genesis sealed — eternal canvas begins 💖");
-LOG_ERROR_CAT("VULKAN", "vkCreateInstance failed: {}", vkh.result(res));
-LOG_AMOURANTH("SINGLE SHADER SEAL FORGED — CANVAS ACTIVE 💖");
-LOG_TRACE_CAT("MEMORY", "Allocated buffer {} bytes (tag: {})", size, tag);
-----
+Ends with "Fix the forever bug."
 
-== Crash Handling
-
-On unhandled exception/signal:
-
-* Saves minidump (Windows) or prints backtrace (Linux)
-* Shows fault address, signal/code, build timestamp
-
-== TotalTime Usage
+== Logging API Usage
 
 [source,cpp]
-----
-double now = TotalTime::get().seconds();      // runtime seconds
-TotalTime::get().seal();                      // lock time on first frame
-print_total_time("[GENESIS] ");               // pretty-print sealed time
-----
+// Basic
+LOG_INFO("Engine starting");
 
-Protected against tampering via entropy check.
+// Categorized
+LOG_SUCCESS_CAT("AMOURANTH", "Forever 💖");
+
+// With format
+LOG_ERROR_CAT("Vulkan", "Failed to create pipeline: {}", vkh.result(res));
+
+// AMOURANTH special
+LOG_AMOURANTH("Captain AMOURANTH reporting — status nominal");
+
+// Debug-only
+LOG_VOID_TRACE_CAT("PIPELINE", "[marker]");
+
+// Performance
+LOG_PERF_CAT("GPU", "Dispatch took {:.2f} ms", gpuMs);
+
+== Summary — What Makes ELLIE SpecialAsync + vivid — beautiful, non-blocking logs with category flair
+TotalTime sealed — reliable, tamper-resistant clock for everything
+Crash poetry — dumps + wisdom from legends on apocalypse
+Vulkan helpers — pretty strings for every enum you debug
+No static-init logging — safe startup() call
+Dual output — console art + clean file log
+Forever energy — inspired by Ellie Fier's romantic, hopeful spirit
 
 AMOURANTH FOREVER 💖
