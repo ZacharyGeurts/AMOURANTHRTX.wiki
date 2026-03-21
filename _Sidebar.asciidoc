@@ -13,8 +13,6 @@
 ** link:Pipeline[🚀 Pipeline]
 ** link:RayCanvas[🚀 RayCanvas]
 ** link:CANVAS.comp[🚀 CANVAS.comp]
-
-* *SDL3*
 ** link:SDL3[🎶 SDL3]
 
 * link:Philosophy[Philosophy]
