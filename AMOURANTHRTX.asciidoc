@@ -19,7 +19,7 @@ It provides:
 * Minimalist procedural geometry → bottom-level AS pipeline
 * Extension function loader
 * VRAM budget awareness
-* Header-only, GPL v3 or commercial dual license
+* Header-only, GPL v3 for public or commercial license with 3% share.  
 
 AMOURANTH FOREVER 💖
 
