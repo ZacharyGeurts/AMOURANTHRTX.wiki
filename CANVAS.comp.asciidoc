@@ -39,7 +39,7 @@ AMOURANTH FOREVER 💖
 * No recursion — single-pass raymarching only (no reflections unless faked)
 
 == Shader Structure Overview
-
+```
 #version 460
 #extension GL_EXT_scalar_block_layout : enable
 
@@ -69,6 +69,7 @@ void main() {
     // March → shade → accumulate (additive or lerp)
     // Write to outputImage
 }
+```
 
 == Key Features & Controls
 
