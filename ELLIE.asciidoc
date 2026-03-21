@@ -8,7 +8,9 @@ v2.1 (March 2026)
 :imagesdir: images
 
 == Welcome to ELLIE 💖
-
+  
+image::https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/ELLIE.png[alt]  
+  
 `ELLIE` is the **vital signs & crash guardian** of **AMOURANTHRTX** — a single, hyper-vivid, async logging system fused with:
 
 * The **One True Clock** (`TotalTime` monolith — sealed genesis time, entropy-protected, microsecond-precise)
