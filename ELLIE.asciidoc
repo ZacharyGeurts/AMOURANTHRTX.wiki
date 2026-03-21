@@ -100,12 +100,16 @@ LOG_VOID_TRACE_CAT("PIPELINE", "[marker]");
 LOG_PERF_CAT("GPU", "Dispatch took {:.2f} ms", gpuMs);
 ```
 
-== Summary — What Makes ELLIE SpecialAsync + vivid — beautiful, non-blocking logs with category flair
-TotalTime sealed — reliable, tamper-resistant clock for everything
-Crash poetry — dumps + wisdom from legends on apocalypse
-Vulkan helpers — pretty strings for every enum you debug
-No static-init logging — safe startup() call
-Dual output — console art + clean file log
-Forever energy — inspired by Ellie Fier's romantic, hopeful spirit
+== Summary — What Makes ELLIE Special
+
+* **Async + vivid** — beautiful, non-blocking logs with category flair
+* **TotalTime sealed** — reliable, tamper-resistant clock for everything
+* **Crash poetry** — dumps + wisdom from legends on apocalypse
+* **Vulkan helpers** — pretty strings for every enum you debug
+* **No static-init logging** — safe startup() call
+* **Dual output** — console art + clean file log
+* **Forever energy** — inspired by Ellie Fier's romantic, hopeful spirit
+
+AMOURANTH FOREVER 💖
 
 AMOURANTH FOREVER 💖
