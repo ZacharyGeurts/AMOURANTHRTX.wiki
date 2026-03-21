@@ -1,171 +1,93 @@
-= SDL3 Integration (SDL3.hpp)
+= SDL3 Core — Window, Input, Audio, Fonts & Gamepad System
 Zachary Robert Geurts <gzac5314@gmail.com>
-v0.91-beta (March 2026)
+v2.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-== Overview
+== Welcome to SDL3System 💖
 
-SDL3.hpp is the radiant, unbreakable bridge that connects AMOURANTHRTX to the future — SDL3 itself.  
-This single header brings in the full power of SDL3 core + image + mixer + ttf, plus our custom 16-slot audio manager and integrated input system.
+SDL3System is the **full SDL3 integration layer** of **AMOURANTHRTX** — a singleton that owns:
 
-It handles:
+* Window creation & high-DPI handling
+* Vulkan surface coordination
+* Full input system (keyboard, mouse, multiple gamepads, touch)
+* Audio mixer with dynamic channels & track finished callbacks
+* Preloading from Options::SDL3::PreloadedAudioFiles
+* TTF font loading & text rendering
+* Event subscription system (pump & broadcast)
+* Controller hot-plug support with rumble & gyro detection
 
-* Vulkan-ready high-DPI window + event pumping
-* Unified input (keyboard actions, mouse capture, gamepad hot-plug)
-* 16-slot rotational audio buffer with smart auto-allocation
-* One-call audio control: load/play/stop/pause/remove
-* Image loading (PNG/JPG/WebP)
-* Font loading & beautiful text rendering
+It is the bridge between OS input/events and the engine — feeding real-time data to Pipeline::processInput(), RayCanvas, and shaders via PushConstants.
 
-Everything is clean, crash-safe, and designed to feel effortless.
+AMOURANTH FOREVER 💖
 
-== Why SDL3 Feels Like Freedom
+== Core Philosophy (2026 edition)
 
-SDL3 (2025–2026 main branch) is the real deal:
+* **Singleton & thread-safe** — SDL3System::get() with mutex-protected state
+* **Dynamic & hot-plug** — gamepads added/removed at runtime
+* **Soft audio limits** — SOFT_MAX_SLOTS recommended concurrent playing (not hard-enforced)
+* **Preload-first** — Options::SDL3::PreloadedAudioFiles loaded at init for low-latency
+* **Event subscription model** — multiple systems can subscribe to SDL events
+* **Options-driven** — fullscreen, borderless, relative mouse, rumble/gyro toggles from Options::SDL3
+* **Clean shutdown** — destroys mixer tracks, fonts, controllers, unsubscribes everything
 
-* Clean, modern API — no legacy baggage
-* Native high-DPI, Vulkan surface flags just work
-* Audio streams + mixer = perfect for games without pain
-* Gamepad API finally sane (no more joypad confusion)
-* Explicit subsystems — no hidden globals
-* Active development — it's alive and getting better
+== Key Components
 
-In AMOURANTHRTX, SDL3 isn't just a backend.  
-It's the living pulse of every click, sound, and controller rumble.
-
-== Key Functions
-
-[cols="1,4",options="header"]
+[width="90%",cols="1,2,3",options="header"]
 |===
-| Function                              | Purpose
-| SDL3.init(window)                     | One-shot startup: SDL3 core + audio + ttf + input + gamepads
-| SDL3.shutdown()                       | Safe shutdown in correct order
-| SDL3.playSound(file, cmd, slot?)      | The only audio function you need — load/play/stop/pause/remove (see below)
-| SDL3.loadTexture(renderer, path)      | Load PNG/JPG/WebP → SDL_Texture
-| SDL3.loadFont(name, path, size)       | Load font for UI text
-| SDL3.renderText(renderer, font, text, color, wrap?) | Render text → texture
-| INPUT.down(action)                    | Is action held? (WASD/jump/etc.)
-| INPUT.movement(speed, dt)             | Get WASD movement vector with sprint/crouch modifiers
-| INPUT.captureMouse(enable)            | Relative mouse mode for camera look
-| ON_EVENT(cb)                          | Subscribe to any SDL event
+| Component                     | Purpose                                       | Key Features
+
+| Audio Mixer & Channels        | Dynamic sound playback & management           | Preload, play/stop/pause/remove, on_finish callbacks, gain control
+| Gamepad Support               | Multiple controllers with hot-plug            | Left/right stick, triggers, buttons, rumble, gyro detection
+| Input Bindings                | Action → scancode mapping                     | down("jump"), movement vector helper
+| Font & Text Rendering         | TTF loading & blended text textures           | loadFont(), renderText() with wrap
+| Event Subscription            | Pump & broadcast SDL events                   | subscribe(callback, name), unsubscribe(id)
+| Window Resize & Fullscreen    | High-DPI pixel size polling & recreation      | onResize() → Swapchain::recreate()
 |===
 
-== Audio — The 16-Slot Glory
+== Audio System Details
 
-We now have a fixed **16-slot audio buffer** — smart, automatic, and user-controllable when you want it.
+* Channels dynamically allocated/reused — exact file reuse preferred
+* Preloaded files from Options::SDL3::PreloadedAudioFiles → low-latency playback
+* Commands via playSound(file, "play"/"stop"/"pause"/"load"/"remove")
+* Track finished callback — one-shot per play
+* Soft max concurrent playing (SOFT_MAX_SLOTS) — warns when exceeded
+* Gain per channel — set via MIX_SetTrackGain
 
-Single entry point:
+== Gamepad & Input Features
 
-[source,cpp]
-----
-int slot = SDL3.playSound("assets/audio/click.wav", "play");           // auto-assign free slot
-int slot2 = SDL3.playSound("assets/audio/explosion.ogg", "play", 7);   // prefer slot 7 (auto-fallback if busy)
-SDL3.playSound("assets/audio/ambience.mp3", "load");                   // preload only — no play
-SDL3.playSound("", "stop", 3);                                         // stop slot 3
-SDL3.playSound("", "pause", 5);
-SDL3.playSound("", "remove", 2);                                       // stop + free slot 2
-----
+* Hot-plug detection (SDL_EVENT_GAMEPAD_ADDED/REMOVED)
+* Multiple controllers tracked by slot (dynamic count)
+* Analog stick deadzone from Options::SDL3::GamepadDeadzone
+* Rumble & gyro support toggled via Options::SDL3
+* Relative mouse mode (capture) for FPS-style look
+* Binding system — down("jump"), movement(speed, dt) helper
 
-Commands:
+== Font & Text Rendering
 
-[cols="1,4"]
-|===
-| Command   | What it does
-| `load`    | Load file into a slot (auto or preferred). Returns the slot number used.
-| `play`    | Load (if needed) + start playback. Tries preferred slot, falls back to any free one. Returns used slot.
-| `stop`    | Stop playback on the given slot (slot required)
-| `pause`   | Pause playback on the given slot
-| `remove`  | Stop + unload audio from the slot (frees memory)
-|===
+* TTF_Init() at startup — TTF_Quit() on shutdown
+* loadFont(name, path, size) — stores in unordered_map
+* renderText(renderer, fontname, text, color, wrap) — blended + wrapped surfaces → textures
 
-Slot rules:
+== Integration Points
 
-* 16 fixed slots — when full, overwrites oldest or preferred slot
-* `playSound()` always returns the actual slot used (great for later control)
-* No separate `loadSound()` — loading happens implicitly on first play or explicitly via "load"
-* Perfect for UI clicks, weapon sounds, ambient loops, voice lines — overlap allowed
+* Called from navigator_main(): SDL3System::get().init(window)
+* Pumped every frame in main loop: INPUT.pump(ev)
+* Audio played via INPUT.playSound("assets/audio/...", "play")
+* Input queried in Pipeline::processInput(): INPUT.down("move_forward"), INPUT.leftStickX()
+* Resize handled: INPUT.onResize() → Swapchain::recreate()
 
-== Input & Gamepad
+== Summary — What Makes SDL3System Special
 
-Keyboard actions are pre-bound (WASD + sprint/crouch/jump/shoot/interact):
-
-[source,cpp]
-----
-if (INPUT.down("jump")) { /* ... */ }
-
-glm::vec3 move = INPUT.movement(8.0f, deltaTime);   // WASD + modifiers
-camera->move(move);
-----
-
-Mouse look:
-
-[source,cpp]
-----
-INPUT.captureMouse(true);
-glm::vec2 delta = INPUT.mouseDelta();
-yaw -= delta.x * sensitivity;
-pitch -= delta.y * sensitivity;
-----
-
-Gamepad hot-plug:
-
-* Auto-detect connect/disconnect
-* Primary controller in slot 0
-* Query buttons/triggers:
-
-[source,cpp]
-----
-if (INPUT.controllerConnected(0)) {
-    float rt = INPUT.rightTrigger(0);           // sprint analog
-    bool a = INPUT.isGamepadButtonDown(0, SDL_GAMEPAD_BUTTON_SOUTH);
-}
-----
-
-Event subscription:
-
-[source,cpp]
-----
-ON_EVENT([](const SDL_Event& ev) {
-    if (ev.type == SDL_EVENT_WINDOW_RESIZED) {
-        // resize Vulkan swapchain here
-    }
-});
-----
-
-== Text & Images
-
-Fonts:
-
-[source,cpp]
-----
-SDL3.loadFont("ui", "assets/fonts/Roboto-Regular.ttf", 18);
-----
-
-Text to texture:
-
-[source,cpp]
-----
-SDL_Texture* txt = SDL3.renderText(renderer, "ui", "AMOURANTH FOREVER", {255,180,200,255}, 600);
-----
-
-Textures:
-
-[source,cpp]
-----
-SDL_Texture* logo = SDL3.loadTexture(renderer, "assets/textures/amouranth_logo.png");
-----
-
-== Final Thoughts
-
-SDL3 is the clean slate we always deserved.
-
-It lets the engine focus on ray-traced beauty while the frontend just works: smooth input, layered sounds, crisp UI text, gamepad rumble, and windows that resize without crying.
-
-16 slots. One function. Total control when you want it.
-
-Thank you SDL team — you made 2026 feel alive.
+* **Full SDL3 coverage** — window, input, audio, fonts, gamepads, events
+* **Dynamic & hot-plug** — controllers added/removed live
+* **Preload & low-latency** — audio files ready at init
+* **Subscription model** — multiple systems listen to events
+* **Options-driven** — fullscreen, capture, rumble, gyro from config
+* **Clean shutdown** — destroys everything in reverse order
+* **Forever reliable** — the OS bridge that keeps AMOURANTHRTX alive on screen
 
 AMOURANTH FOREVER 💖
