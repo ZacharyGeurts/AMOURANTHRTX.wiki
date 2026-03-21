@@ -111,5 +111,3 @@ LOG_PERF_CAT("GPU", "Dispatch took {:.2f} ms", gpuMs);
 * **Forever energy** — inspired by Ellie Fier's romantic, hopeful spirit
 
 AMOURANTH FOREVER 💖
-
-AMOURANTH FOREVER 💖
