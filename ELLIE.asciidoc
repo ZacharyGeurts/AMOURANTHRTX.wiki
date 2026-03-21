@@ -108,6 +108,6 @@ LOG_PERF_CAT("GPU", "Dispatch took {:.2f} ms", gpuMs);
 * **Vulkan helpers** — pretty strings for every enum you debug
 * **No static-init logging** — safe startup() call
 * **Dual output** — console art + clean file log
-* **Forever energy** — inspired by Ellie Fier's romantic, hopeful spirit
+* **Forever energy** — inspired by Ellie Fier's romantic, hopeful spirit  
   
 AMOURANTH FOREVER 💖
