@@ -1,145 +1,148 @@
-= AMOURANTH RTX Pipeline — Living World Compute Core
+= Pipeline Namespace — Shader Pipelines, Push Constants & Dispatch
 Zachary Robert Geurts <gzac5314@gmail.com>
-v1.0 (March 2026)
+v2.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 :imagesdir: images
 
-== Welcome to the Pipeline 💖
+== Welcome to Pipeline 💖
 
-The **Pipeline** namespace is the bridge between the living world simulation, the camera, user options, and the GPU compute shader (`canvas.spv`).
+The `Pipeline` namespace is the **shader execution bridge** of **AMOURANTHRTX** — it owns:
 
-It owns:
+* Creation & management of the compute pipeline (raymarching fallback — `canvas_pipeline`)
+* Creation & management of the ray-tracing pipeline (hardware RT — `rt_pipeline`)
+* Shader Binding Table (SBT) construction for ray tracing
+* The single, unified **PushConstants** struct — **the only per-frame dynamic data channel** to shaders
+* Audio command buffer (storage buffer for real-time audio triggers)
+* High-level `dispatch()` function that chooses compute vs ray-tracing and pushes data
+* Input aggregation (keyboard, mouse, gamepad, touch) → camera update → push constants fill
 
-* the **compute pipeline** (`canvas_pipeline`)
-* the **descriptor set layout** (fixed bindings for HDR output + world data)
-* the **push constant block** that delivers the entire scene state every frame
-* hot-reload support for rapid shader iteration
-* procedural sun/moon direction calculation
-* safe dispatch grid computation
+Everything is designed to be **swapchain-independent** and survives resize / alt-tab / TDR.
 
-Everything is designed to feel **alive**: time-of-day, wind, weather, fog, DoF, exposure, temporal accumulation — all tunable in real-time via `Options::LivingWorld` and `Options::Rendering`.
+AMOURANTH FOREVER 💖
 
-== Core Philosophy
+== Core Philosophy (2026 edition)
 
-* **One compute shader, one dispatch per frame** — progressive path tracing / hybrid rendering
-* **Push constants** carry the full living world snapshot (time, camera, environment, quality)
-* **No dynamic descriptor updates** during hot path — bindings are static and immutable
-* Shader hot-reload is first-class (just save `canvas.spv` → engine picks it up)
-* **Thread-safe initialization** — safe to call `dispatch_canvas()` from main render thread
-* Designed for **progressive accumulation** — works hand-in-hand with RayCanvas persistence
+* **One PushConstants struct rules them all** — every shader (compute, raygen, miss, closest-hit, any-hit, callable) gets the **exact same view** of time, camera, lighting, post-process, input state, etc.
+* **No UBOs for per-frame data** — we deliberately avoid uniform buffers for anything that changes every frame. Push constants are faster, simpler, have zero binding cost, and are guaranteed coherent.
+* **Dual-path rendering** — ray-tracing preferred when enabled & supported; falls back to pure compute raymarching seamlessly
+* **Shader Binding Table (SBT)** rebuilt only once (or on pipeline recreation) — no per-frame rebuild
+* **Audio commands** sent via persistent host-visible storage buffer — decoupled from rendering path
 
-== Key Structures
+== Push Constants — The Only Way We Talk to Shaders
 
-=== PushConstants (alignas(16))
+In AMOURANTHRTX, **push constants are the primary (and usually only) mechanism** for sending per-frame dynamic data to shaders.
 
-This 256-byte (or less) block is pushed every frame and gives the shader everything it needs.
+=== Why push constants instead of UBOs / SSBOs?
 
-[width="90%",cols="2,3,3",options="header"]
+[cols="1,2,3",options="header"]
 |===
-| Field                  | Type              | Purpose / Typical Range
+| Aspect                     | Push Constants                          | UBO / Dynamic UBO                       | Why we chose push constants
 
-| time                   | float             | Total engine seconds (genesis clock)
-| frameSeed              | u32               | Per-frame RNG seed
-| cameraPos              | glm::vec3         | Eye position
-| cameraQuat             | glm::vec4         | Orientation quaternion (xyzw)
-| cameraFovDeg           | float             | Vertical FOV in degrees
-| aspectRatio            | float             | width / height
-| exposure               | float             | Tonemapping multiplier
-| sunDir / sunIntensity  | glm::vec3 / float | Procedural daylight direction & strength
-| moonDir / moonIntensity| glm::vec3 / float | Nighttime counterpart
-| windDir / windStrength | glm::vec3 / float | Global wind vector
-| temperatureC           | float             | °C — affects haze, water, etc.
-| humidity / airPressureKPa | float          | Weather simulation inputs
-| precipitationFactor    | float             | 0–1 rain/snow influence
-| fogDensity             | float             | Exponential fog strength
-| dayNightFactor         | float             | 0–1 (midnight → noon → midnight)
-| cloudCoverage          | float             | 0–1 sky coverage
-| debugFlags             | u32               | Bitfield for shader debug views
-| samplesPerPixel        | int               | SPP target (influences noise & accumulation)
-| temporalBlendStrength  | float             | How aggressively to blend history
-| maxRayRecursion        | int               | Max path depth
+| Update frequency            | Every frame, zero overhead              | Every frame, requires binding + barrier | Lowest latency, no descriptor thrashing
+| Data size limit             | ~128–256 bytes (device-dependent)       | Megabytes possible                      | Our data fits comfortably (~300 bytes)
+| Binding cost                | None — just `vkCmdPushConstants()`      | Descriptor set bind required            | Simpler command buffer, less state
+| Visibility                  | All stages at once (raygen, miss, hit…) | Requires correct set/layout binding     | Unified data view across all shaders
+| Coherency guarantee         | Yes — visible immediately in shader     | May need memory barriers                | No extra synchronization hassle
+| Per-frame dynamism          | Designed for it                         | Better for semi-static data             | Perfect match for camera, time, inputs
 |===
 
-=== CanvasBindings (Descriptor Set 0)
+=== Our PushConstants struct (simplified view)
 
-Fixed layout — matches shader `layout(set = 0, binding = ...)` exactly.
-
-[width="80%",cols="1,2,3",options="header"]
-|===
-| Binding | Type                  | Shader Access         | Content
-
-| 0       | storage image         | writeonly             | Persistent HDR accumulation (R32G32B32A32_SFLOAT)
-| 1       | uniform buffer        | readonly              | Scene globals (reserved / future expansion)
-| 2       | storage buffer        | readonly              | Geometry / instance data (TLAS or procedural)
-| 3       | storage buffer        | readonly              | Lights + environment (procedural sky, HDRI…)
-| 4       | storage buffer        | readonly              | Material buffer (PBR + procedural params)
-| 5       | storage buffer        | readonly              | Texture atlas indices / procedural noise LUTs
-|===
-
-== Main Functions
-
-[width="90%",cols="2,5,3",options="header"]
-|===
-| Function                        | Purpose                                          | Called When?
-
-| `initialize()`                  | Creates static descriptor set layout             | Once on startup
-| `create_pipeline_layout()`      | Builds pipeline layout + push constant range     | Once (lazy)
-| `create_canvas_pipeline()`      | Loads `canvas.spv` → creates compute pipeline    | Startup + hot-reload
-| `load_canvas_shader()`          | Searches multiple paths for SPIR-V binary        | During pipeline creation
-| `dispatch_canvas(cmd, w, h, t)` | Binds pipeline → pushes full state → dispatches  | Every frame
-| `hot_reload_shader(path)`       | Force reload from custom path                    | Dev tool / file watcher
-| `shutdown()`                    | Destroys pipeline, layout, descriptor layout     | On exit
-| `computeSunDirection(tod)`      | Procedural sun vector from 0–24 hour time        | Internal use
-| `computeMoonDirection(tod)`     | Opposite of sun                                  | Internal use
-|===
-
-== Typical Frame Usage (in RayCanvas / main loop)
-
-[source,cpp]
+[source,glsl]
 ----
-// In maybeUpdateCanvas() or similar
-VkCommandBuffer cmd = ...;  // current frame command buffer
+struct PushConstants {
+    float       time;                   // total seconds — noise seed, animation
+    uint32_t    frameSeed;              // hash(time) — blue noise offset / randomization
 
-int renderWidth  = currentInternalWidth;   // adaptive resolution
-int renderHeight = currentInternalHeight;
+    vec3        cameraPos;              // world-space eye position
+    vec4        cameraQuat;             // orientation quaternion
+    float       cameraFovDeg;
+    float       aspectRatio;
+    float       nearPlane, farPlane;
 
-Pipeline::dispatch_canvas(cmd,
-                          renderWidth,
-                          renderHeight,
-                          TotalTime::get().seconds());
+    // Post-process
+    float       exposure, vignetteStrength, bloomThreshold, bloomIntensity;
+    uint32_t    tonemapMode;
+    float       contrast, saturation;
 
-// After dispatch:
-// - copy current HDR → previous HDR (if temporal)
-// - transition HDR to TRANSFER_SRC
-// - blit to swapchain with Y-flip
+    // Lighting & atmosphere
+    vec3        sunDir;     float sunIntensity;
+    vec3        moonDir;    float moonIntensity;
+    vec3        windDir;    float windStrength;
+    float       fogDensity, dayNightFactor, cloudCoverage;
+
+    // Raymarching controls
+    float       raymarchMaxDist;
+    float       raymarchEpsilon;
+    uint32_t    raymarchMaxSteps;
+
+    // Input state (for debug / UI / god-mode)
+    uint32_t    controllerInput;        // bitflags
+    vec2        leftStick, rightStick;
+    float       leftTrigger, rightTrigger;
+    vec2        mouseDelta, mouseNormalized;
+    float       mouseWheelDelta;
+};
 ----
 
-== Hot-Reload Workflow
+This struct is **aligned to 16 bytes**, matches the C++ side exactly, and is pushed **identically** whether you're dispatching compute or tracing rays.
 
-. Edit GLSL → compile to `canvas.spv` (glslangValidator, shaderc, etc.)
-. Save file in `compute/` or `bin/.../compute/`
-. Engine auto-detects change (or call `Pipeline::hot_reload_shader()` manually)
-. Next frame: old pipeline destroyed, new one created, dispatch continues
+=== How push constants reach the shaders
 
-No restart needed. Accumulation survives (unless shader changes reset logic).
+1. Fill `PushConstants pc{}` on CPU every frame (in `dispatch()`)
+2. Call `vkCmdPushConstants(cmd, pipeline_layout, stageFlags, 0, sizeof(PushConstants), &pc)`
+   - `stageFlags` = all relevant stages (compute / raygen / miss / closest-hit / any-hit / callable)
+3. In GLSL shaders: declare exactly the same layout
 
-== Integration Points
+[source,glsl]
+----
+// GLSL example (compute or raygen)
+layout(push_constant) uniform Push {
+    float time;
+    uint  frameSeed;
+    vec3  cameraPos;
+    // ... exactly matching C++ struct
+} push;
+----
 
-* **Camera** — pulls `CAM.position()`, `CAM.orientation()`, `CAM.fov()`
-* **Options** — reads `Options::LivingWorld::*` and `Options::Rendering::*`
-* **RayCanvas** — calls `dispatch_canvas()` after resize checks
-* **Materials** — bound via storage buffer (binding 4)
-* **Temporal** — `temporalBlendStrength` controls history influence
+Because the layout is identical and pushed to all stages, **every shader invocation sees the same consistent view** of the world — no desync risk.
 
-== Summary — What Makes It "Living World"
+== Pipeline Creation & Dispatch Flow
 
-* Full environment state (sun/moon, wind, weather, fog, clouds) every frame
-* Procedural lighting with smooth day/night cycle
-* Hot-reload paradise for shader developers
-* Push-constant heavy → zero descriptor binding churn
-* Ready for progressive path tracing, DoF, motion blur, temporal accumulation
+[cols="1,3,4",options="header"]
+|===
+| Stage                          | What happens                                                                 | Survives swapchain recreate?
+
+| `initialize_descriptors_and_layout()` | Creates shared descriptor layout + pipeline layout with push constant range | Yes
+| `create_canvas_pipeline()`     | Loads `CANVAS.spv` → creates compute pipeline                               | Yes (lazy)
+| `create_ray_tracing_pipeline()`| Loads rgen/rmiss/rchit/rahit/rcall → creates RT pipeline                   | Yes (lazy)
+| `build_shader_binding_table()` | Gets group handles → builds device-local SBT buffer + regions              | Yes (once)
+| `dispatch(cmd, w, h, t)`       | Fills PushConstants → chooses RT or compute → push → dispatch/traceRays    | Called every frame
+|===
+
+== Dual-Path Rendering Decision (in `dispatch()`)
+
+* If `Options::Rendering::EnableHardwareRayTracing` **and** RT supported **and** pipeline + SBT ok → use `vkCmdTraceRaysKHR`
+* Else → fallback to `vkCmdDispatch` on compute pipeline
+* Both paths **use the exact same PushConstants** push
+
+== Audio Command Buffer
+
+* Persistent host-visible/coherent storage buffer (`audio_cmd_buffer`)
+* Mapped once at init
+* `AudioCommandBlock` — 16 slots for commands (play, volume, stop, pause) + values
+* Shaders can read it directly if needed (e.g. sound-reactive effects)
+* Updated from CPU whenever audio events occur
+
+== Summary — What Makes Pipeline Special
+
+* **Push constants are king** — fast, coherent, zero-binding-cost way to feed per-frame data to every shader stage
+* **No UBO thrashing** — everything dynamic lives in the single push block
+* **Dual rendering paths** — hardware RT when possible, raymarching fallback otherwise — same data, same look
+* **Invisible to swapchain** — pipelines, SBT, push layout all survive recreation
+* **Input → camera → push** chain is clean and centralized
 
 AMOURANTH FOREVER 💖
