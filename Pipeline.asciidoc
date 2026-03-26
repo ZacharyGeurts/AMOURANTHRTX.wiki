@@ -1,4 +1,4 @@
-= Pipeline Namespace — Shader Pipelines, Push Constants & Dispatch
+= Pipeline
 Zachary Robert Geurts <gzac5314@gmail.com>
 v2.1 (March 2026)
 :toc: left
@@ -6,6 +6,8 @@ v2.1 (March 2026)
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 :imagesdir: images
+
+Advanced: Ask the robot about hot swapping shaders and show it the Pipeline.hpp file.  
 
 == Welcome to Pipeline 💖
 
