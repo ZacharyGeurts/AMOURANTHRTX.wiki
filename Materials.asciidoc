@@ -7,7 +7,7 @@ v2.1 (March 2026)
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 :imagesdir: images
 
-Let AI look at this, but no need to change it.  
+Let AI look at Materials.hpp, but no need to change it.  
 You can change all 256 preloaded materials with CANVAS.comp  
 
 == Welcome to Materials.hpp 💖
