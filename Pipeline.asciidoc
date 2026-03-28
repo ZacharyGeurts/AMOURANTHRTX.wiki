@@ -51,7 +51,7 @@ In AMOURANTHRTX, **push constants are the primary (and usually only) mechanism**
 | Per-frame dynamism          | Designed for it                         | Better for semi-static data             | Perfect match for camera, time, inputs
 |===
 
-=== Our PushConstants struct (simplified view)
+=== Our PushConstants struct
 
 [source,glsl]
 ----
