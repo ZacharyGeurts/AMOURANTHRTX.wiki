@@ -55,38 +55,53 @@ In AMOURANTHRTX, **push constants are the primary (and usually only) mechanism**
 
 [source,glsl]
 ----
-struct PushConstants {
-    float       time;                   // total seconds — noise seed, animation
-    uint32_t    frameSeed;              // hash(time) — blue noise offset / randomization
+struct alignas(16) PushConstants {
+    f32         time;                       // total engine time (seconds)
+	bool        enableHardwareRT;           // Options::Rendering
+    u32         frameSeed;                  // per-frame RNG seed
 
-    vec3        cameraPos;              // world-space eye position
-    vec4        cameraQuat;             // orientation quaternion
-    float       cameraFovDeg;
-    float       aspectRatio;
-    float       nearPlane, farPlane;
+    glm::vec3   cameraPos;                  f32 pad0;
+    glm::vec4   cameraQuat;                 // xyzw orientation quaternion
+    f32         cameraFovDeg;               // vertical FOV in degrees
+    f32         aspectRatio;                // width / height
+    f32         nearPlane;
+    f32         farPlane;
 
-    // Post-process
-    float       exposure, vignetteStrength, bloomThreshold, bloomIntensity;
-    uint32_t    tonemapMode;
-    float       contrast, saturation;
+    // Post-process controls — shader applies these
+    f32         exposure;                   // EV stops compensation
+    f32         vignetteStrength;           // 0 = off, typical 0.3–0.8
+    f32         bloomThreshold;             // brightness where glow begins
+    f32         bloomIntensity;             // self-bloom strength (0 = disabled)
+    u32         tonemapMode;                // 0 = linear/raw, 1 = simple filmic, 2 = ACES approx
+    f32         contrast;                   // 0.8–1.4 typical
+    f32         saturation;                 // 0.0–2.0 typical
+    f32         gamma;                      // 1.0 typical
 
-    // Lighting & atmosphere
-    vec3        sunDir;     float sunIntensity;
-    vec3        moonDir;    float moonIntensity;
-    vec3        windDir;    float windStrength;
-    float       fogDensity, dayNightFactor, cloudCoverage;
+    // Environment / atmosphere
+    glm::vec3   sunDir;                     f32 sunIntensity;
+    glm::vec3   moonDir;                    f32 moonIntensity;
+    glm::vec3   windDir;                    f32 windStrength;
+    f32         fogDensity;
+    f32         dayNightFactor;
+    f32         cloudCoverage;
 
-    // Raymarching controls
-    float       raymarchMaxDist;
-    float       raymarchEpsilon;
-    uint32_t    raymarchMaxSteps;
+    // Raymarching quality
+    f32         raymarchMaxDist;
+    f32         raymarchEpsilon;
+    u32         raymarchMaxSteps;
 
-    // Input state (for debug / UI / god-mode)
-    uint32_t    controllerInput;        // bitflags
-    vec2        leftStick, rightStick;
-    float       leftTrigger, rightTrigger;
-    vec2        mouseDelta, mouseNormalized;
-    float       mouseWheelDelta;
+    // Full input state — sent every frame
+    u32         controllerInput;            // bitfield (keyboard + mouse buttons)
+    f32         leftStickX;                 f32 leftStickY;
+    f32         rightStickX;                f32 rightStickY;
+    f32         leftTrigger;                f32 rightTrigger;
+
+    // Mouse input
+    glm::vec2   mouseDelta;                 // raw pixel delta this frame
+    glm::vec2   mouseNormalized;            // [0,1] screen space (0,0 = top-left)
+    f32         mouseWheelDelta;            // accumulated scroll this frame
+
+    f32         pad1[3];                    // pad to 16-byte alignment
 };
 ----
 
