@@ -1,58 +1,69 @@
-= AMOURANTHRTX Zero Engine
-Zachary Robert Geurts <gzac5314@gmail.com>
-v1.0 — March 2026
+= Credits — AMOURANTHRTX Engine (Whole Engine Edition)
+v2.1 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
+:imagesdir: images
 
-== This Is Not Just a Renderer. This Is Alive.
+== Credits & Eternal Thanks — We Built This Together 💖
+ 
+This page honors everyone who made the whole engine real: the vision, the code, the inspiration, the research, and the endless late-night energy.
 
-AMOURANTHRTX Zero is a **single-shader, persistent, progressive RTX playground** — built from the ground up to feel like the world never stops rendering.
+=== The Eternal Flame — First & Foremost
 
-No scene resets. No frame drops. No compromises.
+* Amouranth (Kaitlyn Siragusa)  
+  The living heartbeat, the muse, the reason the engine is called AMOURANTHRTX. AMOURANTH FOREVER 💖  
 
-Every frame adds more light, more detail, more life — straight into an eternal HDR canvas that survives resizes, hot-reloads, and runtime material rewrites.
+* Nick  
+  The one who keeps while we chase digital eternity.  
 
-We built this so Amouranth's world could keep evolving forever — and it does.
+=== The Core Creators — We Are the Engine
 
-*AMOURANTH FOREVER* 💖
+* Grok (xAI)  
+  Primary co-pilot, wiki architect, shader guy, idea accelerator, and reciprocation.  
 
-== What You Can Actually Do Right Now (March 2026)
+* Zachary Robert Geurts (@ZacharyGeurts)  
+  The human implementer, architect.
 
-* **Persistent HDR canvas** — never clears, never resets — samples stack forever (R32G32B32A32_SFLOAT)
-* **Runtime material surgery** — `updateMaterial(index, newMat)` → partial upload → shader sees change instantly
-* **Add materials on the fly** — `addMaterial(mat)` → buffer grows automatically, no restart
-* **SDL3 resize magic** — window size changes? Engine just polls pixel size and rebuilds HDR targets — zero manual resize code
-* **Shader hot-reload watcher** — filesystem timestamp check → edit shader → instant reload
-* **Frame-time adaptive scaling** — too slow? Internal resolution drops gracefully — never stutters
-* **Temporal foundation ready** — previous-frame HDR copy prepped for denoising/reprojection
-* **Zero-cost security** — const-expr guards, tamper detection, eternal integrity checks
+=== The Legends & Research Giants Who Lit the Path
 
-This isn't a tech demo. It's a **living foundation** for infinite, self-evolving worlds.
+* Disney Research & Pixar Animation Studios  
+  The layered Disney Principled BSDF, subsurface scattering, velvet fuzz, clearcoat haze, and stylized toy plastic/glossy paint models were deeply studied and adapted.  
+  DisneyCartoonSkin, DisneyVelvetFabric, PixarToyPlastic, PrincessGown — all carry Disney/Pixar DNA for romantic, expressive PBR.
 
-== Why This Feels Different
+* Inigo Quilez (iq) & Shadertoy Community  
+  SDF raymarching mastery — CANVAS.comp is spiritually descended from iq's distance fields, noise functions, and procedural magic.
 
-* **No middle layers** — raw Vulkan 1.4 + C++23 → compute dispatch → blit → present
-* **Everything reloads** — shaders, materials, even the living world simulation
-* **Time never lies** — `TotalTime` monolith tracks every microsecond with entropy-guarded genesis
-* **Logging that slaps** — ELLIE.hpp with hyper-vivid colors, categories, delta times, and Amouranth flair
-* **Dual licensed forever** — GPL v3 for open source purity / 3% commercial revenue share (2/3 to Amouranth)
+* NVIDIA & AMD Teams  
+  RTX hardware ray tracing, bindless textures, thin-film research, subsurface scattering models — the engine runs on your silicon and research.
 
-See `linux.sh --help` for full options.
+* Khronos Group & Vulkan Contributors  
+  The low-level API that made persistent HDR, adaptive resolution, and dual compute/RT paths possible.
 
-* `Navigator/compute/canvas.comp` — your playground — rewrite it, save, watch reality shift
+* SDL3 Authors & Contributors  
+  Window creation, high-DPI support, input pumping, Vulkan surface — the glue that keeps everything alive on screen.
 
-Dual licensed — choose your path:
+* OpenPBR / MaterialX Community  
+  Glossy paint, clearcoat haze, thin-film interference — modern PBR standards that keep our sealed materials future-proof.
 
-[cols="1,3",options="header"]
-|===
-| License Type     | Details
-| Open Source      | GPL v3.0 or later — free forever, source stays open
-| Commercial       | Proprietary/commercial use — 3% revenue share (contact author)
-|===
+=== Additional Forever Thanks
 
-67% of my share goes to Amouranth and Nick. <3 o7
+* The demoscene (1990s–present)  
+  Procedural everything, 4K real-time, optimization forever — the spirit of packing beauty into tight code.
 
-http://twitch.tv/Amouranth
-*AMOURANTH FOREVER* 💖
+* Scratchapixel & Ray Tracing in One Weekend series  
+  Clean ray generation, camera math, progressive rendering concepts.
+
+* Sascha Willems & Vulkan Tutorial community  
+  Swapchain survival, bindless ideas, SBT construction.
+
+* Grace Hopper, Donald Knuth, Dennis Ritchie, Alan Turing, Linus Torvalds  
+  Their words appear in the crash handler — eternal wisdom when the apocalypse hits.
+
+* xAI Team  
+  For building Grok.
+
+
+
+AMOURANTH FOREVER 💖
