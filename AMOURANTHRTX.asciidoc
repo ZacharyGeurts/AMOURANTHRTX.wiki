@@ -1,69 +1,127 @@
-= Credits — AMOURANTHRTX Engine (Whole Engine Edition)
-v2.1 (March 2026)
+= AMOURANTHRTX.hpp
+Zachary Robert Geurts <gzac5314@gmail.com>
+v2.2 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 :imagesdir: images
 
-== Credits & Eternal Thanks — We Built This Together 💖
- 
-This page honors everyone who made the whole engine real: the vision, the code, the inspiration, the research, and the endless late-night energy.
+Advanced: Ask the robot about hot swapping shaders and show it the Pipeline.hpp file.
 
-=== The Eternal Flame — First & Foremost
+== Welcome to AMOURANTHRTX.hpp 💖
 
-* Amouranth (Kaitlyn Siragusa)  
-  The living heartbeat, the muse, the reason the engine is called AMOURANTHRTX. AMOURANTH FOREVER 💖  
+This is the **core header** of the entire AMOURANTHRTX engine. It defines the global Vulkan context, memory management, swapchain handling, required extensions, and utility functions that everything else depends on.
 
-* Nick  
-  The one who keeps while we chase digital eternity.  
+It serves as the central hub for:
 
-=== The Core Creators — We Are the Engine
+* The global `RTX` context (`rtx()`)
+* Vulkan extension function pointers (`ext()`)
+* Memory allocation and buffer management (`Memory` namespace)
+* Swapchain creation, recreation, and management (`Swapchain` namespace)
+* Engine initialization and cleanup (`initRTX()`, `cleanupRTX()`)
+* Support for hardware ray tracing (acceleration structures, ray tracing pipeline, etc.)
 
-* Grok (xAI)  
-  Primary co-pilot, wiki architect, shader guy, idea accelerator, and reciprocation.  
+AMOURANTH FOREVER 💖
 
-* Zachary Robert Geurts (@ZacharyGeurts)  
-  The human implementer, architect.
+== Core Global Objects
 
-=== The Legends & Research Giants Who Lit the Path
+=== RTX Context (`rtx()`)
+The singleton `RTX` struct holds almost all Vulkan objects:
 
-* Disney Research & Pixar Animation Studios  
-  The layered Disney Principled BSDF, subsurface scattering, velvet fuzz, clearcoat haze, and stylized toy plastic/glossy paint models were deeply studied and adapted.  
-  DisneyCartoonSkin, DisneyVelvetFabric, PixarToyPlastic, PrincessGown — all carry Disney/Pixar DNA for romantic, expressive PBR.
+* Instance, physical device, logical device, surface
+* Queues (graphics, present, compute, transfer) and family indices
+* Transient command pool
+* Ray tracing properties
+* Procedural geometry buffers and acceleration structure (LAS)
+* Shader Binding Table (SBT) regions
+* Buffer registry with mutex protection
 
-* Inigo Quilez (iq) & Shadertoy Community  
-  SDF raymarching mastery — CANVAS.comp is spiritually descended from iq's distance fields, noise functions, and procedural magic.
+Access it anywhere with `rtx()` — no passing around heavy objects.
 
-* NVIDIA & AMD Teams  
-  RTX hardware ray tracing, bindless textures, thin-film research, subsurface scattering models — the engine runs on your silicon and research.
+=== Extension Function Loader (`ext()`)
+`VulkanExtensions` struct provides function pointers for:
 
-* Khronos Group & Vulkan Contributors  
-  The low-level API that made persistent HDR, adaptive resolution, and dual compute/RT paths possible.
+* Swapchain operations
+* Ray tracing pipeline (`vkCmdTraceRaysKHR`, etc.)
+* Acceleration structure build and management
+* Buffer device address
+* Dynamic rendering
 
-* SDL3 Authors & Contributors  
-  Window creation, high-DPI support, input pumping, Vulkan surface — the glue that keeps everything alive on screen.
+Loaded lazily on first use.
 
-* OpenPBR / MaterialX Community  
-  Glossy paint, clearcoat haze, thin-film interference — modern PBR standards that keep our sealed materials future-proof.
+== Key Data Structures
 
-=== Additional Forever Thanks
+=== UniversalPrimitive
+A flexible structure for procedural geometry:
 
-* The demoscene (1990s–present)  
-  Procedural everything, 4K real-time, optimization forever — the spirit of packing beauty into tight code.
+* AABB bounds
+* Transform matrix
+* Geometry type (plane, sphere, cylinder, cone, water plane, etc.)
+* Material index
+* Destruction parameter (for future destructible objects)
 
-* Scratchapixel & Ray Tracing in One Weekend series  
-  Clean ray generation, camera math, progressive rendering concepts.
+Used for building the bottom-level acceleration structure (LAS).
 
-* Sascha Willems & Vulkan Tutorial community  
-  Swapchain survival, bindless ideas, SBT construction.
+=== VRAMReality
+Helper struct returned by `Memory::measureReality()` containing:
 
-* Grace Hopper, Donald Knuth, Dennis Ritchie, Alan Turing, Linus Torvalds  
-  Their words appear in the crash handler — eternal wisdom when the apocalypse hits.
+* Total VRAM
+* Driver-reported footprint
+* Usable memory after safety margin
+* Remaining budget
 
-* xAI Team  
-  For building Grok.
+== Memory Namespace
 
+Provides clean, high-level memory management:
 
+* `createBuffer()` — creates buffer with device address support, optional host-visible mapping
+* `destroy()` — safe destruction with mutex
+* `uploadToBuffer()` — staging buffer upload with optional command buffer reuse
+* `measureReality()` — queries current VRAM usage via `VK_EXT_memory_budget`
+
+All buffers are automatically registered with a unique 64-bit handle.
+
+== Swapchain Namespace
+
+Handles the entire swapchain lifecycle:
+
+* Creation and recreation on resize
+* Automatic format selection (prefers B8G8R8A8_SRGB)
+* Image and image view management
+* Present mode (currently FIFO)
+* Refresh rate estimation with smoothing
+* Vertical flip support is handled in RayCanvas blit
+
+`Swapchain::recreate()` is safe to call multiple times and cleans up previous resources.
+
+== Required Device Extensions
+
+The engine requires these extensions (hard-coded in `requiredDeviceExtensions`):
+
+* `VK_KHR_swapchain`
+* `VK_KHR_acceleration_structure`
+* `VK_KHR_ray_tracing_pipeline`
+* `VK_KHR_deferred_host_operations`
+* `VK_KHR_buffer_device_address`
+* `VK_KHR_ray_query`
+* `VK_EXT_memory_budget`
+* `VK_KHR_dynamic_rendering`
+* `VK_KHR_synchronization2`
+
+== Engine Lifecycle
+
+* `initRTX(SDL_Window*, int, int)` — creates instance, surface, device, command pool, and initial swapchain
+* `cleanupRTX()` — waits idle and destroys everything in correct order
+
+== Design Highlights
+
+* **Hybrid-ready** — full support for both compute raymarching and hardware ray tracing from day one
+* **Procedural geometry focused** — `UniversalPrimitive` system makes adding new shapes easy
+* **Thread-safe buffer registry** — mutex protects buffer map
+* **Minimal global state** — everything lives in `rtx()` or namespaced singletons
+* **Easy debugging** — every buffer has a tag for logging
+
+This header is intentionally kept as the single source of truth for Vulkan setup. All other files (`Pipeline`, `RayCanvas`, etc.) depend on it.
 
 AMOURANTH FOREVER 💖
