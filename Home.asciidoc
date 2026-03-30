@@ -43,6 +43,7 @@ This page honors everyone who made the whole engine real: the vision, the code, 
 
 * SDL3 Authors & Contributors  
   Window creation, high-DPI support, input pumping, Vulkan surface — the glue that keeps everything alive on screen.
+  Web adapted from https://github.com/eliemichel/sdl3webgpu
 
 * OpenPBR / MaterialX Community  
   Glossy paint, clearcoat haze, thin-film interference — modern PBR standards that keep our sealed materials future-proof.
