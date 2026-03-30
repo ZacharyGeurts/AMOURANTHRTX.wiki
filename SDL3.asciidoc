@@ -1,6 +1,6 @@
-= SDL3 Core — Window, Input, Audio, Fonts & Gamepad System
+= SDL3System — Window, Input, Audio, Fonts & Gamepad System
 Zachary Robert Geurts <gzac5314@gmail.com>
-v2.1 (March 2026)
+v2.3 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
@@ -9,85 +9,113 @@ v2.1 (March 2026)
 
 == Welcome to SDL3System 💖
 
-SDL3System is the **full SDL3 integration layer** of **AMOURANTHRTX** — a singleton that owns:
+`SDL3System` is the **complete SDL3 integration layer** of **AMOURANTHRTX**. It is a singleton that owns:
 
-* Window creation & high-DPI handling
-* Vulkan surface coordination
-* Full input system (keyboard, mouse, multiple gamepads, touch)
-* Audio mixer with dynamic channels & track finished callbacks
-* Preloading from Options::SDL3::PreloadedAudioFiles
-* TTF font loading & text rendering
-* Event subscription system (pump & broadcast)
-* Controller hot-plug support with rumble & gyro detection
+* SDL3 initialization (video, audio, gamepad, image, TTF)
+* High-DPI window management and Vulkan surface coordination
+* Full input system (keyboard bindings, mouse relative mode, multiple gamepads)
+* Advanced audio mixer with dynamic slots, preloading, gain, looping, and stopped callbacks
+* System master volume detection (Windows + Linux)
+* Smart ESC behavior (first press releases mouse capture, second press quits)
+* Font loading and text rendering
+* Controller hot-plug / hot-remove with rumble and gyro detection
+* Event pumping that feeds Pipeline and RayCanvas
 
-It is the bridge between OS input/events and the engine — feeding real-time data to Pipeline::processInput(), RayCanvas, and shaders via PushConstants.
+It serves as the **bridge between the OS and the engine**, providing real-time input and audio data to `Pipeline::dispatch_canvas()` via PushConstants and the `INPUT` macro.
 
 AMOURANTH FOREVER 💖
 
 == Core Philosophy (2026 edition)
 
-* **Singleton & thread-safe** — SDL3System::get() with mutex-protected state
-* **Dynamic & hot-plug** — gamepads added/removed at runtime
-* **Soft audio limits** — SOFT_MAX_SLOTS recommended concurrent playing (not hard-enforced)
-* **Preload-first** — Options::SDL3::PreloadedAudioFiles loaded at init for low-latency
-* **Event subscription model** — multiple systems can subscribe to SDL events
-* **Options-driven** — fullscreen, borderless, relative mouse, rumble/gyro toggles from Options::SDL3
-* **Clean shutdown** — destroys mixer tracks, fonts, controllers, unsubscribes everything
+* **Singleton pattern** — accessed via `SDL3System::get()` and the convenient `#define INPUT SDL3System::get()`
+* **Thread-safe where needed** — mutex protection for bindings and callbacks
+* **Dynamic & resilient** — gamepads added/removed at runtime, audio slots auto-allocated
+* **Preload-first strategy** — `Options::SDL3::PreloadedAudioFiles` loaded at init for instant playback
+* **Options-driven** — fullscreen, borderless, input capture, rumble, gyro, deadzone all come from `Options::SDL3`
+* **Smart focus handling** — automatically enables/disables relative mouse mode and ignores input when unfocused
+* **Clean, reverse-order shutdown** — destroys mixer tracks, fonts, controllers, and unsubscribes everything
 
 == Key Components
 
-[width="90%",cols="1,2,3",options="header"]
+[cols="1,2,3",options="header"]
 |===
-| Component                     | Purpose                                       | Key Features
+| Component              | Purpose                                      | Key Features
 
-| Audio Mixer & Channels        | Dynamic sound playback & management           | Preload, play/stop/pause/remove, on_finish callbacks, gain control
-| Gamepad Support               | Multiple controllers with hot-plug            | Left/right stick, triggers, buttons, rumble, gyro detection
-| Input Bindings                | Action → scancode mapping                     | down("jump"), movement vector helper
-| Font & Text Rendering         | TTF loading & blended text textures           | loadFont(), renderText() with wrap
-| Event Subscription            | Pump & broadcast SDL events                   | subscribe(callback, name), unsubscribe(id)
-| Window Resize & Fullscreen    | High-DPI pixel size polling & recreation      | onResize() → Swapchain::recreate()
+| Audio Mixer            | Dynamic sound playback and management        | Preloading, per-slot gain/looping/state, on-finished callbacks, SOFT_MAX_SLOTS=32
+| Gamepad System         | Multiple controllers with hot-plug           | Sticks, triggers, buttons, rumble, gyro detection, per-player state
+| Input Bindings         | Action-based keyboard/gamepad mapping        | `down("move_forward")`, default WASD + gamepad bindings
+| Smart ESC Handler      | Mouse capture release then quit              | First ESC releases mouse, second ESC quits
+| Font System            | TTF loading and text rendering               | `fonts_` map, load/close on demand
+| Event Pumping          | SDL event processing and broadcasting        | `pump(ev)`, focus tracking, resize handling
+| System Volume Query    | Master volume detection                      | Windows (CoreAudio), Linux (pactl), fallback 0.5f
 |===
 
 == Audio System Details
 
-* Channels dynamically allocated/reused — exact file reuse preferred
-* Preloaded files from Options::SDL3::PreloadedAudioFiles → low-latency playback
-* Commands via playSound(file, "play"/"stop"/"pause"/"load"/"remove")
-* Track finished callback — one-shot per play
-* Soft max concurrent playing (SOFT_MAX_SLOTS) — warns when exceeded
-* Gain per channel — set via MIX_SetTrackGain
+* **Dynamic slots** — up to `SOFT_MAX_SLOTS` (32) with automatic allocation/reuse
+* **Preloading** — files listed in `Options::SDL3::PreloadedAudioFiles` are loaded at `init()`
+* **Commands** — `playSound(file, "play" | "stop" | "pause" | "resume" | "loop", slot)`
+* **Callbacks** — `track_stopped_callback` fires when a track finishes (one-shot)
+* **State tracking** — `AudioSlotState::Free / Loaded / Playing / Paused`
+* **Per-slot gain** — defaults to system master volume (`GetSystemMasterVolume()`)
+* **Cleanup** — automatic destruction of MIX_Audio and tracks on shutdown
 
 == Gamepad & Input Features
 
-* Hot-plug detection (SDL_EVENT_GAMEPAD_ADDED/REMOVED)
-* Multiple controllers tracked by slot (dynamic count)
-* Analog stick deadzone from Options::SDL3::GamepadDeadzone
-* Rumble & gyro support toggled via Options::SDL3
-* Relative mouse mode (capture) for FPS-style look
-* Binding system — down("jump"), movement(speed, dt) helper
+* **Hot-plug support** — `SDL_EVENT_GAMEPAD_ADDED` / `REMOVED` handled live
+* **Multiple controllers** — tracked in `controllers_` array (up to 4)
+* **Analog filtering** — deadzone from `Options::SDL3::GamepadDeadzone`
+* **Rumble & gyro** — detected via `SDL_GetGamepadProperties()` and `SDL_GamepadHasSensor()`
+* **Relative mouse** — tied to window focus via `SDL_SetWindowRelativeMouseMode()`
+* **Binding system** — `bindDefaultActions()` sets WASD + common actions; custom `bind()` available
+
+== Smart ESC Behavior
+
+* First press of ESC while mouse is captured → releases relative mouse mode
+* Second press of ESC when mouse is free → triggers quit event
+* Logged clearly for debugging
 
 == Font & Text Rendering
 
-* TTF_Init() at startup — TTF_Quit() on shutdown
-* loadFont(name, path, size) — stores in unordered_map
-* renderText(renderer, fontname, text, color, wrap) — blended + wrapped surfaces → textures
+* `TTF_Init()` at startup, `TTF_Quit()` on shutdown
+* `fonts_` map stores `TTF_Font*` by name
+* Automatic cleanup via `FontEntry` destructor
 
 == Integration Points
 
-* Called from navigator_main(): SDL3System::get().init(window)
-* Pumped every frame in main loop: INPUT.pump(ev)
-* Audio played via INPUT.playSound("assets/audio/...", "play")
-* Input queried in Pipeline::processInput(): INPUT.down("move_forward"), INPUT.leftStickX()
-* Resize handled: INPUT.onResize() → Swapchain::recreate()
+* **Initialization** — called from `navigator_main()`: `INPUT.init(window)`
+* **Event pumping** — every frame in main loop: `INPUT.pump(ev)`
+* **Input queries** — used heavily by `Pipeline::dispatch_canvas()` (`INPUT.down()`, stick/trigger values)
+* **Audio playback** — `INPUT.playSound()` called from shaders via audio command buffer
+* **Resize handling** — `onResize()` triggers `Swapchain::recreate()`
+* **RayCanvas** — F-key toggles (`toggleRTXGI()`, etc.) and fullscreen logic
+* **Options** — `applyOptions()` consumes fullscreen, borderless, capture, etc.
+
+== Public Interface (via `INPUT`)
+
+* `bool down(std::string_view action)` — check keyboard/gamepad state
+* `glm::vec2 mouseDelta()` — relative mouse movement when captured
+* Stick/trigger access: `leftStickX(slot)`, `rightStickY(slot)`, `leftTrigger(slot)`, etc.
+* Audio: `playSound(file, cmd, preferred_slot)`
+* Status: `getPlayingCount()`, `isTrackPlaying(slot)`
+* Window: `toggleFullscreen()`, focus state queries
+
+== Options Used
+
+* `Options::SDL3::AudioFrequency`, `AudioChannels`
+* `Options::SDL3::StartFullscreen`, `BorderlessWindow`, `AllowWindowResize`
+* `Options::SDL3::EnableInputCapture`, `EnableRumble`, `EnableGyro`
+* `Options::SDL3::GamepadDeadzone`
+* `Options::SDL3::PreloadedAudioFiles`
 
 == Summary — What Makes SDL3System Special
 
-* **Full SDL3 coverage** — window, input, audio, fonts, gamepads, events
-* **Dynamic & hot-plug** — controllers added/removed live
-* **Preload & low-latency** — audio files ready at init
-* **Subscription model** — multiple systems listen to events
-* **Options-driven** — fullscreen, capture, rumble, gyro from config
-* **Clean shutdown** — destroys everything in reverse order
-* **Forever reliable** — the OS bridge that keeps AMOURANTHRTX alive on screen
+* **Complete SDL3 coverage** with modern SDL3 APIs
+* **Dynamic hot-plug** for gamepads and audio
+* **Preload + low-latency** audio pipeline
+* **Smart focus & ESC** handling for smooth gameplay
+* **System volume awareness** for natural default gain
+* **Clean, safe shutdown** in reverse initialization order
+* **Seamless engine integration** with Pipeline and RayCanvas
 
 AMOURANTH FOREVER 💖
