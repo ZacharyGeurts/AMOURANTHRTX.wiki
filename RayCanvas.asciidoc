@@ -1,6 +1,6 @@
 = RayCanvas
 Zachary Robert Geurts <gzac5314@gmail.com>
-v2.2 (March 2026)
+v2.3 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
@@ -14,13 +14,14 @@ Advanced: Ask the robot about hot swapping shaders and show it the Pipeline.hpp 
 `RayCanvas` is the **main hybrid renderer** of **AMOURANTHRTX**. It owns the real-time rendering loop and ties together:
 
 * Persistent HDR render targets (`R32G32B32A32_SFLOAT`)
-* Adaptive resolution scaling (F1 toggle)
-* Hardware ray tracing toggle (F2)
-* Fullscreen support (F11 / Alt+Enter)
+* Adaptive resolution scaling
+* Hardware ray tracing + RTX GI support
+* Multiple quality toggles (accumulation, tonemapping, bloom)
+* Fullscreen support
 * GPU timestamp queries for performance measurement
 * Material library upload
 * Descriptor set management (shared with Pipeline)
-* Blit + flip from HDR render target to swapchain
+* Blit + vertical flip from HDR render target to swapchain
 * Detailed periodic status logging (every 5 seconds)
 
 It works in perfect harmony with the `Pipeline` namespace — using the same push constants, descriptor layout, and hybrid dispatch logic (compute fallback ↔ hardware RT).
@@ -36,20 +37,21 @@ AMOURANTH FOREVER 💖
 * Dispatches the hybrid pipeline every frame via `Pipeline::dispatch_canvas()`
 * Performs final blit with vertical flip to the swapchain image
 * Tracks GPU timing with timestamp queries and smoothed load statistics
-* Provides clean public toggles (`toggleAdaptiveResolution()`, `toggleRayTracing()`)
+* Provides clean public toggles for rendering features
 
 == Key Features
 
 === Adaptive Resolution Scaling
 * Dynamically adjusts render resolution based on smoothed GPU frame time
-* Activated with **F1**
 * Uses hysteresis to prevent rapid oscillation
 * Respects `Options::Rendering::MinResolutionScale` and `MaxResolutionScale`
 
-=== Hardware Ray Tracing Toggle
-* **F2** instantly switches between compute raymarching and full hardware RT
-* Triggers pipeline recreation when needed
-* Falls back gracefully when RT is unavailable
+=== Hybrid Rendering Controls
+* Hardware ray tracing toggle
+* RTX GI (Global Illumination) toggle
+* Accumulation / temporal supersampling
+* Tonemapping and bloom controls
+* Camera reset
 
 === Hybrid Rendering Loop
 Every frame `maybeUpdateCanvas()` does the following:
@@ -60,7 +62,7 @@ Every frame `maybeUpdateCanvas()` does the following:
 4. Transitions HDR image to `GENERAL` layout
 5. Binds descriptor set and calls `Pipeline::dispatch_canvas()` (compute or RT path)
 6. Records end timestamp and calculates GPU time
-7. Blits HDR render target to swapchain with vertical flip (corrects OpenGL-style coordinate system)
+7. Blits HDR render target to swapchain with vertical flip
 8. Presents the frame
 9. Adjusts adaptive scale if enabled
 10. Logs detailed status every 5 seconds
@@ -72,34 +74,38 @@ Every 5 seconds a beautiful AMOURANTH-style log is printed with:
 * Window vs render resolution + scale mode
 * Smoothed GPU load percentage
 * VRAM usage statistics
-* Status of adaptive resolution, accumulation, supersampling, and RTX features
+* Status of adaptive resolution, accumulation, supersampling, and all RTX features
 
 == Public Interface
 
 * `RayCanvas(int width, int height, SDL_Window* window)` — constructor
-* `bool maybeUpdateCanvas(bool isRunning)` — main per-frame function (returns updated running state)
-* `void toggleAdaptiveResolution()` — F1 handler
-* `void toggleRayTracing()` — F2 handler
+* `bool maybeUpdateCanvas(bool isRunning)` — main per-frame function
+* Multiple toggle functions for quick feature control
 * `int getWidth()`, `int getHeight()`, `bool isMinimized()`, `bool isDestroyed()`
-
-== Internal Design Highlights
-
-* Two persistent HDR images (`hdrOutputImage_` and `prevHdrOutputImage_`) for accumulation / temporal effects
-* Descriptor set is recreated on resize
-* Material library is uploaded once at startup as a storage buffer
-* TLAS placeholder is wired into binding 7 (ready for future geometry)
-* Vertical flip during blit corrects rendering orientation
-* Smart resize handling with area-based adaptive downscale on window growth
 
 == Hotkeys
 
 [cols="1,3",options="header"]
 |===
-| Key              | Action
-| F1               | Toggle adaptive resolution scaling
-| F2               | Toggle hardware ray tracing (compute ↔ RT)
-| F11 / Alt+Enter  | Toggle fullscreen
+| Key                  | Action
+| F1                   | Toggle adaptive resolution scaling
+| F2                   | Toggle hardware ray tracing (compute ↔ RT)
+| F3                   | Toggle RTX GI (Global Illumination)
+| F4                   | Toggle accumulation / temporal supersampling
+| F5                   | Toggle tonemapping
+| F6                   | Toggle bloom
+| F7                   | Reset camera to default position
+| F8 / F11 / Alt+Enter | Toggle fullscreen
 |===
+
+== Internal Design Highlights
+
+* Two persistent HDR images (`hdrOutputImage_` and `prevHdrOutputImage_`) for accumulation and temporal effects
+* Descriptor set is recreated cleanly on resize
+* Material library uploaded once at startup as a storage buffer
+* TLAS placeholder wired into binding 7 (ready for future geometry)
+* Vertical flip during blit corrects rendering orientation
+* Smart resize handling with area-based adaptive downscaling on window growth
 
 == Integration with Pipeline
 
@@ -111,6 +117,6 @@ Every 5 seconds a beautiful AMOURANTH-style log is printed with:
 * Push constants
 * Descriptor layout
 
-This separation keeps rendering logic clean and makes hot-swapping shaders trivial.
+This clean separation keeps rendering logic focused and makes hot-swapping shaders trivial.
 
 AMOURANTH FOREVER 💖
