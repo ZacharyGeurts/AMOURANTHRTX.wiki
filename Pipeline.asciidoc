@@ -1,83 +1,82 @@
 = Pipeline
 Zachary Robert Geurts <gzac5314@gmail.com>
-v2.1 (March 2026)
+v2.2 (March 2026)
 :toc: left
 :sectnums:
 :icons: font
 :repo-url: https://github.com/ZacharyGeurts/AMOURANTHRTX
 :imagesdir: images
 
-Advanced: Ask the robot about hot swapping shaders and show it the Pipeline.hpp file.  
+Advanced: Ask the robot about hot swapping shaders and show it the Pipeline.hpp file.
 
 == Welcome to Pipeline 💖
 
-The `Pipeline` namespace is the **shader execution bridge** of **AMOURANTHRTX** — it owns:
+The `Pipeline` namespace is the **shader execution bridge** of **AMOURANTHRTX**. It owns the complete hybrid rendering system that combines fast compute-based raymarching with full hardware-accelerated ray tracing.
 
-* Creation & management of the compute pipeline (raymarching fallback — `canvas_pipeline`)
-* Creation & management of the ray-tracing pipeline (hardware RT — `rt_pipeline`)
-* Shader Binding Table (SBT) construction for ray tracing
-* The single, unified **PushConstants** struct — **the only per-frame dynamic data channel** to shaders
-* Audio command buffer (storage buffer for real-time audio triggers)
-* High-level `dispatch()` function that chooses compute vs ray-tracing and pushes data
-* Input aggregation (keyboard, mouse, gamepad, touch) → camera update → push constants fill
+It is responsible for:
 
-Everything is designed to be **swapchain-independent** and survives resize / alt-tab / TDR.
+* Creation and management of the compute pipeline (`canvas_pipeline`)
+* Creation and management of the ray-tracing pipeline (`rt_pipeline`)
+* Shader Binding Table (SBT) construction
+* The single unified **PushConstants** struct used by every shader stage
+* Audio command buffer for real-time sound triggers
+* High-level `dispatch()` that chooses between hardware ray tracing and compute fallback
+* Input aggregation (keyboard, mouse, gamepad) → camera update → push constants
+
+Everything is designed to be **swapchain-independent** and survives resize, alt-tab, and TDR events.
 
 AMOURANTH FOREVER 💖
 
 == Core Philosophy (2026 edition)
 
-* **One PushConstants struct rules them all** — every shader (compute, raygen, miss, closest-hit, any-hit, callable) gets the **exact same view** of time, camera, lighting, post-process, input state, etc.
-* **No UBOs for per-frame data** — we deliberately avoid uniform buffers for anything that changes every frame. Push constants are faster, simpler, have zero binding cost, and are guaranteed coherent.
-* **Dual-path rendering** — ray-tracing preferred when enabled & supported; falls back to pure compute raymarching seamlessly
-* **Shader Binding Table (SBT)** rebuilt only once (or on pipeline recreation) — no per-frame rebuild
-* **Audio commands** sent via persistent host-visible storage buffer — decoupled from rendering path
+* **One PushConstants struct rules them all** — every shader (compute, raygen, miss, closest-hit, any-hit, callable) receives the exact same per-frame data.
+* **Push constants only for dynamic data** — no UBOs for per-frame values. Push constants are faster, have zero binding cost, and are coherent across all stages.
+* **True hybrid rendering** — hardware ray tracing when enabled and supported; seamless fallback to pure compute raymarching.
+* **Minimal per-frame overhead** — SBT is built once, descriptors are shared, pipelines survive swapchain recreation.
+* **Audio decoupled** — sound commands live in a persistent storage buffer.
 
 == Push Constants — The Only Way We Talk to Shaders
 
-In AMOURANTHRTX, **push constants are the primary (and usually only) mechanism** for sending per-frame dynamic data to shaders.
+All per-frame dynamic data flows through a single aligned `PushConstants` struct.
 
-=== Why push constants instead of UBOs / SSBOs?
+=== Why Push Constants?
 
 [cols="1,2,3",options="header"]
 |===
 | Aspect                     | Push Constants                          | UBO / Dynamic UBO                       | Why we chose push constants
 
-| Update frequency            | Every frame, zero overhead              | Every frame, requires binding + barrier | Lowest latency, no descriptor thrashing
-| Data size limit             | ~128–256 bytes (device-dependent)       | Megabytes possible                      | Our data fits comfortably (~300 bytes)
-| Binding cost                | None — just `vkCmdPushConstants()`      | Descriptor set bind required            | Simpler command buffer, less state
-| Visibility                  | All stages at once (raygen, miss, hit…) | Requires correct set/layout binding     | Unified data view across all shaders
-| Coherency guarantee         | Yes — visible immediately in shader     | May need memory barriers                | No extra synchronization hassle
-| Per-frame dynamism          | Designed for it                         | Better for semi-static data             | Perfect match for camera, time, inputs
+| Update frequency            | Every frame, zero overhead              | Every frame, requires binding + barrier | Lowest latency
+| Binding cost                | None — just `vkCmdPushConstants()`      | Descriptor set bind required            | Simpler command buffer
+| Visibility                  | All stages at once                      | Requires correct set binding            | Unified data view
+| Coherency                   | Guaranteed immediate                    | May need memory barriers                | No extra sync
+| Size                        | ~300 bytes (fits comfortably)           | Larger possible                         | Perfect for our needs
 |===
 
-=== Our PushConstants struct
+=== PushConstants Struct
 
-[source,glsl]
+[source,cpp]
 ----
 struct alignas(16) PushConstants {
-    f32         time;                       // total engine time (seconds)
-	bool        enableHardwareRT;           // Options::Rendering
-    u32         frameSeed;                  // per-frame RNG seed
+    f32         time;                       // total engine time
+    bool        enableHardwareRT;           // Options::Rendering
+    u32         frameSeed;                  // per-frame RNG
 
     glm::vec3   cameraPos;                  f32 pad0;
-    glm::vec4   cameraQuat;                 // xyzw orientation quaternion
-    f32         cameraFovDeg;               // vertical FOV in degrees
-    f32         aspectRatio;                // width / height
+    glm::vec4   cameraQuat;                 // camera orientation
+    f32         cameraFovDeg;
+    f32         aspectRatio;
     f32         nearPlane;
     f32         farPlane;
 
-    // Post-process controls — shader applies these
-    f32         exposure;                   // EV stops compensation
-    f32         vignetteStrength;           // 0 = off, typical 0.3–0.8
-    f32         bloomThreshold;             // brightness where glow begins
-    f32         bloomIntensity;             // self-bloom strength (0 = disabled)
-    u32         tonemapMode;                // 0 = linear/raw, 1 = simple filmic, 2 = ACES approx
-    f32         contrast;                   // 0.8–1.4 typical
-    f32         saturation;                 // 0.0–2.0 typical
-    f32         gamma;                      // 1.0 typical
+    f32         exposure;
+    f32         vignetteStrength;
+    f32         bloomThreshold;
+    f32         bloomIntensity;
+    u32         tonemapMode;
+    f32         contrast;
+    f32         saturation;
+    f32         gamma;
 
-    // Environment / atmosphere
     glm::vec3   sunDir;                     f32 sunIntensity;
     glm::vec3   moonDir;                    f32 moonIntensity;
     glm::vec3   windDir;                    f32 windStrength;
@@ -85,49 +84,53 @@ struct alignas(16) PushConstants {
     f32         dayNightFactor;
     f32         cloudCoverage;
 
-    // Raymarching quality
     f32         raymarchMaxDist;
     f32         raymarchEpsilon;
     u32         raymarchMaxSteps;
 
-    // Full input state — sent every frame
-    u32         controllerInput;            // bitfield (keyboard + mouse buttons)
+    u32         controllerInput;            // bitfield
     f32         leftStickX;                 f32 leftStickY;
     f32         rightStickX;                f32 rightStickY;
     f32         leftTrigger;                f32 rightTrigger;
 
-    // Mouse input
-    glm::vec2   mouseDelta;                 // raw pixel delta this frame
-    glm::vec2   mouseNormalized;            // [0,1] screen space (0,0 = top-left)
-    f32         mouseWheelDelta;            // accumulated scroll this frame
+    glm::vec2   mouseDelta;
+    glm::vec2   mouseNormalized;
+    f32         mouseWheelDelta;
 
-    f32         pad1[3];                    // pad to 16-byte alignment
+    f32         pad1[3];
 };
 ----
 
-This struct is **aligned to 16 bytes**, matches the C++ side exactly, and is pushed **identically** whether you're dispatching compute or tracing rays.
-
-=== How push constants reach the shaders
-
-1. Fill `PushConstants pc{}` on CPU every frame (in `dispatch()`)
-2. Call `vkCmdPushConstants(cmd, pipeline_layout, stageFlags, 0, sizeof(PushConstants), &pc)`
-   - `stageFlags` = all relevant stages (compute / raygen / miss / closest-hit / any-hit / callable)
-3. In GLSL shaders: declare exactly the same layout
-
-image::https://github.com/ZacharyGeurts/AMOURANTHRTX/blob/main/media/dispatch.png[alt]  
+In GLSL shaders (both compute and ray tracing stages):
 
 [source,glsl]
 ----
-// GLSL example (compute or raygen)
 layout(push_constant) uniform Push {
     float time;
+    bool  enableHardwareRT;
     uint  frameSeed;
-    vec3  cameraPos;
-    // ... exactly matching C++ struct
-} push;
+    // ... full matching struct
+} pc;
 ----
 
-Because the layout is identical and pushed to all stages, **every shader invocation sees the same consistent view** of the world — no desync risk.
+== Hybrid Rendering
+
+The `dispatch()` function decides the path every frame:
+
+* If `enableHardwareRT` is true and hardware ray tracing is supported → use `vkCmdTraceRaysKHR`
+* Otherwise → fallback to `vkCmdDispatch` on the compute `canvas_pipeline`
+
+Both paths use the **exact same** `PushConstants` and descriptor set.
+
+== Ray Tracing Shaders
+
+Ray tracing shaders are located in `assets/shaders/raytracing/`:
+
+* `raygen.spv`     — primary ray generation using camera quaternion
+* `miss.spv`       — sky / environment coloring (sun & moon support)
+* `closesthit.spv` — hit shading, materials, and lighting
+
+All ray tracing shaders share the same `PushConstants` struct and descriptor layout (TLAS at binding 7).
 
 == Pipeline Creation & Dispatch Flow
 
@@ -135,33 +138,28 @@ Because the layout is identical and pushed to all stages, **every shader invocat
 |===
 | Stage                          | What happens                                                                 | Survives swapchain recreate?
 
-| `initialize_descriptors_and_layout()` | Creates shared descriptor layout + pipeline layout with push constant range | Yes
-| `create_canvas_pipeline()`     | Loads `CANVAS.spv` → creates compute pipeline                               | Yes (lazy)
-| `create_ray_tracing_pipeline()`| Loads rgen/rmiss/rchit/rahit/rcall → creates RT pipeline                   | Yes (lazy)
-| `build_shader_binding_table()` | Gets group handles → builds device-local SBT buffer + regions              | Yes (once)
-| `dispatch(cmd, w, h, t)`       | Fills PushConstants → chooses RT or compute → push → dispatch/traceRays    | Called every frame
+| `initialize_descriptors()`     | Creates shared descriptor set layout                                         | Yes
+| `create_pipeline_layout()`     | Creates pipeline layout with push constant range                             | Yes
+| `create_canvas_pipeline()`     | Loads `CANVAS.spv` and creates compute pipeline                              | Yes (lazy)
+| `create_ray_tracing_pipeline()`| Loads raygen / miss / closesthit and builds RT pipeline + SBT                | Yes (lazy)
+| `dispatch()`                   | Fills PushConstants → chooses RT or compute → push constants → dispatch      | Every frame
 |===
-
-== Dual-Path Rendering Decision (in `dispatch()`)
-
-* If `Options::Rendering::EnableHardwareRayTracing` **and** RT supported **and** pipeline + SBT ok → use `vkCmdTraceRaysKHR`
-* Else → fallback to `vkCmdDispatch` on compute pipeline
-* Both paths **use the exact same PushConstants** push
 
 == Audio Command Buffer
 
-* Persistent host-visible/coherent storage buffer (`audio_cmd_buffer`)
-* Mapped once at init
-* `AudioCommandBlock` — 16 slots for commands (play, volume, stop, pause) + values
-* Shaders can read it directly if needed (e.g. sound-reactive effects)
-* Updated from CPU whenever audio events occur
+* Persistent host-visible storage buffer
+* 16 slots for commands (play, volume, stop, pause)
+* Decoupled from rendering path
+* Processed after every dispatch
 
-== Summary — What Makes Pipeline Special
+== Summary
 
-* **Push constants are king** — fast, coherent, zero-binding-cost way to feed per-frame data to every shader stage
-* **No UBO thrashing** — everything dynamic lives in the single push block
-* **Dual rendering paths** — hardware RT when possible, raymarching fallback otherwise — same data, same look
-* **Invisible to swapchain** — pipelines, SBT, push layout all survive recreation
-* **Input → camera → push** chain is clean and centralized
+The Pipeline is clean, fast, and future-proof:
+
+* Single PushConstants struct for all shaders
+* True hybrid compute + hardware ray tracing
+* Minimal per-frame cost
+* Survives swapchain changes
+* Easy hot-swapping of shaders during development
 
 AMOURANTH FOREVER 💖
