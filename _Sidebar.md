@@ -19,7 +19,6 @@
 ## Core Concepts
 
 - [Philosophy](Philosophy)
-- [Amouranth Character](Amouranth)
 - [Distance Fields & Analog Methods](Fields-Analog)
 
 ## Supporting Systems
