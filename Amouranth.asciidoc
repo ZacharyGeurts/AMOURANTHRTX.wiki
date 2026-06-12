@@ -1,1 +1,23 @@
-She shows up when she wants. Do not sweat it.
+# Amouranth Character
+
+The engine's flagship stylized subject lives entirely inside a canvas shader (currently expressed in CANVAS.comp).
+
+## Visual Definition (excerpt)
+
+- Denim jorts (main thigh capsules + butt)
+- Vivid red-pink V-neck shirt (torso + boobs + V-neck + BOTH quad bulges)
+- Felt + leather cowboy hat with wear noise
+- Red hair with wave animation
+- Skin (neck/head/arms/calves/feet) with subsurface
+- Stockings + red heels
+- Rim lighting, breathing, jump, arm sway, boob jiggle, head tilt — all driven from pushed time + input state
+
+Hundreds of lines of precise SDF math (capsules, ellipsoids, cylinders, custom transforms, curl/fan parameters for fingers, etc.) + material indices into the 256-slot library.
+
+She proves that a single file + push constants can deliver premium character work alongside fractals, abstract weaves, and tributes.
+
+**She steps on RTX and dominates it now.**
+
+See [CANVAS.comp](CANVAS.comp) for the current implementation, [Materials](Materials) for the layered PBR.
+
+AMOURANTH FOREVER 💖
