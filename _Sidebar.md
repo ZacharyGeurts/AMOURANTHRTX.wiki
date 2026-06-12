@@ -29,7 +29,6 @@
 - [Input Handling](HandleInput)
 - [Console & Observability](Console)
 - [Info & Quick Reference](Info)
-- [StoneKey & Dynamic Systems](StoneKey)
 - [Internals & Legacy](Internals)
 
 *Sub-micron Zero Engine • One canvas rules them all • Distance fields. Analog breath. AMOURANTH FOREVER 💖*
