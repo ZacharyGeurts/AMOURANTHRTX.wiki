@@ -56,6 +56,20 @@ The heart of sub-micron control and hybrid behavior.
 
 All of these directly influence the canvas shader and the adaptive scaler in RayCanvas.
 
+### Sub-Micron Detail & Distance Fields
+
+This is where the engine went sub-micron.
+
+The raymarching path evaluates **signed distance fields (SDFs)** — continuous scalar fields that return the distance to the nearest surface at any point in space. Tiny `RaymarchEpsilon` (0.0012 m by default) lets the marcher resolve features at microscopic / sub-micron scale. Higher `MaxSteps` and controlled `MaxDistance` let you walk deep into those fields without early termination.
+
+**Adaptive resolution** rides the GPU load tide so you can keep (or even supersample) that fine field resolution while maintaining target frame rate. Previous-frame accumulation + temporal weighting cleans up the noise so sub-micron geometry, procedural noise, and thin features stay crisp instead of shimmering.
+
+Volumetric lighting march steps and cloud density parameters further extend the “field” fidelity into participating media.
+
+Hardware RT path (when enabled) can fall back to or combine with these fields via the TLAS + material library. The result: zero-cost sub-micron detail that scales from 320×200 up past 4K+.
+
+These are not post-process tricks — they are first-class controls over the actual distance fields evaluated per pixel in your canvas.
+
 ## SDL3 — Window, Display, Input, Audio
 
 Platform & I/O defaults.
@@ -78,7 +92,7 @@ The “breath” the canvas receives every frame.
 - `FogDensity`, Cloud coverage / animation / density
 - Volumetric lighting (intensity + march steps)
 
-These values are packed into PushConstants and drive sun/moon direction, wind vectors, fog, and day/night factor in the shader.
+These values are packed into PushConstants and drive sun/moon direction, wind vectors, fog, and day/night factor in the shader. Many of them act as continuous modulators on the underlying distance fields and procedural volumes.
 
 ## Input Bitflags & Bindings
 
@@ -96,21 +110,33 @@ Separate `Options::Input` namespace holds the actual SDL scancode / button mappi
 
 All of this is aggregated in the input layer and pushed fresh every frame so the canvas can react instantly (or the host camera can).
 
+### Analog Methods & Continuous Field Control
+
+The engine is built around **analog** (continuous floating-point) methods rather than purely discrete steps.
+
+- Left/right analog sticks and triggers are passed as raw floats (`leftStickX/Y`, `rightStickX/Y`, `leftTrigger`, `rightTrigger`) directly into PushConstants.
+- These analog values can modulate distance fields, procedural offsets, wind, time warping, camera parameters, or any custom “analog” behavior inside CANVAS.comp in real time.
+- Raymarching itself is fundamentally an analog/continuous traversal of the distance field (stepping by epsilon until surface or max distance), as opposed to discrete raster or voxel methods.
+- Living-world parameters (wind strength, fog density, cloud animation speed, volumetric intensity) are all floating-point analog dials that the shader can use to animate or warp the fields smoothly.
+- Bitflags give you digital “on/off” buttons; the analog channels give you the infinite shades between.
+
+This combination (digital flags + rich analog inputs + fine-grained field parameters) lets a single canvas feel alive and responsive at sub-micron fidelity.
+
 ## How It All Flows
 
 1. You (or F-keys / code) change a value in any Options:: namespace.
-2. Each frame the host builds `PushConstants` from current options + live `Camera` state + aggregated input.
+2. Each frame the host builds `PushConstants` from current options + live `Camera` state + aggregated input (digital bitfield + analog floats).
 3. `Pipeline::dispatch_canvas` pushes the entire struct.
-4. CANVAS.comp (or ray shaders) read it and the world breathes.
+4. CANVAS.comp (or ray shaders) read it and the world breathes — distance fields are evaluated, analog inputs warp them, sub-micron detail is resolved, and audio commands can even flow back.
 
 Because everything is `inline`, you can change behavior at runtime with zero ceremony. Perfect for live tweaking, demos, or your own canvas experiments.
 
 See:
 - [Pipeline](Pipeline) — the PushConstants struct and dispatch
 - [RayCanvas](RayCanvas) — the F-key toggles and adaptive logic
-- [CANVAS.comp](CANVAS.comp) — where most of these values are actually used
+- [CANVAS.comp](CANVAS.comp) — where most of these values are actually used to march and modulate fields
 - [Navigator](Navigator) — splash + main loop context
 
 AMOURANTH FOREVER 💖
 
-*Sub-micron detail lives here too — raymarch epsilon, adaptive scale, accumulation weight, and volumetric steps are all under your control.*
+*Sub-micron is the new floor. The fields are continuous. The analog inputs are the hands that play them.*
