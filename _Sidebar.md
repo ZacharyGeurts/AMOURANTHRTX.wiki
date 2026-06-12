@@ -2,33 +2,34 @@
 
 - [Home](Home)
 
-## Main Engine
+## The Engine
 
 - [🧰 main.cpp](main.cpp)
 - [🧰 Navigator](Navigator)
-- [💾 AMOURANTHRTX (rtx())](AMOURANTHRTX)
-- [🌈 ELLIE (Logging & Sealed Time)](ELLIE)
+- [💾 AMOURANTHRTX (rtx() Singleton)](AMOURANTHRTX)
+- [🌈 ELLIE (Sealed Clock & Logging)](ELLIE)
 - [📷 Camera](Camera)
 - [🌈 OptionsMenu](OptionsMenu)
 - [🌈 Materials](Materials)
-- [🚀 Pipeline](Pipeline)
-- [🚀 RayCanvas](RayCanvas)
-- [🚀 CANVAS.comp](CANVAS.comp)
+- [🚀 Pipeline (The Breath)](Pipeline)
+- [🚀 RayCanvas (Hybrid Heart)](RayCanvas)
+- [🚀 CANVAS.comp (The One File)](CANVAS.comp)
 - [🎶 SDL3](SDL3)
 
-## Concepts & Philosophy
+## Core Concepts
 
 - [Philosophy](Philosophy)
+- [Amouranth Character](Amouranth)
+- [Distance Fields & Analog Methods](Fields-Analog)
 
-## Supporting
+## Supporting Systems
 
 - [LAS / Acceleration Structures](LAS)
 - [Swapchain](Swapchain)
-- [Amouranth Character](Amouranth)
-- [Console & Logging](Console)
 - [Input Handling](HandleInput)
+- [Console & Observability](Console)
 - [Info & Quick Reference](Info)
 - [StoneKey & Dynamic Systems](StoneKey)
-- [Other Internals](Internals)
+- [Internals & Legacy](Internals)
 
-*Sub-micron Zero Engine • One canvas rules them all • AMOURANTH FOREVER 💖*
+*Sub-micron Zero Engine • One canvas rules them all • Distance fields. Analog breath. AMOURANTH FOREVER 💖*
