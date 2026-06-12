@@ -1,19 +1,22 @@
-# Full-Size Image Gallery
-<img width="1719" height="2160" alt="Screenshot from 2025-11-15 19-42-17" src="https://github.com/user-attachments/assets/53468a58-348f-434e-8306-62a8f48bdf8c" />
+# Info & Quick Reference
 
+**Engine**: AMOURANTHRTX (Zero Engine / Navigator)
 
+**Core Tech**: C++23, Vulkan 1.4+, GLSL (compute + full ray-tracing pipeline + RTXGI), SDL3
 
-    <strong>&larr;   Previous Image   </strong>
-  </a>
-  
-  <!-- Full-size clickable image linking to next -->
-  <a href="/images/next-full.jpg" target="_blank">
-    <img src="/images/current-full.jpg" alt="Current Full-Size Image" style="max-width: 100%; height: auto; border: 1px solid #ccc; margin: 10px;">
-  </a>
-  
-  <a href="/images/next-full.jpg" target="_blank">
-    <strong>   Next Image    &rarr;</strong>
-  </a>
-</div>
+**The One File**: `Navigator/shaders/compute/CANVAS.comp` (or any sibling). Everything else supports it.
 
-*Click the image or arrows to view the next full-size version in a new tab. All images are displayed at their native resolution.*
+**Key Architectural Ideas**:
+- `rtx()` singleton as the single guarded context
+- Push constants as the breath (time + camera + living world + analog + digital input + raymarch tuning)
+- Distance fields (SDF raymarching) as the primary continuous technique
+- Analog methods: continuous float control of the fields via sticks, triggers, and floating parameters
+- Sealed TotalTime + rtx() for zero-cost security
+- Adaptive resolution + accumulation for practical sub-micron detail
+- Hot-swappable `.spv`
+
+**Live Controls**: F1–F8 (see Home or run the engine and watch the logs).
+
+For the high-level sub-micron story and Puny Adept / Tidewalker framing, see `submicro.md` in the SG workspace or the project root README.
+
+AMOURANTH FOREVER 💖
