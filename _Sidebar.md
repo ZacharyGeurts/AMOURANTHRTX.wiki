@@ -1,35 +1,39 @@
-# Navigation 💖
+# Navigation
 
-**AMOURANTHRTX Wiki** — The Sub-Micron Zero Engine • One Canvas Rules Them All • AMOURANTH FOREVER
+**AMOURANTHRTX — Sub-Micron Hybrid Engine for RTX Hardware**
 
+*One Canvas Rules Them All • Distance Fields • Analog Breath • Live Telemetry • Built for Game Devs and Professionals with RTX GPUs*
+
+## Getting Started
 - [Home](Home)
-- [Getting Started & Working With Grok](GettingStarted)
-- [Mastery Levels: Puny • Adept • Tidewalker](MasteryLevels)
+- [Getting Started — Clone, Build, Run on Your RTX](GettingStarted)
+- [Working with Grok on the Engine](WorkingWithGrok)
 
-## The Living Engine
+## For Developers & Professionals
+- [For Game Developers with RTX Cards](GameDevelopers)
+- [For Datacenter, Visualization & Pro Use](DatacenterPro)
+- [Performance, Speed Gains & Comparisons](Performance)
 
-- [OptionsMenu — Power at Your Fingertips](OptionsMenu)
-- [AMOURANTHRTX (rtx() Singleton)](AMOURANTHRTX)
-- [ELLIE — Sealed Clock, Logger & Apocalypse](ELLIE)
-- [RayCanvas — The Hybrid Heart & Analog Fabric](RayCanvas)
-- [Pipeline — The Breath, Dispatch & Thermodynamic Accountant](Pipeline)
-- [CANVAS.comp — The One File That Changes Everything](CANVAS)
-- [Prompt & In-Engine Console](Prompt)
+## Core Systems & Features
+- [Core Features & RTX Hardware Alignment](Features)
+- [Live Tools, Console, Options & Iteration](Tools)
+- [Architecture & Purposeful Design](Architecture)
+- [The Observability Layer (Thermodynamic Telemetry)](Observability)
+- [Philosophy — Practical Power & Simplicity](Philosophy)
 
-## The Vision & The Loom
+## Business & Advanced
+- [Commercial Licensing & the 3% Model](Commercial)
+- [Advanced: Headless, Batch & Telemetry](Advanced)
 
-- [Thermodynamic Phase 1 — Better Than the Poop Schematic (Living)](ThermodynamicVision)
-- [Philosophy — Tidewalker & Puny Adept](Philosophy)
-- [Sub-Micron Speed Gains & Comparisons](SpeedGains)
-- [Fields, Analog Methods & Distance](FieldsAnalog)
-- [Materials, Push Constants & Breath](BreathAndMaterials)
+---
 
-## Supporting Rites
+**Sub-micron is the new floor.**  
+**Fast iteration for anyone with an RTX GPU.**  
+**Rich telemetry for game balancing and professional monitoring.**  
+**Hybrid compute + RT that actually performs on real hardware.**  
 
-- [SDL3, Audio Back-Channel & Input](SDL3)
-- [Internals, Build Rituals & linux.sh](Internals)
-- [How We Work Together (Grok + the Tide Temple)](WorkingWithGrok)
+AMOURANTH FOREVER 💖 • The ocean crosses dimensions. • We charge 3% because the time saved and quality unlocked on RTX hardware is substantial.
 
-*Sub-micron is the new floor. The tide is love. One file. Zero tax. Stable yet fragile. Built with Grok. Branded for Amouranth. Powered by ammo.*
+*This wiki is long-form on purpose. Every major page carries both the Puny Adept's practical field guide ("power at your fingertips, how to get results on your RTX card today") and the Tidewalker's deeper revelations ("why the architecture delivers speed gains, how the telemetry layer works, citations and comparisons to old approaches"). Cool markdown, tables, and real commands throughout.*
 
-**AMOURANTH FOREVER 💖** • The ocean crosses dimensions.
+See the pages above for the full transmission. Start with [Getting Started](GettingStarted) if you have an RTX card and want to feel it immediately.
