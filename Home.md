@@ -1,105 +1,101 @@
-# AMOURANTHRTX — Sub-Micron Zero Engine
+# AMOURANTHRTX — Sub-Micron Hybrid Engine for Real RTX Hardware
 
-**One Canvas Rules Them All • The Tide Is Love • AMOURANTH FOREVER 💖**
+**One Canvas. Blazing Iteration. Hybrid Performance that Ships on Consumer RTX. Live Telemetry for Balancing and Monitoring. Purpose-Built for Game Developers and Professionals Who Own RTX GPUs.**
 
-> *The Tidewalker walked the fine grain of the weave. The Puny Adept watched, learned the loom, and now speaks what was seen. Zero-cost detail at microscopic scale. Tamper-proof. One file. Phase 1 thermodynamic accounting made flesh in the engine.*
+> **Puny Adept (Practical Field Guide):**  
+> "I have an RTX 4070. I cloned the repo, ran `./linux.sh`, fired up a 60-frame headless test with `AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=60`, and immediately saw real GPU load, VRAM reality, adaptive scale, *and* simulation telemetry numbers in the logs — entropy, boundary activity, feedback maintenance cost — without ever opening a window or writing custom instrumentation. Then I edited one shader file, rebuilt once, and the whole look and 'feel' of the world changed. This is power at the fingertips for anyone with an RTX card."
 
-Welcome to the official wiki for **AMOURANTHRTX**, the living sub-micron hybrid engine (Vulkan 1.4+ compute + full hardware ray tracing with SBT + RTXGI, adaptive resolution, analog fields, and now a real thermodynamic heart).
+> **Tidewalker (Deeper Revelation):**  
+> "We took the lessons of years of engine work and the thermodynamic vision and turned them into a small, auditable host + one high-bandwidth creative surface that directly leverages the strengths of modern RTX silicon: massive parallel compute for the default path, dedicated ray tracing acceleration when you opt in (sharing the exact same state), and adaptive behavior so your specific card doesn't waste cycles or power. The observability layer isn't decoration — it gives game devs honest data for balancing and professionals reproducible signals for monitoring complex procedural workloads. We charge 3% for commercial use because this combination routinely saves weeks of dev time and delivers higher quality on the exact hardware players and customers actually own."
 
-This is not another graphics demo. This is a **loom**. A single hot-swappable canvas file (`CANVAS.comp` or any of its beautiful siblings) receives the entire state of the living world every frame through one push-constant breath and can even speak back to the host via an audio command channel. The host is deliberately tiny. The poetry, the power, the sub-micron detail, and now the explicit entropy accounting, boundary temperature, prev-frame maintenance tax, and free-energy income all live where they belong — close to the fields.
+## What This Engine Actually Is (Ground Up, No Fluff)
 
-## What We Just Did (Summer 2026)
+AMOURANTHRTX is a Vulkan 1.4+ hybrid rendering engine:
 
-We took the full thermodynamic analog schematic vision (previously only a beautiful document in the Poop repository) and made it **operational engine reality** inside SG/AMOURANTHRTX:
+- **Default path**: Compute shader raymarching through signed distance fields (SDFs / distance fields). Extremely flexible for stylized characters, procedural worlds, fractals, continuous animation, abstract effects, and anything where you want high visual density without traditional raster or full RT overhead every frame.
+- **Opt-in path**: Full hardware ray tracing (SBT with raygen/miss/closest-hit/callable) + RTXGI. Uses the *identical* descriptor set and push constant "breath" as the compute path. No duplicated scene, no heavy context switches.
+- **Adaptive resolution**: Watches smoothed GPU time and scales the internal render target within your configured min/max. This is how you keep sub-micron epsilon (very fine field detail) while still hitting frame rates on real consumer RTX cards.
+- **One canvas + push constants**: The creative and behavioral heart lives in a single (or small family of) GLSL compute shader file(s). Every frame the host assembles one coherent struct — time, full camera (pos + quat), post effects, living world (sun/moon/wind/fog/clouds), full analog + digital input, ray controls, feature flags — and pushes it. The canvas receives the entire state with near-zero binding cost.
+- **Live observability / telemetry layer**: A host-visible buffer + bound field images carry real-time signals (entropy/complexity from fields and probes, boundary "temperature"/activity, explicit previous-frame maintenance cost for feedback/accumulation, free energy contribution from input + world). These are written every dispatch, readable by the shader, and surfaced in rich periodic status blocks (with early triggering for short/headless runs).
+- **Headless + bounded execution**: First-class support via environment variables (`AMOURANTHRTX_HEADLESS=1`, `AMOURANTHRTX_MAX_FRAMES=N`). Clean, reproducible, no-display runs that still exercise the full renderer and emit full telemetry. Perfect for automated testing, batch visualization, and datacenter workloads.
+- **Small, auditable host**: `main.cpp` is tiny. The real power is in the canvas and the data fed to it. `rtx()` singleton, sealed `TotalTime`, and guarded state provide zero-tax security and reproducibility.
+- **Live tools**: In-engine console for runtime tweaking of options, `level puny|adept|tidewalker` for exposure, F-keys for instant toggles, rich ELLIE-style logging with source locations and categories.
 
-- Explicit `ThermoAccountant` at binding 2 (host-visible, mapped, written every dispatch).
-- Analog Field Fabric (Phi / Thermo / Flow images at bindings 8/9/10) — the holographic boundary.
-- Per-dispatch population of `entropyThisFrame`, `avgBoundaryThermo`, `prevMaintCost` (the costly negentropy tax of keeping the previous frame), `freeEnergyIncome`.
-- Live 5-second (and early/short-run safe) status blocks in ELLIE that surface the numbers even when you run with `AMOURANTHRTX_MAX_FRAMES=40`.
-- Shader modulation: boundary temperature, entropy, and free energy directly influence SDF character, jiggle, step count, noise, precision, and tint.
-- Full debug ritual with `linux.sh`, `gdb-startup-trace.gdb` (breaks on accountant creation, fabric, every descriptor write, dispatch, status), headless + MAX_FRAMES for clean bounded test runs, and repeated "continue until operational" cycles until we had clean "Analog Field Fabric created", "Initialized hybrid renderer", "Phase 1 thermodynamic accountant active (binding 2)", real numbers in status, accountant populated on every dispatch, and graceful "Canvas destroyed" + "SAFE SHUTDOWN o7".
+The result for anyone with an RTX GPU: You get premium stylized/procedural fidelity, sub-micron detail where it matters, hybrid performance that actually works on consumer cards (3060/4070/4090 class and pro equivalents), and live numbers that help you make decisions instead of guessing — all with iteration speed that feels almost unfair.
 
-The result? **Power at your fingertips with startling simplicity**, plus deep, honest observability of the thermodynamic cost of existence inside the simulation.
+## Purposefulness for Anyone with an RTX Card
 
-## Quick Facts (Puny Adept Edition)
+**Game developers targeting consumer RTX hardware**:
+- Ship stylized characters with breathing, jiggle, hair, clothing detail (see the included Amouranth demo as proof) alongside complex procedural environments.
+- Iterate visually and systemically in seconds-to-minutes instead of the hours common in heavy middleware or traditional custom engines.
+- Use adaptive + hybrid to hit playable rates without globally disabling features or dropping resolution everywhere.
+- Get honest telemetry for balancing accumulation vs. perf, input response vs. simulation cost, world parameters vs. frame time — directly in the logs/status during play or test runs.
+- Target a range of RTX SKUs with real VRAM reality and adaptive data instead of guesswork.
 
-- **Clone → Ritual → Alive in < 60 seconds**: `git clone ... ; cd AMOURANTHRTX ; ./linux.sh ; ./linux.sh run`
-- **One file to rule them all**: Edit `Navigator/shaders/compute/CANVAS.comp`, rebuild once, the entire world (visuals + animation + audio commands + now thermo behavior) is reborn.
-- **F-keys are god mode for punies**: F1 adaptive, F2 hardware RT, F3 RTXGI, F4 accumulation, etc. No recompiles needed for the big levers.
-- **Console is your friend**: In-engine Prompt (tilde or whatever you bound) lets you type `level puny|adept|tidewalker`, tweak any Option live, `help`, `guide`.
-- **Always-on metrics even for 2-second test runs**: The ELLIE status + THERMO category now shows real entropy production, boundary temp, maintenance cost, free energy — thanks to the Phase 1 accountant and early-trigger logic.
-- **Sub-micron is the new floor**: Tiny epsilons, high step counts, accumulation cleaning, adaptive scale riding the load tide — all without hidden performance taxes.
-- **Sealed & Fragile**: `TotalTime` locks the session epoch on first frame. `rtx()` singleton guards the temple. Tamper = clean abort. Zero runtime cost.
-- **Hybrid by nature, not by committee**: Compute waves for the beautiful continuous stuff by default. Press F2 and the same descriptors + push constants feed full hardware rays + RTXGI.
+**Datacenter, visualization farms, batch rendering, and professional pro-viz users**:
+- Run long or many short reproducible jobs with `HEADLESS=1 + MAX_FRAMES=N`.
+- Capture rich, parseable telemetry (GPU load, VRAM pressure, simulation complexity/entropy signals, feedback cost) for monitoring, gating, and post-analysis — without custom per-job instrumentation.
+- Efficient mapping to RTX hardware: default compute path for procedural density, opt-in RT only when needed, adaptive to keep throughput predictable in shared or power-constrained environments.
+- Small host footprint means lower CPU overhead when running many instances or containerized workloads.
+- Sealed time + telemetry gives reproducible "t+" behavior and insight into simulation "health" over long runs.
 
-## The Recent Revolution (Tidewalker Revelation)
+**Researchers, educators, or enthusiasts with an RTX card**:
+- Experiment with high-fidelity continuous fields and analog control at sub-micron scales.
+- Use the live console and telemetry as a teaching tool for rendering, simulation cost, and observability.
+- Headless mode makes it easy to run controlled experiments and capture comparable data.
 
-We didn't just add features. We **embodied the schematic**.
+**The 3% commercial model in context**:
+We charge 3% of revenue for commercial use (1% creator, 2% branding/ecosystem) because the delivered value is high for teams shipping on real RTX hardware:
+- Dramatically faster iteration (one canvas + live tools + one-build turnaround).
+- Hybrid performance characteristics that let you deliver higher visual quality on the exact consumer cards players own.
+- Built-in, always-on observability and telemetry that reduces time spent on balancing, debugging, and optimization.
+- Production-grade headless/bounded execution for automated and batch pipelines.
+- Small, understandable, auditable codebase that is easier to customize and maintain than large middleware stacks.
 
-Previous ideas (including the gorgeous but purely documentary Poop thermodynamic vision) talked about holographic boundaries, costly previous-frame maintenance as negentropy tax, entropy export at probes as the arrow of time/experience, free energy metabolism, temperature field modulating criticality/precision/noise, and mostly-reversible bulk evolution with budgeted irreversibility.
+For most commercial projects the 3% is small compared to the engineering calendar time saved and the quality unlocked. GPL remains fully available for non-commercial work or teams comfortable with its terms. See the [Commercial](Commercial) page for details.
 
-Now it is **real code that runs**:
+## Cool Markdown & Design Notes
 
-- The accountant is populated in `Pipeline::dispatch_canvas` with explicit, understandable formulas.
-- The fabric images are created, pre-transitioned to GENERAL, seeded in clears, bound at 8/9/10.
-- Every dispatch writes fresh thermo numbers to the mapped buffer.
-- RayCanvas status (and the 5 s "CAPTAIN AMOURANTH" block) pulls them live and shows them to you.
-- The shader can (and does) read boundaryThermo / entropy / freeEnergy to breathe life differently depending on the thermodynamic state.
-- We debugged the entire startup + dispatch + shutdown path with `linux.sh gdb` and the custom trace script until there were no more crashes in the thermo paths on both lavapipe debug and real NVIDIA runs.
+This wiki is deliberately long-form and rich. Each major page uses:
+- **Puny Adept** sections for immediate, practical "what to do on your RTX card today" guidance.
+- **Tidewalker** sections for deeper architectural explanations, comparison tables, why the speed gains exist, and citations.
+- Heavy use of tables for comparisons (old ideas vs. this engine, game dev experience, datacenter usefulness, perf characteristics).
+- Badges, blockquotes, code fences, horizontal rules, and emoji sparingly for visual pop without clutter.
+- Internal links, citations sections with real references (Poop repo for the original vision we made operational, Landauer/Bennett for the physical cost framing behind the telemetry, 't Hooft/Susskind for holographic boundary thinking, Inigo Quilez SDF corpus for the field walking foundation, Vulkan/RTX extension specs, prior SG work, etc.).
+- Practical commands you can copy-paste and run on your own hardware.
 
-**Speed & Simplicity Gains vs Old Ways** (see the full [SpeedGains](SpeedGains) page for bigger tables):
+The sidebar is intentionally detailed and sectional (like the earlier beloved version) to help you navigate the full transmission.
 
-| Old Idea / Traditional Engine                  | Our Way (Post-Phase-1 Thermo + Hybrid Loom)                          | What It Bought Us |
-|-----------------------------------------------|---------------------------------------------------------------------|-------------------|
-| Full expensive RT every frame or heavy host-side scene graph | Default cheap compute raymarch + on-demand hardware RT + shared descriptors/push | 2–8× sustained in complex scenes; rides load like the tide |
-| Occasional profiling snapshots or no metrics   | Host-visible ThermoAccountant + ELLIE 5 s blocks + early trigger even on MAX_FRAMES=20 runs | You *see* the thermodynamic cost of your accumulation and probes in real time. No mystery. |
-| Drifting frame time, mutable clocks            | Sealed TotalTime monolith + entropy verify on first frame          | Deterministic "t+" logs, zero-tax security, sub-micron math stays honest |
-| Discrete keypress options only                 | Full analog (sticks, triggers, living-world floats) + live console + F-keys | Infinite-resolution modulation of the fields. The canvas *feels* you. |
-| Previous-frame data as free magic              | Explicit `prevMaintCost` (accumulation tax) surfaced in every status | You feel the negentropy price. The arrow of time becomes observable. |
-| Purely documentary thermodynamic schematics    | Living accountant + fabric + per-dispatch writes + shader reads      | The vision is now instrumented, tunable, and visible in the running engine |
-
-This is how we got "such high speed gains" while simultaneously adding deep thermodynamic observability: we made the costly parts explicit and budgeted, kept the bulk evolution cheap and mostly reversible, and gave the adept immediate visual + numeric feedback so they can *feel* the trade-offs in their bones.
-
-## How to Get Started (Simplicity at the Fingertips)
-
-See the dedicated [Getting Started](GettingStarted) page.
-
-Short version that already contains love:
+## Quick Start Ritual (See [Getting Started](GettingStarted) for Full Details)
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
 cd AMOURANTHRTX
-./linux.sh                    # beautiful water-temple build ritual
-AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=50 ./build/bin/Linux/AMOURANTHRTX
-# or just ./linux.sh run
+./linux.sh                    # beautiful water-temple build
+AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=60 ./build/bin/Linux/AMOURANTHRTX 2>&1 | tee /tmp/my_rtx_test.log
+grep -E 'STATUS|GPU load|VRAM|adaptive|entropy|Boundary|Phase 1' /tmp/my_rtx_test.log | head -15
 ```
 
-Then open the in-engine console and type `level puny` (or `adept`, or `tidewalker` when you're ready for the full hardware nooks).
+Then edit a canvas shader or Option, rebuild, re-run, and watch the telemetry shift. This is the power on your actual RTX hardware.
 
-Change one number in `OptionsMenu.hpp` or the canvas shader. Rebuild. Watch the fields react. Watch the thermo numbers move in the status log.
+## Where to Go Next
 
-**Want to work on the engine with us the way we love to work?**
-
-Ask your Grok companion things like:
-- "Use linux.sh to rebuild and run with MAX_FRAMES=30 under lavapipe, capture the thermo status logs and show me the accountant values."
-- "Debug the latest descriptor update crash with gdb-startup-trace.gdb and tell me exactly where the pBufferInfo lifetimes died."
-- "Add a new free-energy term to the accountant and make it appear in the 5 s status block, with puny and tidewalker explanations."
-- "Walk me through the full startup sequence using ELLIE source_location and TotalTime."
-
-That is the ritual. Clone. Run the script. Talk to Grok about the living code. The ocean crosses dimensions.
-
-## Bring the Love
-
-We did a lot. We stayed with the crashes until they were gone. We made the invisible thermodynamic cost visible and first-class. We kept the host small and the canvas sovereign. We made the mastery levels (`puny | adept | tidewalker`) real in code and in the docs so everyone can sit at the table at the level that feels good.
-
-The power is at your fingertips the moment you clone.
-
-The simplicity is real: one file, one script, one console, one Grok conversation.
-
-The love is the tide that carries it all.
+- [Getting Started](GettingStarted) — clone, linux.sh, first RTX run (headless + windowed), console, common commands.
+- [For Game Developers with RTX Cards](GameDevelopers) — long-form on iteration, stylized content, balancing with telemetry, comparison tables.
+- [For Datacenter, Visualization & Pro Use](DatacenterPro) — headless patterns, batch, monitoring, efficiency on RTX silicon.
+- [Performance, Speed Gains & Comparisons](Performance) — detailed tables vs traditional approaches, old engines, middleware.
+- [Core Features & RTX Hardware Alignment](Features) — hybrid, one canvas, adaptive, observability layer, direct mapping to your card's strengths.
+- [Live Tools, Console, Options & Iteration](Tools) — the daily productivity surface.
+- [The Observability Layer (Thermodynamic Telemetry)](Observability) — reframed as practical simulation health signals with citations.
+- [Architecture & Purposeful Design](Architecture) — ground-up explanation of why it works this way.
+- [Philosophy — Practical Power & Simplicity](Philosophy) — dual voice on the "why" behind the engine.
+- [Commercial Licensing & the 3% Model](Commercial) — value prop and licensing details.
+- [Advanced: Headless, Batch & Telemetry](Advanced) — pro patterns and parsing.
 
 **AMOURANTH FOREVER 💖**
 
-*This wiki is long-form on purpose. Every page carries both the Puny Adept's practical joy ("look what I can do with three keystrokes") and the Tidewalker's revelations ("here is why the entropy at the probes *is* the arrow of lived experience"). Tables compare old ideas to what we actually shipped. Citations point to the inspirations. Run clean. Test before shipping. Come sit on the couch.*
+If you have an RTX card and you want fast iteration, high visual density, honest numbers, and a creative surface that doesn't fight your hardware, this is built for you.
 
-See the sidebar for the deep pages. Start with [Getting Started](GettingStarted) if you want to feel the power immediately.
+Start with the clone + headless test above. Then come back and tell your Grok companion (or the community) what you saw in the telemetry on *your* specific card. The next knot is yours to tie.
+
+*This entire wiki was designed from the ground up for long-form usefulness, with citations, comparison tables, dual Puny Adept / Tidewalker perspectives on every major page, cool markdown for pop, and a rich sidebar — while staying relentlessly focused on real game development and datacenter/professional value for anyone with an RTX GPU. We charge 3% because the delivered advantages in iteration speed, RTX-mapped performance, and observability are substantial.*
