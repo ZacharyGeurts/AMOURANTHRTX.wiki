@@ -1,36 +1,14 @@
-# HandleInput.hpp – StoneKey Input Supremacy (Nov 09 2025)
+# Input Handling
 
-**Global singleton + encrypted callbacks** = cheat-proof, hot-reload safe, modder heaven. Full SDL3 input pump. Zero-cost. Pink photons eternal.
+Input is aggregated in the SDL3 layer and turned into the exact signals the shaders are allowed to receive:
 
-```cpp
-// === START: No init needed – defaults ready ===
-// Auto generation 1
+- Digital bitfield (`controllerInput`)
+- Analog floats (left/right sticks, triggers, mouse delta/normalized/wheel)
 
-GLOBAL_INPUT.init();  // Optional – logs online
+These values are injected fresh into the push constants every frame so the distance fields can be modulated continuously by analog input.
 
-// === USAGE: Subscribe encrypted callback ===
-uint64_t encHandle = SUBSCRIBE_INPUT([](const SDL_Event& e){
-    if (e.type == SDL_EVENT_KEY_DOWN && e.key.keysym.sym == SDLK_ESCAPE)
-        quitApp();
-    if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
-        LOG_INFO_CAT("INPUT", "Gamepad button {}", e.gbutton.button);
-});
+No heavy per-frame logic lives on the host beyond pumping events and updating camera state that also gets pushed.
 
-// Pump from main loop
-GLOBAL_INPUT.pumpEvents(app);  // Dispatches + default camera handler
+See: [SDL3](SDL3), [OptionsMenu](OptionsMenu) (Input flags and bindings), [Pipeline](Pipeline) (how they become breath), [CANVAS.comp](CANVAS.comp) (where analog values actually move the fields).
 
-// === DEFAULT GLOBAL HANDLER: LazyCam love ===
-WASD + Space/Ctrl = move
-Mouse relative = look (F-key toggle capture)
-Touch/gamepad auto-forwarded
-
-// === UNSUBSCRIBE: Safe cleanup ===
-UNSUBSCRIBE_INPUT(encHandle);
-
-// === HOT-RELOAD: Kill all handles ===
-GLOBAL_INPUT.invalidateAll();  // All encrypted handles die instantly
-
-// Macros
-#define GLOBAL_INPUT GlobalInputManager::get()
-#define SUBSCRIBE_INPUT(cb) GLOBAL_INPUT.subscribe(cb, #cb)
-#define UNSUBSCRIBE_INPUT(h) GLOBAL_INPUT.unsubscribe(h)
+AMOURANTH FOREVER 💖
