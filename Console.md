@@ -1,68 +1,13 @@
-<img width="1200" height="675" alt="image" src="https://github.com/user-attachments/assets/ff091571-6dc8-4f90-99b1-82ffafa45c51" />
+# Console & Observability
 
-= AMOURANTH RTX Engine — Developer Console
-Zachary Robert Geurts <gzac5314@gmail.com>
-v30.60 — January 24, 2026
+Rich, categorized observability is provided by ELLIE (file:line:function + beautiful periodic status blocks).
 
-The console is a simple, overlay-style developer tool that lets you type commands while the engine is running.  
-It appears over the renderer when toggled (default key: `~` / grave accent) and shows recent log messages plus your input prompt.
+A minimal in-engine console surface may exist for future debug commands, but the primary “console” today is the set of F-key toggles in RayCanvas combined with the detailed 5-second status dumps.
 
-Right now it's basic — the developer was a bit lazy and hasn't finished all the fancy features yet.  
-But it does not works, and that's what counts.
+For the rich standalone debugging & live editing experience, see the ideal future design of the separate **Prompt Terminal** popup window: [Prompt](Prompt). The current implementation lives in `PromptTerminal` (`Navigator/engine/Prompt.hpp`).
 
-=== How to Open & Use
+All the state of the distance fields, adaptive scale, GPU load, VRAM reality, and analog inputs is visible at a glance while the canvas is walking.
 
-Press `~` (grave accent key) — console slides down from the top.
+See: [ELLIE](ELLIE), [RayCanvas](RayCanvas), [OptionsMenu](OptionsMenu).
 
-- Type commands and press Enter to run them
-- Up/Down arrow keys scroll through command history
-- ESC or `~` again closes it
-- Text input is active only when console is open
-
-=== Current Commands
-
-[cols="2,5",options="header"]
-|===
-| Command | Description
-
-| help    | Shows this list of available commands
-| mem     | Displays current buffer memory usage (GiB and percentage)
-| fps     | Shows current frame rate estimate and totalTime
-| gpu     | Prints the name of the selected physical device
-| time    | Displays engine lifetime in seconds, milliseconds, microseconds, and FPS
-| clear   | Clears the console history (keeps header)
-| quit / exit | Logs shutdown message (main loop should handle actual exit)
-|===
-
-=== Current State & Known Limitations
-
-The console is functional but still under construction.  
-The developer got distracted by pink photons and ray tracing perf and hasn't added:
-
-- Tab completion
-- Command history search
-- Variable inspection / tweaking
-- In-game metrics graphs
-- Script recording/playback
-- Custom command registration
-
-It's okay though — it still logs important stuff, shows memory usage, and lets you quit gracefully.  
-More features coming when the developer stops staring at HDR output.
-
-=== Visual Style
-
-- Background: semi-transparent black (alpha 200)
-- Text: deep sacred pink for general output
-- Input prompt: bright white with blinking cursor
-- Font: monospace (tries consola.ttf, then system fallbacks)
-- Max 200 lines of history — oldest entries drop off
-
-=== Integration
-
-In main loop:
-
-[source,cpp]
-----
-SDL3Input::pollEvents(...)  // processes console toggle (GRAVE key)
-renderer->pew()
-Console::render()           // draws overlay when open
+AMOURANTH FOREVER 💖
