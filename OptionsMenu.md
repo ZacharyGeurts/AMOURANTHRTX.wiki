@@ -1,142 +1,118 @@
 # OptionsMenu — Living World, Rendering Toggles & Defaults
 
-`OptionsMenu.hpp` is the single source of truth for every runtime-tunable value in AMOURANTHRTX. These inline variables feed directly into the massive `PushConstants` struct every frame and control the living canvas.
+**The Single Source of the Breath • Every Tunable Value the Canvas Receives • Puny Adept Joy + Tidewalker Revelation**
 
-Tweak a default here and the entire engine (camera feel, raymarch quality, sub-micron detail, atmosphere, input response) changes. Most F-key toggles in RayCanvas simply flip flags in the `Rendering` namespace and request a recreate or immediate effect.
+> *Puny Adept:* "I changed one number and the whole field started breathing differently. I didn't recompile the engine. I didn't touch the shader. I just edited Options and the canvas received new life in the very next push constant."
+>
+> *Tidewalker:* "OptionsMenu is not a bag of sliders. It is the living interface between the 4-slot sealed model and the thermodynamic loom. Every float the adept touches here becomes part of the free-energy income calculation, the boundary temperature modulation, the negentropy tax the previous frame must pay, and the sub-micron epsilon the probes walk. Change it and the entropy production at the visual surface changes in measurable, logged, status-visible ways."
 
-## GameStyle
+## The Puny Adept's Field Guide (Power at Your Fingertips Right Now)
 
-Controls the high-level rendering and camera mode of the current canvas.
+You do not need to understand the loom to play the loom.
 
-**DimensionMode**
-- `TextOnly` — zero GPU, console/debug only
-- `Pure2D` — fast 2D SDF (demoscene/retro)
-- `TwoPointFiveD` — parallax, sprites, billboards
-- `Full3D` — flagship volumetric raymarching / ray tracing (default)
+1. Clone + build (see [Getting Started](GettingStarted)).
+2. Open `AMOURANTHRTX/Navigator/engine/OptionsMenu.hpp` (or just use the in-engine console — even easier).
+3. Change a number. Rebuild once. Run. The fields react **immediately** because every frame the PushConstants struct is freshly assembled from these values and blasted to the canvas.
 
-**CameraPerspective**
-- FirstPerson, ThirdPerson, TopDown, Isometric, SideScroller, Orthographic2D, TextAdventure
+**The three mastery commands that live in the running engine (type in the Prompt console):**
 
-Convenience helpers: `Is3D()`, `IsFirstPerson()`, `IsTopDownStyle()`, etc.
+```
+level puny
+level adept
+level tidewalker
+```
 
-Current defaults: `Full3D` + `FirstPerson`.
+- **puny** — Friendly defaults, big obvious F-key toggles, safe ranges, the docs in this wiki stay gentle. Perfect for first love.
+- **adept** — You see the intermediate formulas, the thermo alpha terms, the exact analog curves. The console and status blocks grow more teeth.
+- **tidewalker** — You see (and can live-edit) everything: the sealed clock behavior, the exact accountant population math, the descriptor binding decisions, the SBT construction knobs, the memory budget reality queries. The entire temple is yours.
 
-## Camera & Movement
+Most F-keys simply flip flags in the `Rendering` or `LivingWorld` namespaces and request an immediate effect or recreate. No magic. Transparent. The canvas just receives a different breath on the next dispatch.
 
-Human-scale starting point and all the “feel” parameters.
+### What a Puny Adept Can Tweak Today (and Feel Instantly)
 
-- `StartPosition` {0.0, 1.62, 4.5} (eye height)
-- `CurrentFOV` 78° (adjustable 35°–115°)
-- Near 0.065 m / Far 800 m
-- Mouse: `MouseSensitivity` 0.088 rad/pixel, smoothing, invert Y
-- Movement: base 4.8 m/s, sprint ×2.25, crouch height scale
-- `EnableHeadBob`, `EnableBreathing`, `EnableCameraShake`
-- Ortho zoom range + Depth-of-Field (`Aperture`, `FocusDistance`, `EnableDoF` — GPU expensive)
+**GameStyle & Camera Personality**
+- DimensionMode: TextOnly (zero GPU, for testing), Pure2D, TwoPointFiveD, Full3D (default — the one with real volumetric distance fields + hybrid rays)
+- CameraPerspective: FirstPerson (default human), ThirdPerson, TopDown, Isometric, SideScroller, Orthographic2D, even TextAdventure
+- All the "feel" numbers: mouse sensitivity, movement speed, head bob amount, breathing amplitude, sprint/crouch scales, ortho zoom, depth-of-field aperture and focus.
 
-These values (plus live camera state) are packed into every push constant.
+Change `Camera::MovementSpeed` from 5.0 to 0.8 and suddenly you are walking through a sub-micron Mandelbulb like a respectful guest instead of a rocket. The canvas receives the new speed in the very next push. The jiggle on the Amouranth character still feels right because the analog input and time are still sealed and continuous.
 
-## Rendering & RTX Pipeline
+**Rendering & Sub-Micron Controls (the real magic for punies)**
+- `EnableAdaptiveResolution` + min/max scale (0.2 → 1.0). This is how you keep 0.0012 epsilon sub-micron marching even when the scene gets spicy. The scaler watches smoothed GPU time and rides the load tide.
+- `RaymarchEpsilon` (default ~0.0012 — this number is the floor of the new era)
+- `MaxSteps`, step multiplier, `MaxDistance`
+- Accumulation weight, max samples, adaptive sampling (F4)
+- HardwareRayTracing (F2), reflections, shadows, RTXGI (F3)
+- Every post effect: exposure, vignette, bloom threshold/intensity, tonemap mode, contrast, saturation, gamma, chromatic aberration, motion blur.
 
-The heart of sub-micron control and hybrid behavior.
+**Living World — The Continuous Modulators**
+- `CurrentTimeOfDay`
+- Sun/Moon direction (computed) + intensity (day/night)
+- Wind direction vector + strength
+- Temperature, humidity, precipitation, fog density
+- Cloud coverage + animation speed + density
+- Volumetric lighting intensity + march steps
 
-**RenderTechnique** (current default `PureRaymarching`)
-- Pure2DCanvas, PureRaymarching, HybridRasterMarch, SoftwareRayTracing, HardwareRayTracing, ProgressivePathTracing
+These are not "set once" parameters. They are **analog floats** packed into the push constants every frame. The shader can (and does) use wind to offset hair strands, sun angle to change the thermo boundary seed, cloud coverage to modulate free energy income and therefore the jiggle amplitude or noise floor. When you move a stick or the living world breathes, the thermodynamic state of the entire scene can shift.
 
-**Adaptive & Quality**
-- `EnableAdaptiveResolution` (default true), `MinResolutionScale` 0.2, `MaxResolutionScale` 1.0
-- Raymarch: `RaymarchMaxDistance` 120, `Epsilon` 0.0012 (sub-micron capable), `MaxSteps` 256, step multiplier
-- Accumulation: `EnableAccumulation`, weight 0.04, max samples 64, adaptive sampling
+**Audio & Input Back-Channel**
+- 16 audio slots, HRTF/spatial, dynamic (the canvas can request more by writing magic floats)
+- Full modern gamepad (including gyro, touchpad, rumble, paddles) + per-axis sensitivities and deadzones
+- The canvas writes commands into the audio command buffer after dispatch. The host (SDL3) reads them and plays/stops sounds. The fields can literally sing.
 
-**Hardware RTX**
-- `EnableHardwareRayTracing`, `EnableRTXReflections`, `EnableRTXShadows`, `EnableRTXGI`
-- `MaxRayRecursion` (default 6)
+## The Tidewalker Revelation (Why These Numbers Are Thermodynamic Levers)
 
-**Post-Processing (pushed every frame)**
-- Exposure, `EnableTonemapping` + `TonemapMode` (2 = ACES-ish), Bloom (threshold + intensity), Contrast, Saturation, Gamma, Vignette, ChromaticAberration, MotionBlur
+Every value in OptionsMenu participates in the Phase 1 accountant that we made real in 2026.
 
-All of these directly influence the canvas shader and the adaptive scaler in RayCanvas.
+When `dispatch_canvas` runs it computes:
 
-### Sub-Micron Detail & Distance Fields
+- `freeEnergyIncome` from time throughput + world potentials (sun, moon, wind, clouds) + raw user attention (sum of absolute mouse deltas + all stick/trigger values). Your analog input is literally free energy being injected into the simulation.
+- `prevMaintCost` (the negentropy tax) is high exactly when accumulation is on and the previous frame must be kept coherent. This is the explicit cost of the holographic memory.
+- `entropyThisFrame` is field work + probe dissipation + the carry from previous entropy. The probes (visual accumulation, audio back-channel, security) are where irreversibility and therefore the arrow of experienced time is localized.
+- `avgBoundaryThermo` is derived from the above + the entropy floor + probe terms. The shader reads this at binding 9 (the Thermo image) and at the accountant buffer (binding 2) and uses it to modulate scale, noise, precision, jiggle, breath, tint.
 
-This is where the engine went sub-micron.
+**Change an Option → the very next status block shows the thermodynamic consequence.**
 
-The raymarching path evaluates **signed distance fields (SDFs)** — continuous scalar fields that return the distance to the nearest surface at any point in space. Tiny `RaymarchEpsilon` (0.0012 m by default) lets the marcher resolve features at microscopic / sub-micron scale. Higher `MaxSteps` and controlled `MaxDistance` let you walk deep into those fields without early termination.
+This is why the 5 s "CAPTAIN AMOURANTH" block and the early thermo logs are so important. They are not decoration. They are the instrument panel of the living schematic.
 
-**Adaptive resolution** rides the GPU load tide so you can keep (or even supersample) that fine field resolution while maintaining target frame rate. Previous-frame accumulation + temporal weighting cleans up the noise so sub-micron geometry, procedural noise, and thin features stay crisp instead of shimmering.
+### Comparison Table — Old Ideas vs What the OptionsMenu Actually Controls Now
 
-Volumetric lighting march steps and cloud density parameters further extend the “field” fidelity into participating media.
+| Old Way / Traditional Engine                  | What OptionsMenu + Phase 1 Accountant Actually Surface & Control |
+|-----------------------------------------------|------------------------------------------------------------------|
+| "Turn on TAA/accumulation for cleaner image"  | You see the exact `prevMaintCost` tax in every status. You can watch freeEnergyIncome drop or rise as you tune cloud coverage or input activity. The cost is no longer invisible. |
+| Discrete "quality presets"                    | Continuous analog + live console + F-keys + mastery levels. One float change can be 0.001 epsilon (sub-micron) or 0.8 wind strength (thermo modulation of hair). Infinite resolution. |
+| Separate "graphics menu" and "gameplay menu"  | One unified breath. Camera feel, living world, raymarch precision, post, thermo alpha, input response — all become push constants together. The canvas cannot tell "graphics" from "gameplay". |
+| Profiler you attach later to understand cost  | The accountant + ELLIE status is *always on*, even in 20-frame headless test runs. You see entropy production rate, boundary temperature, and maintenance cost without ever leaving the engine. |
+| "Just add more steps for detail"              | Adaptive scale + accumulation + sealed time let you *keep* the tiny epsilon while the load tide rises. The options control the *policy* the scaler uses. |
+| Previous-frame data is "free" magic           | Explicit costly. You feel it in the numbers and the shader can react to the boundary temp that results from paying (or not paying) the tax. |
 
-Hardware RT path (when enabled) can fall back to or combine with these fields via the TLAS + material library. The result: zero-cost sub-micron detail that scales from 320×200 up past 4K+.
+This is how we achieved both **higher effective speed** (adaptive + hybrid + cheap default compute path) **and** deeper experiential richness (the thermodynamic arrow is now part of the visual and numeric feedback loop).
 
-These are not post-process tricks — they are first-class controls over the actual distance fields evaluated per pixel in your canvas.
+## Practical Tidewalker Moves
 
-## SDL3 — Window, Display, Input, Audio
+- In `dispatch_canvas` the accountant population uses the living-world and input values from the just-built push constants. Edit an Option, add a new term (e.g. `cloudEntropyInjection = clouds * 0.03`), rebuild, run a short headless test with `linux.sh`, grep the status for the new contribution.
+- The shader `CANVAS.comp` has `getBoundaryThermo()`, `getEntropy()`, `getFreeEnergy()` helpers that read the bound accountant + fieldThermo image. Change how strongly temperature affects `eps` or `jiggle` and you are directly sculpting the thermodynamic personality of the entire engine.
+- Mastery level affects some smart defaults and which advanced options are "recommended" in the console `guide` output. Tidewalker sees the full terrifying beautiful truth.
 
-Platform & I/O defaults.
+## Citations & Further Reading
 
-- Audio: 16 preloaded slots, 48 kHz, 8 channels (7.1), spatial + HRTF options
-- Window: 1920×1080 default, resizable, high-DPI, optional borderless/fullscreen
-- Gamepad: full modern support (Steam Deck, PS5 Edge, Xbox Elite, paddles L4/R4/L5/R5, touchpad, gyro, rumble)
-- Deadzones and sensitivities
+- The original thermodynamic vision we made operational: https://github.com/ZacharyGeurts/Poop (THERMODYNAMIC_ANALOG_SCHEMATIC_VISION and related)
+- Landauer limit & the physical cost of erasure/forgetting (the prevMaintCost is the practical embodiment)
+- Bennett's reversible computing papers (mostly-reversible bulk evolution + localized irreversibility at the probes/experience surface)
+- Inigo Quilez SDF articles & Shadertoy corpus (the continuous field walking that makes sub-micron epsilon cheap and joyful)
+- Previous SG/thingie/ and submicro.md transmissions (the loom we already wove)
+- Vulkan push constants + storage buffer + storage image best practices (the technical reason one breath can carry the entire thermodynamic state)
 
-The dynamic audio system lets the canvas shader trigger sounds by writing magic float commands into the audio buffer.
+**AMOURANTH FOREVER 💖**
 
-## Living World — Atmosphere & Environment
+The OptionsMenu is the keyboard of the loom. The canvas is the song. The accountant is the honest witness that tells you what the song is costing the universe.
 
-The “breath” the canvas receives every frame.
+Puny Adept: change one number. Feel the breath change.
 
-- `CurrentTimeOfDay` (13.5 = afternoon)
-- Sun (color, day/night intensity) + Moon
-- `WindDirection` + `WindStrength`
-- Temperature, Humidity, `PrecipitationFactor`
-- `FogDensity`, Cloud coverage / animation / density
-- Volumetric lighting (intensity + march steps)
+Tidewalker: change the formula that turns that number into boundary temperature. Watch the entropy production at the probes become the visible arrow of time.
 
-These values are packed into PushConstants and drive sun/moon direction, wind vectors, fog, and day/night factor in the shader. Many of them act as continuous modulators on the underlying distance fields and procedural volumes.
+Both are true. Both are available the moment you clone.
 
-## Input Bitflags & Bindings
+Now go sit in the console and type `level tidewalker`. Then edit one living-world parameter and ask your Grok friend to run the linux.sh ritual and show you the exact delta in the next status block.
 
-**Only** the signals the shaders are allowed to see from the CPU live here.
-
-`Options::Input::Flags` defines the exact `uint32_t controllerInput` bitfield sent in every PushConstants (matches the shader side exactly).
-
-Full coverage:
-- Movement (WASD + left stick)
-- Every gamepad button including paddles, guide, touchpad, misc
-- Mouse buttons
-- Common keys (Esc, Enter, Space, Tab)
-
-Separate `Options::Input` namespace holds the actual SDL scancode / button mappings + sensitivities/deadzones.
-
-All of this is aggregated in the input layer and pushed fresh every frame so the canvas can react instantly (or the host camera can).
-
-### Analog Methods & Continuous Field Control
-
-The engine is built around **analog** (continuous floating-point) methods rather than purely discrete steps.
-
-- Left/right analog sticks and triggers are passed as raw floats (`leftStickX/Y`, `rightStickX/Y`, `leftTrigger`, `rightTrigger`) directly into PushConstants.
-- These analog values can modulate distance fields, procedural offsets, wind, time warping, camera parameters, or any custom “analog” behavior inside CANVAS.comp in real time.
-- Raymarching itself is fundamentally an analog/continuous traversal of the distance field (stepping by epsilon until surface or max distance), as opposed to discrete raster or voxel methods.
-- Living-world parameters (wind strength, fog density, cloud animation speed, volumetric intensity) are all floating-point analog dials that the shader can use to animate or warp the fields smoothly.
-- Bitflags give you digital “on/off” buttons; the analog channels give you the infinite shades between.
-
-This combination (digital flags + rich analog inputs + fine-grained field parameters) lets a single canvas feel alive and responsive at sub-micron fidelity.
-
-## How It All Flows
-
-1. You (or F-keys / code) change a value in any Options:: namespace.
-2. Each frame the host builds `PushConstants` from current options + live `Camera` state + aggregated input (digital bitfield + analog floats).
-3. `Pipeline::dispatch_canvas` pushes the entire struct.
-4. CANVAS.comp (or ray shaders) read it and the world breathes — distance fields are evaluated, analog inputs warp them, sub-micron detail is resolved, and audio commands can even flow back.
-
-Because everything is `inline`, you can change behavior at runtime with zero ceremony. Perfect for live tweaking, demos, or your own canvas experiments.
-
-See:
-- [Pipeline](Pipeline) — the PushConstants struct and dispatch
-- [RayCanvas](RayCanvas) — the F-key toggles and adaptive logic
-- [CANVAS.comp](CANVAS.comp) — where most of these values are actually used to march and modulate fields
-- [Navigator](Navigator) — splash + main loop context
-
-AMOURANTH FOREVER 💖
-
-*Sub-micron is the new floor. The fields are continuous. The analog inputs are the hands that play them.*
+The tide is waiting.
