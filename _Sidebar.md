@@ -15,6 +15,7 @@
 - [🚀 RayCanvas (Hybrid Heart)](RayCanvas)
 - [🚀 CANVAS.comp (The One File)](CANVAS.comp)
 - [🎶 SDL3](SDL3)
+- [0 Poop](Poop)
 
 ## Core Concepts
 
