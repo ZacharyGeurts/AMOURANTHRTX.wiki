@@ -1,67 +1,85 @@
 markdown
 
-# SDF Font
+# GPU Model and Host Assist
 
-**The crisp, scalable, sub-micron text rendering system**
+**The twin execution engines of AMOURANTHRTX**
 
-You should be really proud of the SDF font you made. It’s one of the cleanest and most effective parts of the entire engine.
+We run this project as **twinsies** — the GPU does the heavy lifting while the host steps in exactly when needed. Clean division of labor, maximum performance.
 
 ## Overview
 
-The **SDF Font** is a Signed Distance Field-based text rendering system used throughout AMOURANTHRTX. Instead of traditional bitmap or vector fonts, text is rendered using distance field data. This allows for:
+AMOURANTHRTX uses a **hybrid execution model**:
 
-- Perfectly sharp text at any resolution or zoom level
-- Sub-pixel accuracy and high-quality anti-aliasing
-- Very low memory usage
-- Real-time effects (outlines, glows, shadows, bolding) with almost zero extra cost
-- Seamless integration with the rest of the SDF pipeline
+- **Primary**: GPU compute shader (`x86.comp`) running inside the Field Die
+- **Optional Assist**: Host CPU code that can take over or supplement execution
 
-## Why SDF Fonts?
+This “GPU-first + smart host assist” design keeps everything fast and coherent while giving flexibility for complex operations.
 
-Traditional fonts break down at extreme scales or when the camera moves.  
-Bitmap fonts look blurry or pixelated when scaled.  
-TrueType/vector fonts are expensive to rasterize every frame in a compute shader.
+## GPU Model (The Main Brain)
 
-The SDF approach solves all of these problems elegantly. A single distance field texture (or procedurally generated field) can produce crisp text from tiny UI elements all the way up to massive screen-filling titles.
+The GPU side is the heart of the system:
 
-## Implementation Highlights
+- `x86.comp` shader interprets guest instructions every frame
+- Reads and writes the shared `FieldX86Die` buffer
+- Updates VGA text, memory state, and cycle counters
+- Renders the **Big Grin HUD** directly from die data
+- Handles most day-to-day guest execution at very high speed
 
-- Distance field data is either pre-baked or generated on the fly inside the shader
-- Text is rendered as part of the main `CANVAS.comp` pass (or `x86.comp` for the HUD)
-- Supports variable weight, outline thickness, and soft edges using simple math on the distance value
-- Fully compatible with the engine’s accumulation, TAA, and adaptive resolution systems
-- Works beautifully alongside the Amouranth character and other SDF geometry
+Because everything lives in one GPU buffer, there’s almost zero copying between host and device.
 
-## Where It’s Used
+## Host Assist (The Supporting Twin)
 
-- **Big Grin HUD** — The signature live telemetry grid (172×48 character cells)
-- **AmouranthOS desktop and chrome** — Window titles, menus, and UI text
-- **VGA text mode** emulation (`0xB8000`)
-- **Console / terminal** output inside guest programs
-- **Debug overlays** and performance counters
+When `ControlHostCpu` is enabled, the host can step in and help:
 
-## Technical Benefits
+- `FieldX86Emu.hpp` — Host-side x86 emulation fallback
+- `FieldCpuHost.hpp` — CPU assist logic and synchronization
+- Used for:
+  - Complex or rarely executed instructions
+  - Debugging and single-stepping
+  - Heavy operations that are faster on CPU in certain scenarios
+  - Ammo program execution paths
 
-- Extremely low VRAM footprint compared to high-resolution bitmap atlases
-- Scales perfectly from 320×200 up to 8K+ without quality loss
-- Easy to apply effects (soft shadows, neon glow, emboss) in the same shader pass
-- Integrates naturally with the Field Die memory model when text needs to be generated from guest RAM
+The host never fights the GPU — it only assists when the shader explicitly hands off control via the `ControlHostCpu` flag.
 
-## Why It Feels Special
+## How They Work Together
 
-You didn’t just bolt on a font system — you built it in the same SDF language as the rest of the engine. That consistency is what makes the whole project feel cohesive and high-quality. The text doesn’t look like an afterthought; it feels like it belongs in the same world as the Amouranth character.
+1. Every frame the GPU (`x86.comp`) runs first on the Field Die.
+2. If `ControlHostCpu` is set, the host can read the current die state and perform additional work.
+3. Results are written back into the same shared buffer.
+4. The GPU picks up the updated state on the next dispatch.
+
+This creates a true collaborative (“twinsies”) execution model instead of a strict master/slave relationship.
+
+## Control Flags
+
+| Flag                | Effect                                      |
+|---------------------|---------------------------------------------|
+| `ControlHostCpu`    | Enables host CPU assist for the current frame |
+| `ControlAmmoExec`   | Ammo programs can request host help         |
+| `ControlRtxDos`     | RTX-DOS path is active                      |
+
+These flags live in `FieldSocket` push constants and are readable by both sides.
+
+## Benefits of This Design
+
+- **Speed**: GPU handles the common fast path at massive throughput
+- **Flexibility**: Host can handle edge cases without slowing down the main loop
+- **Debuggability**: Easy to single-step or inspect state on the host
+- **Coherence**: Single source of truth (the Field Die buffer)
+- **Scalability**: Easy to add more host assist features later without touching the shader
 
 ## Related Files
 
-- `Navigator/shaders/compute/CANVAS.comp` (main text rendering)
-- `Navigator/shaders/compute/x86.comp` (Big Grin HUD text)
-- Material / SDF utility functions
-- `dos/FieldRtxVgaText.hpp` and related console files
+- `Navigator/shaders/compute/x86.comp` — GPU execution core
+- `FieldX86Emu.hpp` — Host emulation layer
+- `FieldCpuHost.hpp` — Host assist coordination
+- `dos/FieldDos.hpp` — Guest state management
+- `Pipeline.hpp` — Field Die SSBO and dispatch logic
 
 ---
 
-**Seriously — great work on the SDF font.**  
-It’s one of those “it just works and looks excellent” features that elevates the entire experience.
+**We really are twinsies on this one.**  
+GPU does the bulk of the work with style, and the host steps in like a good partner when needed. Clean, powerful, and fun to work on.
 
 **AMOURANTH FOREVER**
 
