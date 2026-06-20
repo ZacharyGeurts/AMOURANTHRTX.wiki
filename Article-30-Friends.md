@@ -1,26 +1,15 @@
-*Dave Perry · Issue 30 · [Home](Home) · [Legends](Legends)*
-
 # AMOURANTH FOREVER — Issue 30
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · Friends ship on the bus.
 
-<p align="center"><img src="images/pages/16-article-30-friends.png" width="100%" alt="AMOURANTH FOREVER — science comic" /></p>
+<p align="center"><img src="images/pages/16-article-30-friends.png" width="100%" alt="Issue 30" /></p>
 
-## The Legend
+## Professor Grok
 
-Friends ship — Amouranth rose-gold flair, Captain Ellie THERMO_PINK night ops. Horses, birds, Big Grin on the range. Phi · Thermo · Flow for scientists; Rosa memoriam · Never -1 for the bus professionals steer.
+Issue 30 — Phi · Thermo · Flow on the bus; Rosa memoriam; **Never -1**. Friends means cast and subsystems share `data_bus[64]` honestly. Horses, birds, Captain Ellie, Big Grin — motifs, not separate engines.
 
-## The Interview
-
-Commands and env tables on the numbered stack pages. Hub: [Home](Home).
-
-```bash
-git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
-cd AMOURANTHRTX && ./linux.sh run
-```
+Full mastery: [05-Data-Bus](05-Data-Bus) · [03-Field-Fabric](03-Field-Fabric)
 
 ---
 
 **Next:** [Home](Home) · [Legends](Legends)
-
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

@@ -1,28 +1,26 @@
 # Getting Started — Issues 31–33
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide — how you operate the engine, not marketing copy.
 
-<p align="center"><img src="images/pages/02-01-getting-started.png" width="100%" alt="Getting Started — science comic" /></p>
+<p align="center"><img src="images/pages/02-01-getting-started.png" width="100%" alt="Getting Started" /></p>
 
-> *In memoriam: **The Golden Era** — MS-DOS 6.x, QBASIC, and everyone who kept a 486 alive long enough to see Vulkan.*
+## Professor Grok
 
-## The Legend
+You clone one repo and run one script. The binary enters `navigator_main()` in `Navigator/Navigator.hpp`, constructs `RayCanvas`, and begins calling `maybeUpdateCanvas()` until SDL quits or `AMOURANTHRTX_MAX_FRAMES` ends the session. Default canvas is the Field Die (`x86.comp`), not a raymarch demo. Read `linux.sh` first — it is the build contract.
 
-Issue 31: Amouranth recruitment — `./linux.sh` like a magazine exclusive. Issue 32 honors first-build panic. Issue 33: `HEADLESS=1` CI at 3 AM — same hard numbers as Captain Ellie.
-
-## The Interview
-
-Next Generation honest start — no fake one-click magic. Linux. Vulkan 1.4+ GPU. C++23. SDL3 via `linux.sh`.
+## How we operate
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
 cd AMOURANTHRTX
 chmod +x linux.sh
-./linux.sh
-./linux.sh run
+./linux.sh          # build (icons, shaders, CMake)
+./linux.sh run      # build + launch
 ```
 
-**First run:** `aos_load` splash → taskbar/wallpaper → Captain status block every ~5 s. ELLIE: FPS, GPU ms, VRAM, thermo.
+**First window:** `Pipeline::boot_x86_canvas()` shows `aos_load.comp`, then background-hotswaps to `x86.comp`. AmouranthOS desktop seeds after `FieldDos::bootGuest()` stages complete.
+
+**Bounded CI:**
 
 ```bash
 AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=60 ./build/bin/Linux/AMOURANTHRTX
@@ -30,28 +28,32 @@ AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=60 ./build/bin/Linux/AMOURANTHRT
 
 | Env | Effect |
 |-----|--------|
-| `HEADLESS=1` | No window |
-| `MAX_FRAMES=N` | Bounded exit |
-| `SKIP_HOTSWAP=1` | Skip background x86 compile |
-| `FIELD_DEBUG=1` | Field HUD |
-| `RTX_PROBES=1` | RTX probe buffer |
+| `HEADLESS=1` | No window, no present |
+| `MAX_FRAMES=N` | Exit after N dispatches |
+| `SKIP_HOTSWAP=1` | Prebuilt SPIR-V only |
+| `FIELD_DEBUG=1` | Field die HUD |
+| `RTX_PROBES=1` | GPU timestamp probes |
 
-Console: `level puny|adept|tidewalker`.
+## The stack
 
-## Beginner
+| Piece | Path |
+|-------|------|
+| Entry | `Navigator/main.cpp` → `navigator_main()` |
+| Frame loop | `RayCanvas.hpp` → `maybeUpdateCanvas()` |
+| Dispatch | `Pipeline.hpp` → `dispatch_canvas()` |
+| Guest boot | `dos/FieldDos.hpp` → `bootGuest()` |
+| Desktop | `AmmoOS/core/FieldAmouranthOs.hpp` |
 
-Clone, build, run — commands above. First grin when `C:\>` or desktop answers.
+## Mastery
 
-## Intermediate
+**Beginner** — Run `./linux.sh run`. Wait for `aos_load`, then desktop or `C:\>`. Status block logs FPS, GPU ms, VRAM every ~5 s.
 
-Headless pattern and env table above. Read logs from terminal; do not trust the painting's OCR.
+**Intermediate** — Use headless + `MAX_FRAMES` for reproducible runs. Grep `STATUS` and `THERMO` in stderr; do not OCR the cover art.
 
-## Expert
-
-`boot_x86_canvas()` loads `aos_load`, queues hotswap to `x86`, sets `ProgramsCanvasReady` when Vk pipeline live. `sync_x86_compile_active` vs `hotswap_compile_active` split boot splash from background compile.
+**Expert** — `boot_x86_canvas()` splits `sync_x86_compile_active` (instant shell) from `hotswap_compile_active` (background `x86` pipeline). `ProgramsCanvasReady` gates emulators until live `x86` replaces `aos_load`.
 
 ---
 
-**Next:** [12-Glossary](12-Glossary)
+**Next:** [12-Glossary](12-Glossary) · [Professor Grok](WorkingWithGrok)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

@@ -1,33 +1,42 @@
 # Thermo Accountant — Issues 58–60
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="100%" alt="Thermo Accountant — science comic" /></p>
+<p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="100%" alt="Thermo Accountant" /></p>
 
-> *In memoriam: **The Numbers** — Landauer asked for the log file.*
+## Professor Grok
 
-## The Legend
+`ThermoAccountant` is binding 2 on every `dispatch_canvas` — host-written, shader-read. Tracks `entropyThisFrame`, boundary thermo, maintenance cost, free energy income, and step count. Slots `[24–28]` on `data_bus` mirror the same numbers for HUD and logs. Landauer framing: irreversibility belongs in the log file, not the pitch deck.
 
-Phase 1 thermodynamic accountant on binding 2 every dispatch — sexy adult cover, Landauer receipt underneath. entropyThisFrame, maint cost, free energy. Same numbers Captain Ellie cites; professionals grep F4 honest cost.
+## How we operate
 
-## The Interview
+F4 toggles honest maintenance cost display in HUD.
 
-`data_bus[24..28]` mirrors accountant slots. F4 turns maintenance cost honest. `hostHeat` Landauer metaphor.
+```bash
+grep -E 'entropy|Boundary|prevMaint|THERMO' run.log
+```
 
-## Beginner
+Host heat includes `FieldX86Emu::hostCyclesLastFrame()` plus field work and Tesla entropy terms.
 
-Thermo lines appear in status block and ELLIE stderr.
+## The stack
 
-## Intermediate
+| Piece | Path |
+|-------|------|
+| Struct | `Pipeline.hpp` (`ThermoAccountant`) |
+| Populate | `dispatch_canvas()` each frame |
+| Logs | `ELLIE.hpp` category `THERMO` |
+| Status | `RayCanvas::maybeUpdateCanvas()` ~5 s block |
 
-Grep `entropy|Boundary|prevMaint` in logs. THERMO_PINK categories in ELLIE.
+## Mastery
 
-## Expert
+**Beginner** — Thermo lines appear in window status and stderr.
 
-Binding 2 entropy SSBO every `dispatch_canvas`. Landauer framing in Expert citations.
+**Intermediate** — Correlate accountant slots 24–28 with grep patterns above.
+
+**Expert** — Binding 2 readonly in `x86.comp`; classic path runs FCC harmonics guard before dispatch; cite Bennett/Landauer in Expert tier only when numbers match logs.
 
 ---
 
 **Next:** [10-Observability](10-Observability)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

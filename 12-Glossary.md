@@ -1,33 +1,39 @@
 # Glossary — Issues 34–36
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/03-12-glossary.png" width="100%" alt="Glossary — science comic" /></p>
+<p align="center"><img src="images/pages/03-12-glossary.png" width="100%" alt="Glossary" /></p>
 
-> *In memoriam: **The Numbers** — Landauer in the margins, entropy in the log.*
+## Professor Grok
 
-## The Legend
+Terms here map to symbols in headers — not marketing. When a word appears on a cover bubble, verify it in `FieldPlatform.hpp`, `FieldLayer.hpp`, or `Pipeline.hpp`.
 
-Issue 34 is the sober dictionary women scientists cite. Issue 35 is grep-sharp on every term. Issue 36 is Amouranth proving emblem glamour and GPL honesty coexist.
+## Core terms
 
-## The Interview
+| Term | Meaning |
+|------|---------|
+| **Field Die** | `FieldX86Die` SSBO — 64 MiB guest RAM + regs + paging + fabric tiles |
+| **FieldSocket** | Push constants: time, control, `data_bus[64]`, mouse, viewport |
+| **data_bus[64]** | Host telemetry spine mirrored to GPU each dispatch |
+| **AmmoOS** | AmouranthOS desktop shell over guest VGA |
+| **CHIPS** | Header-only emulator silicon tree |
+| **aos_load** | Fast-boot compute shell before `x86` hotswap |
+| **Thermo Accountant** | Binding-2 entropy / boundary cost buffer |
+| **Big Grin** | `x86.comp` console HUD aesthetic |
+| **RTX-DOS 7.0** | Product name for GPU field DOS environment |
+| **Propalactic** | Large-scale Phi/Thermo/Flow coupling scale |
+| **FIELD_LAYOUT_VERSION** | Host/shader layout gate (currently 5) |
 
-Core terms: **Field Die** (GPU x86 + guest RAM), **data_bus[64]**, **FCC** knobs, **fabric trio**, **thermo accountant**. Markdown wins over OCR on paint.
+## Mastery
 
-## Beginner
+**Beginner** — Read this page when a term on the status block confuses you.
 
-Run the glossary when a term confuses you. Beginner tier starts here after Getting Started.
+**Intermediate** — `Classic ∪ X86Fields` share one `rtx()`; canvas swipe changes shader family only.
 
-## Intermediate
-
-`Classic ∪ X86Fields = one rtx()`. Canvas swipe changes shader family; default is Field Die.
-
-## Expert
-
-Cite `Pipeline.hpp`, `FieldLayer.hpp`, `FieldPlatform.hpp`. `FIELD_LAYOUT_VERSION = 5`.
+**Expert** — Cite `FieldRtxFieldAbs.hpp` for stable slot constants; never invent Ellie age or bus slots.
 
 ---
 
 **Next:** [11-Build-And-Run](11-Build-And-Run)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

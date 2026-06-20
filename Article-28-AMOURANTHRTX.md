@@ -1,26 +1,20 @@
-*Dave Perry · Issue 28 · [Home](Home) · [Legends](Legends)*
-
 # AMOURANTHRTX — Issue 28
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · recruitment issue for the Vulkan field computer.
 
-<p align="center"><img src="images/pages/14-article-28-amouranthrtx.png" width="100%" alt="AMOURANTHRTX — science comic" /></p>
+<p align="center"><img src="images/pages/14-article-28-amouranthrtx.png" width="100%" alt="Issue 28" /></p>
 
-## The Legend
+## Professor Grok
 
-Issue 28: sexy rose-gold recruitment cover — adult Amouranth emblem sells the spread. Underneath: Vulkan field computer, one canvas, Field Die default, thermo every dispatch. Jim Lee homage · Tide Temple legend for experts who ship.
-
-## The Interview
-
-Commands and env tables on the numbered stack pages. Hub: [Home](Home).
+Issue 28 is the Tide Temple recruitment cover — one canvas, Field Die default, thermo on every dispatch. The engine is `Navigator/` + `AmmoOS/` + `dos/` integrated through `Pipeline.hpp`. Rose-gold on the cover; `FieldSocket` in the shader.
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
 cd AMOURANTHRTX && ./linux.sh run
 ```
 
+Stack detail: [Architecture](02-Architecture) · [Getting Started](01-Getting-Started)
+
 ---
 
 **Next:** [Home](Home) · [Legends](Legends)
-
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

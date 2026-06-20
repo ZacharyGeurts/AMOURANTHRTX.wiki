@@ -1,42 +1,50 @@
 # Observability — Issues 61–63
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/13-10-observability.png" width="100%" alt="Observability — science comic" /></p>
+<p align="center"><img src="images/pages/13-10-observability.png" width="100%" alt="Observability" /></p>
 
-> *In memoriam: **Captain Ellie** — status blocks that tell the truth at 3 AM.*
+## Professor Grok
 
-## The Legend
+Observability is hawk-eye discipline: structured `ELLIE` categories, GPU probes, and grep-friendly stderr. Captain Ellie is the metaphor for the status block — same hard numbers at 3 AM with `HEADLESS=1`. Do not trust cover-art OCR; trust logs.
 
-Observability is hawk-eye discipline for scientists and professionals — ELLIE categories, Captain block every ~5 s, grep patterns experts teach a friend at 3 AM.
-
-## The Interview
-
-```bash
-grep -E 'STATUS|GPU load|VRAM|adaptive|entropy|Boundary|prevMaint' /tmp/my_rtx_test.log
-```
+## How we operate
 
 ```bash
 AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=120 AMOURANTHRTX_RTX_PROBES=1 \
   ./build/bin/Linux/AMOURANTHRTX 2>&1 | tee run.log
+
+grep -E 'STATUS|GPU load|VRAM|adaptive|entropy|Boundary|prevMaint' run.log
 ```
 
-`FieldRuntimeInfo` + ELLIE stderr mirror for CI.
+| Tool | Env |
+|------|-----|
+| GPU timestamps | `RTX_PROBES=1` |
+| HDR dump | `SNAP_OUT` / `SNAP_FRAME` |
+| NES FB dump | `NES_FB_SNAP` |
+| QA harness | `./linux.sh qa` |
 
-## Beginner
+`install_apocalypse_handler()` in `navigator_main` catches fatal signals with context.
 
-Watch status block in windowed run. Learn three grep patterns.
+## The stack
 
-## Intermediate
+| Piece | Path |
+|-------|------|
+| Logging | `ELLIE.hpp` |
+| Probes | `Pipeline::RTXProbe` |
+| VRAM | `Memory::measureReality` |
+| AOS tests | `FieldAosTest.hpp` env drivers |
 
-HEADLESS + MAX_FRAMES for bounded CI. RTX_PROBES for debug ring.
+## Mastery
 
-## Expert
+**Beginner** — Watch status block in windowed run; learn three grep patterns.
 
-Entropy, boundary thermo, maintenance cost, free energy — cite accountant + bus mirror layout.
+**Intermediate** — HEADLESS + MAX_FRAMES for CI; RTX_PROBES for GPU ms breakdown.
+
+**Expert** — Correlate probe buffer with accountant + bus mirrors; `FieldRuntimeInfo` for CI mirrors.
 
 ---
 
-**Next:** [GameDevelopers](GameDevelopers)
+**Next:** [Performance](Performance)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

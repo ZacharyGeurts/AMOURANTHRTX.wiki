@@ -1,40 +1,47 @@
 # Build & Run — Issues 64–66
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/04-11-build-and-run.png" width="100%" alt="Build & Run — science comic" /></p>
+<p align="center"><img src="images/pages/04-11-build-and-run.png" width="100%" alt="Build and Run" /></p>
 
-> *In memoriam: **The Tide Temple** — every `./linux.sh` banner is a compile hymn.*
+## Professor Grok
 
-## The Legend
+`linux.sh` is the Tide Temple ritual — not optional convenience. It generates the AmouranthOS icon atlas, syncs canvas shaders, compiles SPIR-V, runs CMake with C++23, and copies `vulkan_compute.cache` when present. First cold compile of `x86.comp` can take minutes; cached pipeline drops that to seconds.
 
-Issue 64 is the Tide Temple ritual. Issue 65 is Amouranth pointing at `./linux.sh`. Issue 66 is Captain Ellie on CMake — cache, embed, grep gates.
-
-## The Interview
+## How we operate
 
 ```bash
-./linux.sh          # full build
-./linux.sh single   # one target during shader edits
-./linux.sh run      # build + launch
-./linux.sh dos      # embed RTX-DOS image
+./linux.sh          # full debug build
+./linux.sh single   # -j1 + run (shader edit loop)
+./linux.sh run      # build + exec
+./linux.sh release  # build-release/
+./linux.sh dos      # RTX-DOS images → assets/dos/
+./linux.sh clean    # purge builds + shader cache
+./linux.sh qa       # scripts/qa_ammo_dos.py
 ```
 
-Binary: `build/bin/Linux/AMOURANTHRTX`. Demos/ holds prebuilts. Pipeline cache: `assets/cache/vulkan_compute.cache`.
+Binary: `build/bin/Linux/AMOURANTHRTX` · Windows: `./linux.sh windows` · Web: `./linux.sh web`
 
-## Beginner
+## The stack
 
-`./linux.sh` then `./linux.sh run`. Grep `STATUS` before you celebrate.
+| Step | Script / path |
+|------|----------------|
+| Icons | `scripts/gen_amouranthos_icons.py` |
+| Shader sync | `Navigator/shaders/sync_canvas_shaders.py` |
+| SPIR-V | `Navigator/shaders/Makefile` |
+| Build | root `CMakeLists.txt`, `g++-14` |
+| Cache | `assets/cache/vulkan_compute.cache` |
 
-## Intermediate
+## Mastery
 
-Parallel build on `dos_slice_embed` is fixed upstream. Windows: `windows.ps1` mirrors targets.
+**Beginner** — `./linux.sh` then `./linux.sh run`. Grep `STATUS` before celebrating green.
 
-## Expert
+**Intermediate** — `single` for shader iteration; `dos` before expecting C: drive content.
 
-CMake C++23, Vulkan 1.4+, SDL3. `vulkan_compute.cache` speeds hotswap. CI: `HEADLESS=1 MAX_FRAMES=N`.
+**Expert** — `AMOURANTHRTX_SKIP_HOTSWAP=1` in CI; parallel `dos_slice_embed` fixed upstream; validation via `AMOURANTHRTX_VALIDATION=1`.
 
 ---
 
 **Next:** [02-Architecture](02-Architecture)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

@@ -1,6 +1,6 @@
 # AMOURANTHRTX — BIG GRIN Field Guide
 
-**22 pages · 22 images.** **Amouranth brand** on every cover — six masters in `images/cast/brand/`, deployed from `Amouranth.comp`. Sober engineering underneath. This page is the credits hub.
+**22 pages · 22 unique covers.** Amouranth cowgirl brand (`Amouranth.comp`) — one subject-specific poster per page with engineering callouts. **Professor Grok** field guide underneath: how we operate `Navigator/engine/`. This page is the credits hub.
 
 <p align="center"><img src="images/pages/01-home.png" width="100%" alt="Amouranth — Issue 28" /></p>
 
@@ -10,7 +10,11 @@
 
 **Engine:** [AMOURANTHRTX](https://github.com/ZacharyGeurts/AMOURANTHRTX) · **Covers:** [NextGeneration](https://github.com/ZacharyGeurts/NextGeneration) · **Rating:** [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
 
-Homage comic covers — not official likenesses. Markdown wins over OCR on paint.
+Homage covers — not official likenesses. Markdown wins over OCR on paint.
+
+## Professor Grok
+
+Read the sidebar **Operate → Architecture → Subsystems** tiers. Spine: `main.cpp` → `RayCanvas::maybeUpdateCanvas()` → `Pipeline::dispatch_canvas()`. [Professor Grok](WorkingWithGrok) lists the header read order.
 
 ## In Memoriam
 

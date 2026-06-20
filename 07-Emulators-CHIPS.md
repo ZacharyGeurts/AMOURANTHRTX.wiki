@@ -1,33 +1,45 @@
 # Emulators (CHIPS) — Issues 49–51
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/09-07-emulators-chips.png" width="100%" alt="Emulators (CHIPS) — science comic" /></p>
+<p align="center"><img src="images/pages/09-07-emulators-chips.png" width="100%" alt="CHIPS" /></p>
 
-> *In memoriam: **Golden Era gamers** — insert, tick, play.*
+## Professor Grok
 
-## The Legend
+CHIPS is header-only emulator silicon under `Navigator/engine/CHIPS/`. Systems integrate through `AmmoNES/`, `AmmoGenesis/`, etc., and surface to AmouranthOS via `FieldAmmoNes.hpp` and siblings. Zero DLL cosplay — 6502, PPU, APU, mappers ship as includes. Ticks run inside `dispatch_canvas` when `FieldAmouranthOs::emuAdvancesFrames()` and `ProgramsCanvasReady` allow.
 
-75 header-only files under `Navigator/engine/CHIPS/`. Zero DLL cosplay. Issue 51: Amouranth insert proof; sober framebuffer bytes.
+## How we operate
 
-## The Interview
+1. Insert cart from Start menu (AmouranthOS `AppId`).
+2. Host `tick(gr, keys)` advances emulator core.
+3. Guest RAM framebuffer updates — truth from die RAM, not host paint.
+4. `packToDataBus` publishes emulator state.
 
-Tick when `ProgramsCanvasReady` and `emuAdvancesFrames` allow. Guest RAM framebuffer truth from Start to die.
+```bash
+AMOURANTHRTX_NES_ACCURACY=1 ./linux.sh run   # stricter NES path
+./linux.sh qa                                 # Ammo DOS QA harness
+```
 
-## Beginner
+## The stack
 
-Insert cart from Start menu; watch guest RAM FB update.
+| System | Path |
+|--------|------|
+| Aggregator | `CHIPS/FieldChips.hpp` |
+| NES | `CHIPS/Nes/` → `AmmoNES/FieldNesCore.hpp` |
+| Genesis / SMS / A2600 / SNES | `AmmoGenesis/`, `AmmoSms/`, … |
+| Facade | `FieldAmmoNes.hpp` etc. |
+| Accuracy | `CHIPS/Nes/FieldNesAccuracy.hpp` |
 
-## Intermediate
+## Mastery
 
-NES, SNES, Genesis, SMS, Atari 2600 — gating via `ProgramsCanvasReady`.
+**Beginner** — Insert cart; watch guest framebuffer change. If frozen, check `ProgramsCanvasReady`.
 
-## Expert
+**Intermediate** — NES, SNES, Genesis, SMS, Atari 2600 — each gated on live `x86` pipeline.
 
-`FieldAmmoNes` · AppId dispatch. 6502, Z80, 2C02, YM2612 headers — cite `CHIPS/` tree.
+**Expert** — Cite `CHIPS/` tree for CPU headers; `AMOURANTHRTX_NES_FB_SNAP` for framebuffer dumps.
 
 ---
 
 **Next:** [08-Canvas-Shaders](08-Canvas-Shaders)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

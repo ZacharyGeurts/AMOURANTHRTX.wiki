@@ -1,33 +1,51 @@
 # AmmoOS — Issues 46–48
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/08-06-ammoos.png" width="100%" alt="AmmoOS — science comic" /></p>
+<p align="center"><img src="images/pages/08-06-ammoos.png" width="100%" alt="AmmoOS" /></p>
 
-> *In memoriam: **The Golden Era** — MS-DOS desktop culture meets RTX chrome.*
+## Professor Grok
 
-## The Legend
+AmouranthOS is the RTX window manager over guest VGA — taskbar, Start menu, wallpaper, and program launcher inside the Field Die. `FieldAmouranthOs::boot()` runs after `RayCanvas` construction; chrome textures bind at slots 11–14 in `x86.comp`. Desktop state publishes back through `packDataBus()` so the GPU compositor and host agree.
 
-AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA — sexy adult emblem flair on professional desktop chrome. Captain Ellie administers sync without tick storms. Issue 48: COMMAND.COM culture on the die for experts who boot guest RAM.
+## How we operate
 
-## The Interview
+```
+FieldAmouranthOs::boot()
+  → seed chrome RAM / registry / journal
+  → queue RTX Shell or desktop
+  → each frame: tick() + packDataBus() + sync_aos_textures()
+```
 
-`FieldAmouranthOs::boot()` seeds chrome RAM. Bindings 11–14: portrait, wallpaper, icons, RTX font SDF. `sync_aos_textures()` · emu gating. Shutdown via `FieldAmouranthExitConfirm`.
+| Binding | Texture |
+|---------|---------|
+| 11 | Portrait (`ammoTex`) |
+| 12 | Wallpaper (`aosWallTex`) |
+| 13 | Start icons (`aosStartTex`) |
+| 14 | RTX font SDF (`rtxFontSdf`) |
 
-## Beginner
+Launch path: `FieldAmouranthLaunch` → `FieldAmouranthExec::execPending()`. Shutdown: `FieldAmouranthExitConfirm`.
 
-Boot proves chrome path: splash → desktop → status block.
+## The stack
 
-## Intermediate
+| Piece | Path |
+|-------|------|
+| Core | `AmmoOS/core/FieldAmouranthOs.hpp` |
+| WM | `AmmoOS/windowing/FieldAmouranthWm.hpp` |
+| FAT | `AmmoOS/data/FieldAmmoFat.hpp` |
+| HUD RAM | `FieldAmouranthHudRam` offsets |
+| Shell | `dos/FieldRtxShell.hpp` |
 
-Desktop is not a tick storm — grep texture sync before blaming the emblem.
+## Mastery
 
-## Expert
+**Beginner** — Boot proves chrome: splash → desktop → status block. Start menu opens programs.
 
-RTX-DOS 7.0 panel. `ControlAmmoExec` flag. Full boot chain in `FieldDos::bootGuest`.
+**Intermediate** — `ControlAmmoExec` (1024) separates shell from guest program execution. Grep texture sync before blaming the emblem art.
+
+**Expert** — `AppId` dispatch (NES, Doom, Browser, Monaco, …); `emuAdvancesFrames()` gates CHIPS ticks with `ProgramsCanvasReady`.
 
 ---
 
 **Next:** [07-Emulators-CHIPS](07-Emulators-CHIPS)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

@@ -16,9 +16,10 @@ def run(script: str) -> None:
 
 
 def main() -> None:
-    run("deploy_brand_pages.py")
+    # Unique covers: regenerate via Imagine, then install_generated_comics.py
+    run("install_generated_comics.py")
     run("sync_imagine_covers.py")
-    print("\nWiki sync complete — AMOURANTH brand masters → comics + pages.")
+    print("\nWiki sync complete — unique comics → pages + panel art.")
 
 
 if __name__ == "__main__":

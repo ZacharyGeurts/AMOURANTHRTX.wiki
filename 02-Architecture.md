@@ -1,41 +1,48 @@
 # Architecture — Issues 37–39
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/05-02-architecture.png" width="100%" alt="Architecture — science comic" /></p>
+<p align="center"><img src="images/pages/05-02-architecture.png" width="100%" alt="Architecture" /></p>
 
-> *In memoriam: **Khronos** — the API throne behind every `rtx()` dispatch.*
+## Professor Grok
 
-## The Legend
+AMOURANTHRTX is a thin host around a fat GPU field. `navigator_main()` owns SDL and Vulkan; `RayCanvas` owns HDR images, analog fabric, and descriptor sets; `Pipeline::dispatch_canvas()` is the per-frame throne. Two canvas kinds coexist: `CanvasKind::X86Fields` (Field Die) and `CanvasKind::Classic` (raymarch / HW RT demos). Interesting work happens in dispatch, not in `main`.
 
-Issue 37: Captain Ellie blueprint — small host, fat GPU. Issue 38: sexy rose-gold adult cover and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest for RTX experts.
-
-## The Interview
+## How we operate
 
 ```
-input → pack FieldSocket or PushConstants
-      → FieldLayer::pumpAll
-      → thermo accountant fill
-      → dispatch active canvas
-      → present
+input → pack FieldSocket + data_bus[64]
+      → FieldLayer::pumpAll()
+      → ThermoAccountant fill (binding 2)
+      → vkCmdDispatch (x86.comp or classic canvas)
+      → blit HDR → swapchain → present
 ```
 
-`rtx()` holds Vulkan, TLAS (classic), `GPUFabric`, sealed `TotalTime`. Hybrid HW RT + RTXGI: classic only (F2/F3).
+Headless mode skips acquire/blit/present but still dispatches — use it to measure GPU work without a window.
 
-## Beginner
+## The stack
 
-`main.cpp` → `Navigator` → `RayCanvas` + `Pipeline` + `FieldLayer`. Interesting work in `dispatch_canvas`.
+| Layer | Primary files |
+|-------|----------------|
+| Host loop | `Navigator.hpp`, `RayCanvas.hpp` |
+| Integration hub | `Pipeline.hpp` |
+| Vulkan fabric | `AMOURANTHRTX.hpp` (`GPUFabric`, probes) |
+| Subsystem pump | `FieldLayer.hpp` → `pumpAll()` |
+| Clock / logs | `ELLIE.hpp` (`TotalTime`, categories) |
+| Options | `OptionsMenu.hpp` (`DataBus`, `Canvas`) |
 
-## Intermediate
+**Field bindings (x86):** image 0 · die SSBO 1 · accountant 2 · fabric 8–10 · AmmoOS textures 11–14.
 
-Per-frame gospel above. x86 is compute field console; classic is SDF swipe path.
+## Mastery
 
-## Expert
+**Beginner** — Trace `main.cpp` → `RayCanvas` ctor → first `dispatch_canvas`. Default swipe index 0 is Field Die.
 
-Classic bindings 0–10; Field bindings image 0, die SSBO 1, accountant 2, fabric 8–10, chrome 11–14. Experts cite `Pipeline.hpp` + `FieldLayer.hpp`; `updateHardwareFromAnalogFields()` drives `rtx().hardwareFabric`.
+**Intermediate** — `updateHardwareFromAnalogFields()` mirrors Phi/Thermo/Flow into `rtx().hardwareFabric` for status logs. Classic path uses push constants; Field path uses `FieldSocket`.
+
+**Expert** — `FieldSocket` push block: `sealed_time`, `control` (`ControlRtxDos`, `ControlAmmoExec`, …), `data_bus[64]`, `address_bus[16]`, mouse, viewport. `FIELD_LAYOUT_VERSION` gates layout compatibility.
 
 ---
 
 **Next:** [04-Field-Die](04-Field-Die)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

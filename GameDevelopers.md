@@ -1,19 +1,41 @@
-# Game Developers — 67–69
+# Game Developers — Issues 67–69
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/18-gamedevelopers.png" width="100%" alt="Game Developers — science comic" /></p>
+<p align="center"><img src="images/pages/18-gamedevelopers.png" width="100%" alt="Game Developers" /></p>
 
-## The Legend
+## Professor Grok
 
-Issue 67: sexy adult cover sells the daily loop. Issue 68: professionals iterate on consumer RTX — one canvas, live telemetry. Issue 69: experts measure hybrid RTX and grep observability before they balance.
+Iteration loop is `./linux.sh single` plus headless `MAX_FRAMES` batches on consumer RTX. One canvas (`x86.comp` default) carries AmouranthOS, CHIPS emulators, and guest RAM — you are not juggling separate engine and tool processes. Ship daily: compile shader → bounded run → grep logs → fix bus slot or layer pack.
 
-## The Interview
+## How we operate
 
-Daily loop: `./linux.sh single` + headless `MAX_FRAMES` batches.
+```bash
+./linux.sh single
+AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=240 ./build/bin/Linux/AMOURANTHRTX
+```
+
+Launch Doom: `AMOURANTHRTX_LAUNCH_DOOM=1` · NES accuracy: `AMOURANTHRTX_NES_ACCURACY=1`
+
+## The stack
+
+| Need | Path |
+|------|------|
+| Launch queue | `FieldAmouranthLaunch.hpp` |
+| Exec | `FieldAmouranthExec.hpp` |
+| Guest Doom | `FieldDoomGpu.hpp` |
+| CHIPS | `FieldAmmoNes.hpp` etc. |
+
+## Mastery
+
+**Beginner** — Run `./linux.sh run`; insert cart from Start menu.
+
+**Intermediate** — Use `RTX_PROBES` while tuning emulator gating.
+
+**Expert** — `ProgramsCanvasReady` + `emuAdvancesFrames()` — cite both before blaming framebuffer stalls.
 
 ---
 
 **Next:** [Performance](Performance)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

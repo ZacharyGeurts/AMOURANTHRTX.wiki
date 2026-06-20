@@ -1,19 +1,41 @@
-# Performance — 70–72
+# Performance — Issues 70–72
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/19-performance.png" width="100%" alt="Performance — science comic" /></p>
+<p align="center"><img src="images/pages/19-performance.png" width="100%" alt="Performance" /></p>
 
-## The Legend
+## Professor Grok
 
-Issue 70: Captain Ellie says measure, not vibes. Issue 71: GPU ms and VRAM honest in every status block. Issue 72: sub-micron adaptive on RTX — experts cite `RTX_PROBES=1` before they tune.
+Measure performance from logs and probes — not vibes. `RayCanvas` logs FPS, GPU ms, and VRAM via `Memory::measureReality` every ~5 s. `AMOURANTHRTX_RTX_PROBES=1` enables timestamp and pipeline stats. Sub-micron adaptive paths live in classic canvas FCC guards; Field Die cost is mostly `x86.comp` dispatch + guest pump.
 
-## The Interview
+## How we operate
 
-`HEADLESS=1 MAX_FRAMES=300 RTX_PROBES=1` baseline capture.
+```bash
+AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=300 AMOURANTHRTX_RTX_PROBES=1 \
+  ./build/bin/Linux/AMOURANTHRTX 2>&1 | tee perf.log
+```
+
+Compare runs with fixed `MAX_FRAMES` and same `BENCH_W`/`BENCH_H` if set.
+
+## The stack
+
+| Signal | Source |
+|--------|--------|
+| Frame time | Status block / `TotalTime` |
+| GPU load | `GPUFabric` summary |
+| Probes | `Pipeline::RTXProbe` |
+| Guest CPU | `FieldX86Emu::hostCyclesLastFrame()` → bus slot 1 |
+
+## Mastery
+
+**Beginner** — Read GPU ms in status block before tuning options.
+
+**Intermediate** — Headless batches for A/B shader changes; `./linux.sh single` for iteration.
+
+**Expert** — Correlate probe ring with thermo accountant steps; watch for global frame collapse when disabling FCC guards on classic path.
 
 ---
 
 **Next:** [Commercial](Commercial)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

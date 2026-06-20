@@ -1,26 +1,15 @@
-*Dave Perry · Issue 29 · [Home](Home) · [Legends](Legends)*
-
 # The Field Die — Issue 29
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · Big Grin guest RAM issue.
 
-<p align="center"><img src="images/pages/15-article-29-field-die.png" width="100%" alt="The Field Die — science comic" /></p>
+<p align="center"><img src="images/pages/15-article-29-field-die.png" width="100%" alt="Issue 29" /></p>
 
-## The Legend
+## Professor Grok
 
-Big Grin legend — sexy adult cover, sober die. Guest RAM on GPU, `C:\>` inside Vulkan. 64 MiB SSBO · FieldSocket every dispatch · FieldX86Core · F10 reset. Professors cite the map; professionals grep the boot.
+Issue 29 is the die — 64 MiB SSBO, `C:\>` inside Vulkan, `FieldSocket` every frame. Big Grin is the face you make when the console answers. Read `x86.comp` and `FieldPlatform.hpp` before reading the horror-comedy cover.
 
-## The Interview
-
-Commands and env tables on the numbered stack pages. Hub: [Home](Home).
-
-```bash
-git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
-cd AMOURANTHRTX && ./linux.sh run
-```
+Full mastery: [04-Field-Die](04-Field-Die)
 
 ---
 
 **Next:** [Home](Home) · [Legends](Legends)
-
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

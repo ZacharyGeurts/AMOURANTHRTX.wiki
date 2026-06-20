@@ -1,40 +1,51 @@
 # Field Die — Issues 40–42
 
-**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
+Amouranth brand cover · **Professor Grok** field guide.
 
-<p align="center"><img src="images/pages/06-04-field-die.png" width="100%" alt="Field Die — science comic" /></p>
+<p align="center"><img src="images/pages/06-04-field-die.png" width="100%" alt="Field Die" /></p>
 
 > *In memoriam: **Big Grin** — guest RAM, and the grin when `C:\>` answers inside Vulkan.*
 
-## The Legend
+## Professor Grok
 
-The Field Die is the second brain — 64 MiB guest RAM, registers, page tables in one SSBO. Issue 41 is **Big Grin** made operational. Issue 42 is Captain Ellie with the map.
+The Field Die is not a separate process. It is `FieldX86Die` — a 64 MiB SSBO shared by host C++ and `x86.comp`. Registers, linear RAM, GDT/IDT, page tables, and `ZMM1024` fabric tiles live in one buffer. `FieldDos::bootGuest()` loads `assets/dos/rtx_dos_hd.img` into the C: mirror at `0x01000000`. VGA text sits at `0xB8000`.
 
-## The Interview
+## How we operate
 
 | Quantity | Value |
 |----------|-------|
-| `GUEST_RAM_BYTES` | 64 MiB |
+| `GUEST_RAM_BYTES` | 64 MiB (`FieldPlatform.hpp`) |
 | VGA text | `0xB8000` |
 | C: mirror | `0x01000000` |
-| Default cycles/frame | 131072 |
+| Default cycles/frame | 131072 (bus slot 1) |
 
-**FieldSocket** every dispatch. F10 resets the die. `./linux.sh dos` for RTX-DOS image.
+```bash
+./linux.sh dos      # install RTX-DOS images if missing
+AMOURANTHRTX_FIELD_DEBUG=1 ./linux.sh run
+```
 
-## Beginner
+**FieldSocket** ships every dispatch. F10 triggers die reset. `ControlRtxDos` (64) and `ControlAmmoExec` (1024) gate shell vs program execution.
 
-Default canvas is Field Die (`x86.comp`), not classic raymarch unless you swipe.
+## The stack
 
-## Intermediate
+| Piece | Path |
+|-------|------|
+| Layout constants | `FieldPlatform.hpp` |
+| Die mapping | `Pipeline.hpp` (`fieldX86DieMapped`) |
+| GPU console | `Navigator/shaders/compute/x86.comp` |
+| Host CPU | `FieldX86Emu.hpp` / `FieldCpuHost.hpp` |
+| Guest boot | `dos/FieldDos.hpp`, `dos/FieldRtxBoot.hpp` |
 
-`ControlRtxDos` (64), `ControlAmmoExec` (1024), `ControlFieldDebugHud` (2048). Skip hotswap: `AMOURANTHRTX_SKIP_HOTSWAP=1`.
+## Mastery
 
-## Expert
+**Beginner** — Default canvas is `x86.comp`. You should see Big Grin HUD or AmouranthOS desktop — not classic raymarch unless you swipe.
 
-SSBO: registers + `RAM[0x800000/4]` + GDT/IDT/TLB. `DIE_HEADER_UINTS = 39`. FieldX86Core lineage. Boot: `FieldDos::bootGuest` → AMMOFAT → chrome.
+**Intermediate** — Skip background compile: `AMOURANTHRTX_SKIP_HOTSWAP=1`. Guest pointer math: `FieldDos::guestRam(mappedDie, FIELD_X86_DIE_HEADER_BYTES)`.
+
+**Expert** — `DIE_HEADER_UINTS = 39`; RAM array follows header; `ProgramsCanvasReady` gates CHIPS ticks; boot stages `aos_boot_stage` 0→1 in `dispatch_canvas`.
 
 ---
 
-**Next:** [05-Data-Bus](05-Data-Bus) · [Legends#issue-29--the-field-die--legend-big-grin](Legends#issue-29--the-field-die--legend-big-grin)
+**Next:** [05-Data-Bus](05-Data-Bus) · [Article 29](Article-29-Field-Die)
 
-**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.
