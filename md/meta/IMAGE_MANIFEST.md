@@ -1,7 +1,8 @@
-# IMAGE_MANIFEST — 22 Pages · 22 PEGI-16 Models
+# IMAGE_MANIFEST — 22 Wiki Pages
 
-*Next Generation magazine (1997) energy: insider breath, engine diagrams first, scientist/gaming-legend credits second.  
-PEGI 16+ **realism-model** covers = stylized glamour cast panels (not official likenesses).*
+*Next Generation magazine (1997) energy: insider breath, engine diagrams first, scientist/gaming-legend credits second.*
+
+**Content rating:** [BBFC 15 / PEGI 16](CONTENT_RATING.md) — mature tier **below** NC-17 · BBFC 18 · PEGI 18. Stylized cast on covers (not official likenesses); engineering text stays sober.
 
 **Parent repo:** [AMOURANTHRTX.wiki](https://github.com/ZacharyGeurts/AMOURANTHRTX.wiki)  
 **Cast truth:** [CAST_PRESENT_DAY.md](CAST_PRESENT_DAY.md)  
@@ -9,9 +10,9 @@ PEGI 16+ **realism-model** covers = stylized glamour cast panels (not official l
 
 ---
 
-## 22 wiki pages → primary hotness model
+## 22 wiki pages → primary cover panel
 
-| # | Wiki page | Issue band | PEGI-16 model panel | Engine FIG A | Legend FIG B |
+| # | Wiki page | Issue band | Primary cover (BBFC 15 / PEGI 16 tier) | Engine FIG A | Legend FIG B |
 |---|-----------|------------|---------------------|--------------|--------------|
 | 1 | [Home](https://github.com/ZacharyGeurts/AMOURANTHRTX/wiki/Home) | 28–30 | `heroes/main_hero_friends.png` | Bus + fabric trio | Rosa Parks · Marie Severin homage |
 | 2 | [01-Getting-Started](https://github.com/ZacharyGeurts/AMOURANTHRTX/wiki/01-Getting-Started) | 31–33 | `start/getting_started/01_amouranth.png` | Clone ritual / `linux.sh` | Golden Era MS-DOS |
@@ -36,8 +37,7 @@ PEGI 16+ **realism-model** covers = stylized glamour cast panels (not official l
 | 21 | [Legends](https://github.com/ZacharyGeurts/AMOURANTHRTX/wiki/Legends) | 28–75 index | `heroes/main_hero_amouranthrtx.png` | Issue index | Comic legends table |
 | 22 | [Memoriums](https://github.com/ZacharyGeurts/AMOURANTHRTX/wiki/Memoriums) | credits | `start/glossary/01_professor.png` | Credits spine | The Numbers memoriam |
 
-**Ellie Fier models (6):** Issues 33, 35, 43, 47, 53, 59 + Performance 61 + WorkingWithGrok 33.  
-**Amouranth models (16):** remaining primary cast panels per table.
+**Cast covers (mature tier):** Ellie-primary on Issues 33, 35, 43, 47, 53, 59, 61; Amouranth-primary on remaining rows. See [CONTENT_RATING.md](CONTENT_RATING.md).
 
 ---
 

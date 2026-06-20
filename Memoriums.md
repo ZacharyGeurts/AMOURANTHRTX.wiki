@@ -2,7 +2,7 @@
 
 *BIG GRIN comic covers are **homage**, not official likenesses. Text on paint is decorative; **this file, [Legends](Legends), and the wiki Interview blocks are the corrected, honest record.***
 
-**Canonical comics:** `SG/memes/BigGrin/` Issues 1–27 · **NG Issues 28+:** [Image manifest](https://github.com/ZacharyGeurts/NextGeneration/blob/main/md/meta/IMAGE_MANIFEST.md)
+**Canonical comics:** `SG/memes/BigGrin/` Issues 1–27 · **NG Issues 28+:** [IMAGE_MANIFEST.md](md/meta/IMAGE_MANIFEST.md) · **Rating:** [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) (BBFC 15 / PEGI 16, below NC-17/18)
 
 ---
 
@@ -28,7 +28,7 @@ Full look + age record: [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · Pa
 | **Amouranth** (Kaitlyn Siragusa) | **32** (b. 2 Dec 1993) | Red-auburn hair, cowboy hat, denim jorts, vivid pink-red V-neck — `Amouranth.comp` canon | [Wikipedia](https://en.wikipedia.org/wiki/Amouranth), [FamousBirthdays](https://www.famousbirthdays.com/people/kaitlyn-siragusa.html), [twitch.tv/amouranth](https://www.twitch.tv/amouranth) |
 | **Captain Ellie** (Ellie Fier) | **Not publicly listed** | Musician/streamer; cozy night-owl indie look; dark hair; THERMO_PINK ELLIE persona | [elliefier.com](https://elliefier.com/), [twitch.tv/elliefier](https://twitch.tv/elliefier), `ELLIE.hpp` |
 
-*PEGI 16+ NG-'97 realism models on covers are stylized homage — markdown and CAST_PRESENT_DAY win over OCR.*
+*Cover material is **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** (mature, below NC-17/18) — NG-'97 stylized homage; markdown and CAST_PRESENT_DAY win over OCR.*
 
 ---
 

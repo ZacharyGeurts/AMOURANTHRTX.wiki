@@ -16,7 +16,7 @@
 
 *Ammo sexy on the cover. Ellie cute on grep. Professors sober. Numbers honest.*
 
-Covers ship in **`images/`** beside these pages. **22 pages · 22 PEGI-16 models** — see [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md).
+Covers ship in **`images/`** beside these pages. **22 long-form pages** · mature tier **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** (below NC-17/18) — see [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md).
 
 **Cast truth (20 Jun 2026):** Amouranth **32** · Ellie Fier age not public · [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md) · regenerate panels: `python3 scripts/gen_wiki_panels.py`
 

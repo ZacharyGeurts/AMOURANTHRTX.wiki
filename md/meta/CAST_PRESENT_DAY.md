@@ -1,7 +1,7 @@
 # Present-Day Cast — Ages, Looks, Sources
 
 *Authoritative record for wiki panels, ON_IMAGE_TEXT.md, and markdown Interview blocks.  
-As of **20 June 2026**. PEGI 16+ magazine homage — stylized cast, not official likenesses.*
+As of **20 June 2026**. Covers rated **[BBFC 15 / PEGI 16](CONTENT_RATING.md)** (mature, below NC-17/18) — NG-'97 magazine homage; stylized cast, not official likenesses.*
 
 ---
 

@@ -38,7 +38,7 @@ Issue 34 is the professor's dictionary — sober, clipped, no mad science. Issue
 | 35 | Ellie Fier | not public | ELLIE log `C:>` | CHIPS silicon |
 | 36 | Amouranth | **32** | GPL pointer | Dave Perry NG '97 |
 
-[IMAGE_MANIFEST.md](md/meta/IMAGE_MANIFEST.md) maps all **22 pages** to primary PEGI-16 models.
+[IMAGE_MANIFEST.md](md/meta/IMAGE_MANIFEST.md) maps all **22 pages**. Cover tone: **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** — mature tier below NC-17/18 (same as repo README “Pegi 16+”).
 
 ---
 
