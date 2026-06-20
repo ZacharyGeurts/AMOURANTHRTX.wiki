@@ -1,6 +1,6 @@
 # Performance — 70–72
 
-For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/19-performance.png" width="100%" alt="Performance — science comic" /></p>
 
@@ -16,4 +16,4 @@ Issue 70: professor says measure, not vibes. Issue 71: GPU ms and VRAM honest in
 
 **Next:** [Commercial](Commercial)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.

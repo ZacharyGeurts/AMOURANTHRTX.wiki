@@ -1,6 +1,6 @@
 # Build & Run — Issues 64–66
 
-For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/04-11-build-and-run.png" width="100%" alt="Build & Run — science comic" /></p>
 
@@ -37,4 +37,4 @@ CMake C++23, Vulkan 1.4+, SDL3. `vulkan_compute.cache` speeds hotswap. CI: `HEAD
 
 **Next:** [02-Architecture](02-Architecture)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.

@@ -46,6 +46,6 @@ Sync: `python3 scripts/gen_wiki_markdown.py` · manifest: [ENERGY_IMAGES.md](ENE
 **Do:** stylized homage beauty, magazine confidence (Amouranth lead, Ellie ops), horses and birds as motifs, honest engineering text  
 **Don't:** NC-17 explicit, invented Ellie age, official commissioned likenesses, **any minors or children in covers** — cast is **adult-only** (Amouranth 32+; professors/engineers clearly adult)
 
-**Voice:** say *magazine glamour* or *rose-gold flair* — not *sexy* paired with science cast. Glamour is the **adult cowgirl emblem** on the cover; scientists and engineers underneath are **adults**.
+**Voice:** *sexy* is the **adult Amouranth cowgirl emblem on the cover only** — never on scientists, engineers, or FIG B. Scientists and engineers are **adults**, sober, clothed. **No minors anywhere.**
 
 **AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; GPL truth in the repo.

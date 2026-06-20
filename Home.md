@@ -1,6 +1,6 @@
 # AMOURANTHRTX — BIG GRIN Field Guide
 
-**22 pages · 22 images.** For **scientists**, **professionals**, and **experts** — magazine glamour on every cover, sober engineering underneath. This page is the credits hub.
+**22 pages · 22 images.** For **scientists**, **professionals**, and **experts** — sexy magazine flair on every adult cover, sober engineering underneath. This page is the credits hub.
 
 <p align="center"><img src="images/pages/01-home.png" width="100%" alt="Amouranth — Issue 28" /></p>
 
@@ -78,4 +78,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [01-Getting-Started](01-Getting-Started)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.

@@ -1,6 +1,6 @@
 # AmmoOS — Issues 46–48
 
-For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/08-06-ammoos.png" width="100%" alt="AmmoOS — science comic" /></p>
 
@@ -8,7 +8,7 @@ For **scientists**, **professionals**, and **experts** — magazine glamour on t
 
 ## The Legend
 
-AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA — magazine flair on professional desktop chrome. Captain Ellie administers sync without tick storms. Issue 48: COMMAND.COM culture on the die for experts who boot guest RAM.
+AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA — sexy adult emblem flair on professional desktop chrome. Captain Ellie administers sync without tick storms. Issue 48: COMMAND.COM culture on the die for experts who boot guest RAM.
 
 ## The Interview
 
@@ -30,4 +30,4 @@ RTX-DOS 7.0 panel. `ControlAmmoExec` flag. Full boot chain in `FieldDos::bootGue
 
 **Next:** [07-Emulators-CHIPS](07-Emulators-CHIPS)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.

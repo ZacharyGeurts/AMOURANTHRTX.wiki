@@ -6,12 +6,14 @@ from wiki_manifest import WIKI_22, slug
 
 ROOT_PROMPT = (
     "Vertical comic book page, full bleed single panel. ADULT woman age 32+ only — rose-gold cowgirl "
-    "(Amouranth brand emblem) with red-auburn hair, cowboy hat, pink top, confident magazine glamour. "
+    "(Amouranth brand emblem) with red-auburn hair, cowboy hat, pink top, sexy confident magazine flair. "
+    "Sexy applies ONLY to this adult Amouranth figure — NOT to scientists. "
     "Beside her: ADULT scientist or professor (grey hair or beard ok) in lab coat with clipboard, "
-    "or ADULT professional engineer at grep terminal. NO children, NO minors, NO teenagers, NO school "
-    "settings — every human clearly adult. Next Generation 1997 comic style, BBFC 15. "
-    "Two or three speech bubbles with SHORT legible text. Background shows real science diagram. "
-    "Glamorous cover sells; expert numbers settle. Stylized homage, not photorealistic. "
+    "or ADULT professional engineer at grep terminal — sober, clothed, professional, not sexy. "
+    "NO children, NO minors, NO teenagers, NO school settings — every human clearly adult. "
+    "Next Generation 1997 comic style, BBFC 15. Two or three speech bubbles with SHORT legible text. "
+    "Background shows real science diagram. Sexy adult cover sells; expert numbers settle. "
+    "Stylized homage, not photorealistic. "
 )
 
 # num -> (filename slug suffix, science scene + bubble text hints)
@@ -36,7 +38,7 @@ COMIC_SCENES: dict[int, str] = {
     18: "Game dev iteration linux.sh headless batches. Professional RTX loop diagram. Bubbles: 'iterate fast' 'one canvas RTX' 'ship daily loop'",
     19: "Performance RTX GPU ms VRAM adaptive. Expert cites probes graph. Bubbles: 'measure not vibes' 'GPU ms honest' 'RTX_PROBES=1'",
     20: "Grok AI companion on bus not controller. Scientist points at markdown. Bubbles: 'Grok reads logs' 'clone and grep' 'markdown wins'",
-    21: "Legends magazine archive Issues 28 to 75. Adult professor whole-issue index. Bubbles: 'every cover whole issue' 'magazine glamour sells' 'homage not likeness'",
+    21: "Legends magazine archive Issues 28 to 75. Adult professor whole-issue index. Bubbles: 'every cover whole issue' 'sexy adult cover sells' 'homage not likeness'",
     22: "Memoriums credits Tide Temple Big Grin Rosa Landauer. Sober memorial panel. Bubbles: 'in memoriam' 'Never -1' 'entropy in the log'",
 }
 

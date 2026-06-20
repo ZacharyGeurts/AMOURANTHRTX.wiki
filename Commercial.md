@@ -1,6 +1,6 @@
 # Commercial Licensing — 73–75
 
-For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/17-commercial.png" width="100%" alt="Commercial Licensing — science comic" /></p>
 
@@ -16,4 +16,4 @@ GPL v3+ non-commercial · 3% revenue commercial (1% creator · 2% branding).
 
 **Next:** [WorkingWithGrok](WorkingWithGrok)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.

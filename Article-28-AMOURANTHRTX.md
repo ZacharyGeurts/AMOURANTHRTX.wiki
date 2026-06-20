@@ -2,13 +2,13 @@
 
 # AMOURANTHRTX — Issue 28
 
-For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/14-article-28-amouranthrtx.png" width="100%" alt="AMOURANTHRTX — science comic" /></p>
 
 ## The Legend
 
-Issue 28: rose-gold recruitment cover — adult Amouranth emblem sells the spread. Underneath: Vulkan field computer, one canvas, Field Die default, thermo every dispatch. Jim Lee homage · Tide Temple legend for experts who ship.
+Issue 28: sexy rose-gold recruitment cover — adult Amouranth emblem sells the spread. Underneath: Vulkan field computer, one canvas, Field Die default, thermo every dispatch. Jim Lee homage · Tide Temple legend for experts who ship.
 
 ## The Interview
 
@@ -23,4 +23,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [Home](Home) · [Legends](Legends)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.

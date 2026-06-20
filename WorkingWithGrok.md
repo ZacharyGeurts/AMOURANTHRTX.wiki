@@ -1,6 +1,6 @@
 # Working with Grok — 31–33
 
-For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/20-workingwithgrok.png" width="100%" alt="Working with Grok — science comic" /></p>
 
@@ -16,4 +16,4 @@ Point Grok at `Pipeline.hpp`, ELLIE logs; markdown wins over OCR.
 
 **Next:** [Home](Home)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.

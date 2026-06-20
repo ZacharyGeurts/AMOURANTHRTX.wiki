@@ -1,6 +1,6 @@
 # Data Bus — Issues 43–45
 
-For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/07-05-data-bus.png" width="100%" alt="Data Bus — science comic" /></p>
 
@@ -30,4 +30,4 @@ Cite `FieldLayer.hpp` for pack layout. Address bus truth in Expert tier alongsid
 
 **Next:** [06-AmmoOS](06-AmmoOS)
 
-**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
