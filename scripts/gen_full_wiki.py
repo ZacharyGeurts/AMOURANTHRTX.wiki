@@ -16,8 +16,6 @@ def run(script: str) -> None:
 
 
 def main() -> None:
-    # Imagine masters live in images/cast/ — sync_imagine_covers copies them out.
-    # gen_wiki_panels.py (PIL grid compositor) stays disabled.
     run("sync_imagine_covers.py")
     run("gen_wiki_markdown.py")
     print("\nWiki sync complete — Imagine covers deployed + pages copied.")
