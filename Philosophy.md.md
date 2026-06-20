@@ -1,2 +1,0 @@
-Placeholder
-Fast and cheap

@@ -1,4 +1,16 @@
-# For Game Developers with RTX Cards
+# For Game Developers with RTX Cards — Issues 67–69
+
+## BIG GRIN Covers
+
+| Cover 1 | Cover 2 | Cover 3 |
+| :---: | :---: | :---: |
+| ![Cover 1](images/wiki/stack/canvas_shaders/01_amouranth.png) | ![Cover 2](images/wiki/stack/canvas_shaders/02_ellie.png) | ![Cover 3](images/wiki/stack/canvas_shaders/03_split.png) |
+
+<p align="center">
+  <img src="images/wiki/stack/canvas_shaders/01_amouranth.png" width="32%" alt="Cover 1" />
+  <img src="images/wiki/stack/canvas_shaders/02_ellie.png" width="32%" alt="Cover 2" />
+  <img src="images/wiki/stack/canvas_shaders/03_split.png" width="32%" alt="Cover 3" />
+</p>
 
 **Fast Iteration. Hybrid Performance That Actually Ships on Consumer RTX Hardware. Live Telemetry for Real Balancing. High-Fidelity Stylized & Procedural Content Without the Traditional Costs.**
 
@@ -38,90 +50,28 @@ The included Amouranth demo (detailed SDF body, clothing, hair, breathing, jiggl
 - Run representative scenes with different accumulation weights or world densities.
 - Capture status blocks.
 - Look at the delta in maintenance cost vs. visual cleanliness, entropy vs. perf, boundary activity vs. "life" in the scene.
-- The telemetry layer makes the thermodynamic cost of feedback and complexity first-class and tunable. This is why you can push sub-micron detail without the usual hidden taxes.
 
-**Targeting a range of consumer RTX cards:**
-Use the live VRAM reality numbers (driver footprint, total, usable, margins) + adaptive scale behavior across test runs on your dev card(s). The engine reports honest data instead of making you discover problems only on player hardware.
-
-**Headless for automated balancing / regression:**
 ```bash
 AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=300 ./build/bin/Linux/AMOURANTHRTX 2>&1 | tee /tmp/balancing_run.log
-# Parse the status blocks for trends or gates
+grep -E 'STATUS|THERMO|prevMaintCost|entropy|adaptive' /tmp/balancing_run.log
 ```
 
-This is the "power at the fingertips" part: the tools are in the engine and the logs, not in a separate 30-minute profiler session.
+## Comparison Tables That Matter to Game Devs
 
-## Tidewalker Deeper Dive — Architecture, Speed Gains, Comparisons, Citations
+| Concern | Traditional Middleware / Custom Engine | AMOURANTHRTX on Consumer RTX |
+|---------|----------------------------------------|------------------------------|
+| Visual iteration loop | Asset cooks, editor rebuilds, minutes–hours | One canvas edit + one build + immediate run + telemetry |
+| Stylized character detail | Rigging, skinning, LOD chains, many assets | One SDF canvas with breathing/jiggle/hair in push constants |
+| RT cost management | Often always-on or separate pipeline | Hybrid: compute default, opt-in shared-state RT |
+| Balancing data | External profiler, late integration | Built-in entropy, boundary, maintenance cost every dispatch |
+| SKU targeting (VRAM) | Guesswork or manual profiling | VRAM reality in status blocks on *your* card |
+| Automated testing | Custom harness | `HEADLESS=1 + MAX_FRAMES=N` first-class |
 
-**Why iteration is so fast (the "one file" + breath model):**
-Traditional approaches often have heavy host-side scene graphs, multiple binding paths, asset compilation steps, or graph editors between "idea" and "running on GPU." Here the host is deliberately small. The creative surface is the canvas shader + the coherent push constant struct that arrives every frame (time, camera pose+quat, full analog input, post, living world, ray controls, now also feeding the telemetry layer). Change the canvas or an Option → next frame the canvas sees it. Rebuild once for shader changes. Live console for many parameters without even that.
+## Where to Go Next
 
-**Hybrid speed gains on real consumer RTX (why it performs where pure approaches struggle):**
-- Default compute SDF raymarching: leverages the high parallel compute throughput on RTX cards for flexible, continuous, high-density stylized/procedural work. No need to maintain a full acceleration structure for every frame of every object.
-- Opt-in hardware RT + RTXGI: only when it adds value (sharp reflections, proper GI), and it re-uses the *exact same descriptors and push data*. No duplicated world representation. The "expensive" path is additive, not replacement.
-- Adaptive resolution + accumulation with visible cost: keep sub-micron epsilon (the new floor for detail) in important areas while the system scales work elsewhere. Accumulation cleans noise and enables feedback but the telemetry makes the maintenance tax explicit (prevMaintCost / feedback cost) so you can decide when the visual win is worth it.
-- Result on consumer RTX (e.g. 4070 Ti class from our testing): complex stylized scenes with organic motion, rich environments, and hybrid effects at playable rates without globally disabling features or dropping to low internal resolution everywhere. The engine was exercised on both lavapipe (for clean debug) and real NVIDIA drivers.
+- [Performance](Performance) — iteration speed tables, runtime characteristics, telemetry as a perf tool.
+- [Canvas Shaders](08-Canvas-Shaders) — the one-canvas creative surface.
+- [Observability](10-Observability) — what the numbers mean for balancing.
+- [Commercial](Commercial) — the 3% model in game-dev context.
 
-**The telemetry layer as a balancing superpower (reframed from the original schematic):**
-We implemented a living version of the thermodynamic analog vision (holographic boundary = current/prev HDR + Phi/Thermo/Flow fabric; costly prev-frame maintenance as negentropy tax; entropy production localized at probes; free energy from time + world + attention; temperature field modulating criticality/precision). In engine terms this gives you:
-- Entropy/complexity signals from field work + probes (accumulation surfaces, audio back-channel, observability itself).
-- Boundary activity/temperature (local "heat" of the simulation; the shader can read the Thermo image and accountant to modulate eps, steps, jiggle, noise, tint).
-- Explicit prevMaintCost (the real cost of keeping the previous frame coherent for TAA/feedback/RTXGI/holographic memory).
-- FreeEnergyIncome (time throughput + world potentials + raw analog input activity — your player's attention is literally energy the simulation can spend).
-
-These are written every dispatch to a host-visible buffer (binding 2), readable by the canvas (b9 Thermo image + accountant), and surfaced in every status block (with early triggers so even short MAX_FRAMES test runs or first-frame blocks show real non-default numbers).
-
-For a game dev this means you can balance "how much accumulation is too much" or "how dense should this procedural element be" while looking at the actual computational and visual consequences in the same run, on the same hardware.
-
-**Comparison tables (speed gains vs old ideas)**
-
-**Iteration Experience**
-
-| Old / Traditional Approach                  | This Engine (RTX-Targeted)                                      | Gain |
-|---------------------------------------------|-----------------------------------------------------------------|------|
-| Heavy middleware + asset pipelines + full editor rebuilds | One canvas .comp + live console + one `./linux.sh` + immediate run + status | 10-50x+ faster visual/systems iteration for many stylized/procedural features |
-| "Change shader → wait for compilation graph + context switch to profiler" | Change .comp or Option → rebuild once or live tweak → see + numbers in next status block | Minutes → seconds for many changes |
-| Separate "graphics menu" and "gameplay systems" | Single unified push constant breath + telemetry that spans both | No duplication tax; input/world changes immediately affect both visuals and simulation cost signals |
-
-**Runtime / Perf on Consumer RTX Hardware**
-
-| Old Idea                                    | This Engine                                                     | Why It Wins on Real RTX Cards |
-|---------------------------------------------|-----------------------------------------------------------------|-------------------------------|
-| Always-on full hardware RT or heavy CPU BVH | Default cheap compute SDF raymarch + opt-in shared-state HW RT + RTXGI | 2-8x sustained in complex stylized scenes; RT only when it adds clear value |
-| Fixed high resolution + "just add steps for detail" | Adaptive scale + sub-micron epsilon preserved via accumulation + hybrid | High visual density (sub-micron floor) without global perf collapse |
-| Accumulation/TAA as "free cleaner"          | Explicit maintenance cost visible in telemetry + status         | You consciously trade the negentropy tax for cleanliness; no hidden constant cost |
-| Drifting per-frame time, mutable clocks     | Sealed TotalTime (genesis + verify abort) + coherent push       | Deterministic "t+" logs and behavior; zero runtime tax for security/reproducibility |
-| "Add more features, hope driver + hardware saves us" | Adaptive + hybrid + live VRAM reality + telemetry               | Predictable load riding; data-driven decisions on what fits your target RTX SKUs |
-
-**Observability for Balancing**
-
-| Old Way                                     | This Engine                                                     | Benefit |
-|---------------------------------------------|-----------------------------------------------------------------|---------|
-| Occasional external profiler sessions       | Always-on periodic + early status blocks with simulation signals | Data during the same run you are balancing; no context switch |
-| "GPU is 80% busy"                           | Entropy, boundary temp/activity, maintenance cost, free energy from input | Actionable: "the accumulation probes + dense procedural element are the main cost drivers" |
-| Custom per-game instrumentation             | Built-in, host-visible, shader-readable, surfaced in logs       | Consistent across projects; works for both gameplay and viz code |
-
-**The 3% in game dev context:**
-We charge it because the above advantages (dramatically faster iteration, hybrid that ships higher quality on the consumer RTX cards players own, telemetry that actually helps instead of just reporting busyness, headless for automated balancing) compound into shipped games that are better balanced, prettier on target hardware, and developed faster. For a team of any size the 3% is usually trivial next to the engineering time and quality gains. GPL is always available if that fits your project better.
-
-## Citations & Further Reading
-
-- The original vision we made fully operational and always instrumented: https://github.com/ZacharyGeurts/Poop (thermodynamic analog schematic — prose and diagrams turned into per-dispatch host-visible accountant + field fabric + status that game devs can actually use).
-- Landauer, R. (1961). Irreversibility and Heat Generation in the Computing Process. IBM JRD. (The physical price of maintaining state/previous frames — the intuition behind explicit maintenance cost telemetry.)
-- Bennett, C. H. Reversible computation papers (mostly-reversible bulk evolution with budgeted irreversibility localized at observation/probe surfaces — the model behind entropy production at probes being the arrow of simulation "experience"/cost).
-- 't Hooft, G. & Susskind, L. Holographic principle papers (the boundary — current/prev HDR + Phi/Thermo/Flow fabric — from which the visible bulk is reconstructed, now with live telemetry).
-- Inigo Quilez et al. SDF/raymarching articles and Shadertoy body of work (the continuous field foundation that makes sub-micron marching practical and the default path cheap on RTX compute).
-- Vulkan 1.4 + VK_KHR_ray_tracing + push constants + storage buffer/image + scalar block layout specs (the technical reason one breath can feed compute + all ray stages with shared state and low overhead).
-- Prior SG work (thingie/ conceptual docs, submicro.md Puny-Adept/Tidewalker transmission, ammo engine lineage) — the foundation we refined for real RTX game dev usefulness.
-
-**AMOURANTH FOREVER 💖**
-
-If you make games and your players have RTX cards, this is built to let you ship prettier, better-balanced experiences faster, with honest data guiding the decisions.
-
-Clone. Run the ritual on your card. Watch the telemetry. Tweak something. Feel the iteration speed.
-
-Then tell your Grok companion: "use linux.sh to test this on my RTX and help me update the GameDevelopers page with a new table row and fresh citations."
-
-The loom is waiting. Your hardware is the canvas. The numbers will tell you if it is purposeful.
-
-Now go make something that runs great on real RTX cards and balances beautifully because you could actually see the costs while you worked.
+**AMOURANTH FOREVER** — sexy on the poster, sober in the grep.
