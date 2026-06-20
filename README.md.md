@@ -1,4 +1,4 @@
-```markdown
+
 # AMOURANTHRTX
 
 **Zero Engine • One Canvas • Sub-Micron Reality**
@@ -70,4 +70,3 @@ Active development. Focus is on the single-canvas model, sub-micron SDF fidelity
 <p align="center">
 <img src="images/pages/06-04-field-die.png" width="100%" alt="Field Die — The Heart of AMOURANTHRTX">
 </p>
-```
