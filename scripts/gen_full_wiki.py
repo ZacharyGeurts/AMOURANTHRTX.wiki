@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Orchestrate full wiki regeneration — panels, ON_IMAGE_TEXT, markdown."""
+"""Sync wiki markdown and page covers — never overwrites source artwork."""
 from __future__ import annotations
 
 import subprocess
@@ -16,10 +16,10 @@ def run(script: str) -> None:
 
 
 def main() -> None:
-    run("gen_wiki_panels.py")
-    run("gen_on_image_text.py")
-    run("gen_wiki_markdown.py")  # syncs images/pages/ + writes 22 markdown files
-    print("\nFull wiki regeneration complete.")
+    # Source art: images/wiki/** and images/heroes/** — edit those directly.
+    # gen_wiki_panels.py (PIL grid compositor) is disabled and not invoked here.
+    run("gen_wiki_markdown.py")
+    print("\nWiki sync complete — markdown + images/pages/ copies only.")
 
 
 if __name__ == "__main__":

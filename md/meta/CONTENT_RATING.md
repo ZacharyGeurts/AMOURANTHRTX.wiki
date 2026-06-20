@@ -37,7 +37,7 @@ Cast-forward panels use three visual layers:
 2. **FIG C · Energy** — cast aura: flowing hair, hat or hoodie silhouette, sparkle rays, rose or pink gradient wash
 3. **FIG B** — scientist group or gaming legend credit
 
-Regenerate: `python3 scripts/gen_full_wiki.py` · manifest: [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
+Sync: `python3 scripts/gen_wiki_markdown.py` · manifest: [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
 
 ---
 

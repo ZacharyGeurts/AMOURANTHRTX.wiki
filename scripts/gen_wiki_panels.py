@@ -715,6 +715,10 @@ def heroes() -> list[Panel]:
 
 
 def main() -> None:
+    raise SystemExit(
+        "gen_wiki_panels.py is DISABLED — it overwrote source art with PIL grid composites. "
+        "Edit images/wiki/** and images/heroes/** directly. Use gen_wiki_markdown.py to sync pages."
+    )
     count = 0
     all_panels = _with_cast_energy(panels()) + _with_cast_energy(heroes())
     for panel in all_panels:

@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Emit md/meta/ON_IMAGE_TEXT.md from panel definitions."""
+"""Emit md/meta/ON_IMAGE_TEXT.md from panel definitions — DISABLED with PIL pipeline."""
 from pathlib import Path
+import sys
 
-from gen_wiki_panels import _with_cast_energy, heroes, panels
+raise SystemExit(
+    "gen_on_image_text.py is DISABLED — edit md/meta/ON_IMAGE_TEXT.md directly. "
+    "It depended on gen_wiki_panels.py PIL definitions."
+)
+
+from gen_wiki_panels import _with_cast_energy, heroes, panels  # noqa: E402
 
 out = Path(__file__).resolve().parents[1] / "md/meta/ON_IMAGE_TEXT.md"
 lines = [

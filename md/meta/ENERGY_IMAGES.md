@@ -36,30 +36,15 @@
 | `observability/01_ellie.png` | Ellie | Hawk-eye grep |
 | `observability/02_amouranth.png` | Amouranth | Status block glamour |
 
-**18 cast energy panels** — one beautiful lead per panel (Ammo **or** Ellie, not both). Duo portrait **only** on Issue 30 hero. Non-cast panels use glossy archetype cover art in `images/cast/archetypes/`. **Big Grin** panels (Issues 29, 41) use archetype art — no cast portrait pile-up.
+**Source artwork** lives in `images/wiki/**` and `images/heroes/**` — full covers, not PIL composites.  
+Replace an image file directly, then run `python3 scripts/gen_wiki_markdown.py` to refresh `images/pages/` copies.
 
----
+Hero covers: `images/heroes/` — Issue 28 Ammo solo · Issue 29 Big Grin · Issue 30 Friends duo.
 
-## Grok Imagine cast portraits
-
-FIG C composes illustrated portraits from `images/cast/` (Grok Imagine — stylized homage, not official likeness):
-
-| File | Cast |
-|------|------|
-| `ammo_cast_energy.png` | Rose-gold cowgirl lead |
-| `ellie_cast_energy.png` | THERMO_PINK night-owl lead |
-| `duo_cast_energy.png` | Friends ✦ duo (Issue 30 hero) |
-
-Hero covers: `images/cast/heroes/` — Issue 28 Ammo solo · Issue 29 Big Grin (no duo) · Issue 30 Friends duo (brunette Ellie).
-
-Archetype covers (no cast): `images/cast/archetypes/{professor,newbie,biggrin,...}.png`
-
-Replace portraits → rerun `python3 scripts/gen_full_wiki.py`. For named cast likeness tuning, use Grok Imagine **image_edit** with a reference upload (see [APPEAL_EDGE.md](APPEAL_EDGE.md)).
-
-## Regenerate
+## Sync (markdown only — no PIL)
 
 ```bash
-python3 scripts/gen_full_wiki.py
+python3 scripts/gen_wiki_markdown.py
 ```
 
 Cast truth: [CAST_PRESENT_DAY.md](CAST_PRESENT_DAY.md) · Rating: [CONTENT_RATING.md](CONTENT_RATING.md)

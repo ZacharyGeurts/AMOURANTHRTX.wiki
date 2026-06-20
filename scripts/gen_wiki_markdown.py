@@ -475,7 +475,7 @@ def write_home() -> None:
         "**Start building:** [01-Getting-Started](01-Getting-Started) · "
         "**Big Grin:** [29](Article-29-Field-Die) · **Friends:** [30](Article-30-Friends)",
         "",
-        "Regenerate: `python3 scripts/gen_full_wiki.py`",
+        "Sync: `python3 scripts/gen_wiki_markdown.py` (markdown + page copies — no PIL)",
         "",
         "---",
         "",

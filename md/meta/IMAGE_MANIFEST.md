@@ -41,7 +41,7 @@ Stack panels under `images/wiki/**` remain the generation source; each wiki page
 ## Regenerate
 
 ```bash
-python3 scripts/gen_full_wiki.py
+python3 scripts/gen_wiki_markdown.py
 ```
 
 Authority: [ON_IMAGE_TEXT.md](ON_IMAGE_TEXT.md) · Voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
