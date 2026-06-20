@@ -12,6 +12,22 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = ROOT / "images"
+CAST_DIR = IMAGES / "cast"
+HERO_DIR = IMAGES / "cast" / "heroes"
+
+CAST_PORTRAITS: dict[str, str] = {
+    "ammo": "ammo_cast_energy.png",
+    "ellie": "ellie_cast_energy.png",
+    "duo": "duo_cast_energy.png",
+}
+
+HERO_ART: dict[str, str] = {
+    "heroes/main_hero_amouranthrtx.png": "hero_issue_28.png",
+    "heroes/main_hero_field_die.png": "hero_issue_29.png",
+    "heroes/main_hero_friends.png": "hero_issue_30.png",
+}
+
+_cast_cache: dict[str, Image.Image] = {}
 
 # Present-day cast — md/meta/CAST_PRESENT_DAY.md · slightly girly energy focus
 AMMO_CAST = (
@@ -124,47 +140,73 @@ def paint_energy_bg(img: Image.Image, cast: str) -> None:
         draw.line((sx, sy, sx + rng.randint(-30, 30), sy + rng.randint(-40, -10)), fill=accent, width=1)
 
 
-def draw_cast_energy(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], cast: str) -> None:
-    """FIG C — stylized energy aura (homage silhouette, not official portrait)."""
+def _load_cast(key: str) -> Image.Image | None:
+    fname = CAST_PORTRAITS.get(key)
+    if not fname:
+        return None
+    if key not in _cast_cache:
+        path = CAST_DIR / fname
+        if not path.exists():
+            return None
+        _cast_cache[key] = Image.open(path).convert("RGB")
+    return _cast_cache[key]
+
+
+def _cover_fit(portrait: Image.Image, tw: int, th: int) -> Image.Image:
+    pw, ph = portrait.size
+    scale = max(tw / pw, th / ph)
+    nw, nh = int(pw * scale), int(ph * scale)
+    resized = portrait.resize((nw, nh), Image.LANCZOS)
+    left = (nw - tw) // 2
+    top = (nh - th) // 2
+    return resized.crop((left, top, left + tw, top + th))
+
+
+def paste_cast_energy(img: Image.Image, draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], cast: str) -> None:
+    """FIG C — Grok Imagine cast portraits (stylized homage, not official likeness)."""
+    x0, y0, x1, y1 = box
+    border = ROSE if cast == "ammo" else THERMO_PINK if cast == "ellie" else (255, 180, 210)
+    label = {"ammo": "ROSE ✦", "ellie": "PINK ✦", "duo": "FRIENDS ✦"}.get(cast, "✦")
+    inner = (x0 + 4, y0 + 4, x1 - 4, y1 - 22)
+    iw, ih = inner[2] - inner[0], inner[3] - inner[1]
+    draw.rounded_rectangle(box, radius=12, outline=border, width=2, fill=WHITE)
+    portrait = _load_cast(cast)
+    if portrait and iw > 0 and ih > 0:
+        crop = _cover_fit(portrait, iw, ih)
+        img.paste(crop, (inner[0], inner[1]))
+        glow = Image.new("RGB", (iw, ih), border)
+        img.paste(glow, (inner[0], inner[1]), _radial_mask(iw, ih, 0.55))
+    else:
+        _draw_cast_fallback(draw, box, cast)
+        return
+    draw.text((x0 + 6, y1 - 20), label, fill=border, font=_font(8, True))
+
+
+def _radial_mask(w: int, h: int, falloff: float) -> Image.Image:
+    mask = Image.new("L", (w, h), 0)
+    px = mask.load()
+    cx, cy = w / 2, h / 2
+    rmax = min(cx, cy) * falloff
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot(x - cx, y - cy)
+            if d < rmax:
+                px[x, y] = int(28 * (1 - d / rmax))
+    return mask
+
+
+def _draw_cast_fallback(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], cast: str) -> None:
+    """Primitive fallback when Imagine portraits are missing."""
     x0, y0, x1, y1 = box
     cx = (x0 + x1) // 2
-    if cast == "duo":
-        mid = (x0 + x1) // 2
-        draw_cast_energy(draw, (x0 + 2, y0, mid - 4, y1), "ammo")
-        draw_cast_energy(draw, (mid + 4, y0, x1 - 2, y1), "ellie")
-        draw.line((mid, y0 + 8, mid, y1 - 8), fill=(255, 180, 210), width=1)
-        return
-    draw.rounded_rectangle(box, radius=12, outline=ROSE if cast == "ammo" else THERMO_PINK, width=2, fill=WHITE)
+    border = ROSE if cast == "ammo" else THERMO_PINK
     if cast == "ammo":
-        # Cowgirl hat + flowing auburn hair + rose rays
         draw.pieslice((cx - 28, y0 + 8, cx + 28, y0 + 44), 200, 340, fill=(255, 200, 210))
-        draw.rectangle((cx - 22, y0 + 28, cx + 22, y0 + 34), fill=AUBURN)
-        for i in range(5):
-            ang = math.radians(200 + i * 28)
-            lx = cx + int(math.cos(ang) * 34)
-            ly = y0 + 50 + int(math.sin(ang) * 12) + i * 8
-            draw.line((cx, y0 + 48, lx, ly), fill=AUBURN, width=2)
-        for i in range(6):
-            ang = math.radians(250 + i * 22)
-            ex = cx + int(math.cos(ang) * 40)
-            ey = y0 + 30 + int(math.sin(ang) * 20)
-            draw.line((cx, y0 + 42, ex, ey), fill=ROSE, width=1)
-        draw.ellipse((cx - 10, y0 + 44, cx + 10, y0 + 64), fill=(255, 220, 225))
         draw.text((x0 + 6, y1 - 22), "ROSE ✦", fill=ROSE, font=_font(8, True))
     else:
-        # Ellie — dark hair waves + THERMO_PINK + cyan sparks
         draw.ellipse((cx - 12, y0 + 18, cx + 12, y0 + 42), fill=(255, 230, 240))
-        for i in range(6):
-            ox = cx - 14 + i * 5
-            draw.arc((ox - 8, y0 + 36, ox + 8, y0 + 70), 0, 180, fill=(50, 35, 55), width=2)
-        for i in range(7):
-            ang = math.radians(220 + i * 20)
-            ex = cx + int(math.cos(ang) * 36)
-            ey = y0 + 28 + int(math.sin(ang) * 24)
-            draw.line((cx, y0 + 36, ex, ey), fill=THERMO_PINK, width=1)
-            draw.ellipse((ex - 2, ey - 2, ex + 2, ey + 2), fill=CYAN_SPARK)
-        draw.rounded_rectangle((cx - 18, y0 + 58, cx + 18, y1 - 14), radius=6, outline=THERMO_PINK, width=1)
         draw.text((x0 + 4, y1 - 22), "PINK ✦", fill=THERMO_PINK, font=_font(8, True))
+    draw.rounded_rectangle(box, radius=12, outline=border, width=2)
 
 
 def draw_fig_a(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], kind: str) -> None:
@@ -241,6 +283,18 @@ def draw_fig_b(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], kind: 
         draw.ellipse((cx - 5, (y0 + y1) // 2 - 5, cx + 5, (y0 + y1) // 2 + 5), fill=BLUE)
 
 
+def render_hero(panel: Panel) -> Image.Image:
+    """Full Imagine magazine cover when hero art exists; else composited panel."""
+    w, h = 520, 720
+    hero_file = HERO_ART.get(panel.rel_path)
+    if hero_file:
+        path = HERO_DIR / hero_file
+        if path.exists():
+            art = Image.open(path).convert("RGB")
+            return _cover_fit(art, w, h)
+    return render_panel(panel)
+
+
 def render_panel(panel: Panel) -> Image.Image:
     w, h = 520, 720
     img = Image.new("RGB", (w, h), CREAM)
@@ -270,12 +324,13 @@ def render_panel(panel: Panel) -> Image.Image:
     draw.text((24, 58), panel.fig_a_label, fill=BLUE, font=_font(8))
     draw_fig_a(draw, fig_a, panel.fig_a_kind)
 
-    # FIG C — cast energy spotlight (beautiful leads)
+    # FIG C — Grok Imagine cast portraits (beautiful leads)
     if panel.cast_energy in ("ammo", "ellie", "duo"):
-        fig_c = (360, 72, 496, 200)
+        fig_c = (318, 68, 506, 268)
         labels = {"ammo": "FIG C · Ammo ✦", "ellie": "FIG C · Ellie ✦", "duo": "FIG C · Friends ✦"}
-        draw.text((360, 58), labels[panel.cast_energy], fill=border, font=_font(8, True))
-        draw_cast_energy(draw, fig_c, panel.cast_energy)
+        draw.text((318, 54), labels[panel.cast_energy], fill=border, font=_font(8, True))
+        paste_cast_energy(img, draw, fig_c, panel.cast_energy)
+        draw = ImageDraw.Draw(img)
     elif panel.cast_energy == "soft":
         fig_c = (400, 80, 490, 130)
         draw.text((400, 66), "FIG C · Appeal", fill=border, font=_font(8))
@@ -613,7 +668,9 @@ def main() -> None:
     for panel in all_panels:
         out = IMAGES / panel.rel_path
         out.parent.mkdir(parents=True, exist_ok=True)
-        render_panel(panel).save(out, "PNG", optimize=True)
+        is_hero = panel.rel_path.startswith("heroes/")
+        img_out = render_hero(panel) if is_hero else render_panel(panel)
+        img_out.save(out, "PNG", optimize=True)
         count += 1
         print(f"wrote {panel.rel_path} (issue {panel.issue}, {word_count(panel)} words)")
     print(f"\nRegenerated {count} panels under {IMAGES}")

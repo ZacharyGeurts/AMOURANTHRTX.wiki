@@ -40,6 +40,20 @@
 
 ---
 
+## Grok Imagine cast portraits
+
+FIG C composes illustrated portraits from `images/cast/` (Grok Imagine — stylized homage, not official likeness):
+
+| File | Cast |
+|------|------|
+| `ammo_cast_energy.png` | Rose-gold cowgirl lead |
+| `ellie_cast_energy.png` | THERMO_PINK night-owl lead |
+| `duo_cast_energy.png` | Friends ✦ duo (Issue 30 hero) |
+
+Hero covers: `images/cast/heroes/hero_issue_{28,29,30}.png` replace primitive hero panels when present.
+
+Replace portraits → rerun `python3 scripts/gen_full_wiki.py`. For named cast likeness tuning, use Grok Imagine **image_edit** with a reference upload (see [APPEAL_EDGE.md](APPEAL_EDGE.md)).
+
 ## Regenerate
 
 ```bash
