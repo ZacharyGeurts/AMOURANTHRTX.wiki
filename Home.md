@@ -6,10 +6,6 @@
 
 ![Page 1 — Amouranth](images/pages/01-home.png)
 
-<p align="center"><img src="images/pages/01-home.png" width="72%" alt="Page 1 — Amouranth" /></p>
-
-*Page **1 of 22** · Issues 28 · brand hub · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
-
 ## The Brand
 
 **Amouranth** (Kaitlyn Michelle Siragusa) · age **32** (b. 2 Dec 1993) · rose-gold recruitment energy.
