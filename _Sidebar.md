@@ -14,13 +14,13 @@
 
 **Vulkan field computer · Big Grin x86 die · AmmoOS · propalactic fabric**
 
-*Ammo sexy on the cover. Ellie cute on grep. Professors sober. Numbers honest.*
+*Focus: **Amouranth** & **Ellie Fier** — two beautiful cast leads. Slightly girly **energy images**. Professors sober.*
 
-Covers ship in **`images/`** beside these pages. **22 long-form pages** · mature tier **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** (below NC-17/18) — see [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md).
+**22 pages** · **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** (slightly girly, below NC-17/18) · [ENERGY_IMAGES](md/meta/ENERGY_IMAGES.md) · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)
 
-**Cast truth (20 Jun 2026):** Amouranth **32** · Ellie Fier age not public · [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md) · regenerate panels: `python3 scripts/gen_wiki_panels.py`
+**Cast:** Amouranth **32**, rose-gold energy · Ellie beautiful, THERMO_PINK energy · [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md) · `python3 scripts/gen_wiki_panels.py`
 
-**Panel rule:** FIG A = engine component → body + cast ages → FIG B = scientists or gaming legends → footer credits ([ON_IMAGE_TEXT](md/meta/ON_IMAGE_TEXT.md)).
+**Panels:** FIG A engine → **FIG C cast energy** → FIG B legends → credits ([ON_IMAGE_TEXT](md/meta/ON_IMAGE_TEXT.md))
 
 ---
 

@@ -28,7 +28,7 @@ Full look + age record: [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · Pa
 | **Amouranth** (Kaitlyn Siragusa) | **32** (b. 2 Dec 1993) | Red-auburn hair, cowboy hat, denim jorts, vivid pink-red V-neck — `Amouranth.comp` canon | [Wikipedia](https://en.wikipedia.org/wiki/Amouranth), [FamousBirthdays](https://www.famousbirthdays.com/people/kaitlyn-siragusa.html), [twitch.tv/amouranth](https://www.twitch.tv/amouranth) |
 | **Captain Ellie** (Ellie Fier) | **Not publicly listed** | Musician/streamer; cozy night-owl indie look; dark hair; THERMO_PINK ELLIE persona | [elliefier.com](https://elliefier.com/), [twitch.tv/elliefier](https://twitch.tv/elliefier), `ELLIE.hpp` |
 
-*Cover material is **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** (mature, below NC-17/18) — NG-'97 stylized homage; markdown and CAST_PRESENT_DAY win over OCR.*
+*Cover material is **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** — **slightly girly**, below NC-17/18. Focus: beautiful **Amouranth** & **Ellie** [energy images](md/meta/ENERGY_IMAGES.md). Markdown wins over OCR.*
 
 ---
 

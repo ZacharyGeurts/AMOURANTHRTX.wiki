@@ -47,7 +47,7 @@ cd AMOURANTHRTX
 
 Splash → desktop → status block → thermo lines you can grep. Captain Ellie cute when she reports VRAM. Ammo sexy on the wallpaper proof. Professors quiet until you open the Expert tier.
 
-**Present-day cast (20 Jun 2026):** Amouranth **32** (b. 2 Dec 1993) — red-auburn hair, cowboy hat, denim jorts, pink-red V-neck per `Amouranth.comp`. Captain Ellie (Ellie Fier) — musician/streamer night-owl look; age not publicly listed. Full record: [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md). **22 wiki pages** at **[BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)** (mature, below NC-17/18): [IMAGE_MANIFEST.md](md/meta/IMAGE_MANIFEST.md).
+**Beautiful cast focus:** Amouranth **32** — rose-gold cowgirl energy, red hair, hat, denim, pink-red V-neck (`Amouranth.comp`). Captain Ellie (Ellie Fier) — beautiful night-owl musician, **THERMO_PINK** grep glow; age not public. Slightly girly **[energy images](md/meta/ENERGY_IMAGES.md)** on their panels. [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · 22 pages: [IMAGE_MANIFEST.md](md/meta/IMAGE_MANIFEST.md).
 
 ---
 

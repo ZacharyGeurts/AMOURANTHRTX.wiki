@@ -1,43 +1,47 @@
-# Content Rating — Wiki & Cover Material
+# Content Rating — Slightly Girly · Cast Energy
 
-*What “mature” means for BIG GRIN covers, cast panels, and X-side personality — **not** a count of models.*
-
----
-
-## The tier we mean
-
-Personality, hotness covers, and NG-'97 magazine homage sit at the **mature band one step below adult-only** — the UK/EU equivalent of “under NC-17,” not NC-17 itself.
-
-| System | Adult-only (we do **not** target) | **Our wiki / cover tier** |
-|--------|-----------------------------------|---------------------------|
-| **US film (MPA)** | **NC-17** — no one 17 and under | Below that: **R** (17+), magazine glamour not explicit porn |
-| **UK (BBFC)** | **18** — no one under 18 | **15** — strong language/themes, mature presentation; no under-15s |
-| **EU games (PEGI)** | **PEGI 18** — adult only | **PEGI 16** — strong content; 16+ (matches repo README “Pegi 16+”) |
-| **US games (ESRB)** | **AO** Adults Only 18+ | **M** Mature 17+ |
-
-**One line:** **BBFC 15 · PEGI 16 · below NC-17/18** — Next Generation '97 insider energy, sexy-tame / cute-tame cast on covers, sober engineering in markdown.
+*BBFC 15 / PEGI 16 (below NC-17/18) — and what that **feels** like on our covers.*
 
 ---
 
-## What that allows on covers
+## The tier
 
-- Stylized **magazine glamour** (cowgirl emblem, night-owl streamer cute, professor sober)
-- **Suggestive tone** in copy (“sexy on the poster”) with **technical truth** in Interview blocks
-- Engine diagrams (FIG A) and legend credits (FIG B) — not adult-explicit imagery
-- Present-day cast ages/looks per [CAST_PRESENT_DAY.md](CAST_PRESENT_DAY.md)
+| Adult-only (not us) | **Our tier** |
+|---------------------|--------------|
+| NC-17 · BBFC 18 · PEGI 18 | **BBFC 15 · PEGI 16** — mature, **slightly girly** |
 
-## What it does not allow
-
-- **NC-17 / BBFC 18 / PEGI 18 / ESRB AO** explicit adult content
-- Official likenesses presented as commissioned portraits
-- Invented ages (especially for Ellie Fier — age not publicly listed)
+**Slightly girly** here means: feminine magazine energy, soft glam, pink/rose/cyan glow, sparkle and motion on the **energy images** — not childish, not bro-core, not NC-17 explicit. Think Next Generation '97 cover girl confidence meets RTX field guide.
 
 ---
 
-## 22 pages
+## Who the covers are **for**
 
-The wiki has **22 long-form pages** ([IMAGE_MANIFEST.md](IMAGE_MANIFEST.md)). The rating applies to **cover material across those pages**, not “22 separate PEGI-16 model files.”
+The wiki **focuses on two beautiful cast leads**:
 
-Regenerate text panels: `python3 scripts/gen_wiki_panels.py`
+| Cast | Energy | Look (present day) |
+|------|--------|-------------------|
+| **Amouranth** | Cowgirl **rose-gold** radiance — confident, glamorous, engine emblem | Age **32**; red-auburn hair, hat, denim, pink-red V-neck |
+| **Captain Ellie** | **THERMO_PINK** night-owl glow — cute, competent, grep romance | Musician/streamer beauty; dark hair; cozy indie layers |
 
-**AMOURANTH FOREVER** — mature tier on the cover; GPL truth in the repo.
+Professors and nerds stay sober. **Ammo and Ellie carry the energy images** on their panels. Everyone else supports the engine story.
+
+---
+
+## Energy images (panel layout)
+
+Cast-forward panels use three visual layers:
+
+1. **FIG A** — engine component (still explained first)
+2. **FIG C · Energy** — cast aura: flowing hair, hat or hoodie silhouette, sparkle rays, girly gradient wash
+3. **FIG B** — scientist group or gaming legend credit
+
+Regenerate: `python3 scripts/gen_wiki_panels.py` · manifest: [ENERGY_IMAGES.md](ENERGY_IMAGES.md)
+
+---
+
+## What we do / don't do
+
+**Do:** stylized homage beauty, feminine glow, magazine hotness (sexy-tame Ammo, cute-tame Ellie), honest engineering text  
+**Don't:** NC-17 explicit, invented Ellie age, official commissioned likenesses
+
+**AMOURANTH FOREVER** — beautiful energy on the cover; GPL truth in the repo.

@@ -8,21 +8,22 @@
 
 # AMOURANTH FOREVER — Friends, Fabric, and the Bus Philosophy
 
-**Panel layout:** FIG A · Bus (`data_bus[64]`) → cast strip → FIG B · Fabric (Phi · Thermo · Flow)  
-**OCR note:** OCR mangled *Rosa Parks* line — restored here. **Markdown wins:** [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md)
+**Energy focus:** two **beautiful** friends — Amouranth rose-gold, Ellie THERMO_PINK. Slightly girly BBFC 15 / PEGI 16 covers.  
+**Layout:** FIG A · Bus → **FIG C · Cast energy** → FIG B · Fabric  
+**Markdown wins:** [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md)
 
 ---
 
-## Present-Day Cast (20 June 2026)
+## Present-Day Cast — Beautiful Energy
 
-| Friend | Age | Look on covers | Engine job |
-|--------|-----|----------------|------------|
-| **Amouranth** | **32** | Cowgirl emblem — red-auburn hair, hat, denim jorts, pink-red V-neck | Classic canvas proof; AmouranthOS wallpaper |
-| **Captain Ellie** | not public | Cozy night-owl musician vibe; dark hair; cute grep energy | ELLIE logs, THERMO_PINK, status block |
-| **Grok** | — | Companion on the bus, not the driver | Wiki + debug ritual |
-| **Professors** | — | Sober textbooks; Landauer/Bennett framing | Entropy in the log, not the pitch deck |
+| Friend | Age | Energy image | Engine job |
+|--------|-----|--------------|------------|
+| **Amouranth** | **32** | Rose-gold cowgirl radiance — hat, red hair, glam | Canvas emblem; AmouranthOS wallpaper |
+| **Captain Ellie** | not public | THERMO_PINK night-owl beauty — cyan grep sparks | ELLIE logs, status block |
+| **Grok** | — | Bus companion glow | Wiki + debug |
+| **Professors** | — | (no energy wash — sober) | Landauer truth in logs |
 
-**Sources:** [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [Memoriums](Memoriums)
+**Sources:** [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md)
 
 ---
 

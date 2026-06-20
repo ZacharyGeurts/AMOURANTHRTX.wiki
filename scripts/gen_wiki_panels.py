@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerate BIG GRIN wiki panels — engine FIG A, cast ages, legend FIG B, credits."""
+"""Regenerate BIG GRIN wiki panels — engine FIG A, cast energy FIG C, legend FIG B."""
 from __future__ import annotations
 
+import math
+import random
 import textwrap
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -11,18 +13,18 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = ROOT / "images"
 
-# Present-day cast (20 Jun 2026) — see md/meta/CAST_PRESENT_DAY.md
+# Present-day cast — md/meta/CAST_PRESENT_DAY.md · slightly girly energy focus
 AMMO_CAST = (
-    "Cast: Amouranth (Kaitlyn Siragusa), age 32 — red-auburn hair, cowboy hat, "
-    "denim jorts, vivid pink-red V-neck (Amouranth.comp canon)."
+    "✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, "
+    "pink-red V-neck. Rose-gold energy on every cover she owns."
 )
 ELLIE_CAST = (
-    "Cast: Captain Ellie (Ellie Fier), musician/streamer — cozy night-owl look, "
-    "dark hair, THERMO_PINK logs; age not publicly listed."
+    "✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy "
+    "layers, THERMO_PINK grep glow. Age not publicly listed."
 )
 
 NAVY = (10, 31, 61)
-CREAM = (248, 244, 232)
+CREAM = (255, 250, 245)
 BLUE = (30, 90, 180)
 YELLOW = (255, 210, 0)
 RED = (196, 30, 58)
@@ -31,6 +33,11 @@ LIGHT_BLUE = (210, 230, 250)
 ORANGE = (230, 140, 40)
 WHITE = (255, 255, 255)
 BLACK = (20, 20, 20)
+ROSE = (255, 107, 138)
+THERMO_PINK = (255, 105, 180)
+CYAN_SPARK = (72, 220, 255)
+AUBURN = (180, 60, 50)
+LAVENDER = (240, 220, 255)
 
 
 @dataclass
@@ -40,13 +47,14 @@ class Panel:
     title: str
     subtitle: str
     fig_a_label: str
-    fig_a_kind: str  # pipeline, bus, fabric, clone, chips, ...
+    fig_a_kind: str
     body: list[str]
     equation: str
     fig_b_label: str
-    fig_b_kind: str  # scientists, gamers, khronos, ...
+    fig_b_kind: str
     callout: str
     cast_line: str = ""
+    cast_energy: str = ""  # "ammo" | "ellie" | ""
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -63,6 +71,88 @@ def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.I
 def word_count(panel: Panel) -> int:
     text = " ".join(panel.body) + " " + panel.cast_line + " " + panel.equation
     return len(text.split())
+
+
+def _lerp(a: int, b: int, t: float) -> int:
+    return int(a + (b - a) * t)
+
+
+def paint_energy_bg(img: Image.Image, cast: str) -> None:
+    """Slightly girly gradient wash behind cast-forward panels."""
+    w, h = img.size
+    pix = img.load()
+    rng = random.Random(hash(cast) & 0xFFFF)
+    if cast == "ammo":
+        top, mid, bot = (255, 228, 235), (255, 245, 240), CREAM
+        accent = ROSE
+    elif cast == "ellie":
+        top, mid, bot = (255, 230, 245), LAVENDER, CREAM
+        accent = THERMO_PINK
+    else:
+        return
+    for y in range(56, h - 36):
+        t = (y - 56) / max(h - 92, 1)
+        if t < 0.45:
+            u = t / 0.45
+            r = _lerp(top[0], mid[0], u)
+            g = _lerp(top[1], mid[1], u)
+            b = _lerp(top[2], mid[2], u)
+        else:
+            u = (t - 0.45) / 0.55
+            r = _lerp(mid[0], bot[0], u)
+            g = _lerp(mid[1], bot[1], u)
+            b = _lerp(mid[2], bot[2], u)
+        for x in range(w):
+            old = pix[x, y]
+            # soft blend ~35% tint
+            pix[x, y] = (
+                int(old[0] * 0.65 + r * 0.35),
+                int(old[1] * 0.65 + g * 0.35),
+                int(old[2] * 0.65 + b * 0.35),
+            )
+    draw = ImageDraw.Draw(img)
+    for _ in range(18):
+        sx = rng.randint(280, w - 40)
+        sy = rng.randint(120, h - 180)
+        draw.ellipse((sx, sy, sx + 4, sy + 4), fill=accent)
+        draw.line((sx, sy, sx + rng.randint(-30, 30), sy + rng.randint(-40, -10)), fill=accent, width=1)
+
+
+def draw_cast_energy(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], cast: str) -> None:
+    """FIG C — stylized energy aura (homage silhouette, not official portrait)."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    draw.rounded_rectangle(box, radius=12, outline=ROSE if cast == "ammo" else THERMO_PINK, width=2, fill=WHITE)
+    if cast == "ammo":
+        # Cowgirl hat + flowing auburn hair + rose rays
+        draw.pieslice((cx - 28, y0 + 8, cx + 28, y0 + 44), 200, 340, fill=(255, 200, 210))
+        draw.rectangle((cx - 22, y0 + 28, cx + 22, y0 + 34), fill=AUBURN)
+        for i in range(5):
+            ang = math.radians(200 + i * 28)
+            lx = cx + int(math.cos(ang) * 34)
+            ly = y0 + 50 + int(math.sin(ang) * 12) + i * 8
+            draw.line((cx, y0 + 48, lx, ly), fill=AUBURN, width=2)
+        for i in range(6):
+            ang = math.radians(250 + i * 22)
+            ex = cx + int(math.cos(ang) * 40)
+            ey = y0 + 30 + int(math.sin(ang) * 20)
+            draw.line((cx, y0 + 42, ex, ey), fill=ROSE, width=1)
+        draw.ellipse((cx - 10, y0 + 44, cx + 10, y0 + 64), fill=(255, 220, 225))
+        draw.text((x0 + 6, y1 - 22), "ROSE ✦", fill=ROSE, font=_font(8, True))
+    else:
+        # Ellie — dark hair waves + THERMO_PINK + cyan sparks
+        draw.ellipse((cx - 12, y0 + 18, cx + 12, y0 + 42), fill=(255, 230, 240))
+        for i in range(6):
+            ox = cx - 14 + i * 5
+            draw.arc((ox - 8, y0 + 36, ox + 8, y0 + 70), 0, 180, fill=(50, 35, 55), width=2)
+        for i in range(7):
+            ang = math.radians(220 + i * 20)
+            ex = cx + int(math.cos(ang) * 36)
+            ey = y0 + 28 + int(math.sin(ang) * 24)
+            draw.line((cx, y0 + 36, ex, ey), fill=THERMO_PINK, width=1)
+            draw.ellipse((ex - 2, ey - 2, ex + 2, ey + 2), fill=CYAN_SPARK)
+        draw.rounded_rectangle((cx - 18, y0 + 58, cx + 18, y1 - 14), radius=6, outline=THERMO_PINK, width=1)
+        draw.text((x0 + 4, y1 - 22), "PINK ✦", fill=THERMO_PINK, font=_font(8, True))
 
 
 def draw_fig_a(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], kind: str) -> None:
@@ -142,49 +232,68 @@ def draw_fig_b(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], kind: 
 def render_panel(panel: Panel) -> Image.Image:
     w, h = 520, 720
     img = Image.new("RGB", (w, h), CREAM)
+    if panel.cast_energy:
+        paint_energy_bg(img, panel.cast_energy)
     draw = ImageDraw.Draw(img)
 
-    # Header
+    border = ROSE if panel.cast_energy == "ammo" else THERMO_PINK if panel.cast_energy == "ellie" else BLUE
+
+    # Header — girly accent stripe on cast panels
     draw.rectangle((0, 0, w, 56), fill=NAVY)
+    if panel.cast_energy:
+        draw.rectangle((0, 54, w, 56), fill=border)
     draw.text((16, 10), "BIG GRIN", fill=YELLOW, font=_font(22, True))
     draw.text((16, 34), "AMOURANTHRTX FIELD GUIDE", fill=WHITE, font=_font(10))
     draw.rounded_rectangle((w - 100, 12, w - 12, 40), radius=8, fill=RED)
     draw.text((w - 92, 18), f"ISSUE {panel.issue}", fill=WHITE, font=_font(11, True))
 
-    # FIG A
+    # FIG A — engine component (always first)
     fig_a = (24, 72, 110, 150)
     draw.text((24, 58), panel.fig_a_label, fill=BLUE, font=_font(8))
     draw_fig_a(draw, fig_a, panel.fig_a_kind)
 
+    # FIG C — cast energy spotlight (beautiful leads)
+    if panel.cast_energy:
+        fig_c = (360, 72, 496, 200)
+        label = "FIG C · Ammo Energy" if panel.cast_energy == "ammo" else "FIG C · Ellie Energy"
+        draw.text((360, 58), label, fill=border, font=_font(8, True))
+        draw_cast_energy(draw, fig_c, panel.cast_energy)
+
     # Title
-    draw.text((120, 78), panel.title, fill=BLUE, font=_font(20, True))
+    title_color = ROSE if panel.cast_energy == "ammo" else THERMO_PINK if panel.cast_energy == "ellie" else BLUE
+    draw.text((120, 78), panel.title, fill=title_color, font=_font(20, True))
     draw.text((120, 108), panel.subtitle, fill=GRAY, font=_font(11))
 
-    # Body
-    y = 158
+    # Body — narrower when cast energy panel present
+    wrap_w = 42 if panel.cast_energy else 58
+    y = 168 if panel.cast_energy else 158
     body_font = _font(11)
     for para in panel.body:
-        for line in textwrap.wrap(para, width=58):
+        for line in textwrap.wrap(para, width=wrap_w):
             draw.text((24, y), line, fill=BLACK, font=body_font)
             y += 15
         y += 4
     if panel.cast_line:
-        for line in textwrap.wrap(panel.cast_line, width=58):
-            draw.text((24, y), line, fill=(120, 40, 80), font=_font(10))
+        cast_color = ROSE if panel.cast_energy == "ammo" else THERMO_PINK if panel.cast_energy == "ellie" else (120, 40, 80)
+        for line in textwrap.wrap(panel.cast_line, width=wrap_w):
+            draw.text((24, y), line, fill=cast_color, font=_font(10, True))
             y += 14
         y += 6
 
     # Equation box
-    eq_y = min(y + 8, 520)
-    draw.rounded_rectangle((24, eq_y, w - 24, eq_y + 36), radius=6, fill=LIGHT_BLUE, outline=BLUE, width=1)
+    eq_y = min(y + 8, 500)
+    eq_fill = (255, 235, 242) if panel.cast_energy == "ammo" else (255, 238, 248) if panel.cast_energy == "ellie" else LIGHT_BLUE
+    draw.rounded_rectangle((24, eq_y, w - 24, eq_y + 36), radius=6, fill=eq_fill, outline=border, width=1)
     draw.text((36, eq_y + 10), panel.equation, fill=BLACK, font=_font(11, True))
 
-    # Callout
-    draw.rounded_rectangle((24, h - 120, 220, h - 78), radius=10, fill=(255, 248, 220), outline=ORANGE, width=2)
-    for i, line in enumerate(textwrap.wrap(panel.callout, width=22)):
+    # Callout — girly tint on cast panels
+    callout_fill = (255, 240, 245) if panel.cast_energy else (255, 248, 220)
+    callout_border = border if panel.cast_energy else ORANGE
+    draw.rounded_rectangle((24, h - 120, 240, h - 78), radius=10, fill=callout_fill, outline=callout_border, width=2)
+    for i, line in enumerate(textwrap.wrap(panel.callout, width=24)):
         draw.text((36, h - 112 + i * 14), line, fill=BLACK, font=_font(10, True))
 
-    # FIG B
+    # FIG B — legend / scientist group
     fig_b = (w - 130, h - 150, w - 24, h - 78)
     draw.text((w - 128, h - 164), panel.fig_b_label, fill=BLUE, font=_font(8))
     draw_fig_b(draw, fig_b, panel.fig_b_kind, panel.fig_b_label)
@@ -192,10 +301,11 @@ def render_panel(panel: Panel) -> Image.Image:
     # Footer
     draw.rectangle((0, h - 36, w, h), fill=NAVY)
     wc = word_count(panel)
-    footer = f"Zachary Geurts MCSE+I · AMOURANTH FOREVER · {wc} words on panel"
+    tag = " · ENERGY" if panel.cast_energy else ""
+    footer = f"Zachary Geurts MCSE+I · AMOURANTH FOREVER · {wc} words{tag}"
     draw.text((16, h - 26), footer, fill=WHITE, font=_font(9))
 
-    draw.rectangle((4, 4, w - 4, h - 4), outline=BLUE, width=1)
+    draw.rectangle((4, 4, w - 4, h - 4), outline=border, width=2 if panel.cast_energy else 1)
     return img
 
 
@@ -434,9 +544,17 @@ def panels() -> list[Panel]:
     ]
 
 
+def _with_cast_energy(plist: list[Panel]) -> list[Panel]:
+    out: list[Panel] = []
+    for p in plist:
+        ce = "ammo" if p.cast_line == AMMO_CAST else "ellie" if p.cast_line == ELLIE_CAST else ""
+        out.append(replace(p, cast_energy=ce))
+    return out
+
+
 def main() -> None:
     count = 0
-    for panel in panels():
+    for panel in _with_cast_energy(panels()):
         out = IMAGES / panel.rel_path
         out.parent.mkdir(parents=True, exist_ok=True)
         render_panel(panel).save(out, "PNG", optimize=True)
