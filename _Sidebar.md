@@ -1,16 +1,18 @@
-# AMOURANTHRTX — BIG GRIN Field Guide
+# AMOURANTH — Field Guide
 
-![Home](images/pages/01-home.png)
+![Amouranth — Issue 28](images/pages/01-home.png)
+
+**Amouranth** · age 32 · rose-gold cowgirl emblem
 
 **22 pages · 22 images** · [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
 
-**[Home](Home)** — credits · memoriums · cast · page map
+**[Home](Home)** — her brand · credits · memoriums · page map
 
 ---
 
 | # | Page | Issues |
 |---|------|--------|
-| **1** | [AMOURANTHRTX Field Guide](Home) | 28–30 hub |
+| **1** | [Amouranth](Home) | 28 · brand hub |
 | **2** | [Getting Started](01-Getting-Started) | 31–33 |
 | **3** | [Glossary](12-Glossary) | 34–36 |
 | **4** | [Build & Run](11-Build-And-Run) | 64–66 |

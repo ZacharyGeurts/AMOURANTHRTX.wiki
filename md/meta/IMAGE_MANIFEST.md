@@ -2,7 +2,7 @@
 
 *One cover per page. Canonical copies live in `images/pages/NN-slug.png` (synced by `gen_wiki_markdown.py`).*
 
-**Home** = credits · memoriums · cast · 22-page map (not a technical tier page).  
+**Home** = **Amouranth brand hub** — Issue 28 solo cover · credits · memoriums · 22-page map.  
 **Rating:** [BBFC 15 / PEGI 16](CONTENT_RATING.md) · **Cast:** [CAST_PRESENT_DAY.md](CAST_PRESENT_DAY.md)
 
 ---
@@ -11,7 +11,7 @@
 
 | # | Wiki page | Issues | Synced cover | Source panel |
 |---|-----------|--------|--------------|--------------|
-| 1 | [Home](Home) | 28–30 hub | `pages/01-home.png` | `heroes/main_hero_friends.png` |
+| 1 | [Home](Home) | 28 · brand hub | `pages/01-home.png` | `heroes/main_hero_amouranthrtx.png` |
 | 2 | [01-Getting-Started](01-Getting-Started) | 31–33 | `pages/02-01-getting-started.png` | `start/getting_started/01_amouranth.png` |
 | 3 | [12-Glossary](12-Glossary) | 34–36 | `pages/03-12-glossary.png` | `start/glossary/03_amouranth.png` |
 | 4 | [11-Build-And-Run](11-Build-And-Run) | 64–66 | `pages/04-11-build-and-run.png` | `start/build_and_run/02_amouranth.png` |

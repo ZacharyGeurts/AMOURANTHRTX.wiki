@@ -1,20 +1,48 @@
-# AMOURANTHRTX — BIG GRIN Field Guide
+# AMOURANTH — Field Guide
 
-**22 pages · 22 images.** **Amouranth** leads. We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin**. This page is the hub — credits, memoriums, cast truth, and the full map. Technical tiers live on each numbered page.
+**22 pages · 22 images.** This is **her** hub — **Amouranth** on the cover, rose-gold cowgirl emblem, Vulkan field computer underneath. Horses on the range. Engineering you can grep.
 
 ## Cover
 
-![Page 1 — AMOURANTHRTX Field Guide](images/pages/01-home.png)
+![Page 1 — Amouranth](images/pages/01-home.png)
 
-<p align="center"><img src="images/pages/01-home.png" width="72%" alt="Page 1 — AMOURANTHRTX Field Guide" /></p>
+<p align="center"><img src="images/pages/01-home.png" width="72%" alt="Page 1 — Amouranth" /></p>
 
-*Page **1 of 22** · Issues 28–30 hub · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+*Page **1 of 22** · Issues 28 · brand hub · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+
+## The Brand
+
+**Amouranth** (Kaitlyn Michelle Siragusa) · age **32** (b. 2 Dec 1993) · rose-gold recruitment energy.
+
+| | |
+|---|---|
+| **Look** | Red-auburn hair, cowboy hat, denim jorts, pink-red V-neck — wind in the shader |
+| **Energy** | Rose-gold radiance — cowgirl confidence, magazine glamour, engine emblem heat |
+| **Motif** | **Horses** on the range — she rides; the wiki rides with her |
+| **In engine** | `Amouranth.comp` · AmouranthOS chrome · portrait binding 11 · Start menu starburst |
+
+She leads every cover she owns. Issue 28 hero. Stylized homage — not an official likeness.
+
+**Live:** [twitch.tv/amouranth](https://www.twitch.tv/amouranth) · **Cast truth:** [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · **Article:** [Issue 28](Article-28-AMOURANTHRTX)
+
+## With Her
+
+The brand does not ride alone.
+
+| Ally | Role |
+|------|------|
+| **Captain Ellie** (Ellie Fier) | THERMO_PINK night ops — hawk-eye grep at 3 AM, same numbers as professors |
+| **Big Grin** | Guest RAM on GPU — the grin when `C:\>` answers inside Vulkan (Issues 29 & 41) |
+| **Birds** | Hawk-eye observability — sky above the bus, dawn CI batches |
+| **Horses** | Range ground truth — cowgirl emblem, `./linux.sh` ritual as a ride out |
+
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
 ## Credits
 
 **Zachary Robert Geurts** MCSE+I — architect, BIG GRIN, Gladstone Michigan. `linux.sh` ritual keeper.
 
-**Engine:** [AMOURANTHRTX](https://github.com/ZacharyGeurts/AMOURANTHRTX) · **NextGeneration:** [covers archive](https://github.com/ZacharyGeurts/NextGeneration) · **Rating:** [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
+**Engine:** [AMOURANTHRTX](https://github.com/ZacharyGeurts/AMOURANTHRTX) · **Covers:** [NextGeneration](https://github.com/ZacharyGeurts/NextGeneration) · **Rating:** [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
 
 Homage comic covers — not official likenesses. Markdown and [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md) win over OCR on paint.
 
@@ -31,20 +59,9 @@ Homage comic covers — not official likenesses. Markdown and [ON_IMAGE_TEXT.md]
 
 Full lineage: [Legends](Legends) · [Memoriums](Memoriums)
 
-## Present-Day Cast
-
-| Cast | Age | Look |
-|------|-----|------|
-| **Amouranth** | **32** (b. 2 Dec 1993) | Red-auburn hair, hat, denim, rose-gold energy — **horses** on the range |
-| **Captain Ellie** (Ellie Fier) | not public | **Brunette**, THERMO_PINK ops — night shift captain |
-| **Big Grin** | — | Guest RAM · `C:\>` inside Vulkan · Issues 29 & 41 |
-| **Birds** | — | Hawk-eye observability — sky above the bus |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
-
 ## What Ships (one breath)
 
-`x86.comp` + guest RAM SSBO + RTX-DOS 7.0 + AmouranthOS chrome + thermo accountant on every `Pipeline::dispatch_canvas`. Classic `CANVAS.comp` still swipes from Options.
+`x86.comp` + guest RAM SSBO + RTX-DOS 7.0 + **AmouranthOS** chrome + thermo accountant on every `Pipeline::dispatch_canvas`. Classic `CANVAS.comp` still swipes from Options.
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
@@ -55,7 +72,7 @@ cd AMOURANTHRTX && ./linux.sh run
 
 | # | Page | Issues |
 |---|------|--------|
-| **1** | [AMOURANTHRTX Field Guide](Home) | 28–30 hub |
+| **1** | [Amouranth](Home) | 28 · brand hub |
 | **2** | [Getting Started](01-Getting-Started) | 31–33 |
 | **3** | [Glossary](12-Glossary) | 34–36 |
 | **4** | [Build & Run](11-Build-And-Run) | 64–66 |
@@ -78,12 +95,12 @@ cd AMOURANTHRTX && ./linux.sh run
 | **21** | [Legends](Legends) | 28–75 index |
 | **22** | [Memoriums & Credits](Memoriums) | credits |
 
-**Start here:** [01-Getting-Started](01-Getting-Started) · **Articles:** [28](Article-28-AMOURANTHRTX) · [29](Article-29-Field-Die) · [30](Article-30-Friends)
+**Her article:** [Issue 28 — AMOURANTHRTX](Article-28-AMOURANTHRTX) · **Start building:** [01-Getting-Started](01-Getting-Started) · **Big Grin:** [29](Article-29-Field-Die) · **Friends:** [30](Article-30-Friends)
 
 Regenerate: `python3 scripts/gen_full_wiki.py`
 
 ---
 
-**Next:** [01-Getting-Started](01-Getting-Started)
+**Next:** [Article-28-AMOURANTHRTX](Article-28-AMOURANTHRTX)
 
 **AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

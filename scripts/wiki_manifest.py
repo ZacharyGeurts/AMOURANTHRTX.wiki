@@ -37,7 +37,7 @@ def by_file(filename: str) -> WikiPage:
 
 # 22 pages · 22 images — primary cover per IMAGE_MANIFEST (unique sources)
 WIKI_22: list[WikiPage] = [
-    WikiPage(1, "Home.md", "Home", "AMOURANTHRTX Field Guide", "images/heroes/main_hero_friends.png", "28–30 hub"),
+    WikiPage(1, "Home.md", "Home", "Amouranth", "images/heroes/main_hero_amouranthrtx.png", "28 · brand hub"),
     WikiPage(2, "01-Getting-Started.md", "01-Getting-Started", "Getting Started", "images/wiki/start/getting_started/01_amouranth.png", "31–33"),
     WikiPage(3, "12-Glossary.md", "12-Glossary", "Glossary", "images/wiki/start/glossary/03_amouranth.png", "34–36"),
     WikiPage(4, "11-Build-And-Run.md", "11-Build-And-Run", "Build & Run", "images/wiki/start/build_and_run/02_amouranth.png", "64–66"),
