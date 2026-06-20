@@ -4,8 +4,6 @@
 
 *One canvas. Field Die default. Classic swipe still there. **Ammo** sexy on the cover. **Captain Ellie** cute on the grep. Professors sober with Landauer. Honest numbers in the log.*
 
-BIG GRIN **Issues 28–75** · Origin covers: `SG/memes/BigGrin/` · Paint lives: [NextGeneration](https://github.com/ZacharyGeurts/NextGeneration)
-
 ---
 
 ## Beginner — run it today (Puny adept)
