@@ -1,39 +1,85 @@
-# Navigation
+# AMOURANTHRTX — BIG GRIN Field Guide
 
-**AMOURANTHRTX — Sub-Micron Hybrid Engine for RTX Hardware**
+**Vulkan field computer · Big Grin x86 die · AmmoOS · propalactic fabric**
 
-*One Canvas Rules Them All • Distance Fields • Analog Breath • Live Telemetry • Built for Game Devs and Professionals with RTX GPUs*
+*One canvas. Field Die default. Classic swipe still there. **Ammo** sexy on the cover. **Captain Ellie** cute on the grep. Professors sober with Landauer. Honest numbers in the log.*
 
-## Getting Started
-- [Home](Home)
-- [Getting Started — Clone, Build, Run on Your RTX](GettingStarted)
-- [Working with Grok on the Engine](WorkingWithGrok)
-
-## For Developers & Professionals
-- [For Game Developers with RTX Cards](GameDevelopers)
-- [For Datacenter, Visualization & Pro Use](DatacenterPro)
-- [Performance, Speed Gains & Comparisons](Performance)
-
-## Core Systems & Features
-- [Core Features & RTX Hardware Alignment](Features)
-- [Live Tools, Console, Options & Iteration](Tools)
-- [Architecture & Purposeful Design](Architecture)
-- [The Observability Layer (Thermodynamic Telemetry)](Observability)
-- [Philosophy — Practical Power & Simplicity](Philosophy)
-
-## Business & Advanced
-- [Commercial Licensing & the 3% Model](Commercial)
-- [Advanced: Headless, Batch & Telemetry](Advanced)
+BIG GRIN **Issues 28–75** · Origin covers: `SG/memes/BigGrin/` · Paint lives: [NextGeneration](https://github.com/ZacharyGeurts/NextGeneration)
 
 ---
 
-**Sub-micron is the new floor.**  
-**Fast iteration for anyone with an RTX GPU.**  
-**Rich telemetry for game balancing and professional monitoring.**  
-**Hybrid compute + RT that actually performs on real hardware.**  
+## Beginner — run it today (Puny adept)
 
-AMOURANTH FOREVER 💖 • The ocean crosses dimensions. • We charge 3% because the time saved and quality unlocked on RTX hardware is substantial.
+*Clone, build, first grin. No pitch deck required.*
 
-*This wiki is long-form on purpose. Every major page carries both the Puny Adept's practical field guide ("power at your fingertips, how to get results on your RTX card today") and the Tidewalker's deeper revelations ("why the architecture delivers speed gains, how the telemetry layer works, citations and comparisons to old approaches"). Cool markdown, tables, and real commands throughout.*
+- [Home](Home) — Issues 28–30 trilogy · Tide Temple · Big Grin · Rosa's bus
+- [Getting Started](01-Getting-Started) — `git clone` · `./linux.sh run` · first `aos_load` splash
+- [Glossary](12-Glossary) — Field Die · bus · FCC · thermo — decoder ring
+- [Build & Run](11-Build-And-Run) — Water Temple edition · CMake · `./linux.sh dos`
 
-See the pages above for the full transmission. Start with [Getting Started](GettingStarted) if you have an RTX card and want to feel it immediately.
+---
+
+## Intermediate — map the field (Tidewalker)
+
+*Tiny host. Fat GPU. One dispatch breath per frame.*
+
+- [Architecture](02-Architecture) — `main.cpp` → Navigator → Pipeline → FieldLayer
+- [Field Die](04-Field-Die) — **Big Grin** SSBO · guest RAM · `C:\>` in Vulkan
+- [Data Bus](05-Data-Bus) — `data_bus[64]` telemetry spine · slot 42 desktop truth
+- [AmmoOS](06-AmmoOS) — taskbar · Start menu · chrome on guest RAM
+- [CHIPS & Emulators](07-Emulators-CHIPS) — 75 header-only silicon files
+- [Canvas Shaders](08-Canvas-Shaders) — `x86.comp` default · classic swipe
+
+---
+
+## Physics & truth
+
+*Phi · Thermo · Flow alive. Entropy in the receipt printer.*
+
+- [Field Fabric](03-Field-Fabric) — propalactic fields · mouse inject · CFL guard
+- [Thermo Accountant](09-Thermo-Accountant) — entropy · maint cost · F4 honesty
+- [Observability](10-Observability) — ELLIE grep romance · status block · HEADLESS CI
+
+---
+
+## Dave Perry articles — breathless insider
+
+*Long-form companions with **BIG GRIN covers** on every page.*
+
+### Opening arc (Issues 28–30)
+- [Article 28: AMOURANTHRTX](Article-28-AMOURANTHRTX) — engine that refused one personality
+- [Article 29: Field Die](Article-29-Field-Die) — Big Grin x86 on your GPU
+- [Article 30: Friends](Article-30-Friends) — AMOURANTH FOREVER · Rosa's bus
+- [Field Guide Intro](Article-Field-Guide-Intro) — recruitment poster prose
+
+### Field stack deep dives
+- [Article: Getting Started](Article-Getting-Started)
+- [Article: Architecture](Article-Architecture)
+- [Article: Field Die](Article-Field-Die)
+- [Article: Data Bus](Article-Data-Bus)
+- [Article: AmmoOS](Article-AmmoOS)
+- [Article: CHIPS](Article-CHIPS)
+- [Article: Canvas Shaders](Article-Canvas-Shaders)
+
+### Physics & ops
+- [Article: Field Fabric](Article-Field-Fabric)
+- [Article: Thermo Accountant](Article-Thermo-Accountant)
+- [Article: Observability](Article-Observability)
+- [Article: Build & Run](Article-Build-And-Run)
+- [Article: Glossary](Article-Glossary)
+- [Article: Brain & Bus](Article-Brain-And-Bus) — host · bus · die · fabric
+
+---
+
+## Memoriam & credits
+
+- [Legends](Legends) — why each Issue exists
+- [Memoriums](Memoriums) — Tide Temple · Big Grin · Golden Era · Captain Ellie
+
+---
+
+[Engine repo](https://github.com/ZacharyGeurts/AMOURANTHRTX) · [NextGeneration README](https://github.com/ZacharyGeurts/NextGeneration)
+
+**AMOURANTH FOREVER** — God=1D. Never -1. The bus keeps moving.
+
+*Sub-micron where the math allows. Honest numbers where the hardware demands.*
