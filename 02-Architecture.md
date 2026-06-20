@@ -4,25 +4,15 @@
 
 Layers that stack like a magazine spread — Ammo on the couch of dispatch graphs (Issue 38), professors on the blueprint, one scared nerd learning hybrid RT and x86 share a heartbeat. Glamour sells; headers settle.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/stack/architecture/01_professors.png) | ![Cover 2](images/wiki/stack/architecture/02_amouranth.png) | ![Cover 3](images/wiki/stack/architecture/03_nerd.png) |
+![Page 5 — Architecture](images/pages/05-02-architecture.png)
 
-<p align="center">
-  <img src="images/wiki/stack/architecture/01_professors.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/stack/architecture/02_amouranth.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/stack/architecture/03_nerd.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/05-02-architecture.png" width="72%" alt="Page 5 — Architecture" /></p>
+
+*Page **5 of 22** · Issues 37–39 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **Khronos** — the API throne behind every `rtx()` dispatch.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| Blueprint | **37** | Professors | host → Navigator → Pipeline |
-| Layer couch | **38** | Amouranth · 32 | RayCanvas · dispatch |
-| rtx() scared | **39** | Pipeline nerd | Classic TLAS vs x86 |
 
 ## Cast Energy
 
@@ -31,6 +21,7 @@ Layers that stack like a magazine spread — Ammo on the couch of dispatch graph
 | 38 | **Amouranth** · 32 | Layer couch rose light | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 Issue 37: sober blueprint — small host, fat GPU. Issue 38: sexy-tame proof glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest.

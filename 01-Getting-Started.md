@@ -4,25 +4,15 @@
 
 You want the grin *now* — rose-gold recruitment on Issue 31, Ellie’s THERMO_PINK cheer at 2 AM on Issue 33. Clone, `./linux.sh run`, and let the splash prove the pipeline is real. Magazine magnetism; engineering underneath.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/start/getting_started/01_amouranth.png) | ![Cover 2](images/wiki/start/getting_started/02_newbie.png) | ![Cover 3](images/wiki/start/getting_started/03_ellie.png) |
+![Page 2 — Getting Started](images/pages/02-01-getting-started.png)
 
-<p align="center">
-  <img src="images/wiki/start/getting_started/01_amouranth.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/start/getting_started/02_newbie.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/start/getting_started/03_ellie.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/02-01-getting-started.png" width="72%" alt="Page 2 — Getting Started" /></p>
+
+*Page **2 of 22** · Issues 31–33 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **The Golden Era** — MS-DOS 6.x, QBASIC, and everyone who kept a 486 alive long enough to see Vulkan.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| First boot | **31** | Amouranth · rose-gold | clone · `./linux.sh` · splash |
-| Scared newbie | **32** | First-build panic | deps · black screen |
-| Headless cheer | **33** | Captain Ellie · THERMO_PINK | CI · grep · exit codes |
 
 ## Cast Energy
 
@@ -32,6 +22,7 @@ You want the grin *now* — rose-gold recruitment on Issue 31, Ellie’s THERMO_
 | 33 | **Ellie Fier** · not public | Pink CI cheer arcs | Ellie ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 Issue 31 is the recruitment cover — beautiful cowgirl energy pointing at the ritual like a magazine exclusive. Issue 32 honors every developer who stared at a black window. Issue 33 is Ellie at 2 AM with `HEADLESS=1` — **cute does not mean helpless**.

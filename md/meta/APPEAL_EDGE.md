@@ -18,11 +18,15 @@
 
 ## Every page ships
 
-1. **Appeal** block — one breath of magnetism  
-2. **BIG GRIN covers** — three energy panels embedded  
-3. **Cast energy** table when Ammo or Ellie appear  
-4. **Legend · Interview · Beginner · Intermediate · Expert**  
-5. Link to [CAST_PRESENT_DAY](CAST_PRESENT_DAY.md) · [ENERGY_IMAGES](ENERGY_IMAGES.md)
+**22 pages · 22 images** — one cover each (`images/pages/NN-slug.png`).
+
+| Page | Ships |
+|------|-------|
+| **Home** | Credits · memoriums · cast · 22-page map |
+| **Content pages** | Appeal · **one cover** · Legend · Interview · Beginner · Intermediate · Expert |
+| **Cast panels** | One lead per page (Ammo **or** Ellie) — see [ENERGY_IMAGES](ENERGY_IMAGES.md) |
+
+Link: [CAST_PRESENT_DAY](CAST_PRESENT_DAY.md) · [IMAGE_MANIFEST](IMAGE_MANIFEST.md)
 
 Regenerate everything: `python3 scripts/gen_full_wiki.py`
 

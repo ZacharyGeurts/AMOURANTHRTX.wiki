@@ -18,7 +18,7 @@ def run(script: str) -> None:
 def main() -> None:
     run("gen_wiki_panels.py")
     run("gen_on_image_text.py")
-    run("gen_wiki_markdown.py")
+    run("gen_wiki_markdown.py")  # syncs images/pages/ + writes 22 markdown files
     print("\nFull wiki regeneration complete.")
 
 

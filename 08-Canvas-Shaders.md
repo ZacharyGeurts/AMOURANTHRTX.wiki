@@ -4,25 +4,15 @@
 
 One file, whole world — shader artist aura on Issue 52, Ellie launch-director pink on 53, split-nerd anxiety on 54. Inigo canon meets Field Die default.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/stack/canvas_shaders/01_amouranth.png) | ![Cover 2](images/wiki/stack/canvas_shaders/02_ellie.png) | ![Cover 3](images/wiki/stack/canvas_shaders/03_split.png) |
+![Page 10 — Canvas Shaders](images/pages/10-08-canvas-shaders.png)
 
-<p align="center">
-  <img src="images/wiki/stack/canvas_shaders/01_amouranth.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/stack/canvas_shaders/02_ellie.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/stack/canvas_shaders/03_split.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/10-08-canvas-shaders.png" width="72%" alt="Page 10 — Canvas Shaders" /></p>
+
+*Page **10 of 22** · Issues 52–54 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **Inigo Quilez** — SDF stepping the classic path still walks.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| Shader artist | **52** | Amouranth · 32 | `CANVAS.comp` one-file |
-| Hotswap Ellie | **53** | Captain Ellie | aos_load → x86 |
-| Split nerd | **54** | Steve Ditko vibe | X86Fields vs Classic |
 
 ## Cast Energy
 
@@ -32,6 +22,7 @@ One file, whole world — shader artist aura on Issue 52, Ellie launch-director 
 | 53 | **Ellie Fier** | Hotswap launch pink | Ellie ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 Issue 52: one `.comp` rules visuals. Issue 53: Ellie watches aos_load → background x86 compile. Issue 54: two canvas kinds, one fabric + accountant.

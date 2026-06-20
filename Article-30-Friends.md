@@ -1,42 +1,34 @@
-            *Dave Perry · Issue 30 · [Home](Home) · [Legends](Legends)*
+*Dave Perry · Issue 30 · [Home](Home) · [Legends](Legends)*
 
-            ## Appeal
+# AMOURANTH FOREVER — Issue 30
 
-            Two beautiful friends — Amouranth rose-gold, Ellie THERMO_PINK — on the Friends ✦ duo energy panel. Bus theology with feminine glow.
+## Appeal
 
-            ## BIG GRIN Cover
+Friends duo energy — Amouranth rose-gold, Ellie brunette THERMO_PINK. Bus theology.
 
-            ![Issue 30](images/heroes/main_hero_friends.png)
+## Cover
 
-            <p align="center"><img src="images/heroes/main_hero_friends.png" width="85%" alt="Issue 30" /></p>
+![Page 16 — AMOURANTH FOREVER](images/pages/16-article-30-friends.png)
 
-            # AMOURANTH FOREVER — Issue 30
+<p align="center"><img src="images/pages/16-article-30-friends.png" width="72%" alt="Page 16 — AMOURANTH FOREVER" /></p>
 
-## Cast Energy
+*Page **16 of 22** · Issues 30 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
-| Friend | Age | Energy | Engine job |
-|--------|-----|--------|------------|
-| **Amouranth** | **32** | Rose-gold cowgirl radiance | Canvas emblem; wallpaper |
-| **Captain Ellie** | not public | THERMO_PINK beauty | ELLIE logs, status block |
-| **Friends duo** | — | FIG C · Friends ✦ | Bus + fabric theology |
+## The Legend
 
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+Phi · Thermo · Flow · Rosa memoriam · Never -1.
 
-            ## The Legend
+## The Interview
 
-            Phi · Thermo · Flow fabrics cross-couple. Rosa Parks memoriam: human at the wheel, Never -1. GPL free · 3% commercial.
+Commands and env tables on the numbered stack pages. Hub: [Home](Home).
 
-            ## The Interview
+```bash
+git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
+cd AMOURANTHRTX && ./linux.sh run
+```
 
-            See [Home](Home) Interview block and the numbered wiki pages for commands, env tables, and Expert citations.
+---
 
-            ```bash
-            git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
-            cd AMOURANTHRTX && ./linux.sh run
-            ```
+**Next:** [Home](Home) · [Legends](Legends)
 
-            ---
-
-            **Next:** [Home](Home) · [Legends](Legends)
-
-            **AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

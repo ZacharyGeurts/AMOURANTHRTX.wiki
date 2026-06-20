@@ -1,40 +1,34 @@
-            *Dave Perry · Issue 28 · [Home](Home) · [Legends](Legends)*
+*Dave Perry · Issue 28 · [Home](Home) · [Legends](Legends)*
 
-            ## Appeal
+# AMOURANTHRTX — Issue 28
 
-            Issue 28 recruits with rose-gold cowgirl magnetism — age 32, beautiful emblem proof that one canvas holds premium stylized character *and* a field die.
+## Appeal
 
-            ## BIG GRIN Cover
+Issue 28 recruits — rose-gold Amouranth (32), one canvas, Field Die default.
 
-            ![Issue 28](images/heroes/main_hero_amouranthrtx.png)
+## Cover
 
-            <p align="center"><img src="images/heroes/main_hero_amouranthrtx.png" width="85%" alt="Issue 28" /></p>
+![Page 14 — AMOURANTHRTX](images/pages/14-article-28-amouranthrtx.png)
 
-            # AMOURANTHRTX — Issue 28
+<p align="center"><img src="images/pages/14-article-28-amouranthrtx.png" width="72%" alt="Page 14 — AMOURANTHRTX" /></p>
 
-## Cast Energy
+*Page **14 of 22** · Issues 28 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
-| Cast | Age | Energy |
-|------|-----|--------|
-| **Amouranth** | **32** | Rose-gold recruitment · FIG C · Ammo ✦ |
+## The Legend
 
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+AMOURANTHRTX Vulkan field computer. Jim Lee homage · Tide Temple legend.
 
-            ## The Legend
+## The Interview
 
-            AMOURANTHRTX is the Vulkan field computer: one canvas, Field Die default, thermo accountant every dispatch. Jim Lee homage · Tide Temple legend.
+Commands and env tables on the numbered stack pages. Hub: [Home](Home).
 
-            ## The Interview
+```bash
+git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
+cd AMOURANTHRTX && ./linux.sh run
+```
 
-            See [Home](Home) Interview block and the numbered wiki pages for commands, env tables, and Expert citations.
+---
 
-            ```bash
-            git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
-            cd AMOURANTHRTX && ./linux.sh run
-            ```
+**Next:** [Home](Home) · [Legends](Legends)
 
-            ---
-
-            **Next:** [Home](Home) · [Legends](Legends)
-
-            **AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

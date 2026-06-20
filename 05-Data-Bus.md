@@ -4,25 +4,15 @@
 
 Rosa’s nervous system with beautiful operators — Ellie on the wheel (Issue 43), Ammo glamorous on the telemetry spine (Issue 45). 64 slots; one spine; magazine-grade observability.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/stack/data_bus/01_ellie.png) | ![Cover 2](images/wiki/stack/data_bus/02_techs.png) | ![Cover 3](images/wiki/stack/data_bus/03_amouranth.png) |
+![Page 7 — Data Bus](images/pages/07-05-data-bus.png)
 
-<p align="center">
-  <img src="images/wiki/stack/data_bus/01_ellie.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/stack/data_bus/02_techs.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/stack/data_bus/03_amouranth.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/07-05-data-bus.png" width="72%" alt="Page 7 — Data Bus" /></p>
+
+*Page **7 of 22** · Issues 43–45 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **Rosa Parks & the Bus** — humans steer; logic rides shotgun.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| Bus operator | **43** | Captain Ellie | `data_bus[64]` · slot 42 |
-| Tech pair | **44** | Gil Kane clarity | registry · VGA · FAT |
-| Telemetry queen | **45** | Amouranth · 32 | packToDataBus |
 
 ## Cast Energy
 
@@ -32,6 +22,7 @@ Rosa’s nervous system with beautiful operators — Ellie on the wheel (Issue 4
 | 45 | **Amouranth** · 32 | Telemetry queen spine | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 Issue 43: Ellie cute at the wheel, never -1. Issue 44: two techs map 64 slots. Issue 45: glamour on the spine because telemetry deserves magazine composition.

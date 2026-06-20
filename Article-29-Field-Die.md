@@ -1,24 +1,26 @@
 *Dave Perry · Issue 29 · [Home](Home) · [Legends](Legends)*
 
+# The Field Die — Issue 29
+
 ## Appeal
 
-Big Grin terror with appeal — guest RAM on GPU, `C:\>` inside Vulkan, scientists fleeing registry heat on the cover.
+Big Grin — guest RAM on GPU, `C:\>` inside Vulkan.
 
-## BIG GRIN Cover
+## Cover
 
-![Issue 29](images/heroes/main_hero_field_die.png)
+![Page 15 — The Field Die](images/pages/15-article-29-field-die.png)
 
-<p align="center"><img src="images/heroes/main_hero_field_die.png" width="85%" alt="Issue 29" /></p>
+<p align="center"><img src="images/pages/15-article-29-field-die.png" width="72%" alt="Page 15 — The Field Die" /></p>
 
-# The Field Die — Issue 29
+*Page **15 of 22** · Issues 29 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 ## The Legend
 
-64 MiB die · FieldSocket every dispatch · FieldX86Core lineage · F10 reset · tamper abort xenomorph frame.
+64 MiB die · FieldSocket every dispatch · FieldX86Core · F10 reset.
 
 ## The Interview
 
-See [Home](Home) Interview block and the numbered wiki pages for commands, env tables, and Expert citations.
+Commands and env tables on the numbered stack pages. Hub: [Home](Home).
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX

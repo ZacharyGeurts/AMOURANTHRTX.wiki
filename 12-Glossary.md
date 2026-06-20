@@ -4,25 +4,15 @@
 
 Definitions with magazine confidence — Ellie reads terms in THERMO_PINK; Ammo points at recruitment words in rose-gold. Sober professor on Issue 34; beautiful leads on 35–36.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/start/glossary/01_professor.png) | ![Cover 2](images/wiki/start/glossary/02_ellie.png) | ![Cover 3](images/wiki/start/glossary/03_amouranth.png) |
+![Page 3 — Glossary](images/pages/03-12-glossary.png)
 
-<p align="center">
-  <img src="images/wiki/start/glossary/01_professor.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/start/glossary/02_ellie.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/start/glossary/03_amouranth.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/03-12-glossary.png" width="72%" alt="Page 3 — Glossary" /></p>
+
+*Page **3 of 22** · Issues 34–36 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **The Numbers** — Landauer in the margins, entropy in the log.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| Professor dict | **34** | Sober terms | Field Die · bus · FCC |
-| Ellie reads | **35** | Captain Ellie | glossary · ELLIE categories |
-| Ammo pointer | **36** | Amouranth · 32 | GPL · 3% · hotswap |
 
 ## Cast Energy
 
@@ -32,6 +22,7 @@ Definitions with magazine confidence — Ellie reads terms in THERMO_PINK; Ammo 
 | 36 | **Amouranth** · 32 | Pointer glamour wash | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 Issue 34 is the sober dictionary professors cite. Issue 35 is Ellie making grep romantic. Issue 36 is Ammo proving emblem glamour and GPL honesty coexist.

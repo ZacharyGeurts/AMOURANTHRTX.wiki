@@ -1,33 +1,39 @@
-# Memoriums & Credits — AMOURANTH FOREVER
+# Memoriums & Credits
 
-## Appeal
+## Cover
 
-Credits with feminine glow — beautiful **Amouranth** (32) and **Ellie Fier** (THERMO_PINK) documented honestly. Cover material is [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md); markdown wins over OCR.
+![Page 22 — Memoriums & Credits](images/pages/22-memoriums.png)
+
+<p align="center"><img src="images/pages/22-memoriums.png" width="72%" alt="Page 22 — Memoriums & Credits" /></p>
+
+*Page **22 of 22** · Issues credits · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+
+Full credits hub also on [Home](Home).
 
 ## In Memoriam
 
 | Dedication | For |
 |------------|-----|
 | **The Tide Temple** | Every `./linux.sh` banner |
-| **Big Grin** | Guest RAM and the grin when `C:\>` answers |
-| **Rosa Parks & the Bus** | Human at the wheel · Never -1 |
+| **Big Grin** | Guest RAM · `C:\>` inside Vulkan |
+| **Rosa Parks & the Bus** | Never -1 |
 | **Captain Ellie** | ELLIE at 3 AM |
-| **The Numbers** | Landauer · Bennett · entropy in the log |
+| **The Numbers** | Landauer · Bennett |
 
-## Present-Day Cast (20 June 2026)
+## Present-Day Cast
 
-| Cast | Age | Look | Sources |
-|------|-----|------|---------|
-| **Amouranth** | **32** (b. 2 Dec 1993) | Red-auburn hair, hat, denim, pink-red V-neck | [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md) |
-| **Captain Ellie** | not public | Night-owl musician; THERMO_PINK ELLIE | [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md) |
+| Cast | Age | Look |
+|------|-----|------|
+| **Amouranth** | **32** | Red-auburn · rose-gold energy |
+| **Captain Ellie** | not public | **Brunette** · THERMO_PINK |
 
-Focus: [ENERGY_IMAGES](md/meta/ENERGY_IMAGES.md) · Regenerate: `python3 scripts/gen_full_wiki.py`
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
 ## Individuals & Groups
 
-Zachary Robert Geurts · Amouranth · Captain Ellie · Grok · Inigo Quilez · Landauer · Bennett · Dave Perry tone homage · Khronos · id Software lineage · Nintendo / Sega legends.
+Zachary Robert Geurts · Amouranth · Captain Ellie · Grok · Inigo Quilez · Landauer · Bennett · Khronos · id · Nintendo/Sega legends.
 
-Full tables in prior Memoriums revision — see repo history. Engine: [AMOURANTHRTX](https://github.com/ZacharyGeurts/AMOURANTHRTX).
+[Engine repo](https://github.com/ZacharyGeurts/AMOURANTHRTX)
 
 ---
 

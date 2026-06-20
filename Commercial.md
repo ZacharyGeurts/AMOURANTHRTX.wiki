@@ -1,48 +1,27 @@
-        # Commercial Licensing & the 3% Model — Issues 73–75
+# Commercial Licensing — 73–75
 
-        ## Appeal
+## Appeal
 
-        Honest licensing with magazine ads — rose-gold main hero energy, propalactic fields, thermo accountant receipt printer. GPL free path stays loud; 3% commercial stays transparent.
+GPL free · 3% commercial — transparent licensing.
 
-        ## BIG GRIN Covers
+## Cover
 
-        | Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/ads/ad_amouranthrtx_main.png) | ![Cover 2](images/ads/ad_propagalactic_fields.png) | ![Cover 3](images/ads/ad_thermo_accountant.png) |
+![Page 17 — Commercial Licensing](images/pages/17-commercial.png)
 
-<p align="center">
-  <img src="images/ads/ad_amouranthrtx_main.png" width="32%" alt="Cover 1" />
-  <img src="images/ads/ad_propagalactic_fields.png" width="32%" alt="Cover 2" />
-  <img src="images/ads/ad_thermo_accountant.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/17-commercial.png" width="72%" alt="Page 17 — Commercial Licensing" /></p>
 
-        ## The Interview
+*Page **17 of 22** · Issues 73–75 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
-        | Use Case | License | Cost |
-        |----------|---------|------|
-        | Non-commercial / open | GPL v3+ | Free |
-        | Commercial shipping | 3% of revenue | 1% creator · 2% branding |
+## The Legend
 
-        Same features in free tier — telemetry, headless, hybrid behavior. Commercial changes legal terms for proprietary shipping.
+Same features in free tier; commercial changes legal terms for shipping.
 
-        ```bash
-        AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=N ./build/bin/Linux/AMOURANTHRTX
-        ```
+## The Interview
 
-        ## Beginner
+GPL v3+ non-commercial · 3% revenue commercial (1% creator · 2% branding).
 
-        GPL v3+ for non-commercial. Read [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md) for cast licensing context on emblem use.
+---
 
-        ## Intermediate
+**Next:** [WorkingWithGrok](WorkingWithGrok)
 
-        3% buys iteration velocity, observability, headless CI, small auditable host vs heavy middleware.
-
-        ## Expert
-
-        Value comparison tables in repo docs. Ammo & Nick branding on commercial path.
-
-        ---
-
-        **Next:** [WorkingWithGrok](WorkingWithGrok)
-
-        **AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

@@ -1,68 +1,84 @@
-# AMOURANTHRTX Field Guide — Issues 28–30
+# AMOURANTHRTX — BIG GRIN Field Guide
 
-## Appeal
+**22 pages · 22 images.** This page is the hub — credits, memoriums, cast truth, and the full map. Technical tiers live on each numbered page.
 
-**We love appeal.** Three hero covers you want on your coffee table — rose-gold Amouranth (32), THERMO_PINK Ellie, Friends duo energy on Issue 30. Slightly girly [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md) magnetism; engineering you can grep underneath.
+## Cover
 
-## BIG GRIN — Issues 28 · 29 · 30
+![Page 1 — AMOURANTHRTX Field Guide](images/pages/01-home.png)
 
-| Issue 28 — AMOURANTHRTX | Issue 29 — Field Die | Issue 30 — AMOURANTH FOREVER |
-| :---: | :---: | :---: |
-| ![Issue 28](images/heroes/main_hero_amouranthrtx.png) | ![Issue 29](images/heroes/main_hero_field_die.png) | ![Issue 30](images/heroes/main_hero_friends.png) |
+<p align="center"><img src="images/pages/01-home.png" width="72%" alt="Page 1 — AMOURANTHRTX Field Guide" /></p>
 
-<p align="center">
-  <img src="images/heroes/main_hero_amouranthrtx.png" width="32%" alt="Issue 28" />
-  <img src="images/heroes/main_hero_field_die.png" width="32%" alt="Issue 29" />
-  <img src="images/heroes/main_hero_friends.png" width="32%" alt="Issue 30" />
-</p>
+*Page **1 of 22** · Issues 28–30 hub · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
-> *In memoriam: The Tide Temple · Big Grin · Rosa Parks & the Bus — three covers, one engine.*
+## Credits
 
-| Cover | Issue | Legend | Style homage |
-|-------|-------|--------|--------------|
-| AMOURANTHRTX | **28** | [Tide Temple](Legends#issue-28--amouranthrtx--legend-the-tide-temple) | Jim Lee · Issue 1 |
-| Field Die | **29** | [Big Grin](Legends#issue-29--the-field-die--legend-big-grin) | Kirby · Issue 10 |
-| AMOURANTH FOREVER | **30** | [Rosa's Bus](Legends#issue-30--amouranth-forever--legend-rosa-parks--the-bus) | Marie Severin · Issue 14 |
+**Zachary Robert Geurts** MCSE+I — architect, BIG GRIN, Gladstone Michigan. `linux.sh` ritual keeper.
 
-## Cast Energy
+**Engine:** [AMOURANTHRTX](https://github.com/ZacharyGeurts/AMOURANTHRTX) · **NextGeneration:** [covers archive](https://github.com/ZacharyGeurts/NextGeneration) · **Rating:** [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
 
-| Friend | Age | Energy | Role |
-|--------|-----|--------|------|
-| **Amouranth** | **32** | Rose-gold cowgirl radiance | Emblem · wallpaper proof |
-| **Captain Ellie** | not public | THERMO_PINK grep glow | ELLIE logs · status block |
-| **Friends duo** | — | Issue 30 FIG C · Friends ✦ | Bus theology · fabric |
+Homage comic covers — not official likenesses. Markdown and [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md) win over OCR on paint.
+
+## In Memoriam
+
+| Dedication | For |
+|------------|-----|
+| **The Tide Temple** | Every `./linux.sh` banner, every clean thermo run |
+| **Big Grin** | Guest RAM — the grin when `C:\>` answers inside Vulkan |
+| **Rosa Parks & the Bus** | Human at the wheel · logic rides shotgun · Never -1 |
+| **The Golden Era** | MS-DOS, QBASIC, COMMAND.COM, the 486 that lived to see Vulkan |
+| **Captain Ellie** | ELLIE at 3 AM — cute does not mean helpless |
+| **The Numbers** | Landauer · Bennett · entropy in the log, not the pitch deck |
+
+Full lineage: [Legends](Legends) · [Memoriums](Memoriums)
+
+## Present-Day Cast
+
+| Cast | Age | Look |
+|------|-----|------|
+| **Amouranth** | **32** (b. 2 Dec 1993) | Red-auburn hair, hat, denim, pink-red V-neck — rose-gold energy |
+| **Captain Ellie** (Ellie Fier) | not public | **Brunette**, cozy layers, THERMO_PINK grep glow |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
-## The Legend
+## What Ships (one breath)
 
-Issues 28–30 open the Next Generation arc. Issue 28 recruits — one canvas, Field Die default. Issue 29 is scare-and-grin: `C:\>` on a CRT that should not work. Issue 30 is bus theology: friends, fabric, forever.
-
-## The Interview
-
-**What ships today:** `x86.comp` + guest RAM SSBO + RTX-DOS 7.0 + AmouranthOS chrome + thermo accountant on every `Pipeline::dispatch_canvas`. Classic `CANVAS.comp` still swipes from Options.
+`x86.comp` + guest RAM SSBO + RTX-DOS 7.0 + AmouranthOS chrome + thermo accountant on every `Pipeline::dispatch_canvas`. Classic `CANVAS.comp` still swipes from Options.
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
 cd AMOURANTHRTX && ./linux.sh run
 ```
 
-Splash → desktop → status block → thermo lines you can grep. Sexy on the poster. Sober in the header.
+## 22 Pages · 22 Images
 
-## Beginner
+| # | Page | Issues |
+|---|------|--------|
+| **1** | [AMOURANTHRTX Field Guide](Home) | 28–30 hub |
+| **2** | [Getting Started](01-Getting-Started) | 31–33 |
+| **3** | [Glossary](12-Glossary) | 34–36 |
+| **4** | [Build & Run](11-Build-And-Run) | 64–66 |
+| **5** | [Architecture](02-Architecture) | 37–39 |
+| **6** | [Field Die](04-Field-Die) | 40–42 |
+| **7** | [Data Bus](05-Data-Bus) | 43–45 |
+| **8** | [AmmoOS](06-AmmoOS) | 46–48 |
+| **9** | [Emulators (CHIPS)](07-Emulators-CHIPS) | 49–51 |
+| **10** | [Canvas Shaders](08-Canvas-Shaders) | 52–54 |
+| **11** | [Field Fabric](03-Field-Fabric) | 55–57 |
+| **12** | [Thermo Accountant](09-Thermo-Accountant) | 58–60 |
+| **13** | [Observability](10-Observability) | 61–63 |
+| **14** | [AMOURANTHRTX](Article-28-AMOURANTHRTX) | 28 |
+| **15** | [The Field Die](Article-29-Field-Die) | 29 |
+| **16** | [AMOURANTH FOREVER](Article-30-Friends) | 30 |
+| **17** | [Commercial Licensing](Commercial) | 73–75 |
+| **18** | [Game Developers](GameDevelopers) | 67–69 |
+| **19** | [Performance](Performance) | 70–72 |
+| **20** | [Working with Grok](WorkingWithGrok) | 31–33 |
+| **21** | [Legends](Legends) | 28–75 index |
+| **22** | [Memoriums & Credits](Memoriums) | credits |
 
-Default runtime is **Field Die** (`x86.comp`). `aos_load` splash → AmouranthOS chrome → ELLIE logs. Keys: F1 adaptive · F7 camera reset · F10 die reset.
+**Start here:** [01-Getting-Started](01-Getting-Started) · **Articles:** [28](Article-28-AMOURANTHRTX) · [29](Article-29-Field-Die) · [30](Article-30-Friends)
 
-## Intermediate
-
-| Kind | Shader | Push |
-|------|--------|------|
-| `X86Fields` | `x86`, `aos_load` | `FieldSocket` + die SSBO |
-| `Classic` | `CANVAS`, `Amouranth`, … | `PushConstants` |
-
-## Expert
-
-Repo anchors: `Pipeline.hpp`, `FieldLayer.hpp`, `FieldPlatform.hpp`, `x86.comp`, `CHIPS/`. `FIELD_LAYOUT_VERSION = 5`.
+Regenerate: `python3 scripts/gen_full_wiki.py`
 
 ---
 

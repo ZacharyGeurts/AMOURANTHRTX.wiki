@@ -4,25 +4,15 @@
 
 Grep is love — Ellie romance on Issue 61, Amouranth status-block glamour on 62, dawn CI on 63. Magazine telemetry; professor numbers.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/physics/observability/01_ellie.png) | ![Cover 2](images/wiki/physics/observability/02_amouranth.png) | ![Cover 3](images/wiki/physics/observability/03_ci.png) |
+![Page 13 — Observability](images/pages/13-10-observability.png)
 
-<p align="center">
-  <img src="images/wiki/physics/observability/01_ellie.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/physics/observability/02_amouranth.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/physics/observability/03_ci.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/13-10-observability.png" width="72%" alt="Page 13 — Observability" /></p>
+
+*Page **13 of 22** · Issues 61–63 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **Captain Ellie** — status blocks that tell the truth at 3 AM.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| ELLIE grep | **61** | Captain Ellie | categories · file:line |
-| Status block | **62** | Amouranth · 32 | FPS · VRAM · GPU ms |
-| HEADLESS CI | **63** | CI nerd | probes · exit codes |
 
 ## Cast Energy
 
@@ -32,6 +22,7 @@ Grep is love — Ellie romance on Issue 61, Amouranth status-block glamour on 62
 | 62 | **Amouranth** · 32 | Status block glamour | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 Observability is romance — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.

@@ -4,25 +4,15 @@
 
 Propalactic spirals deserve magazine composition — Ammo on the rose swirl (Issue 56), physicists sober on 55, Landauer bridge on 57. Sexy field; sober CFL.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/physics/field_fabric/01_physicists.png) | ![Cover 2](images/wiki/physics/field_fabric/02_amouranth.png) | ![Cover 3](images/wiki/physics/field_fabric/03_professor.png) |
+![Page 11 — Field Fabric](images/pages/11-03-field-fabric.png)
 
-<p align="center">
-  <img src="images/wiki/physics/field_fabric/01_physicists.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/physics/field_fabric/02_amouranth.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/physics/field_fabric/03_professor.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/11-03-field-fabric.png" width="72%" alt="Page 11 — Field Fabric" /></p>
+
+*Page **11 of 22** · Issues 55–57 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **Landauer & Bennett** — entropy production in the log.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| Phi thermo flow | **55** | Physicists | Phi · Thermo · Flow |
-| Spiral Ammo | **56** | Amouranth · 32 | propalactic inject |
-| Landauer bridge | **57** | Professor | hardwareFabric |
 
 ## Cast Energy
 
@@ -31,6 +21,7 @@ Propalactic spirals deserve magazine composition — Ammo on the rose swirl (Iss
 | 56 | **Amouranth** · 32 | Spiral field rose swirl | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. Issue 56: glamour on spirals; CFL guard prevents NaN.

@@ -4,25 +4,15 @@
 
 Desktop religion with rose-gold Start menu energy — Amouranth chrome on Issue 46, Ellie admin glow on 47, DOS fan scared face on 48. Taskbar theology you *want* on your wallpaper.
 
-## BIG GRIN Covers
+## Cover
 
-| Cover 1 | Cover 2 | Cover 3 |
-| :---: | :---: | :---: |
-| ![Cover 1](images/wiki/stack/ammoos/01_amouranth.png) | ![Cover 2](images/wiki/stack/ammoos/02_ellie.png) | ![Cover 3](images/wiki/stack/ammoos/03_dosfan.png) |
+![Page 8 — AmmoOS](images/pages/08-06-ammoos.png)
 
-<p align="center">
-  <img src="images/wiki/stack/ammoos/01_amouranth.png" width="32%" alt="Cover 1" />
-  <img src="images/wiki/stack/ammoos/02_ellie.png" width="32%" alt="Cover 2" />
-  <img src="images/wiki/stack/ammoos/03_dosfan.png" width="32%" alt="Cover 3" />
-</p>
+<p align="center"><img src="images/pages/08-06-ammoos.png" width="72%" alt="Page 8 — AmmoOS" /></p>
+
+*Page **8 of 22** · Issues 46–48 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 > *In memoriam: **The Golden Era** — MS-DOS desktop culture meets RTX chrome.*
-
-| Cover | Issue | Cast | Packs |
-|-------|-------|------|-------|
-| Start menu | **46** | Amouranth · 32 | `FieldAmouranthOs::boot` |
-| Desktop admin | **47** | Captain Ellie | texture sync · emu gating |
-| COMMAND.COM | **48** | DOS fan | RTX-DOS 7.0 · shutdown |
 
 ## Cast Energy
 
@@ -32,6 +22,7 @@ Desktop religion with rose-gold Start menu energy — Amouranth chrome on Issue 
 | 47 | **Ellie Fier** | Desktop admin soft glow | Ellie ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+
 ## The Legend
 
 AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA. Ellie administers sync without tick storms. Issue 48 is COMMAND.COM culture on the die.
