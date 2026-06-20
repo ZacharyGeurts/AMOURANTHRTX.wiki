@@ -2,7 +2,7 @@
 """Emit md/meta/ON_IMAGE_TEXT.md from panel definitions."""
 from pathlib import Path
 
-from gen_wiki_panels import panels
+from gen_wiki_panels import _with_cast_energy, heroes, panels
 
 out = Path(__file__).resolve().parents[1] / "md/meta/ON_IMAGE_TEXT.md"
 lines = [
@@ -13,7 +13,8 @@ lines = [
     "---",
     "",
 ]
-for p in panels():
+all_panels = _with_cast_energy(panels()) + heroes()
+for p in all_panels:
     lines += [
         f"## Issue {p.issue} — {p.title}",
         f"**File:** `images/{p.rel_path}`",
@@ -32,4 +33,4 @@ for p in panels():
     lines.append("")
 
 out.write_text("\n".join(lines))
-print(f"wrote {out} ({len(panels())} panels)")
+print(f"wrote {out} ({len(all_panels)} panels)")

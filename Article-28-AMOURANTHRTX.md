@@ -1,31 +1,40 @@
-*Dave Perry · Issues 28 · [Home](Home) · [Legends](Legends)*
+            *Dave Perry · Issue 28 · [Home](Home) · [Legends](Legends)*
 
-## BIG GRIN Cover
+            ## Appeal
 
-![Issue 28 — AMOURANTHRTX](images/heroes/main_hero_amouranthrtx.png)
+            Issue 28 recruits with rose-gold cowgirl magnetism — age 32, beautiful emblem proof that one canvas holds premium stylized character *and* a field die.
 
-<p align="center"><img src="images/heroes/main_hero_amouranthrtx.png" width="85%" alt="Issue 28 — AMOURANTHRTX" /></p>
+            ## BIG GRIN Cover
 
-# AMOURANTHRTX — The Engine That Refused to Pick One Personality
+            ![Issue 28](images/heroes/main_hero_amouranthrtx.png)
 
-**Artist rendition:** Oil on canvas, biomechanical cathedral. Glamorous crew, comedic terror faces, xenomorph-as-metaphor for **unauthorized memory mutation**.  
-**OCR note:** Painting garbled *"Tide Temple Incident"* and *"skin"* — corrected below.
+            <p align="center"><img src="images/heroes/main_hero_amouranthrtx.png" width="85%" alt="Issue 28" /></p>
 
----
+            # AMOURANTHRTX — Issue 28
 
-Holy silicon. I have seen engines that ray-march. I have seen engines that emulate DOS badly enough to void your warranty. **AMOURANTHRTX does both**, shares one `rtx()` throne, and logs thermo entropy while a cowboy-hat emblem watches from the classic canvas path like she owns the place. She kind of does.
+## Cast Energy
 
-**What ships today:** Default runtime is the **Field Die** — GPU guest RAM, `x86.comp`, RTX-DOS 7.0, AmouranthOS chrome. Classic **CANVAS.comp** SDF worlds still swipe in from Options when you want pure art iteration.
+| Cast | Age | Energy |
+|------|-----|--------|
+| **Amouranth** | **32** | Rose-gold recruitment · FIG C · Ammo ✦ |
 
-```bash
-git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
-cd AMOURANTHRTX
-./linux.sh run
-```
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
-Hybrid Vulkan 1.4+. Adaptive resolution. Sealed `TotalTime`. Thermo accountant on every dispatch. The xenomorph in the painting is **`tamper abort`** — the engine's love language.
+            ## The Legend
 
-**Memorium:** *The Tide Temple* — every water-banner build ritual.  
-**Credits:** Zachary Geurts, Amouranth (emblem), Captain Ellie / ELLIE, Grok, Khronos Vulkan, SDL3. Full list: [MEMORIUMS.md](../Memoriums).
+            AMOURANTHRTX is the Vulkan field computer: one canvas, Field Die default, thermo accountant every dispatch. Jim Lee homage · Tide Temple legend.
 
-**AMOURANTH FOREVER** — sexy on the poster, sober in the logs.
+            ## The Interview
+
+            See [Home](Home) Interview block and the numbered wiki pages for commands, env tables, and Expert citations.
+
+            ```bash
+            git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
+            cd AMOURANTHRTX && ./linux.sh run
+            ```
+
+            ---
+
+            **Next:** [Home](Home) · [Legends](Legends)
+
+            **AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

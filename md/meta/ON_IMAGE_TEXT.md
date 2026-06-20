@@ -489,3 +489,43 @@ HEADLESS=1 + MAX_FRAMES=N + RTX_PROBES=1 for batch dawn runs. Nerd sober on exit
 Pipeline cache skipped if hotswap still running at exit.
 
 ---
+
+## Issue 28 — AMOURANTHRTX
+**File:** `images/heroes/main_hero_amouranthrtx.png`
+**FIG A:** FIG A · rtx() (die)
+**FIG B:** FIG B · Jim Lee (dave)
+**Equation:** `FieldComputer = Host + SSBO + dispatch`
+**Callout:** ONE CANVAS. BEAUTIFUL RTX.
+**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+
+AMOURANTHRTX is the Vulkan field computer you want on your wall: one canvas, Field Die default, thermo accountant every dispatch.
+
+Amouranth age 32 leads the rose-gold recruitment energy. Clone, ./linux.sh run, watch aos_load prove the pipeline is real.
+
+---
+
+## Issue 29 — THE FIELD DIE
+**File:** `images/heroes/main_hero_field_die.png`
+**FIG A:** FIG A · SSBO (die)
+**FIG B:** FIG B · Kirby (dos)
+**Equation:** `x86.comp + 64 MiB die`
+**Callout:** GRIN WHEN IT BOOTS.
+
+Guest RAM on GPU. C:\> inside Vulkan. Big Grin when the console answers — appeal and terror in one issue.
+
+FieldSocket every dispatch. Tamper abort keeps the xenomorph honest.
+
+---
+
+## Issue 30 — AMOURANTH FOREVER
+**File:** `images/heroes/main_hero_friends.png`
+**FIG A:** FIG A · Bus (bus)
+**FIG B:** FIG B · Rosa (rosa)
+**Equation:** `God = 1D · BusSlots = 64`
+**Callout:** FRIENDS SHIP. APPEAL STAYS.
+
+Issue 30 is bus theology with beautiful energy: Amouranth rose-gold on the emblem, Ellie THERMO_PINK on grep.
+
+Phi · Thermo · Flow fabrics cross-couple. Friends ship. Numbers stay honest. Never -1.
+
+---

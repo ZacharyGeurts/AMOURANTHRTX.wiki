@@ -1,5 +1,9 @@
 # Architecture — Issues 37–39
 
+## Appeal
+
+Layers that stack like a magazine spread — Ammo on the couch of dispatch graphs (Issue 38), professors on the blueprint, one scared nerd learning hybrid RT and x86 share a heartbeat. Glamour sells; headers settle.
+
 ## BIG GRIN Covers
 
 | Cover 1 | Cover 2 | Cover 3 |
@@ -12,74 +16,51 @@
   <img src="images/wiki/stack/architecture/03_nerd.png" width="32%" alt="Cover 3" />
 </p>
 
-> *In memoriam: **Khronos** — the API throne behind every `rtx()` dispatch we pretend is casual.*
+> *In memoriam: **Khronos** — the API throne behind every `rtx()` dispatch.*
 
 | Cover | Issue | Cast | Packs |
 |-------|-------|------|-------|
 | Blueprint | **37** | Professors | host → Navigator → Pipeline |
-| Layer couch | **38** | Ammo · magazine pose | RayCanvas · dispatch |
-| rtx() scared | **39** | Pipeline nerd | Classic TLAS vs x86 compute |
+| Layer couch | **38** | Amouranth · 32 | RayCanvas · dispatch |
+| rtx() scared | **39** | Pipeline nerd | Classic TLAS vs x86 |
 
----
+## Cast Energy
 
+| Cover | Cast | Energy | FIG C |
+|-------|------|--------|-------|
+| 38 | **Amouranth** · 32 | Layer couch rose light | Ammo ✦ |
+
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 ## The Legend
 
-Issue 37 is the sober blueprint — small host, fat GPU field computer, professors who read headers for fun. Issue 38 is Ammo on the couch of layers: sexy-tame proof that **glamour and dispatch graphs coexist**. Issue 39 is the nerd who just learned hybrid RT and x86 compute share a heartbeat — scared face, honest stack.
-
-*The brain does not simulate the universe. Rosa steers. The die and fabric do the sweating.*
-
----
+Issue 37: sober blueprint — small host, fat GPU. Issue 38: sexy-tame proof glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest.
 
 ## The Interview
 
-Architecture in AMOURANTHRTX is deliberately **lopsided** — and that is the feature. `main.cpp` breaks a sweat opening SDL3. Almost everything interesting happens in `Pipeline::dispatch_canvas` and whichever `.comp` is live.
-
-Per frame, simplified gospel:
-
 ```
 input → pack FieldSocket or PushConstants
-      → FieldLayer::pumpAll (DOS subsystems tick)
+      → FieldLayer::pumpAll
       → thermo accountant fill
       → dispatch active canvas
       → present
 ```
 
-`rtx()` holds Vulkan, TLAS on classic path, `GPUFabric`, sealed `TotalTime`. Hybrid HW RT + RTXGI: classic only (F2/F3). **x86 is compute field console** — different layout, same fabric images bound 8–10.
-
-Ammo on Issue 38 is not decoration. She is proof one binary holds premium stylized chrome **and** a field die. Ellie watches ELLIE categories through the whole stack.
-
----
+`rtx()` holds Vulkan, TLAS (classic), `GPUFabric`, sealed `TotalTime`. Hybrid HW RT + RTXGI: classic only (F2/F3).
 
 ## Beginner
 
-Small host, fat GPU:
-
-`main.cpp` → `Navigator` → `RayCanvas` + `Pipeline` + `FieldLayer` + emulators.
-
-Almost everything interesting happens in `Pipeline::dispatch_canvas` and the active `.comp`.
-
----
+`main.cpp` → `Navigator` → `RayCanvas` + `Pipeline` + `FieldLayer`. Interesting work in `dispatch_canvas`.
 
 ## Intermediate
 
-Per-frame: input → pack FieldSocket or PushConstants → `FieldLayer::pumpAll` → thermo fill → dispatch → present.
-
-`rtx()` holds Vulkan, TLAS (classic), `GPUFabric`, sealed `TotalTime`.
-
-Hybrid HW RT + RTXGI: classic path only (F2/F3). x86 is compute field console.
-
----
+Per-frame gospel above. x86 is compute field console; classic is SDF swipe path.
 
 ## Expert
 
-**Classic bindings:** HDR 0–1, accountant 2, materials 4, audio 6, TLAS 7, fabric 8–10.
-
-**Field bindings:** image 0, die SSBO 1, accountant 2, fabric 8–10, chrome 11–14.
-
-`updateHardwareFromAnalogFields()` drives `rtx().hardwareFabric` from fabric aggregates.
+Classic bindings 0–10; Field bindings image 0, die SSBO 1, accountant 2, fabric 8–10, chrome 11–14. `updateHardwareFromAnalogFields()` drives `rtx().hardwareFabric`.
 
 ---
 
-**Next:** [04-Field-Die](04-Field-Die) · [Brain & Bus](Article-Brain-And-Bus)
+**Next:** [04-Field-Die](04-Field-Die)
 
-**AMOURANTH FOREVER** — branding loud; physics with units.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

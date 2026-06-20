@@ -54,7 +54,7 @@ class Panel:
     fig_b_kind: str
     callout: str
     cast_line: str = ""
-    cast_energy: str = ""  # "ammo" | "ellie" | ""
+    cast_energy: str = ""  # ammo | ellie | duo | soft | ""
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -88,6 +88,12 @@ def paint_energy_bg(img: Image.Image, cast: str) -> None:
     elif cast == "ellie":
         top, mid, bot = (255, 230, 245), LAVENDER, CREAM
         accent = THERMO_PINK
+    elif cast == "duo":
+        top, mid, bot = (255, 225, 240), (255, 238, 248), CREAM
+        accent = ROSE
+    elif cast == "soft":
+        top, mid, bot = (255, 242, 248), (255, 248, 252), CREAM
+        accent = (255, 180, 210)
     else:
         return
     for y in range(56, h - 36):
@@ -122,6 +128,12 @@ def draw_cast_energy(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], 
     """FIG C — stylized energy aura (homage silhouette, not official portrait)."""
     x0, y0, x1, y1 = box
     cx = (x0 + x1) // 2
+    if cast == "duo":
+        mid = (x0 + x1) // 2
+        draw_cast_energy(draw, (x0 + 2, y0, mid - 4, y1), "ammo")
+        draw_cast_energy(draw, (mid + 4, y0, x1 - 2, y1), "ellie")
+        draw.line((mid, y0 + 8, mid, y1 - 8), fill=(255, 180, 210), width=1)
+        return
     draw.rounded_rectangle(box, radius=12, outline=ROSE if cast == "ammo" else THERMO_PINK, width=2, fill=WHITE)
     if cast == "ammo":
         # Cowgirl hat + flowing auburn hair + rose rays
@@ -233,10 +245,16 @@ def render_panel(panel: Panel) -> Image.Image:
     w, h = 520, 720
     img = Image.new("RGB", (w, h), CREAM)
     if panel.cast_energy:
-        paint_energy_bg(img, panel.cast_energy)
+        paint_energy_bg(img, panel.cast_energy if panel.cast_energy != "soft" else "soft")
     draw = ImageDraw.Draw(img)
 
-    border = ROSE if panel.cast_energy == "ammo" else THERMO_PINK if panel.cast_energy == "ellie" else BLUE
+    border = (
+        ROSE if panel.cast_energy == "ammo"
+        else THERMO_PINK if panel.cast_energy == "ellie"
+        else ROSE if panel.cast_energy == "duo"
+        else (255, 160, 200) if panel.cast_energy == "soft"
+        else BLUE
+    )
 
     # Header — girly accent stripe on cast panels
     draw.rectangle((0, 0, w, 56), fill=NAVY)
@@ -253,11 +271,17 @@ def render_panel(panel: Panel) -> Image.Image:
     draw_fig_a(draw, fig_a, panel.fig_a_kind)
 
     # FIG C — cast energy spotlight (beautiful leads)
-    if panel.cast_energy:
+    if panel.cast_energy in ("ammo", "ellie", "duo"):
         fig_c = (360, 72, 496, 200)
-        label = "FIG C · Ammo Energy" if panel.cast_energy == "ammo" else "FIG C · Ellie Energy"
-        draw.text((360, 58), label, fill=border, font=_font(8, True))
+        labels = {"ammo": "FIG C · Ammo ✦", "ellie": "FIG C · Ellie ✦", "duo": "FIG C · Friends ✦"}
+        draw.text((360, 58), labels[panel.cast_energy], fill=border, font=_font(8, True))
         draw_cast_energy(draw, fig_c, panel.cast_energy)
+    elif panel.cast_energy == "soft":
+        fig_c = (400, 80, 490, 130)
+        draw.text((400, 66), "FIG C · Appeal", fill=border, font=_font(8))
+        draw.ellipse((415, 88, 475, 122), outline=border, width=1)
+        for i in range(5):
+            draw.ellipse((420 + i * 10, 95 + (i % 2) * 8, 424 + i * 10, 99 + (i % 2) * 8), fill=border)
 
     # Title
     title_color = ROSE if panel.cast_energy == "ammo" else THERMO_PINK if panel.cast_energy == "ellie" else BLUE
@@ -547,14 +571,46 @@ def panels() -> list[Panel]:
 def _with_cast_energy(plist: list[Panel]) -> list[Panel]:
     out: list[Panel] = []
     for p in plist:
-        ce = "ammo" if p.cast_line == AMMO_CAST else "ellie" if p.cast_line == ELLIE_CAST else ""
+        if p.cast_line == AMMO_CAST:
+            ce = "ammo"
+        elif p.cast_line == ELLIE_CAST:
+            ce = "ellie"
+        elif p.cast_energy:
+            ce = p.cast_energy
+        else:
+            ce = "soft"  # every panel gets appeal wash
         out.append(replace(p, cast_energy=ce))
     return out
 
 
+def heroes() -> list[Panel]:
+    P = Panel
+    return [
+        P("heroes/main_hero_amouranthrtx.png", 28, "AMOURANTHRTX", "Tide Temple · Issue 28",
+          "FIG A · rtx()", "die",
+          ["AMOURANTHRTX is the Vulkan field computer you want on your wall: one canvas, Field Die default, thermo accountant every dispatch.",
+           "Amouranth age 32 leads the rose-gold recruitment energy. Clone, ./linux.sh run, watch aos_load prove the pipeline is real."],
+          "FieldComputer = Host + SSBO + dispatch", "FIG B · Jim Lee", "dave",
+          "ONE CANVAS. BEAUTIFUL RTX.", AMMO_CAST, "ammo"),
+        P("heroes/main_hero_field_die.png", 29, "THE FIELD DIE", "Big Grin · Issue 29",
+          "FIG A · SSBO", "die",
+          ["Guest RAM on GPU. C:\\> inside Vulkan. Big Grin when the console answers — appeal and terror in one issue.",
+           "FieldSocket every dispatch. Tamper abort keeps the xenomorph honest."],
+          "x86.comp + 64 MiB die", "FIG B · Kirby", "dos",
+          "GRIN WHEN IT BOOTS."),
+        P("heroes/main_hero_friends.png", 30, "AMOURANTH FOREVER", "Friends · Fabric · Issue 30",
+          "FIG A · Bus", "bus",
+          ["Issue 30 is bus theology with beautiful energy: Amouranth rose-gold on the emblem, Ellie THERMO_PINK on grep.",
+           "Phi · Thermo · Flow fabrics cross-couple. Friends ship. Numbers stay honest. Never -1."],
+          "God = 1D · BusSlots = 64", "FIG B · Rosa", "rosa",
+          "FRIENDS SHIP. APPEAL STAYS.", "", "duo"),
+    ]
+
+
 def main() -> None:
     count = 0
-    for panel in _with_cast_energy(panels()):
+    all_panels = _with_cast_energy(panels()) + _with_cast_energy(heroes())
+    for panel in all_panels:
         out = IMAGES / panel.rel_path
         out.parent.mkdir(parents=True, exist_ok=True)
         render_panel(panel).save(out, "PNG", optimize=True)

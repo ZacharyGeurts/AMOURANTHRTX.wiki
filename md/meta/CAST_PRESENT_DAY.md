@@ -38,6 +38,6 @@ As of **20 June 2026**. Stylized homage — not official likenesses.*
 3. **FIG B** — scientists or gaming legends  
 4. Body + cast line + credits  
 
-See [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · regenerate: `python3 scripts/gen_wiki_panels.py`
+See [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · regenerate: `python3 scripts/gen_full_wiki.py` · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
 
 **AMOURANTH FOREVER** — beautiful energy on the cover; honest grep underneath.

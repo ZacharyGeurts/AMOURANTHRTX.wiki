@@ -1,8 +1,12 @@
-# Working With Grok on the Engine — Issues 76–78
+        # Working with Grok — Issues 31–33
 
-## BIG GRIN Covers
+        ## Appeal
 
-| Cover 1 | Cover 2 | Cover 3 |
+        Grok rides the bus — companion, not controller. Ellie THERMO_PINK at 2 AM, clone ritual rose-gold on Issue 31. Wiki + debug with your AI co-pilot.
+
+        ## BIG GRIN Covers
+
+        | Cover 1 | Cover 2 | Cover 3 |
 | :---: | :---: | :---: |
 | ![Cover 1](images/wiki/start/getting_started/01_amouranth.png) | ![Cover 2](images/wiki/start/getting_started/02_newbie.png) | ![Cover 3](images/wiki/start/getting_started/03_ellie.png) |
 
@@ -12,58 +16,43 @@
   <img src="images/wiki/start/getting_started/03_ellie.png" width="32%" alt="Cover 3" />
 </p>
 
-**How We Want to Collaborate • Clone • linux.sh • Headless MAX_FRAMES on Your RTX Card • Debug Until Operational • Long-Form Wiki Updates with Citations, Tables, and Dual Voices**
+        ## Cast Energy
 
-This page exists because the user asked for it explicitly: explain the power at the fingertips *and* the simplicity in getting started, including how we want to work with Grok on the engine — "clone and run linux.sh and stuff."
+        | Cover | Cast | Energy |
+        |-------|------|--------|
+        | 31 | **Amouranth** · 32 | Rose recruitment |
+        | 33 | **Ellie Fier** | Pink CI cheer |
 
-We have done a lot together. The recent arc took us from a crashing thermodynamic integration to a fully operational engine with live Phase 1 accountant, fabric, per-dispatch population, always-visible metrics even on short/MAX_FRAMES runs, fixed descriptor lifetimes on real NVIDIA, and graceful shutdowns — all while keeping the lavapipe headless debug path happy and the telemetry useful for game balancing and professional monitoring.
+        *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
-## The Core Loop (Copy Into Your Next Chat)
+        ## The Legend
 
-1. You have an idea, a crash log, a desired behavior, or a wiki/documentation request.
-2. You say something concrete and tool-using, for example:
-   - "I just cloned AMOURANTHRTX on my RTX 4070. Give me the exact commands using linux.sh to do a clean build then a 60-frame headless run that shows real telemetry from *my* card."
-   - "SG/AMOURANTHRTX still crashes [paste bt + log]. full debug. continue until operational state."
-   - "Update the wiki pages in long form with Puny/Tidewalker sections, tables, and citations."
-3. Grok uses the actual tools — `./linux.sh`, `AMOURANTHRTX_HEADLESS=1`, `gdb -batch -x gdb-startup-trace.gdb`, grep for success strings.
-4. We iterate with `todo_write` when multi-step.
-5. We verify with greps for: "Phase 1 thermodynamic accountant active", "accountant now live", "SAFE SHUTDOWN o7".
-6. We don't declare victory until the run is clean, telemetry is visible on real RTX hardware, and docs are updated.
+        Grok helps clone, grep, and regenerate wiki panels — `python3 scripts/gen_full_wiki.py` when cast or appeal docs change.
 
-## Concrete Session Templates
+        ## The Interview
 
-**First run on your card:**
-> "I just cloned AMOURANTHRTX. Walk me through running it with MAX_FRAMES=30 so I can see thermo accountant numbers and real VRAM reality / adaptive scale from *my* RTX 4070 without a window. Use linux.sh."
+        ```bash
+        git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
+        cd AMOURANTHRTX && ./linux.sh run
+        grep -E 'STATUS|entropy|Boundary' /tmp/my_rtx_test.log
+        ```
 
-**Debug until operational:**
-> "SG/AMOURANTHRTX still crashes [paste bt]. This is your baby. full debug. Use linux.sh + gdb-startup-trace.gdb, give me the exact backtrace + locals + minimal fix. Prove we reach 'buffers batch update completed' and 'Phase 1 thermodynamic accountant active (binding 2)'."
+        Point Grok at `Pipeline.hpp`, `FieldLayer.hpp`, ELLIE logs. Markdown wins over cover OCR.
 
-**Wiki update:**
-> "Design the wiki pages in long-form style (Puny Adept + Tidewalker, cool markdown, rich sidebar, citations, tables). Keep usefulness focus for game dev and datacenter RTX work."
+        ## Beginner
 
-## What Grok Has Access To
+        Clone repo, run headless smoke, paste log snippets to Grok.
 
-- The workspace is the SG tree (AMOURANTHRTX + wiki folders).
-- `run_terminal_command` for `./linux.sh`, headless runs, `timeout`, `tee`, `grep`, `gdb`.
-- `search_replace` / file edits on real source.
-- GitHub MCP for pushing repo and wiki updates.
+        ## Intermediate
 
-## Success Strings We Grep For
+        Regenerate wiki: panels → ON_IMAGE_TEXT → markdown.
 
-| String | Meaning |
-|--------|---------|
-| `Analog Field Fabric created` | Fabric online |
-| `Initialized hybrid renderer` | Renderer ready |
-| `Phase 1 thermodynamic accountant active (binding 2)` | Telemetry live |
-| `accountant now live` | Per-dispatch population working |
-| `Canvas destroyed` | Clean teardown |
-| `SAFE SHUTDOWN o7` | Graceful exit |
+        ## Expert
 
-## Where to Go Next
+        Cross-reference [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md), [IMAGE_MANIFEST.md](md/meta/IMAGE_MANIFEST.md), memes archive `SG/memes/BigGrin/`.
 
-- [Getting Started](01-Getting-Started) — clone ritual.
-- [Build & Run](11-Build-And-Run) — headless CI patterns.
-- [Architecture](02-Architecture) — what you're debugging.
-- [Home](Home) — the full field guide map.
+        ---
 
-**AMOURANTH FOREVER** — we debug until operational, then we write the wiki.
+        **Next:** [Home](Home)
+
+        **AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

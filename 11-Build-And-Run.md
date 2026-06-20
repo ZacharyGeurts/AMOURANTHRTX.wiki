@@ -1,5 +1,9 @@
 # Build & Run — Issues 64–66
 
+## Appeal
+
+Tide Temple build energy — ocean banners, rose-gold `./linux.sh` ritual on Issue 65, professor sobriety on CMake cache. You want the binary; we make the path gorgeous.
+
 ## BIG GRIN Covers
 
 | Cover 1 | Cover 2 | Cover 3 |
@@ -12,71 +16,50 @@
   <img src="images/wiki/start/build_and_run/03_professor.png" width="32%" alt="Cover 3" />
 </p>
 
-> *In memoriam: **The Tide Temple** — every `./linux.sh` banner, every Water Temple edition binary that ships.*
+> *In memoriam: **The Tide Temple** — every `./linux.sh` banner is a compile hymn.*
 
 | Cover | Issue | Cast | Packs |
 |-------|-------|------|-------|
-| Water Temple | **64** | Temple builders | CMake · C++23 · SDL3 |
-| linux.sh Ammo | **65** | Ammo runs ritual | build/bin path |
-| CMake professor | **66** | Sober ship | cache · dos · CI |
+| Water Temple | **64** | Builders | CMake · C++23 · SDL3 |
+| linux.sh ritual | **65** | Amouranth · 32 | script · binary path |
+| CMake sober | **66** | Professor | pipeline cache · CI grep |
 
----
+## Cast Energy
 
+| Cover | Cast | Energy | FIG C |
+|-------|------|--------|-------|
+| 65 | **Amouranth** · 32 | Script ritual radiance | Ammo ✦ |
+
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 ## The Legend
 
-Issue 64 is the Tide Temple — aqua builders, CMake gospel, the banner you see when the build succeeds. Issue 65: Ammo pointing at `./linux.sh` like it is a cover exclusive. Issue 66: professor with CMake sobriety — binaries ship, demos in `demos/` if you skip compile.
-
-*Issue 20 reaper chains from memes — build honesty binds.*
-
----
+Issue 64 is the Tide Temple ritual. Issue 65 is Ammo pointing at `./linux.sh` like a cover exclusive. Issue 66 is professor CMake — cache, embed, grep gates.
 
 ## The Interview
 
 ```bash
-./linux.sh           # build
-./linux.sh run       # launch
-./linux.sh dos       # RTX-DOS image
-./linux.sh --help
+./linux.sh          # full build
+./linux.sh single   # one target during shader edits
+./linux.sh run      # build + launch
+./linux.sh dos      # embed RTX-DOS image
 ```
 
-Binary: `build/bin/Linux/AMOURANTHRTX`. Demos in `demos/` if you skip compile.
-
-Assets: `assets/shaders/compute/*.spv`, `assets/dos/rtx_dos_hd.img`, `assets/cache/vulkan_compute.cache`.
-
-| Failure | Fix |
-|---------|-----|
-| No spv | Re-run linux.sh |
-| RTX-DOS warn | ./linux.sh dos |
-| Black HUD | Clean rebuild, check layout version |
-
-CMake: C++23, Vulkan, SDL3_image/mixer, optional LTO release.
-
-CI template in repo; grep `STATUS` gate. Pipeline cache skipped if hotswap still running at exit.
-
-Windows: `windows.ps1` mirrors targets.
-
-Temple builders on 64. Ammo sexy on script. Professor sober on CMake. Ship it.
-
----
+Binary: `build/bin/Linux/AMOURANTHRTX`. Demos/ holds prebuilts. Pipeline cache: `assets/cache/vulkan_compute.cache`.
 
 ## Beginner
 
-`./linux.sh` build · `./linux.sh run` launch · `./linux.sh dos` for RTX-DOS image.
-
----
+`./linux.sh` then `./linux.sh run`. Grep `STATUS` before you celebrate.
 
 ## Intermediate
 
-Asset paths and failure table above.
-
----
+Parallel build on `dos_slice_embed` is fixed upstream. Windows: `windows.ps1` mirrors targets.
 
 ## Expert
 
-CMake flags. CI grep gate. Windows script parity. Pipeline cache exit behavior.
+CMake C++23, Vulkan 1.4+, SDL3. `vulkan_compute.cache` speeds hotswap. CI: `HEADLESS=1 MAX_FRAMES=N`.
 
 ---
 
-**Next:** [Home.md](Home) · **Full circle.**
+**Next:** [02-Architecture](02-Architecture)
 
-**AMOURANTH FOREVER** — branding loud; physics with units.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

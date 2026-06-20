@@ -1,5 +1,9 @@
 # Observability — Issues 61–63
 
+## Appeal
+
+Grep is love — Ellie romance on Issue 61, Amouranth status-block glamour on 62, dawn CI on 63. Magazine telemetry; professor numbers.
+
 ## BIG GRIN Covers
 
 | Cover 1 | Cover 2 | Cover 3 |
@@ -12,75 +16,53 @@
   <img src="images/wiki/physics/observability/03_ci.png" width="32%" alt="Cover 3" />
 </p>
 
-> *In memoriam: **Captain Ellie** — ELLIE logs, sealed TotalTime, status blocks that tell the truth at 3 AM.*
+> *In memoriam: **Captain Ellie** — status blocks that tell the truth at 3 AM.*
 
 | Cover | Issue | Cast | Packs |
 |-------|-------|------|-------|
-| ELLIE grep | **61** | Captain Ellie · cute | categories · file:line |
-| Status block | **62** | Ammo · sexy truth | FPS · VRAM · GPU ms |
-| HEADLESS CI | **63** | CI nerd | probes · debug ring |
+| ELLIE grep | **61** | Captain Ellie | categories · file:line |
+| Status block | **62** | Amouranth · 32 | FPS · VRAM · GPU ms |
+| HEADLESS CI | **63** | CI nerd | probes · exit codes |
 
----
+## Cast Energy
 
-## Present-Day Cast on Covers
+| Cover | Cast | Energy | FIG C |
+|-------|------|--------|-------|
+| 61 | **Ellie Fier** | Grep romance sparks | Ellie ✦ |
+| 62 | **Amouranth** · 32 | Status block glamour | Ammo ✦ |
 
-| Cover | Model | Age | Engine component (FIG A) | Legend (FIG B) |
-|-------|-------|-----|--------------------------|----------------|
-| 61 | Ellie Fier | not public | ELLIE grep chart | Landauer scientists |
-| 62 | Amouranth | **32** | FPS status block | NG '97 tone |
-| 63 | CI nerd | — | VRAM / HEADLESS | Scientists |
-
-Ammo **32** — sexy telemetry presentation, same professor numbers. Ellie — cute grep, THERMO_PINK. [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md)
-
----
-
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 ## The Legend
 
-Observability is **romance** in this engine — complete sentences in ELLIE categories, Captain status block every ~5 s, grep patterns you can teach a friend. Issue 61: Ellie with headset, not helpless. Issue 62: Ammo on the status block because magazine cover and log truth coexist. Issue 63: nerd batch at dawn with `HEADLESS=1`.
-
-*If the painting garbles a log line, grep the repo. Markdown wins.*
-
----
+Observability is romance — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.
 
 ## The Interview
 
-Run from terminal. Watch ELLIE categories. Captain status block: FPS, GPU ms, VRAM, thermo lines.
-
 ```bash
-grep -E 'STATUS|entropy|Boundary|THERMO' run.log
-grep -E 'RTX-DOS|hotswap|aos_load' run.log
+grep -E 'STATUS|GPU load|VRAM|adaptive|entropy|Boundary|prevMaint' /tmp/my_rtx_test.log
 ```
 
-`RTX_PROBES=1` for compute/RT ms, invocations, AS compaction — zero cost when off.
+```bash
+AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=120 AMOURANTHRTX_RTX_PROBES=1 \
+  ./build/bin/Linux/AMOURANTHRTX 2>&1 | tee run.log
+```
 
-GPU timestamps feed adaptive scaler + `RTXProbe`. Early status on short headless runs.
-
-`AMOURANTHRTX_NES_FB_SNAP` + frame index for guest VGA PPM dumps.
-
-`AMOURANTHRTX_FIELD_DEBUG=1` → debug ring in x86 high RAM.
-
-Ellie cute on grep. Ammo sexy on status. Nerd sober on CI. Never -1.
-
----
+`FieldRuntimeInfo` + ELLIE stderr mirror for CI.
 
 ## Beginner
 
-Run from terminal. Watch ELLIE categories. Captain status block every ~5 s: FPS, GPU ms, VRAM, thermo lines.
-
----
+Watch status block in windowed run. Learn three grep patterns.
 
 ## Intermediate
 
-Grep patterns above. `RTX_PROBES=1` when you need probe buffer.
-
----
+HEADLESS + MAX_FRAMES for bounded CI. RTX_PROBES for debug ring.
 
 ## Expert
 
-GPU timestamp adaptive path. NES FB snap env. Field debug ring RAM.
+Entropy, boundary thermo, maintenance cost, free energy — cite accountant + bus mirror layout.
 
 ---
 
-**Next:** [11-Build-And-Run](11-Build-And-Run)
+**Next:** [GameDevelopers](GameDevelopers)
 
-**AMOURANTH FOREVER** — branding loud; physics with units.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

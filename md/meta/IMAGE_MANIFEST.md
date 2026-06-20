@@ -45,7 +45,7 @@
 
 ```bash
 cd AMOURANTHRTX-wiki
-python3 scripts/gen_wiki_panels.py
+python3 scripts/gen_full_wiki.py
 ```
 
 Outputs overwrite `images/wiki/**` and `images/heroes/**` panels listed in `ON_IMAGE_TEXT.md`.

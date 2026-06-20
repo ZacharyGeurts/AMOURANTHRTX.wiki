@@ -1,5 +1,9 @@
 # Thermo Accountant — Issues 58–60
 
+## Appeal
+
+THERMO_PINK telemetry romance — Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. F4 honesty on 60. Cute grep; hard numbers.
+
 ## BIG GRIN Covers
 
 | Cover 1 | Cover 2 | Cover 3 |
@@ -12,65 +16,43 @@
   <img src="images/wiki/physics/thermo_accountant/03_ops.png" width="32%" alt="Cover 3" />
 </p>
 
-> *In memoriam: **The Numbers** — entropy production in the log, not the pitch deck.*
+> *In memoriam: **The Numbers** — Landauer asked for the log file.*
 
 | Cover | Issue | Cast | Packs |
 |-------|-------|------|-------|
-| Entropy sober | **58** | Professor | receipt printer |
-| Captain telemetry | **59** | Ellie · THERMO_PINK | bus mirror 24–28 |
-| Maint cost scared | **60** | Ops panic | F4 honesty |
+| Entropy sober | **58** | Professor | binding 2 SSBO |
+| Captain telemetry | **59** | Captain Ellie | data_bus[24..28] |
+| Maint cost | **60** | Ops scared | F4 · prevMaintCost |
 
----
+## Cast Energy
 
+| Cover | Cast | Energy | FIG C |
+|-------|------|--------|-------|
+| 59 | **Ellie Fier** | THERMO_PINK telemetry | Ellie ✦ |
+
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 ## The Legend
 
-The thermo accountant is the brain's **receipt printer**. Every dispatch writes entropy, boundary activity, maintenance cost, free-energy income to a buffer Captain Ellie reads at 3 AM. Issue 58: professor sober — Landauer would nod, then ask for the log file. Issue 59: Ellie cute in THERMO_PINK. Issue 60: ops scared when F4 turns maintenance cost **honest**.
-
-*Issue 20 chains energy from memes archive — everyone is acquaintance, entropy binds.*
-
----
+Phase 1 thermodynamic accountant on binding 2 every dispatch. entropyThisFrame, maint cost, free energy. Ellie makes grep romantic; professors cite the same numbers.
 
 ## The Interview
 
-| Field | Meaning |
-|-------|---------|
-| entropyThisFrame | Irreversibility this frame |
-| prevMaintCost | Price of accumulation (F4) |
-| freeEnergyIncome | Input + world influx |
-| avgBoundaryThermo | Boundary activity |
-
-F4 on → maint cost rises. **That is the feature.**
-
-Landauer metaphor for `prevMaintCost`. x86 adds `hostHeat` from `FieldX86Emu::hostCyclesLastFrame()`.
-
-Mirrored to `data_bus[24..28]`. Phase 1 schematic — not joule-accurate FEM. Honest numbers where hardware demands.
-
-```bash
-grep -E 'entropy|Boundary|THERMO|maint' run.log
-```
-
-Professor correct. Ellie cute on grep. Ops scared on F4. Dave Perry would call this "the engine that receipts."
-
----
+`data_bus[24..28]` mirrors accountant slots. F4 turns maintenance cost honest. `hostHeat` Landauer metaphor.
 
 ## Beginner
 
-Every dispatch writes entropy, boundary activity, maintenance cost, free-energy income to a small buffer you can grep in logs.
-
----
+Thermo lines appear in status block and ELLIE stderr.
 
 ## Intermediate
 
-Field table above. F4 maintenance honesty. Bus mirror slots 24–28.
-
----
+Grep `entropy|Boundary|prevMaint` in logs. THERMO_PINK categories in ELLIE.
 
 ## Expert
 
-Landauer metaphor. `hostHeat` from host cycles. Phase 1 schematic disclaimer.
+Binding 2 entropy SSBO every `dispatch_canvas`. Landauer framing in Expert citations.
 
 ---
 
 **Next:** [10-Observability](10-Observability)
 
-**AMOURANTH FOREVER** — branding loud; physics with units.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

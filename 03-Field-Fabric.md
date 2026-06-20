@@ -1,5 +1,9 @@
 # Field Fabric — Issues 55–57
 
+## Appeal
+
+Propalactic spirals deserve magazine composition — Ammo on the rose swirl (Issue 56), physicists sober on 55, Landauer bridge on 57. Sexy field; sober CFL.
+
 ## BIG GRIN Covers
 
 | Cover 1 | Cover 2 | Cover 3 |
@@ -12,58 +16,43 @@
   <img src="images/wiki/physics/field_fabric/03_professor.png" width="32%" alt="Cover 3" />
 </p>
 
-> *In memoriam: **ZacharyGeurts / Poop repo** — thermodynamic analog schematic vision, now operational on GPU.*
+> *In memoriam: **Landauer & Bennett** — entropy production in the log.*
 
 | Cover | Issue | Cast | Packs |
 |-------|-------|------|-------|
-| Physicists | **55** | Phi · Thermo · Flow trio | three GPU images |
-| Spiral Ammo | **56** | Ammo · sexy on equations | mouse inject · FCC |
-| Landauer professor | **57** | Sober receipt | hardwareFabric bridge |
+| Phi thermo flow | **55** | Physicists | Phi · Thermo · Flow |
+| Spiral Ammo | **56** | Amouranth · 32 | propalactic inject |
+| Landauer bridge | **57** | Professor | hardwareFabric |
 
----
+## Cast Energy
 
+| Cover | Cast | Energy | FIG C |
+|-------|------|--------|-------|
+| 56 | **Amouranth** · 32 | Spiral field rose swirl | Ammo ✦ |
+
+*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 ## The Legend
 
-Three images = three metaphors for **analog field behavior** alive on both canvas paths. Issue 55: physicists who asked for units. Issue 56: Ammo on the spirals because propalactic fields deserve magazine composition. Issue 57: Landauer in the margins — irreversibility is not a vibe, it is a line item.
-
-*Issue 27 swarm energy from memes archive — NOT EVEN MOSQUITO WITH GOD'S PLAN — channelled into Phi/Thermo/Flow.*
-
----
+Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. Issue 56: glamour on spirals; CFL guard prevents NaN.
 
 ## The Interview
 
-Every dispatch evolves **Phi** (potential), **Thermo** (heat/entropy), **Flow** (velocity). Living background whether you are in x86 console or classic SDF cathedral.
-
-FCC knobs: `TimeScale`, `ThermoAlpha`, `WaveSpeed`, `GateFidelity`, `EntropyFloor`, `InjectStrength`, `PropalacticScale`, `FieldCoupling`.
-
-Mouse probe injects heat/vortex/phase. CFL guard prevents NaN on resolution changes.
-
-`updateHardwareFromAnalogFields()` → `rtx().hardwareFabric` clocks/util from fabric aggregates.
-
-x86 packs FCC into `data_bus[16..34]`. Recommended ranges: WaveSpeed 0.1–1.5, ThermoAlpha 0.1–2.0, InjectStrength ≤ 5.0.
-
-Professors sober. Ammo sexy on the field. Fabric honest.
-
----
+FCC knobs: `TimeScale`, `ThermoAlpha`, `WaveSpeed`, `GateFidelity`, `EntropyFloor`. Mouse probe injects heat/vortex/phase. `updateHardwareFromAnalogFields()` → `rtx().hardwareFabric`.
 
 ## Beginner
 
-Three GPU images evolve each frame: **Phi** (potential), **Thermo** (heat/entropy), **Flow** (velocity). Living background for both canvas paths.
-
----
+Fabric trio is simulation health — not decoration.
 
 ## Intermediate
 
-FCC knobs and mouse inject above. CFL guard. Bus packing range 16–34.
-
----
+Propalactic scale rides cosmic tide knob. Cross-couple via fabric dispatch.
 
 ## Expert
 
-`updateHardwareFromAnalogFields()` bridge. Recommended knob ranges. Phase 1 schematic — not joule-accurate FEM.
+Irreversibility is a line item. Cite thermo accountant binding 2 alongside fabric images 8–10.
 
 ---
 
 **Next:** [09-Thermo-Accountant](09-Thermo-Accountant)
 
-**AMOURANTH FOREVER** — branding loud; physics with units.
+**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.

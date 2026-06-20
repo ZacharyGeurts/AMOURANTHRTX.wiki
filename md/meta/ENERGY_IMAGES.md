@@ -43,8 +43,7 @@
 ## Regenerate
 
 ```bash
-python3 scripts/gen_wiki_panels.py
-python3 scripts/gen_on_image_text.py
+python3 scripts/gen_full_wiki.py
 ```
 
 Cast truth: [CAST_PRESENT_DAY.md](CAST_PRESENT_DAY.md) · Rating: [CONTENT_RATING.md](CONTENT_RATING.md)
