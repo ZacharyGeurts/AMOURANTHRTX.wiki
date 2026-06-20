@@ -174,8 +174,6 @@ def paste_cast_energy(img: Image.Image, draw: ImageDraw.ImageDraw, box: tuple[in
     if portrait and iw > 0 and ih > 0:
         crop = _cover_fit(portrait, iw, ih)
         img.paste(crop, (inner[0], inner[1]))
-        glow = Image.new("RGB", (iw, ih), border)
-        img.paste(glow, (inner[0], inner[1]), _radial_mask(iw, ih, 0.55))
     else:
         _draw_cast_fallback(draw, box, cast)
         return
@@ -324,11 +322,12 @@ def render_panel(panel: Panel) -> Image.Image:
     draw.text((24, 58), panel.fig_a_label, fill=BLUE, font=_font(8))
     draw_fig_a(draw, fig_a, panel.fig_a_kind)
 
-    # FIG C — Grok Imagine cast portraits (beautiful leads)
-    if panel.cast_energy in ("ammo", "ellie", "duo"):
-        fig_c = (318, 68, 506, 268)
+    # FIG C — Grok Imagine cast portraits dominate cast-forward panels
+    cast_forward = panel.cast_energy in ("ammo", "ellie", "duo")
+    if cast_forward:
+        fig_c = (188, 58, 506, 352)
         labels = {"ammo": "FIG C · Ammo ✦", "ellie": "FIG C · Ellie ✦", "duo": "FIG C · Friends ✦"}
-        draw.text((318, 54), labels[panel.cast_energy], fill=border, font=_font(8, True))
+        draw.text((188, 44), labels[panel.cast_energy], fill=border, font=_font(9, True))
         paste_cast_energy(img, draw, fig_c, panel.cast_energy)
         draw = ImageDraw.Draw(img)
     elif panel.cast_energy == "soft":
@@ -338,14 +337,16 @@ def render_panel(panel: Panel) -> Image.Image:
         for i in range(5):
             draw.ellipse((420 + i * 10, 95 + (i % 2) * 8, 424 + i * 10, 99 + (i % 2) * 8), fill=border)
 
-    # Title
+    # Title — left column on cast-forward panels (lady owns the right)
     title_color = ROSE if panel.cast_energy == "ammo" else THERMO_PINK if panel.cast_energy == "ellie" else BLUE
-    draw.text((120, 78), panel.title, fill=title_color, font=_font(20, True))
-    draw.text((120, 108), panel.subtitle, fill=GRAY, font=_font(11))
+    title_x = 24 if cast_forward else 120
+    title_y = 158 if cast_forward else 78
+    draw.text((title_x, title_y), panel.title, fill=title_color, font=_font(18 if cast_forward else 20, True))
+    draw.text((title_x, title_y + 28), panel.subtitle, fill=GRAY, font=_font(10 if cast_forward else 11))
 
-    # Body — narrower when cast energy panel present
-    wrap_w = 42 if panel.cast_energy else 58
-    y = 168 if panel.cast_energy else 158
+    # Body — narrow left column when cast portrait is large
+    wrap_w = 22 if cast_forward else 42 if panel.cast_energy else 58
+    y = title_y + 52 if cast_forward else 168 if panel.cast_energy else 158
     body_font = _font(11)
     for para in panel.body:
         for line in textwrap.wrap(para, width=wrap_w):
