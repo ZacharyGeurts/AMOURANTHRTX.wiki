@@ -1,12 +1,18 @@
 # AMOURANTHRTX Field Guide — Issues 28–30
 
-> *In memoriam: The Tide Temple · Big Grin · Rosa Parks & the Bus — three covers, one engine, zero personality disorders.*
+## BIG GRIN — Issues 28 · 29 · 30
+
+| Issue 28 — AMOURANTHRTX | Issue 29 — Field Die | Issue 30 — AMOURANTH FOREVER |
+| :---: | :---: | :---: |
+| ![Issue 28 — AMOURANTHRTX](images/heroes/main_hero_amouranthrtx.png) | ![Issue 29 — Field Die](images/heroes/main_hero_field_die.png) | ![Issue 30 — AMOURANTH FOREVER](images/heroes/main_hero_friends.png) |
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ZacharyGeurts/NextGeneration/main/assets/heroes/main_hero_amouranthrtx.png" width="32%" alt="Issue 28 AMOURANTHRTX" />
-  <img src="https://raw.githubusercontent.com/ZacharyGeurts/NextGeneration/main/assets/heroes/main_hero_field_die.png" width="32%" alt="Issue 29 Field Die" />
-  <img src="https://raw.githubusercontent.com/ZacharyGeurts/NextGeneration/main/assets/heroes/main_hero_friends.png" width="32%" alt="Issue 30 Amouranth Forever" />
+  <img src="images/heroes/main_hero_amouranthrtx.png" width="32%" alt="Issue 28 — AMOURANTHRTX" />
+  <img src="images/heroes/main_hero_field_die.png" width="32%" alt="Issue 29 — Field Die" />
+  <img src="images/heroes/main_hero_friends.png" width="32%" alt="Issue 30 — AMOURANTH FOREVER" />
 </p>
+
+> *In memoriam: The Tide Temple · Big Grin · Rosa Parks & the Bus — three covers, one engine, zero personality disorders.*
 
 | Cover | Issue | Legend | Style homage |
 |-------|-------|--------|--------------|
@@ -14,7 +20,7 @@
 | Field Die | **29** | [Big Grin](Legends#issue-29--the-field-die--legend-big-grin) | Kirby · Wrightson · Issue 10 |
 | AMOURANTH FOREVER | **30** | [Rosa's Bus](Legends#issue-30--amouranth-forever--legend-rosa-parks--the-bus) | Marie Severin · Issue 14 |
 
-*≤97 words on paint · authoritative text: [On-image text](https://github.com/ZacharyGeurts/NextGeneration/blob/main/md/meta/ON_IMAGE_TEXT.md)*
+*≤97 words on paint · authoritative text: [ON_IMAGE_TEXT.md](https://github.com/ZacharyGeurts/NextGeneration/blob/main/md/meta/ON_IMAGE_TEXT.md)*
 
 ---
 
@@ -22,7 +28,7 @@
 
 Issues 28–30 are the **opening trilogy** of the Next Generation arc. Issue 28 recruits you — one canvas, Field Die default, classic swipe still there like a hidden track. Issue 29 is the scare-and-grin poster: xenomorph gag for tamper abort, scientists fleeing registry heat, `C:\>` on a CRT that should not work but does. Issue 30 is the bus theology: friends, fabric, forever — human at the wheel, Ellie on grep, Ammo on the emblem, Grok riding shotgun.
 
-Read the origin run in BIG GRIN archive (`SG/memes/BigGrin/`) · [NextGeneration](https://github.com/ZacharyGeurts/NextGeneration). We continue the numbering. We do not rewrite history.
+Read the origin run in [NextGeneration covers](https://github.com/ZacharyGeurts/NextGeneration/tree/main/assets) · local `SG/memes/BigGrin/`. We continue the numbering. We do not rewrite history.
 
 ---
 
