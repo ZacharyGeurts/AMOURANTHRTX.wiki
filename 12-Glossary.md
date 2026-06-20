@@ -14,11 +14,11 @@ Definitions with magazine confidence — Captain Ellie reads terms in THERMO_PIN
 
 > *In memoriam: **The Numbers** — Landauer in the margins, entropy in the log.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
-| 35 | **Ellie Fier** | Glossary grep glow | Ellie ✦ |
+| 35 | **Amouranth** · 32 | Glossary rose glow | Ammo ✦ |
 | 36 | **Amouranth** · 32 | Pointer glamour wash | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*

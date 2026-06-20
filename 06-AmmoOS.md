@@ -14,12 +14,12 @@ Desktop religion with rose-gold Start menu — AmouranthOS chrome on Issue 46, C
 
 > *In memoriam: **The Golden Era** — MS-DOS desktop culture meets RTX chrome.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
 | 46 | **Amouranth** · 32 | Start menu starburst | Ammo ✦ |
-| 47 | **Ellie Fier** | Desktop admin soft glow | Ellie ✦ |
+| 47 | **Amouranth** · 32 | Desktop chrome glow | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 

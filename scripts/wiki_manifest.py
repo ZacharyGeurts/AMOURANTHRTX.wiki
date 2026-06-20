@@ -48,7 +48,7 @@ WIKI_22: list[WikiPage] = [
     WikiPage(9, "07-Emulators-CHIPS.md", "07-Emulators-CHIPS", "Emulators (CHIPS)", "images/wiki/stack/chips/03_amouranth.png", "49–51"),
     WikiPage(10, "08-Canvas-Shaders.md", "08-Canvas-Shaders", "Canvas Shaders", "images/wiki/stack/canvas_shaders/01_amouranth.png", "52–54"),
     WikiPage(11, "03-Field-Fabric.md", "03-Field-Fabric", "Field Fabric", "images/wiki/physics/field_fabric/02_amouranth.png", "55–57"),
-    WikiPage(12, "09-Thermo-Accountant.md", "09-Thermo-Accountant", "Thermo Accountant", "images/wiki/physics/thermo_accountant/02_ellie.png", "58–60"),
+    WikiPage(12, "09-Thermo-Accountant.md", "09-Thermo-Accountant", "Thermo Accountant", "images/wiki/physics/thermo_accountant/02_ellie.png", "58–60"),  # path name legacy; cover is Amouranth brand
     WikiPage(13, "10-Observability.md", "10-Observability", "Observability", "images/wiki/physics/observability/02_amouranth.png", "61–63"),
     WikiPage(14, "Article-28-AMOURANTHRTX.md", "Article-28-AMOURANTHRTX", "AMOURANTHRTX", "images/heroes/main_hero_amouranthrtx.png", "28"),
     WikiPage(15, "Article-29-Field-Die.md", "Article-29-Field-Die", "The Field Die", "images/heroes/main_hero_field_die.png", "29"),

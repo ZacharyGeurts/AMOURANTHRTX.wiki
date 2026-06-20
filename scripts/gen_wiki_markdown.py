@@ -48,9 +48,9 @@ def index_table() -> str:
 
 def cast_energy_table(rows: list[tuple[str, str, str, str]]) -> str:
     lines = [
-        "## Cast Energy",
+        "## Brand Covers",
         "",
-        "| Cover | Cast | Energy | FIG C |",
+        "| Cover | Lead | Energy | Brand |",
         "|-------|------|--------|-------|",
     ]
     for cover, cast, energy, fig in rows:
@@ -131,7 +131,7 @@ def stack_pages() -> list[StackPage]:
             "In memoriam: **The Golden Era** — MS-DOS 6.x, QBASIC, and everyone who kept a 486 alive long enough to see Vulkan.",
             cast_energy_table([
                 ("31", "**Amouranth** · 32", "Rose recruitment burst", "Ammo ✦"),
-                ("33", "**Ellie Fier** · not public", "Pink CI cheer arcs", "Ellie ✦"),
+                ("33", "**Amouranth** · 32", "Rose-gold CI burst", "Ammo ✦"),
             ]),
             "Issue 31: Amouranth recruitment — cowgirl emblem pointing at `./linux.sh` like a magazine exclusive. "
             "Issue 32 honors every developer who stared at a black window. Issue 33: Captain Ellie at 3 AM with `HEADLESS=1` — "
@@ -175,7 +175,7 @@ def stack_pages() -> list[StackPage]:
             "Sober professor on Issue 34; cast leads on 35–36.",
             "In memoriam: **The Numbers** — Landauer in the margins, entropy in the log.",
             cast_energy_table([
-                ("35", "**Ellie Fier**", "Glossary grep glow", "Ellie ✦"),
+                ("35", "**Amouranth** · 32", "Glossary rose glow", "Ammo ✦"),
                 ("36", "**Amouranth** · 32", "Pointer glamour wash", "Ammo ✦"),
             ]),
             "Issue 34 is the sober dictionary professors cite. Issue 35 is Captain Ellie grep-sharp on every term. "
@@ -267,7 +267,7 @@ def stack_pages() -> list[StackPage]:
             "64 slots; one spine; magazine-grade observability.",
             "In memoriam: **Rosa Parks & the Bus** — humans steer; logic rides shotgun.",
             cast_energy_table([
-                ("43", "**Ellie Fier**", "Bus wheel pink pulse", "Ellie ✦"),
+                ("43", "**Amouranth** · 32", "Bus spine rose pulse", "Ammo ✦"),
                 ("45", "**Amouranth** · 32", "Telemetry queen spine", "Ammo ✦"),
             ]),
             "Issue 43: Captain Ellie at the wheel, never -1. Issue 44: two techs map 64 slots. "
@@ -286,7 +286,7 @@ def stack_pages() -> list[StackPage]:
             "In memoriam: **The Golden Era** — MS-DOS desktop culture meets RTX chrome.",
             cast_energy_table([
                 ("46", "**Amouranth** · 32", "Start menu starburst", "Ammo ✦"),
-                ("47", "**Ellie Fier**", "Desktop admin soft glow", "Ellie ✦"),
+                ("47", "**Amouranth** · 32", "Desktop chrome glow", "Ammo ✦"),
             ]),
             "AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA. Captain Ellie administers sync without tick storms. "
             "Issue 48 is COMMAND.COM culture on the die.",
@@ -319,7 +319,7 @@ def stack_pages() -> list[StackPage]:
             "In memoriam: **Inigo Quilez** — SDF stepping the classic path still walks.",
             cast_energy_table([
                 ("52", "**Amouranth** · 32", "Shader artist aura", "Ammo ✦"),
-                ("53", "**Ellie Fier**", "Hotswap launch pink", "Ellie ✦"),
+                ("53", "**Amouranth** · 32", "Hotswap rose launch", "Ammo ✦"),
             ]),
             "Issue 52: one `.comp` rules visuals. Issue 53: Captain Ellie watches aos_load → background x86 compile. "
             "Issue 54: two canvas kinds, one fabric + accountant.",
@@ -353,7 +353,7 @@ def stack_pages() -> list[StackPage]:
             "F4 honesty on 60. Hawk-eye grep; hard numbers.",
             "In memoriam: **The Numbers** — Landauer asked for the log file.",
             cast_energy_table([
-                ("59", "**Ellie Fier**", "THERMO_PINK telemetry", "Ellie ✦"),
+                ("59", "**Amouranth** · 32", "Rose-gold thermo", "Ammo ✦"),
             ]),
             "Phase 1 thermodynamic accountant on binding 2 every dispatch. entropyThisFrame, maint cost, free energy. "
             "Captain Ellie reads the same numbers professors cite.",
@@ -369,7 +369,7 @@ def stack_pages() -> list[StackPage]:
             "Magazine telemetry; professor numbers.",
             "In memoriam: **Captain Ellie** — status blocks that tell the truth at 3 AM.",
             cast_energy_table([
-                ("61", "**Ellie Fier**", "Hawk-eye grep", "Ellie ✦"),
+                ("61", "**Amouranth** · 32", "Hawk-eye rose grep", "Ammo ✦"),
                 ("62", "**Amouranth** · 32", "Status block glamour", "Ammo ✦"),
             ]),
             "Observability is hawk-eye discipline — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.",
@@ -397,8 +397,8 @@ def write_home() -> None:
     content = "\n".join([
         "# AMOURANTH — Field Guide",
         "",
-        "**22 pages · 22 images.** This is **her** hub — **Amouranth** on the cover, rose-gold cowgirl emblem, "
-        "Vulkan field computer underneath. Horses on the range. Engineering you can grep.",
+        "**22 pages · 22 images — every cover is AMOURANTH brand.** Rose-gold cowgirl emblem on every page. "
+        "Vulkan field computer underneath. Horses on the range. Hot magazine energy; engineering you can grep.",
         "",
         "## Cover",
         "",

@@ -14,9 +14,9 @@ Propalactic spirals deserve magazine composition — Amouranth on the rose swirl
 
 > *In memoriam: **Landauer & Bennett** — entropy production in the log.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
 | 56 | **Amouranth** · 32 | Spiral field rose swirl | Ammo ✦ |
 

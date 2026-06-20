@@ -14,11 +14,11 @@ Hawk-eye observability — birds watch from above. Captain Ellie grep on Issue 6
 
 > *In memoriam: **Captain Ellie** — status blocks that tell the truth at 3 AM.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
-| 61 | **Ellie Fier** | Hawk-eye grep | Ellie ✦ |
+| 61 | **Amouranth** · 32 | Hawk-eye rose grep | Ammo ✦ |
 | 62 | **Amouranth** · 32 | Status block glamour | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*

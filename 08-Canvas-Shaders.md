@@ -14,12 +14,12 @@ One file, whole world — Amouranth shader artist on Issue 52, Captain Ellie lau
 
 > *In memoriam: **Inigo Quilez** — SDF stepping the classic path still walks.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
 | 52 | **Amouranth** · 32 | Shader artist aura | Ammo ✦ |
-| 53 | **Ellie Fier** | Hotswap launch pink | Ellie ✦ |
+| 53 | **Amouranth** · 32 | Hotswap rose launch | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 

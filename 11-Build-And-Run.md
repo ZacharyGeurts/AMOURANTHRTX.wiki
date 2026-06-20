@@ -14,9 +14,9 @@ Tide Temple build energy — ocean banners, Amouranth rose-gold on `./linux.sh` 
 
 > *In memoriam: **The Tide Temple** — every `./linux.sh` banner is a compile hymn.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
 | 65 | **Amouranth** · 32 | Script ritual radiance | Ammo ✦ |
 

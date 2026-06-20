@@ -14,9 +14,9 @@ Cartridge insert on Issue 51 — Amouranth proves the path from Start menu to gu
 
 > *In memoriam: **Golden Era gamers** — insert, tick, play.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
 | 51 | **Amouranth** · 32 | Cartridge insert flair | Ammo ✦ |
 

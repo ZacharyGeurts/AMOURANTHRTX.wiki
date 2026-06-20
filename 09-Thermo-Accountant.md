@@ -14,11 +14,11 @@ THERMO_PINK telemetry — Captain Ellie reads bus mirror slots at 3 AM (Issue 59
 
 > *In memoriam: **The Numbers** — Landauer asked for the log file.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
-| 59 | **Ellie Fier** | THERMO_PINK telemetry | Ellie ✦ |
+| 59 | **Amouranth** · 32 | Rose-gold thermo | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 

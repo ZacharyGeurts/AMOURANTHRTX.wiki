@@ -14,9 +14,9 @@ Amouranth on Issue 40 — rose-gold proof the chrome path works. **Big Grin** te
 
 > *In memoriam: **Big Grin** — guest RAM, and the grin when `C:\>` answers inside Vulkan.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
 | 40 | **Amouranth** · 32 | Console queen energy | Ammo ✦ |
 

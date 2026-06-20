@@ -1,6 +1,6 @@
 # AMOURANTH — Field Guide
 
-**22 pages · 22 images.** This is **her** hub — **Amouranth** on the cover, rose-gold cowgirl emblem, Vulkan field computer underneath. Horses on the range. Engineering you can grep.
+**22 pages · 22 images — every cover is AMOURANTH brand.** Rose-gold cowgirl emblem on every page. Vulkan field computer underneath. Horses on the range. Hot magazine energy; engineering you can grep.
 
 ## Cover
 

@@ -14,9 +14,9 @@ Layers that stack like a magazine spread — Amouranth on the dispatch couch (Is
 
 > *In memoriam: **Khronos** — the API throne behind every `rtx()` dispatch.*
 
-## Cast Energy
+## Brand Covers
 
-| Cover | Cast | Energy | FIG C |
+| Cover | Lead | Energy | Brand |
 |-------|------|--------|-------|
 | 38 | **Amouranth** · 32 | Layer couch rose light | Ammo ✦ |
 
