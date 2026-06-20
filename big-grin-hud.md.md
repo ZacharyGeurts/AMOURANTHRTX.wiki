@@ -63,6 +63,3 @@ It embodies the entire philosophy:
 
 **AMOURANTH FOREVER**  
 *Smile back. It’s watching.*
-```
-
-Let me know the next page you want!
