@@ -36,8 +36,9 @@
 | `observability/01_ellie.png` | Ellie | Hawk-eye grep |
 | `observability/02_amouranth.png` | Amouranth | Status block glamour |
 
-**Source artwork** lives in `images/wiki/**` and `images/heroes/**` — full covers, not PIL composites.  
-Replace an image file directly, then run `python3 scripts/gen_wiki_markdown.py` to refresh `images/pages/` copies.
+**Imagine masters** live in `images/cast/` (portraits, heroes, archetypes).  
+`sync_imagine_covers.py` copies them to `images/wiki/**` and `images/heroes/**` — no PIL grid.  
+Edit masters in `images/cast/`, then run `python3 scripts/gen_full_wiki.py`.
 
 Hero covers: `images/heroes/` — Issue 28 Ammo solo · Issue 29 Big Grin · Issue 30 Friends duo.
 

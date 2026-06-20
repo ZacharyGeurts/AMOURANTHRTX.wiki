@@ -32,6 +32,6 @@ We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin** — four
 
 Link: [CAST_PRESENT_DAY](CAST_PRESENT_DAY.md) · [IMAGE_MANIFEST](IMAGE_MANIFEST.md)
 
-Sync markdown only: `python3 scripts/gen_wiki_markdown.py` — **never** runs PIL; edit `images/wiki/**` and `images/heroes/**` directly.
+Deploy Imagine art: `python3 scripts/gen_full_wiki.py` — copies from `images/cast/` only; **never** runs PIL grid.
 
 **AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; GPL in the repo.

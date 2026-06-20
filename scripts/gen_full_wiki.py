@@ -16,10 +16,11 @@ def run(script: str) -> None:
 
 
 def main() -> None:
-    # Source art: images/wiki/** and images/heroes/** — edit those directly.
-    # gen_wiki_panels.py (PIL grid compositor) is disabled and not invoked here.
+    # Imagine masters live in images/cast/ — sync_imagine_covers copies them out.
+    # gen_wiki_panels.py (PIL grid compositor) stays disabled.
+    run("sync_imagine_covers.py")
     run("gen_wiki_markdown.py")
-    print("\nWiki sync complete — markdown + images/pages/ copies only.")
+    print("\nWiki sync complete — Imagine covers deployed + pages copied.")
 
 
 if __name__ == "__main__":
