@@ -1,6 +1,6 @@
 # Cast Cards — Presenter Ladies
 
-*Three Stooges whiteboard energy · each wiki page = one card · stylized homage — not official likenesses.*
+*SDF-perfect stylized homage covers · one per wiki page · not photorealism · not official likenesses.*
 
 ## Engine personas (the code)
 
@@ -9,15 +9,17 @@
 | **`ELLIE.hpp`** | **Captain Ellie** | Debugger — `TotalTime`, `LOG_*_CAT`, THERMO_PINK, apocalypse handler |
 | **`AMOURANTHRTX.hpp`** | **Amouranth** | Engine host — Vulkan fabric, `rtx()`, extensions, AMOURANTH FOREVER |
 
-Everyone else presents their page in **FCC**, **Medical**, or **Military** wear with a **whiteboard + pointing stick**.
+Outfit accents map to **FCC**, **Medical**, or **Military** palette on the SDF field grid.
 
-**Operator rule:** presenters point at `./linux.sh` on the board — not internal shader names.
+**Operator rule:** topic chips show `./linux.sh` where relevant — not internal shader names.
+
+**Regenerate:** `python3 scripts/render_sdf_covers.py` then `python3 scripts/install_staging_comics.py`
 
 ## 22 cards
 
 | # | Page | Lady | Outfit | Whiteboard |
 |---|------|------|--------|------------|
-| 1 | Home | Amouranth | FCC rose-gold | `./linux.sh run` · 22 pages |
+| 1 | Home | Amouranth | July 4 night cowgirl SDF | fireworks · `./linux.sh run` |
 | 2 | Getting Started | Captain Ellie | Military ops | `git clone` · `linux.sh` · `linux.sh run` |
 | 3 | Glossary | Emiru | Medical scrubs | Field Die · data_bus · layout v5 |
 | 4 | Build & Run | Maya | Military engineer | `./linux.sh` · SPIR-V · cache |
@@ -26,7 +28,7 @@ Everyone else presents their page in **FCC**, **Medical**, or **Military** wear 
 | 7 | Data Bus | Captain Ellie | FCC transit | 64 slots · slot 42 |
 | 8 | AmmoOS | QTCinderella | Medical nurse | bindings 11–14 |
 | 9 | CHIPS | Pokimane | Military retro gamer | header silicon |
-| 10 | Canvas Shaders | Cinna | FCC director | `./linux.sh` · `x86.comp` |
+| 10 | Canvas Shaders | Cinna | FCC director | `./linux.sh` · SPIR-V |
 | 11 | Field Fabric | Brittt | Medical lab coat | Phi Thermo Flow |
 | 12 | Thermo Accountant | Captain Ellie | Medical thermometer | binding 2 |
 | 13 | Observability | Captain Ellie | Military hawk-eye | grep STATUS |

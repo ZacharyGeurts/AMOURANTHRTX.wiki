@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""22 presenter cards — whiteboard ladies, cast_cards.py + Three Stooges vibe."""
+"""22 wiki covers — SDF-perfect stylized homage (not photorealism)."""
 from __future__ import annotations
 
 from cast_cards import card_for
 from wiki_manifest import WIKI_22, slug
 
 ROOT_PROMPT = (
-    "Vertical full-bleed poster 9:16, 1950s educational film presenter style with Three Stooges comedy energy. "
-    "Adult woman 25+ stylized homage presenter — NOT photorealistic celebrity portrait. "
-    "Professional themed outfit: FCC rose-gold blazer, military jumpsuit, or medical lab coat. "
-    "Points with wooden stick at large whiteboard with CLEAR LEGIBLE engineering text labels "
-    "(monospace font style, short technical phrases). Confident presenter smile. "
-    "Bright studio lighting, retro broadcast tone. Adult only, BBFC 15, no minors, no children. "
-    "Whiteboard must show the exact technical phrases given — especially ./linux.sh run. "
+    "Ultra-clean signed-distance-field raymarch render aesthetic: mathematically perfect smooth "
+    "organic forms, idealized stylized homage figure (NOT photorealistic, NOT photographic). "
+    "Porcelain SDF skin, crisp silhouette, opal rose-gold gemstone palette (#E8B4B8 #F5D0C5 #B76E79), "
+    "magenta thermo-pink accents, holographic rim light, subtle field-grid void background. "
+    "Magazine cover composition 16:9 landscape, cinematic depth, embossed gemstone typography only "
+    "for title — NO cluttered whiteboard paragraphs, NO illegible text blocks. "
+    "Adult stylized homage 25+, BBFC 15, no minors. Looks like Amouranth.comp SDF cowgirl canvas quality. "
 )
 
 
 def scene_prompt(page_num: int) -> str:
     c = card_for(page_num)
     return (
-        f"Presenter card: {c.lady} ({c.engine_role}). Outfit: {c.outfit}. "
-        f"Whiteboard shows: {c.whiteboard}. "
-        f"Speech bubble cute line: {c.pointer_line} "
-        f"Title banner AMOURANTHRTX field guide page {page_num}."
+        f"Subject: {c.lady} as SDF-perfect idealized homage in {c.outfit}. "
+        f"Floating holographic diagram nodes (minimal labels) illustrate: {c.whiteboard}. "
+        f"Mood line (tiny caption chip only): {c.pointer_line} "
+        f"Footer chip: AMOURANTHRTX field guide page {page_num}."
     )
 
 

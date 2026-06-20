@@ -6,12 +6,12 @@
 
 ## Covers
 
-- **22 unique posters** — one per wiki page, subject-specific, Amouranth cowgirl style
-- Palette from `Navigator/shaders/compute/Amouranth.comp`
-- Speech bubbles carry engineering hints; **markdown on the page is authoritative**
+- **22 unique SDF covers** — signed-distance-field aesthetic, idealized stylized homage (not photorealism)
+- Palette from `Navigator/shaders/compute/Amouranth.comp` (skin, shirt, denim, rim)
+- Holographic topic chips only; **markdown on the page is authoritative**
 - Adult stylized homage only · **no minors**
 
-Regenerate: prompts in `scripts/comic_pages.py` · install: `scripts/install_generated_comics.py`
+Regenerate: `python3 scripts/render_sdf_covers.py` · install: `python3 scripts/install_staging_comics.py`
 
 ---
 

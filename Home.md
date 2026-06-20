@@ -109,7 +109,7 @@ Additional presenter cards (Emiru, Maya, Valkyrae, and others) introduce individ
 
 ---
 
-<p align="center"><img src="images/pages/01-home.png" width="100%" alt="Presenter card — Home" /></p>
+<p align="center"><img src="images/pages/01-home.png" width="100%" alt="SDF cowgirl — Fourth of July night — Home" /></p>
 
 **Next:** [01-Getting-Started](01-Getting-Started)
 
