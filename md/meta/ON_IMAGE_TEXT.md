@@ -12,7 +12,7 @@
 **Callout:** SPLASH FIRST. PANIC NEVER.
 **Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
-Issue 31 recruits builders: clone AMOURANTHRTX, chmod +x linux.sh, run. Splash aos_load proves the pipeline; taskbar wallpaper confirms AmouranthOS chrome on guest RAM.
+Issue 31 recruits builders: clone AMOURANTHRTX, chmod +x linux.sh, ./linux.sh run. First window proves the Field Die pipeline; taskbar wallpaper confirms AmouranthOS chrome on guest RAM.
 
 Requirements: Linux, Vulkan 1.4+ GPU, C++23, SDL3 via linux.sh. Field Die default; ELLIE logs FPS and VRAM on first frame.
 
@@ -66,7 +66,7 @@ Beginner runs it. Intermediate maps it. Expert cites Pipeline.hpp and FieldLayer
 **Callout:** GREP THE GLOSSARY. SHIP SMARTER.
 **Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
-Ellie reads glossary aloud in ELLIE logs: aos_load, x86.comp default, CANVAS.comp swipe, rtx() singleton.
+Ellie reads glossary aloud in ELLIE logs: ./linux.sh run, x86.comp default, CANVAS.comp swipe, rtx() singleton.
 
 When OCR on a cover disagrees with ON_IMAGE_TEXT.md, markdown wins. Regenerate art to match field truth.
 
@@ -147,7 +147,7 @@ Almost everything interesting is Pipeline::dispatch_canvas and the active .comp.
 **Callout:** LAYERS STACK. BUS PACKS FIRST.
 **Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
-Layers stack: aos_load on x86.comp, classic shaders swipe beside. FieldLayer packs data_bus before GPU work.
+Layers stack: ./linux.sh run opens x86.comp Field Die; classic shaders swipe beside. FieldLayer packs data_bus before GPU work.
 
 Glamour sells the issue; headers settle arguments. Architecture is why you grep thermo while DOS runs.
 
@@ -346,11 +346,11 @@ Inigo SDF canon on classic path; Field Die default on index 0.
 **File:** `images/wiki/stack/canvas_shaders/02_ellie.png`
 **FIG A:** FIG A · Hotswap (pipeline)
 **FIG B:** FIG B · Scientists (scientists)
-**Equation:** `aos_load → x86 background`
+**Equation:** `./linux.sh run → Field Die live`
 **Callout:** SPLASH THEN SWAP.
 **Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
-Ellie watches hotswap like launch director: aos_load splash → background x86 compile → ProgramsCanvasReady.
+Ellie watches pipeline warm-up like launch director: ./linux.sh run → background x86 compile → ProgramsCanvasReady.
 
 Pipeline cache at assets/cache/vulkan_compute.cache.
 
@@ -500,7 +500,7 @@ Pipeline cache skipped if hotswap still running at exit.
 
 AMOURANTHRTX is the Vulkan field computer: one canvas, Field Die default, thermo accountant every dispatch.
 
-Amouranth age 32 leads rose-gold recruitment — horses on the range, birds above the bus. Clone, ./linux.sh run, watch aos_load prove the pipeline.
+Amouranth age 32 leads rose-gold recruitment — horses on the range, birds above the bus. Clone, chmod +x linux.sh, ./linux.sh run — Field Die proves the pipeline.
 
 ---
 

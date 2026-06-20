@@ -6,12 +6,13 @@ from cast_cards import card_for
 from wiki_manifest import WIKI_22, slug
 
 ROOT_PROMPT = (
-    "Vertical full-bleed poster, 1950s Three Stooges educational film presenter style. "
-    "Cute adult woman 25+ stylized homage presenter — NOT photorealistic celebrity portrait. "
-    "She wears sexy themed outfit: FCC pink blazer, military jumpsuit, or medical lab coat. "
-    "Holds wooden pointing stick at large whiteboard covered with engineering diagrams and "
-    "short legible labels. Pin-up cute smile, presenter pose like classic stooge narrator lady. "
-    "Bright studio lighting, retro educational comedy tone. Adult only, BBFC 15, no minors. "
+    "Vertical full-bleed poster 9:16, 1950s educational film presenter style with Three Stooges comedy energy. "
+    "Adult woman 25+ stylized homage presenter — NOT photorealistic celebrity portrait. "
+    "Professional themed outfit: FCC rose-gold blazer, military jumpsuit, or medical lab coat. "
+    "Points with wooden stick at large whiteboard with CLEAR LEGIBLE engineering text labels "
+    "(monospace font style, short technical phrases). Confident presenter smile. "
+    "Bright studio lighting, retro broadcast tone. Adult only, BBFC 15, no minors, no children. "
+    "Whiteboard must show the exact technical phrases given — especially ./linux.sh run. "
 )
 
 
