@@ -37,7 +37,7 @@ Fix: re-run linux.sh, check layers, read ELLIE stderr. Black HUD often means lay
 **FIG B:** FIG B · Grok Bus (grok)
 **Equation:** `HEADLESS=1 · MAX_FRAMES=N · exit_code ≠ 0`
 **Callout:** CUTE GREP. SERIOUS EXIT CODES.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
 
 Captain Ellie runs HEADLESS=1 batches at 2 AM because cute does not mean helpless. ELLIE categories: FPS, GPU ms, VRAM, thermo, bus diffs.
 
@@ -64,7 +64,7 @@ Beginner runs it. Intermediate maps it. Expert cites Pipeline.hpp and FieldLayer
 **FIG B:** FIG B · CHIPS (chips)
 **Equation:** `Classic ∪ X86Fields = one rtx()`
 **Callout:** GREP THE GLOSSARY. SHIP SMARTER.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
 
 Ellie reads glossary aloud in ELLIE logs: aos_load, x86.comp default, CANVAS.comp swipe, rtx() singleton.
 
@@ -212,7 +212,7 @@ FieldPlatform.hpp is the map you cite in Expert tier.
 **FIG B:** FIG B · Rosa (rosa)
 **Equation:** `data_bus[42] · AmmoOS flags`
 **Callout:** BUS PACKS. HUMANS STEER.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
 
 data_bus[64] is telemetry spine — not full RAM DMA cosplay. Slot 42 tells x86.comp desktop vs console shell.
 
@@ -267,7 +267,7 @@ Bindings 11–14: portrait, wallpaper, icons, RTX font SDF.
 **FIG B:** FIG B · Golden Era (dos)
 **Equation:** `sync_aos_textures() · emu gating`
 **Callout:** SYNC FIRST. TICK SMART.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
 
 Ellie administers sync_aos_textures and emu gating — desktop is not a tick storm.
 
@@ -348,7 +348,7 @@ Inigo SDF canon on classic path; Field Die default on index 0.
 **FIG B:** FIG B · Scientists (scientists)
 **Equation:** `aos_load → x86 background`
 **Callout:** SPLASH THEN SWAP.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
 
 Ellie watches hotswap like launch director: aos_load splash → background x86 compile → ProgramsCanvasReady.
 
@@ -428,7 +428,7 @@ Professor sober — Landauer would ask for the log file.
 **FIG B:** FIG B · Scientists (scientists)
 **Equation:** `data_bus[24..28] mirror`
 **Callout:** PINK LOGS. HARD NUMBERS.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
 
 Captain Ellie reads bus mirror slots 24–28 at 3 AM. THERMO_PINK categories in ELLIE logs.
 
@@ -455,7 +455,7 @@ Ops scared face is feature, not bug.
 **FIG B:** FIG B · Scientists (scientists)
 **Equation:** `grep STATUS|THERMO|VRAM`
 **Callout:** GREP IS LOVE.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
 
 Observability is romance: ELLIE categories, file:line, Captain status block every ~5 s.
 

@@ -24,7 +24,7 @@ As of **20 June 2026**. Stylized homage — not official likenesses.*
 |-------|-------|
 | **Age** | **Not publicly listed** — never invent |
 | **Energy image** | **THERMO_PINK** glow — night-owl musician beauty, cyan grep sparks, cozy competence |
-| **Look** | **Dark hair**; soft indie layers; hoodies; approachable **cute-tame** energy; beautiful streamer-musician presence |
+| **Look** | **Brunette hair**; soft indie layers; hoodies; approachable **cute-tame** energy; beautiful streamer-musician presence |
 | **Tone** | Beautiful, cute, grep-romance — same hard numbers as professors |
 
 **Sources:** [elliefier.com](https://elliefier.com/) · [twitch.tv/elliefier](https://twitch.tv/elliefier) · `ELLIE.hpp`

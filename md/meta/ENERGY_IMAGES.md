@@ -9,7 +9,7 @@
 | Cast | Primary glow | Accent | Silhouette cues |
 |------|--------------|--------|-----------------|
 | **Amouranth** | Rose-gold `#FF6B8A` → cream wash | Auburn hair rays, cowboy hat brim, denim blue pin | Age 32 · beautiful cowgirl emblem |
-| **Captain Ellie** | THERMO_PINK `#FF69B4` → lavender wash | Cyan grep sparks `#48DCFF`, dark hair waves, hoodie curve | Night-owl musician beauty |
+| **Captain Ellie** | THERMO_PINK `#FF69B4` → lavender wash | Cyan grep sparks `#48DCFF`, brunette waves, hoodie curve | Night-owl musician beauty |
 
 ---
 
@@ -36,7 +36,7 @@
 | `observability/01_ellie.png` | Ellie | Grep romance sparks |
 | `observability/02_amouranth.png` | Amouranth | Status block glamour |
 
-**18 cast energy panels** — the two beautiful leads across the wiki. Non-cast panels keep clean cream + blue engineering tone.
+**18 cast energy panels** — one beautiful lead per panel (Ammo **or** Ellie, not both). Duo portrait **only** on Issue 30 hero. Non-cast panels use glossy archetype cover art in `images/cast/archetypes/`.
 
 ---
 
@@ -50,7 +50,9 @@ FIG C composes illustrated portraits from `images/cast/` (Grok Imagine — styli
 | `ellie_cast_energy.png` | THERMO_PINK night-owl lead |
 | `duo_cast_energy.png` | Friends ✦ duo (Issue 30 hero) |
 
-Hero covers: `images/cast/heroes/hero_issue_{28,29,30}.png` replace primitive hero panels when present.
+Hero covers: `images/cast/heroes/` — Issue 28 Ammo solo · Issue 29 Big Grin (no duo) · Issue 30 Friends duo (brunette Ellie).
+
+Archetype covers (no cast): `images/cast/archetypes/{professor,newbie,biggrin,...}.png`
 
 Replace portraits → rerun `python3 scripts/gen_full_wiki.py`. For named cast likeness tuning, use Grok Imagine **image_edit** with a reference upload (see [APPEAL_EDGE.md](APPEAL_EDGE.md)).
 

@@ -14,6 +14,29 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGES = ROOT / "images"
 CAST_DIR = IMAGES / "cast"
 HERO_DIR = IMAGES / "cast" / "heroes"
+ARCHETYPE_DIR = IMAGES / "cast" / "archetypes"
+
+# Non-cast panels get glossy cover art — one archetype each, no cast portrait pile-up
+ARCHETYPE_BY_PATH: dict[str, str] = {
+    "wiki/start/getting_started/02_newbie.png": "newbie.png",
+    "wiki/start/glossary/01_professor.png": "professor.png",
+    "wiki/start/build_and_run/01_temple.png": "temple.png",
+    "wiki/start/build_and_run/03_professor.png": "professor.png",
+    "wiki/stack/architecture/01_professors.png": "professor.png",
+    "wiki/stack/architecture/03_nerd.png": "nerd.png",
+    "wiki/stack/field_die/02_biggrin.png": "biggrin.png",
+    "wiki/stack/field_die/03_professor.png": "professor.png",
+    "wiki/stack/data_bus/02_techs.png": "techs.png",
+    "wiki/stack/ammoos/03_dosfan.png": "dos.png",
+    "wiki/stack/chips/01_gamers.png": "gamers.png",
+    "wiki/stack/chips/02_professor.png": "professor.png",
+    "wiki/stack/canvas_shaders/03_split.png": "nerd.png",
+    "wiki/physics/field_fabric/01_physicists.png": "physicists.png",
+    "wiki/physics/field_fabric/03_professor.png": "professor.png",
+    "wiki/physics/thermo_accountant/01_professor.png": "professor.png",
+    "wiki/physics/thermo_accountant/03_ops.png": "ci.png",
+    "wiki/physics/observability/03_ci.png": "ci.png",
+}
 
 CAST_PORTRAITS: dict[str, str] = {
     "ammo": "ammo_cast_energy.png",
@@ -23,11 +46,12 @@ CAST_PORTRAITS: dict[str, str] = {
 
 HERO_ART: dict[str, str] = {
     "heroes/main_hero_amouranthrtx.png": "hero_issue_28.png",
-    "heroes/main_hero_field_die.png": "hero_issue_29.png",
+    "heroes/main_hero_field_die.png": "hero_issue_29_biggrin.png",
     "heroes/main_hero_friends.png": "hero_issue_30.png",
 }
 
 _cast_cache: dict[str, Image.Image] = {}
+_archetype_cache: dict[str, Image.Image] = {}
 
 # Present-day cast — md/meta/CAST_PRESENT_DAY.md · slightly girly energy focus
 AMMO_CAST = (
@@ -35,7 +59,7 @@ AMMO_CAST = (
     "pink-red V-neck. Rose-gold energy on every cover she owns."
 )
 ELLIE_CAST = (
-    "✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Dark hair, cozy "
+    "✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy "
     "layers, THERMO_PINK grep glow. Age not publicly listed."
 )
 
@@ -70,7 +94,7 @@ class Panel:
     fig_b_kind: str
     callout: str
     cast_line: str = ""
-    cast_energy: str = ""  # ammo | ellie | duo | soft | ""
+    cast_energy: str = ""  # ammo | ellie | duo (hero 30 only) | ""
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -193,6 +217,30 @@ def _radial_mask(w: int, h: int, falloff: float) -> Image.Image:
     return mask
 
 
+def _load_archetype(rel_path: str) -> Image.Image | None:
+    fname = ARCHETYPE_BY_PATH.get(rel_path)
+    if not fname:
+        return None
+    if fname not in _archetype_cache:
+        path = ARCHETYPE_DIR / fname
+        if not path.exists():
+            return None
+        _archetype_cache[fname] = Image.open(path).convert("RGB")
+    return _archetype_cache[fname]
+
+
+def paste_archetype_art(img: Image.Image, draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], rel_path: str) -> None:
+    """FIG C · Cover — glossy Imagine art for non-cast panels (no ladies)."""
+    x0, y0, x1, y1 = box
+    inner = (x0 + 4, y0 + 4, x1 - 4, y1 - 22)
+    iw, ih = inner[2] - inner[0], inner[3] - inner[1]
+    draw.rounded_rectangle(box, radius=12, outline=BLUE, width=2, fill=WHITE)
+    art = _load_archetype(rel_path)
+    if art and iw > 0 and ih > 0:
+        img.paste(_cover_fit(art, iw, ih), (inner[0], inner[1]))
+    draw.text((x0 + 6, y1 - 20), "COVER ✦", fill=BLUE, font=_font(8, True))
+
+
 def _draw_cast_fallback(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], cast: str) -> None:
     """Primitive fallback when Imagine portraits are missing."""
     x0, y0, x1, y1 = box
@@ -296,21 +344,22 @@ def render_hero(panel: Panel) -> Image.Image:
 def render_panel(panel: Panel) -> Image.Image:
     w, h = 520, 720
     img = Image.new("RGB", (w, h), CREAM)
-    if panel.cast_energy:
-        paint_energy_bg(img, panel.cast_energy if panel.cast_energy != "soft" else "soft")
+    cast_forward = panel.cast_energy in ("ammo", "ellie", "duo")
+    art_forward = not cast_forward and panel.rel_path in ARCHETYPE_BY_PATH
+    if cast_forward:
+        paint_energy_bg(img, panel.cast_energy)
     draw = ImageDraw.Draw(img)
 
     border = (
         ROSE if panel.cast_energy == "ammo"
         else THERMO_PINK if panel.cast_energy == "ellie"
         else ROSE if panel.cast_energy == "duo"
-        else (255, 160, 200) if panel.cast_energy == "soft"
         else BLUE
     )
 
-    # Header — girly accent stripe on cast panels
+    # Header — accent stripe on cast panels only
     draw.rectangle((0, 0, w, 56), fill=NAVY)
-    if panel.cast_energy:
+    if cast_forward:
         draw.rectangle((0, 54, w, 56), fill=border)
     draw.text((16, 10), "BIG GRIN", fill=YELLOW, font=_font(22, True))
     draw.text((16, 34), "AMOURANTHRTX FIELD GUIDE", fill=WHITE, font=_font(10))
@@ -322,31 +371,29 @@ def render_panel(panel: Panel) -> Image.Image:
     draw.text((24, 58), panel.fig_a_label, fill=BLUE, font=_font(8))
     draw_fig_a(draw, fig_a, panel.fig_a_kind)
 
-    # FIG C — Grok Imagine cast portraits dominate cast-forward panels
-    cast_forward = panel.cast_energy in ("ammo", "ellie", "duo")
+    # FIG C — one lead per panel: cast portrait OR archetype cover (never both)
+    visual_forward = cast_forward or art_forward
     if cast_forward:
         fig_c = (188, 58, 506, 352)
         labels = {"ammo": "FIG C · Ammo ✦", "ellie": "FIG C · Ellie ✦", "duo": "FIG C · Friends ✦"}
         draw.text((188, 44), labels[panel.cast_energy], fill=border, font=_font(9, True))
         paste_cast_energy(img, draw, fig_c, panel.cast_energy)
         draw = ImageDraw.Draw(img)
-    elif panel.cast_energy == "soft":
-        fig_c = (400, 80, 490, 130)
-        draw.text((400, 66), "FIG C · Appeal", fill=border, font=_font(8))
-        draw.ellipse((415, 88, 475, 122), outline=border, width=1)
-        for i in range(5):
-            draw.ellipse((420 + i * 10, 95 + (i % 2) * 8, 424 + i * 10, 99 + (i % 2) * 8), fill=border)
+    elif art_forward:
+        fig_c = (188, 58, 506, 352)
+        draw.text((188, 44), "FIG C · Cover", fill=BLUE, font=_font(9, True))
+        paste_archetype_art(img, draw, fig_c, panel.rel_path)
+        draw = ImageDraw.Draw(img)
 
-    # Title — left column on cast-forward panels (lady owns the right)
+    # Title — left column when right side has cover art
     title_color = ROSE if panel.cast_energy == "ammo" else THERMO_PINK if panel.cast_energy == "ellie" else BLUE
-    title_x = 24 if cast_forward else 120
-    title_y = 158 if cast_forward else 78
-    draw.text((title_x, title_y), panel.title, fill=title_color, font=_font(18 if cast_forward else 20, True))
-    draw.text((title_x, title_y + 28), panel.subtitle, fill=GRAY, font=_font(10 if cast_forward else 11))
+    title_x = 24 if visual_forward else 120
+    title_y = 158 if visual_forward else 78
+    draw.text((title_x, title_y), panel.title, fill=title_color, font=_font(18 if visual_forward else 20, True))
+    draw.text((title_x, title_y + 28), panel.subtitle, fill=GRAY, font=_font(10 if visual_forward else 11))
 
-    # Body — narrow left column when cast portrait is large
-    wrap_w = 22 if cast_forward else 42 if panel.cast_energy else 58
-    y = title_y + 52 if cast_forward else 168 if panel.cast_energy else 158
+    wrap_w = 22 if visual_forward else 58
+    y = title_y + 52 if visual_forward else 158
     body_font = _font(11)
     for para in panel.body:
         for line in textwrap.wrap(para, width=wrap_w):
@@ -362,13 +409,17 @@ def render_panel(panel: Panel) -> Image.Image:
 
     # Equation box
     eq_y = min(y + 8, 500)
-    eq_fill = (255, 235, 242) if panel.cast_energy == "ammo" else (255, 238, 248) if panel.cast_energy == "ellie" else LIGHT_BLUE
+    eq_fill = (
+        (255, 235, 242) if panel.cast_energy == "ammo"
+        else (255, 238, 248) if panel.cast_energy == "ellie"
+        else LIGHT_BLUE
+    )
     draw.rounded_rectangle((24, eq_y, w - 24, eq_y + 36), radius=6, fill=eq_fill, outline=border, width=1)
     draw.text((36, eq_y + 10), panel.equation, fill=BLACK, font=_font(11, True))
 
     # Callout — girly tint on cast panels
-    callout_fill = (255, 240, 245) if panel.cast_energy else (255, 248, 220)
-    callout_border = border if panel.cast_energy else ORANGE
+    callout_fill = (255, 240, 245) if cast_forward else (255, 248, 220)
+    callout_border = border if cast_forward else ORANGE
     draw.rounded_rectangle((24, h - 120, 240, h - 78), radius=10, fill=callout_fill, outline=callout_border, width=2)
     for i, line in enumerate(textwrap.wrap(panel.callout, width=24)):
         draw.text((36, h - 112 + i * 14), line, fill=BLACK, font=_font(10, True))
@@ -381,11 +432,11 @@ def render_panel(panel: Panel) -> Image.Image:
     # Footer
     draw.rectangle((0, h - 36, w, h), fill=NAVY)
     wc = word_count(panel)
-    tag = " · ENERGY" if panel.cast_energy else ""
+    tag = " · ENERGY" if cast_forward else " · COVER" if art_forward else ""
     footer = f"Zachary Geurts MCSE+I · AMOURANTH FOREVER · {wc} words{tag}"
     draw.text((16, h - 26), footer, fill=WHITE, font=_font(9))
 
-    draw.rectangle((4, 4, w - 4, h - 4), outline=border, width=2 if panel.cast_energy else 1)
+    draw.rectangle((4, 4, w - 4, h - 4), outline=border, width=2 if cast_forward else 1)
     return img
 
 
@@ -634,7 +685,7 @@ def _with_cast_energy(plist: list[Panel]) -> list[Panel]:
         elif p.cast_energy:
             ce = p.cast_energy
         else:
-            ce = "soft"  # every panel gets appeal wash
+            ce = ""  # cast portraits only on ammo/ellie panels — not all at once
         out.append(replace(p, cast_energy=ce))
     return out
 
