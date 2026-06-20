@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Grep is love — Ellie romance on Issue 61, Amouranth status-block glamour on 62, dawn CI on 63. Magazine telemetry; professor numbers.
+Hawk-eye observability — birds watch from above. Captain Ellie grep on Issue 61, Amouranth status-block on 62, dawn CI on 63. Magazine telemetry; professor numbers.
 
 ## Cover
 
@@ -18,14 +18,14 @@ Grep is love — Ellie romance on Issue 61, Amouranth status-block glamour on 62
 
 | Cover | Cast | Energy | FIG C |
 |-------|------|--------|-------|
-| 61 | **Ellie Fier** | Grep romance sparks | Ellie ✦ |
+| 61 | **Ellie Fier** | Hawk-eye grep | Ellie ✦ |
 | 62 | **Amouranth** · 32 | Status block glamour | Ammo ✦ |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
 ## The Legend
 
-Observability is romance — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.
+Observability is hawk-eye discipline — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.
 
 ## The Interview
 
@@ -56,4 +56,4 @@ Entropy, boundary thermo, maintenance cost, free energy — cite accountant + bu
 
 **Next:** [GameDevelopers](GameDevelopers)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

@@ -24,4 +24,4 @@ GPL v3+ non-commercial · 3% revenue commercial (1% creator · 2% branding).
 
 **Next:** [WorkingWithGrok](WorkingWithGrok)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

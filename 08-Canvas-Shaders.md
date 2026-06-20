@@ -2,7 +2,7 @@
 
 ## Appeal
 
-One file, whole world — shader artist aura on Issue 52, Ellie launch-director pink on 53, split-nerd anxiety on 54. Inigo canon meets Field Die default.
+One file, whole world — Amouranth shader artist on Issue 52, Captain Ellie launch-director on 53, split-nerd anxiety on 54. Inigo canon meets Field Die default.
 
 ## Cover
 
@@ -25,7 +25,7 @@ One file, whole world — shader artist aura on Issue 52, Ellie launch-director 
 
 ## The Legend
 
-Issue 52: one `.comp` rules visuals. Issue 53: Ellie watches aos_load → background x86 compile. Issue 54: two canvas kinds, one fabric + accountant.
+Issue 52: one `.comp` rules visuals. Issue 53: Captain Ellie watches aos_load → background x86 compile. Issue 54: two canvas kinds, one fabric + accountant.
 
 ## The Interview
 
@@ -47,4 +47,4 @@ X86Fields vs Classic share fabric images 8–10. `field_descriptor_layout` vs cl
 
 **Next:** [03-Field-Fabric](03-Field-Fabric)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

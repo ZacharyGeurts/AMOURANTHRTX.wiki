@@ -31,4 +31,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [Home](Home) · [Legends](Legends)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

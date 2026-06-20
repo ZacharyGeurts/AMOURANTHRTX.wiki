@@ -2,7 +2,7 @@
 
 ## Appeal
 
-You want the grin *now* — rose-gold recruitment on Issue 31, Ellie’s THERMO_PINK cheer at 2 AM on Issue 33. Clone, `./linux.sh run`, and let the splash prove the pipeline is real. Magazine magnetism; engineering underneath.
+Amouranth recruits on Issue 31 — rose-gold cowgirl, horses on the range. Captain Ellie runs THERMO_PINK CI at 3 AM on Issue 33. Clone, `./linux.sh run`, let the splash prove the pipeline. Big Grin waits in the die.
 
 ## Cover
 
@@ -25,7 +25,7 @@ You want the grin *now* — rose-gold recruitment on Issue 31, Ellie’s THERMO_
 
 ## The Legend
 
-Issue 31 is the recruitment cover — beautiful cowgirl energy pointing at the ritual like a magazine exclusive. Issue 32 honors every developer who stared at a black window. Issue 33 is Ellie at 2 AM with `HEADLESS=1` — **cute does not mean helpless**.
+Issue 31: Amouranth recruitment — cowgirl emblem pointing at `./linux.sh` like a magazine exclusive. Issue 32 honors every developer who stared at a black window. Issue 33: Captain Ellie at 3 AM with `HEADLESS=1` — same hard numbers as the professors.
 
 ## The Interview
 
@@ -72,4 +72,4 @@ Headless pattern and env table above. Read logs from terminal; do not trust the 
 
 **Next:** [12-Glossary](12-Glossary)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

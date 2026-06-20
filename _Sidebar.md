@@ -42,4 +42,4 @@ git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
 cd AMOURANTHRTX && ./linux.sh run
 ```
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

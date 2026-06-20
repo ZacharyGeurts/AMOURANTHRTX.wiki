@@ -1,6 +1,6 @@
 # AMOURANTHRTX — BIG GRIN Field Guide
 
-**22 pages · 22 images.** This page is the hub — credits, memoriums, cast truth, and the full map. Technical tiers live on each numbered page.
+**22 pages · 22 images.** **Amouranth** leads. We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin**. This page is the hub — credits, memoriums, cast truth, and the full map. Technical tiers live on each numbered page.
 
 ## Cover
 
@@ -26,7 +26,7 @@ Homage comic covers — not official likenesses. Markdown and [ON_IMAGE_TEXT.md]
 | **Big Grin** | Guest RAM — the grin when `C:\>` answers inside Vulkan |
 | **Rosa Parks & the Bus** | Human at the wheel · logic rides shotgun · Never -1 |
 | **The Golden Era** | MS-DOS, QBASIC, COMMAND.COM, the 486 that lived to see Vulkan |
-| **Captain Ellie** | ELLIE at 3 AM — cute does not mean helpless |
+| **Captain Ellie** | ELLIE at 3 AM — hawk-eye grep, same numbers as professors |
 | **The Numbers** | Landauer · Bennett · entropy in the log, not the pitch deck |
 
 Full lineage: [Legends](Legends) · [Memoriums](Memoriums)
@@ -35,8 +35,10 @@ Full lineage: [Legends](Legends) · [Memoriums](Memoriums)
 
 | Cast | Age | Look |
 |------|-----|------|
-| **Amouranth** | **32** (b. 2 Dec 1993) | Red-auburn hair, hat, denim, pink-red V-neck — rose-gold energy |
-| **Captain Ellie** (Ellie Fier) | not public | **Brunette**, cozy layers, THERMO_PINK grep glow |
+| **Amouranth** | **32** (b. 2 Dec 1993) | Red-auburn hair, hat, denim, rose-gold energy — **horses** on the range |
+| **Captain Ellie** (Ellie Fier) | not public | **Brunette**, THERMO_PINK ops — night shift captain |
+| **Big Grin** | — | Guest RAM · `C:\>` inside Vulkan · Issues 29 & 41 |
+| **Birds** | — | Hawk-eye observability — sky above the bus |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
@@ -84,4 +86,4 @@ Regenerate: `python3 scripts/gen_full_wiki.py`
 
 **Next:** [01-Getting-Started](01-Getting-Started)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

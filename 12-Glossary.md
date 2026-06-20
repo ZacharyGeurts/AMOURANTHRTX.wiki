@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Definitions with magazine confidence — Ellie reads terms in THERMO_PINK; Ammo points at recruitment words in rose-gold. Sober professor on Issue 34; beautiful leads on 35–36.
+Definitions with magazine confidence — Captain Ellie reads terms in THERMO_PINK; Amouranth points at recruitment words in rose-gold. Sober professor on Issue 34; cast leads on 35–36.
 
 ## Cover
 
@@ -25,7 +25,7 @@ Definitions with magazine confidence — Ellie reads terms in THERMO_PINK; Ammo 
 
 ## The Legend
 
-Issue 34 is the sober dictionary professors cite. Issue 35 is Ellie making grep romantic. Issue 36 is Ammo proving emblem glamour and GPL honesty coexist.
+Issue 34 is the sober dictionary professors cite. Issue 35 is Captain Ellie grep-sharp on every term. Issue 36 is Amouranth proving emblem glamour and GPL honesty coexist.
 
 ## The Interview
 
@@ -47,4 +47,4 @@ Cite `Pipeline.hpp`, `FieldLayer.hpp`, `FieldPlatform.hpp`. `FIELD_LAYOUT_VERSIO
 
 **Next:** [11-Build-And-Run](11-Build-And-Run)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

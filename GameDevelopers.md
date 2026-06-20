@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Fast iteration on consumer RTX — Ellie hotswap energy, one canvas, live telemetry.
+Fast iteration on consumer RTX — Captain Ellie hotswap ops, one canvas, live telemetry.
 
 ## Cover
 
@@ -24,4 +24,4 @@ Daily loop: `./linux.sh single` + headless `MAX_FRAMES` batches.
 
 **Next:** [Performance](Performance)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

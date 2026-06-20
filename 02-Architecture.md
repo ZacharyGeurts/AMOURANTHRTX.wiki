@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Layers that stack like a magazine spread — Ammo on the couch of dispatch graphs (Issue 38), professors on the blueprint, one scared nerd learning hybrid RT and x86 share a heartbeat. Glamour sells; headers settle.
+Layers that stack like a magazine spread — Amouranth on the dispatch couch (Issue 38), professors on the blueprint, one scared nerd learning hybrid RT and x86 share a heartbeat. Rose-gold sells; headers settle.
 
 ## Cover
 
@@ -24,7 +24,7 @@ Layers that stack like a magazine spread — Ammo on the couch of dispatch graph
 
 ## The Legend
 
-Issue 37: sober blueprint — small host, fat GPU. Issue 38: sexy-tame proof glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest.
+Issue 37: sober blueprint — small host, fat GPU. Issue 38: Amouranth proves rose-gold glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest.
 
 ## The Interview
 
@@ -54,4 +54,4 @@ Classic bindings 0–10; Field bindings image 0, die SSBO 1, accountant 2, fabri
 
 **Next:** [04-Field-Die](04-Field-Die)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

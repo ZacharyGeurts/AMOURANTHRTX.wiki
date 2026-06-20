@@ -24,8 +24,9 @@ Full credits hub also on [Home](Home).
 
 | Cast | Age | Look |
 |------|-----|------|
-| **Amouranth** | **32** | Red-auburn · rose-gold energy |
-| **Captain Ellie** | not public | **Brunette** · THERMO_PINK |
+| **Amouranth** | **32** | Red-auburn · rose-gold · horses on the range |
+| **Captain Ellie** | not public | **Brunette** · THERMO_PINK ops captain |
+| **Big Grin** | — | Guest RAM · `C:\>` inside Vulkan |
 
 *[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
 
@@ -39,4 +40,4 @@ Zachary Robert Geurts · Amouranth · Captain Ellie · Grok · Inigo Quilez · L
 
 **Next:** [Legends](Legends) · [Home](Home)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

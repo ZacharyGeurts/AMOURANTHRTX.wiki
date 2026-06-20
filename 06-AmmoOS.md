@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Desktop religion with rose-gold Start menu energy — Amouranth chrome on Issue 46, Ellie admin glow on 47, DOS fan scared face on 48. Taskbar theology you *want* on your wallpaper.
+Desktop religion with rose-gold Start menu — AmouranthOS chrome on Issue 46, Captain Ellie admin on 47, DOS fan on 48. Taskbar theology on guest VGA.
 
 ## Cover
 
@@ -25,7 +25,7 @@ Desktop religion with rose-gold Start menu energy — Amouranth chrome on Issue 
 
 ## The Legend
 
-AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA. Ellie administers sync without tick storms. Issue 48 is COMMAND.COM culture on the die.
+AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA. Captain Ellie administers sync without tick storms. Issue 48 is COMMAND.COM culture on the die.
 
 ## The Interview
 
@@ -47,4 +47,4 @@ RTX-DOS 7.0 panel. `ControlAmmoExec` flag. Full boot chain in `FieldDos::bootGue
 
 **Next:** [07-Emulators-CHIPS](07-Emulators-CHIPS)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

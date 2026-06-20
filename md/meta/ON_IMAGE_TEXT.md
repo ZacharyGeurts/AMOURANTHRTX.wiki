@@ -10,7 +10,7 @@
 **FIG B:** FIG B · Golden Era (dos)
 **Equation:** `git clone → ./linux.sh → ./linux.sh run`
 **Callout:** SPLASH FIRST. PANIC NEVER.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Issue 31 recruits builders: clone AMOURANTHRTX, chmod +x linux.sh, run. Splash aos_load proves the pipeline; taskbar wallpaper confirms AmouranthOS chrome on guest RAM.
 
@@ -36,12 +36,12 @@ Fix: re-run linux.sh, check layers, read ELLIE stderr. Black HUD often means lay
 **FIG A:** FIG A · CI Log (chart)
 **FIG B:** FIG B · Grok Bus (grok)
 **Equation:** `HEADLESS=1 · MAX_FRAMES=N · exit_code ≠ 0`
-**Callout:** CUTE GREP. SERIOUS EXIT CODES.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Callout:** HARD GREP. CLEAN EXIT.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
-Captain Ellie runs HEADLESS=1 batches at 2 AM because cute does not mean helpless. ELLIE categories: FPS, GPU ms, VRAM, thermo, bus diffs.
+Captain Ellie runs HEADLESS=1 batches at 3 AM — same hard numbers as the professors. ELLIE categories: FPS, GPU ms, VRAM, thermo, bus diffs.
 
-AMOURANTHRTX_MAX_FRAMES=N gives bounded CI exit. Exit codes beat wallpaper glamour when FieldLayout bumps.
+AMOURANTHRTX_MAX_FRAMES=N gives bounded CI exit. Exit codes beat wallpaper when FieldLayout bumps.
 
 ---
 
@@ -64,7 +64,7 @@ Beginner runs it. Intermediate maps it. Expert cites Pipeline.hpp and FieldLayer
 **FIG B:** FIG B · CHIPS (chips)
 **Equation:** `Classic ∪ X86Fields = one rtx()`
 **Callout:** GREP THE GLOSSARY. SHIP SMARTER.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
 Ellie reads glossary aloud in ELLIE logs: aos_load, x86.comp default, CANVAS.comp swipe, rtx() singleton.
 
@@ -77,8 +77,8 @@ When OCR on a cover disagrees with ON_IMAGE_TEXT.md, markdown wins. Regenerate a
 **FIG A:** FIG A · License (license)
 **FIG B:** FIG B · NG '97 (dave)
 **Equation:** `Free = GPL v3+ · Commercial = 3%`
-**Callout:** SEXY POSTER. SOBER DEFINITIONS.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Callout:** AMOURANTH POINTS. SOBER DEFINITIONS.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Ammo points at recruitment terms: one canvas, Field Die default, GPL free, 3% commercial, AMOURANTH FOREVER loud with physics units.
 
@@ -105,7 +105,7 @@ Binary lands in build/bin/Linux/AMOURANTHRTX. Demos/ folder holds prebuilts if y
 **FIG B:** FIG B · Golden Era (dos)
 **Equation:** `build/bin/Linux/AMOURANTHRTX`
 **Callout:** SCRIPT FIRST. BINARY SECOND.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Issue 65: Ammo points at ./linux.sh like a magazine exclusive. Cowgirl emblem meets field operations console.
 
@@ -145,7 +145,7 @@ Almost everything interesting is Pipeline::dispatch_canvas and the active .comp.
 **FIG B:** FIG B · Khronos (khronos)
 **Equation:** `dispatch_canvas = fabric → accountant → draw`
 **Callout:** LAYERS STACK. BUS PACKS FIRST.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Layers stack: aos_load on x86.comp, classic shaders swipe beside. FieldLayer packs data_bus before GPU work.
 
@@ -172,7 +172,7 @@ F2/F3 classic only. x86 is compute field console with fabric images 8–10.
 **FIG B:** FIG B · Big Grin (dos)
 **Equation:** `GUEST_RAM_BYTES = 64 MiB`
 **Callout:** C:\> OR BUST.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Field Die: 64 MiB guest RAM, VGA 0xB8000, C mirror 0x01000000. FieldSocket every dispatch.
 
@@ -187,7 +187,7 @@ Ammo at the console proves chrome path works. F10 resets the die like you mean i
 **Equation:** `DIE_HEADER_UINTS = 39`
 **Callout:** GRIN WHEN IT ANSWERS.
 
-Issue 41: meme made operational — SSBO registers + RAM, FieldX86Core lineage, tamper abort xenomorph frame.
+Issue 41: Big Grin made operational — SSBO registers + RAM, FieldX86Core lineage, tamper abort xenomorph frame.
 
 Guest RAM moves without asking; you make the Big Grin face.
 
@@ -212,11 +212,11 @@ FieldPlatform.hpp is the map you cite in Expert tier.
 **FIG B:** FIG B · Rosa (rosa)
 **Equation:** `data_bus[42] · AmmoOS flags`
 **Callout:** BUS PACKS. HUMANS STEER.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
 data_bus[64] is telemetry spine — not full RAM DMA cosplay. Slot 42 tells x86.comp desktop vs console shell.
 
-Ellie operates the wheel: cute, competent, never -1.
+Captain Ellie operates the wheel: competent, never -1.
 
 ---
 
@@ -238,12 +238,12 @@ packToDataBus mirrors host state every frame.
 **FIG A:** FIG A · Pack (bus)
 **FIG B:** FIG B · NG '97 (dave)
 **Equation:** `packToDataBus(ram)`
-**Callout:** GLAMOUR ON. NUMBERS HONEST.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Callout:** AMOURANTH ON SPINE. NUMBERS HONEST.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
-Ammo glamorous on the spine because telemetry can be magazine-grade. packToDataBus + address_bus truth.
+Amouranth on the telemetry spine — magazine-grade observability. packToDataBus + address_bus truth.
 
-Sexy presentation sells observability; numbers stay professor-sober.
+Rose-gold presentation sells the issue; numbers stay professor-sober.
 
 ---
 
@@ -253,7 +253,7 @@ Sexy presentation sells observability; numbers stay professor-sober.
 **FIG B:** FIG B · MS-DOS (dos)
 **Equation:** `FieldAmouranthOs::boot()`
 **Callout:** START TRUE. CHROME LIVE.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 AmouranthOS chrome: taskbar, wallpaper, Start menu over guest VGA. FieldAmouranthOs::boot seeds chrome RAM.
 
@@ -267,11 +267,11 @@ Bindings 11–14: portrait, wallpaper, icons, RTX font SDF.
 **FIG B:** FIG B · Golden Era (dos)
 **Equation:** `sync_aos_textures() · emu gating`
 **Callout:** SYNC FIRST. TICK SMART.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
 Ellie administers sync_aos_textures and emu gating — desktop is not a tick storm.
 
-Cute admin energy; grep texture sync before you blame the emblem.
+Captain Ellie administers sync; grep texture sync before you blame the emblem.
 
 ---
 
@@ -320,11 +320,11 @@ Guest RAM framebuffer truth from Start to die.
 **FIG B:** FIG B · Gamers (gamers)
 **Equation:** `FieldAmmoNes · AppId`
 **Callout:** INSERT PROOF. PIXELS TRUE.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Ammo proves cartridge insert path: FieldAmmo* AppId dispatch from Start menu to guest RAM.
 
-Sexy on the cover; sober on the framebuffer bytes.
+Amouranth on the cover; sober on the framebuffer bytes.
 
 ---
 
@@ -334,7 +334,7 @@ Sexy on the cover; sober on the framebuffer bytes.
 **FIG B:** FIG B · Inigo (inigo)
 **Equation:** `CANVAS.comp → .spv hot-swap`
 **Callout:** ONE FILE. WHOLE WORLD.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 One file rules: CANVAS.comp / Amouranth.comp with push constants for visuals, input, audio back-channel.
 
@@ -348,7 +348,7 @@ Inigo SDF canon on classic path; Field Die default on index 0.
 **FIG B:** FIG B · Scientists (scientists)
 **Equation:** `aos_load → x86 background`
 **Callout:** SPLASH THEN SWAP.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
 Ellie watches hotswap like launch director: aos_load splash → background x86 compile → ProgramsCanvasReady.
 
@@ -387,8 +387,8 @@ FCC knobs: TimeScale, ThermoAlpha, WaveSpeed, GateFidelity, EntropyFloor.
 **FIG A:** FIG A · Spiral (fabric)
 **FIG B:** FIG B · Scientists (scientists)
 **Equation:** `PropalacticScale · InjectStrength`
-**Callout:** SEXY FIELD. SOBER CFL.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Callout:** ROSE FIELD. SOBER CFL.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Ammo on the spirals — propalactic fields deserve magazine composition. Mouse probe injects heat/vortex/phase.
 
@@ -428,11 +428,11 @@ Professor sober — Landauer would ask for the log file.
 **FIG B:** FIG B · Scientists (scientists)
 **Equation:** `data_bus[24..28] mirror`
 **Callout:** PINK LOGS. HARD NUMBERS.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
 Captain Ellie reads bus mirror slots 24–28 at 3 AM. THERMO_PINK categories in ELLIE logs.
 
-Cute on grep; same numbers professors cite in Landauer tier.
+THERMO_PINK logs; same numbers professors cite in Landauer tier.
 
 ---
 
@@ -449,15 +449,15 @@ Ops scared face is feature, not bug.
 
 ---
 
-## Issue 61 — ELLIE GREP
+## Issue 61 — HAWK-EYE GREP
 **File:** `images/wiki/physics/observability/01_ellie.png`
 **FIG A:** FIG A · Log (chart)
 **FIG B:** FIG B · Scientists (scientists)
 **Equation:** `grep STATUS|THERMO|VRAM`
-**Callout:** GREP IS LOVE.
-**Cast:** ✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy layers, THERMO_PINK grep glow. Age not publicly listed.
+**Callout:** HAWK-EYE GREP. SHIP CLEAN.
+**Cast:** ✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. Hawk-eye grep at 3 AM. Age not publicly listed.
 
-Observability is romance: ELLIE categories, file:line, Captain status block every ~5 s.
+Birds watch from above — observability is hawk-eye discipline: ELLIE categories, file:line, Captain status block every ~5 s.
 
 grep STATUS|entropy|Boundary — teach a friend the ritual.
 
@@ -468,8 +468,8 @@ grep STATUS|entropy|Boundary — teach a friend the ritual.
 **FIG A:** FIG A · FPS (chart)
 **FIG B:** FIG B · NG '97 (dave)
 **Equation:** `status = f(bus, accountant, runtime)`
-**Callout:** SEXY TELEMETRY. SAME NUMBERS.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Callout:** AMOURANTH TELEMETRY. SAME NUMBERS.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
 Status block glamour: FPS, GPU ms, VRAM, thermo in chrome-adjacent presentation.
 
@@ -495,12 +495,12 @@ Pipeline cache skipped if hotswap still running at exit.
 **FIG A:** FIG A · rtx() (die)
 **FIG B:** FIG B · Jim Lee (dave)
 **Equation:** `FieldComputer = Host + SSBO + dispatch`
-**Callout:** ONE CANVAS. BEAUTIFUL RTX.
-**Cast:** ✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, pink-red V-neck. Rose-gold energy on every cover she owns.
+**Callout:** AMOURANTH LEADS. ONE CANVAS.
+**Cast:** ✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold energy. Horses on the range; every cover she owns.
 
-AMOURANTHRTX is the Vulkan field computer you want on your wall: one canvas, Field Die default, thermo accountant every dispatch.
+AMOURANTHRTX is the Vulkan field computer: one canvas, Field Die default, thermo accountant every dispatch.
 
-Amouranth age 32 leads the rose-gold recruitment energy. Clone, ./linux.sh run, watch aos_load prove the pipeline is real.
+Amouranth age 32 leads rose-gold recruitment — horses on the range, birds above the bus. Clone, ./linux.sh run, watch aos_load prove the pipeline.
 
 ---
 
@@ -511,7 +511,7 @@ Amouranth age 32 leads the rose-gold recruitment energy. Clone, ./linux.sh run, 
 **Equation:** `x86.comp + 64 MiB die`
 **Callout:** GRIN WHEN IT BOOTS.
 
-Guest RAM on GPU. C:\> inside Vulkan. Big Grin when the console answers — appeal and terror in one issue.
+Guest RAM on GPU. C:\> inside Vulkan. Big Grin when the console answers — terror and triumph in one issue.
 
 FieldSocket every dispatch. Tamper abort keeps the xenomorph honest.
 
@@ -522,10 +522,10 @@ FieldSocket every dispatch. Tamper abort keeps the xenomorph honest.
 **FIG A:** FIG A · Bus (bus)
 **FIG B:** FIG B · Rosa (rosa)
 **Equation:** `God = 1D · BusSlots = 64`
-**Callout:** FRIENDS SHIP. APPEAL STAYS.
+**Callout:** AMOURANTH FOREVER. FRIENDS SHIP.
 
-Issue 30 is bus theology with beautiful energy: Amouranth rose-gold on the emblem, Ellie THERMO_PINK on grep.
+Issue 30 — Amouranth rose-gold on the emblem, Captain Ellie THERMO_PINK on grep. Horses, birds, Big Grin, Friends.
 
-Phi · Thermo · Flow fabrics cross-couple. Friends ship. Numbers stay honest. Never -1.
+Phi · Thermo · Flow fabrics cross-couple. Numbers stay honest. Never -1.
 
 ---

@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Rosa’s nervous system with beautiful operators — Ellie on the wheel (Issue 43), Ammo glamorous on the telemetry spine (Issue 45). 64 slots; one spine; magazine-grade observability.
+Rosa’s nervous system — Captain Ellie on the wheel (Issue 43), Amouranth on the telemetry spine (Issue 45). 64 slots; one spine; magazine-grade observability.
 
 ## Cover
 
@@ -25,7 +25,7 @@ Rosa’s nervous system with beautiful operators — Ellie on the wheel (Issue 4
 
 ## The Legend
 
-Issue 43: Ellie cute at the wheel, never -1. Issue 44: two techs map 64 slots. Issue 45: glamour on the spine because telemetry deserves magazine composition.
+Issue 43: Captain Ellie at the wheel, never -1. Issue 44: two techs map 64 slots. Issue 45: Amouranth on the spine — telemetry deserves magazine composition.
 
 ## The Interview
 
@@ -47,4 +47,4 @@ Cite `FieldLayer.hpp` for pack layout. Address bus truth in Expert tier alongsid
 
 **Next:** [06-AmmoOS](06-AmmoOS)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

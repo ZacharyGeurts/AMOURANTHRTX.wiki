@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Cartridge insert glamour on Issue 51 — Ammo proves the path from Start menu to guest RAM. NES/SNES/Genesis crew on 49; 6502 professor sobriety on 50. Silicon religion, magazine flair.
+Cartridge insert on Issue 51 — Amouranth proves the path from Start menu to guest RAM. NES/SNES/Genesis crew on 49; 6502 professor sobriety on 50. Silicon religion, magazine flair.
 
 ## Cover
 
@@ -24,7 +24,7 @@ Cartridge insert glamour on Issue 51 — Ammo proves the path from Start menu to
 
 ## The Legend
 
-75 header-only files under `Navigator/engine/CHIPS/`. Zero DLL cosplay. Issue 51: sexy insert proof; sober framebuffer bytes.
+75 header-only files under `Navigator/engine/CHIPS/`. Zero DLL cosplay. Issue 51: Amouranth insert proof; sober framebuffer bytes.
 
 ## The Interview
 
@@ -46,4 +46,4 @@ NES, SNES, Genesis, SMS, Atari 2600 — gating via `ProgramsCanvasReady`.
 
 **Next:** [08-Canvas-Shaders](08-Canvas-Shaders)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

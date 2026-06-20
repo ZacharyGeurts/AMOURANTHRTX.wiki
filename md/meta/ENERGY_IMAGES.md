@@ -1,6 +1,6 @@
 # Energy Images — Amouranth & Ellie Focus
 
-*Cast-forward panels: engine diagram + **energy aura** + legend credit. Slightly girly BBFC 15 / PEGI 16 tier.*
+*Cast-forward panels: engine diagram + **energy aura** + legend credit. BBFC 15 / PEGI 16 magazine tier. Amouranth leads; Ellie ops; Big Grin on the die; horses and birds in the myth.*
 
 ---
 
@@ -8,8 +8,8 @@
 
 | Cast | Primary glow | Accent | Silhouette cues |
 |------|--------------|--------|-----------------|
-| **Amouranth** | Rose-gold `#FF6B8A` → cream wash | Auburn hair rays, cowboy hat brim, denim blue pin | Age 32 · beautiful cowgirl emblem |
-| **Captain Ellie** | THERMO_PINK `#FF69B4` → lavender wash | Cyan grep sparks `#48DCFF`, brunette waves, hoodie curve | Night-owl musician beauty |
+| **Amouranth** | Rose-gold `#FF6B8A` → cream wash | Auburn hair rays, cowboy hat brim, denim blue pin | Age 32 · cowgirl emblem · **horses** on the range |
+| **Captain Ellie** | THERMO_PINK `#FF69B4` → lavender wash | Cyan grep sparks `#48DCFF`, brunette waves, hoodie curve | Night-owl ops captain · hawk-eye grep |
 
 ---
 
@@ -33,10 +33,10 @@
 | `canvas_shaders/02_ellie.png` | Ellie | Hotswap launch pink |
 | `field_fabric/02_amouranth.png` | Amouranth | Spiral field rose swirl |
 | `thermo_accountant/02_ellie.png` | Ellie | THERMO_PINK telemetry |
-| `observability/01_ellie.png` | Ellie | Grep romance sparks |
+| `observability/01_ellie.png` | Ellie | Hawk-eye grep |
 | `observability/02_amouranth.png` | Amouranth | Status block glamour |
 
-**18 cast energy panels** — one beautiful lead per panel (Ammo **or** Ellie, not both). Duo portrait **only** on Issue 30 hero. Non-cast panels use glossy archetype cover art in `images/cast/archetypes/`.
+**18 cast energy panels** — one beautiful lead per panel (Ammo **or** Ellie, not both). Duo portrait **only** on Issue 30 hero. Non-cast panels use glossy archetype cover art in `images/cast/archetypes/`. **Big Grin** panels (Issues 29, 41) use archetype art — no cast portrait pile-up.
 
 ---
 

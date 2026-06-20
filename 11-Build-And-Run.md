@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Tide Temple build energy — ocean banners, rose-gold `./linux.sh` ritual on Issue 65, professor sobriety on CMake cache. You want the binary; we make the path gorgeous.
+Tide Temple build energy — ocean banners, Amouranth rose-gold on `./linux.sh` ritual (Issue 65), professor sobriety on CMake cache. Horses ride out; the binary ships.
 
 ## Cover
 
@@ -24,7 +24,7 @@ Tide Temple build energy — ocean banners, rose-gold `./linux.sh` ritual on Iss
 
 ## The Legend
 
-Issue 64 is the Tide Temple ritual. Issue 65 is Ammo pointing at `./linux.sh` like a cover exclusive. Issue 66 is professor CMake — cache, embed, grep gates.
+Issue 64 is the Tide Temple ritual. Issue 65 is Amouranth pointing at `./linux.sh` like a cover exclusive. Issue 66 is professor CMake — cache, embed, grep gates.
 
 ## The Interview
 
@@ -53,4 +53,4 @@ CMake C++23, Vulkan 1.4+, SDL3. `vulkan_compute.cache` speeds hotswap. CI: `HEAD
 
 **Next:** [02-Architecture](02-Architecture)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

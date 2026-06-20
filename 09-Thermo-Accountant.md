@@ -2,7 +2,7 @@
 
 ## Appeal
 
-THERMO_PINK telemetry romance — Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. F4 honesty on 60. Cute grep; hard numbers.
+THERMO_PINK telemetry — Captain Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. F4 honesty on 60. Hawk-eye grep; hard numbers.
 
 ## Cover
 
@@ -24,7 +24,7 @@ THERMO_PINK telemetry romance — Ellie reads bus mirror slots at 3 AM (Issue 59
 
 ## The Legend
 
-Phase 1 thermodynamic accountant on binding 2 every dispatch. entropyThisFrame, maint cost, free energy. Ellie makes grep romantic; professors cite the same numbers.
+Phase 1 thermodynamic accountant on binding 2 every dispatch. entropyThisFrame, maint cost, free energy. Captain Ellie reads the same numbers professors cite.
 
 ## The Interview
 
@@ -46,4 +46,4 @@ Binding 2 entropy SSBO every `dispatch_canvas`. Landauer framing in Expert citat
 
 **Next:** [10-Observability](10-Observability)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

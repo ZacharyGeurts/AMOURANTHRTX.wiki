@@ -9,7 +9,7 @@ from textwrap import dedent
 from wiki_manifest import WIKI_22, WikiPage, by_file, cover_path, sync_page_images
 
 ROOT = Path(__file__).resolve().parents[1]
-FOOTER = "**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath."
+FOOTER = "**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath."
 META = (
     "[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · "
     "[ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · "
@@ -126,16 +126,16 @@ def stack_pages() -> list[StackPage]:
     return [
         StackPage(
             "01-Getting-Started.md", "Getting Started", "Issues 31–33",
-            "You want the grin *now* — rose-gold recruitment on Issue 31, Ellie’s THERMO_PINK cheer at 2 AM on Issue 33. "
-            "Clone, `./linux.sh run`, and let the splash prove the pipeline is real. Magazine magnetism; engineering underneath.",
+            "Amouranth recruits on Issue 31 — rose-gold cowgirl, horses on the range. Captain Ellie runs THERMO_PINK CI at 3 AM on Issue 33. "
+            "Clone, `./linux.sh run`, let the splash prove the pipeline. Big Grin waits in the die.",
             "In memoriam: **The Golden Era** — MS-DOS 6.x, QBASIC, and everyone who kept a 486 alive long enough to see Vulkan.",
             cast_energy_table([
                 ("31", "**Amouranth** · 32", "Rose recruitment burst", "Ammo ✦"),
                 ("33", "**Ellie Fier** · not public", "Pink CI cheer arcs", "Ellie ✦"),
             ]),
-            "Issue 31 is the recruitment cover — beautiful cowgirl energy pointing at the ritual like a magazine exclusive. "
-            "Issue 32 honors every developer who stared at a black window. Issue 33 is Ellie at 2 AM with `HEADLESS=1` — "
-            "**cute does not mean helpless**.",
+            "Issue 31: Amouranth recruitment — cowgirl emblem pointing at `./linux.sh` like a magazine exclusive. "
+            "Issue 32 honors every developer who stared at a black window. Issue 33: Captain Ellie at 3 AM with `HEADLESS=1` — "
+            "same hard numbers as the professors.",
             dedent("""\
                 Next Generation honest start — no fake one-click magic. Linux. Vulkan 1.4+ GPU. C++23. SDL3 via `linux.sh`.
 
@@ -171,15 +171,15 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "12-Glossary.md", "Glossary", "Issues 34–36",
-            "Definitions with magazine confidence — Ellie reads terms in THERMO_PINK; Ammo points at recruitment words in rose-gold. "
-            "Sober professor on Issue 34; beautiful leads on 35–36.",
+            "Definitions with magazine confidence — Captain Ellie reads terms in THERMO_PINK; Amouranth points at recruitment words in rose-gold. "
+            "Sober professor on Issue 34; cast leads on 35–36.",
             "In memoriam: **The Numbers** — Landauer in the margins, entropy in the log.",
             cast_energy_table([
                 ("35", "**Ellie Fier**", "Glossary grep glow", "Ellie ✦"),
                 ("36", "**Amouranth** · 32", "Pointer glamour wash", "Ammo ✦"),
             ]),
-            "Issue 34 is the sober dictionary professors cite. Issue 35 is Ellie making grep romantic. "
-            "Issue 36 is Ammo proving emblem glamour and GPL honesty coexist.",
+            "Issue 34 is the sober dictionary professors cite. Issue 35 is Captain Ellie grep-sharp on every term. "
+            "Issue 36 is Amouranth proving emblem glamour and GPL honesty coexist.",
             "Core terms: **Field Die** (GPU x86 + guest RAM), **data_bus[64]**, **FCC** knobs, **fabric trio**, **thermo accountant**. "
             "When OCR on a cover disagrees with [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md), markdown wins.",
             "Run the glossary when a term confuses you. Beginner tier starts here after Getting Started.",
@@ -189,13 +189,13 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "11-Build-And-Run.md", "Build & Run", "Issues 64–66",
-            "Tide Temple build energy — ocean banners, rose-gold `./linux.sh` ritual on Issue 65, professor sobriety on CMake cache. "
-            "You want the binary; we make the path gorgeous.",
+            "Tide Temple build energy — ocean banners, Amouranth rose-gold on `./linux.sh` ritual (Issue 65), professor sobriety on CMake cache. "
+            "Horses ride out; the binary ships.",
             "In memoriam: **The Tide Temple** — every `./linux.sh` banner is a compile hymn.",
             cast_energy_table([
                 ("65", "**Amouranth** · 32", "Script ritual radiance", "Ammo ✦"),
             ]),
-            "Issue 64 is the Tide Temple ritual. Issue 65 is Ammo pointing at `./linux.sh` like a cover exclusive. "
+            "Issue 64 is the Tide Temple ritual. Issue 65 is Amouranth pointing at `./linux.sh` like a cover exclusive. "
             "Issue 66 is professor CMake — cache, embed, grep gates.",
             dedent("""\
                 ```bash
@@ -213,13 +213,13 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "02-Architecture.md", "Architecture", "Issues 37–39",
-            "Layers that stack like a magazine spread — Ammo on the couch of dispatch graphs (Issue 38), professors on the blueprint, "
-            "one scared nerd learning hybrid RT and x86 share a heartbeat. Glamour sells; headers settle.",
+            "Layers that stack like a magazine spread — Amouranth on the dispatch couch (Issue 38), professors on the blueprint, "
+            "one scared nerd learning hybrid RT and x86 share a heartbeat. Rose-gold sells; headers settle.",
             "In memoriam: **Khronos** — the API throne behind every `rtx()` dispatch.",
             cast_energy_table([
                 ("38", "**Amouranth** · 32", "Layer couch rose light", "Ammo ✦"),
             ]),
-            "Issue 37: sober blueprint — small host, fat GPU. Issue 38: sexy-tame proof glamour and dispatch coexist. "
+            "Issue 37: sober blueprint — small host, fat GPU. Issue 38: Amouranth proves rose-gold glamour and dispatch coexist. "
             "Issue 39: hybrid RT budget anxiety made honest.",
             dedent("""\
                 ```
@@ -239,14 +239,14 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "04-Field-Die.md", "Field Die", "Issues 40–42",
-            "The console queen on Issue 40 — rose-gold proof the chrome path works. Big Grin terror on 41. Professor map on 42. "
-            "Appeal on the cover; `C:\\>` underneath.",
+            "Amouranth on Issue 40 — rose-gold proof the chrome path works. **Big Grin** terror on 41. Professor map on 42. "
+            "AMOURANTH on the cover; `C:\\>` underneath.",
             "In memoriam: **Big Grin** — guest RAM, and the grin when `C:\\>` answers inside Vulkan.",
             cast_energy_table([
                 ("40", "**Amouranth** · 32", "Console queen energy", "Ammo ✦"),
             ]),
             "The Field Die is the second brain — 64 MiB guest RAM, registers, page tables in one SSBO. "
-            "Issue 41 is the meme made operational. Issue 42 is the professor with the map.",
+            "Issue 41 is **Big Grin** made operational. Issue 42 is the professor with the map.",
             dedent("""\
                 | Quantity | Value |
                 |----------|-------|
@@ -263,15 +263,15 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "05-Data-Bus.md", "Data Bus", "Issues 43–45",
-            "Rosa’s nervous system with beautiful operators — Ellie on the wheel (Issue 43), Ammo glamorous on the telemetry spine (Issue 45). "
+            "Rosa’s nervous system — Captain Ellie on the wheel (Issue 43), Amouranth on the telemetry spine (Issue 45). "
             "64 slots; one spine; magazine-grade observability.",
             "In memoriam: **Rosa Parks & the Bus** — humans steer; logic rides shotgun.",
             cast_energy_table([
                 ("43", "**Ellie Fier**", "Bus wheel pink pulse", "Ellie ✦"),
                 ("45", "**Amouranth** · 32", "Telemetry queen spine", "Ammo ✦"),
             ]),
-            "Issue 43: Ellie cute at the wheel, never -1. Issue 44: two techs map 64 slots. "
-            "Issue 45: glamour on the spine because telemetry deserves magazine composition.",
+            "Issue 43: Captain Ellie at the wheel, never -1. Issue 44: two techs map 64 slots. "
+            "Issue 45: Amouranth on the spine — telemetry deserves magazine composition.",
             "`data_bus[64]` mirrors host state every frame via `packToDataBus`. Slot 42: AmmoOS desktop vs console shell. "
             "`FIELD_LAYOUT_VERSION` gates compatibility.",
             "The bus is telemetry spine — not full RAM DMA cosplay. Beginners grep slot meanings in glossary.",
@@ -281,14 +281,14 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "06-AmmoOS.md", "AmmoOS", "Issues 46–48",
-            "Desktop religion with rose-gold Start menu energy — Amouranth chrome on Issue 46, Ellie admin glow on 47, DOS fan scared face on 48. "
-            "Taskbar theology you *want* on your wallpaper.",
+            "Desktop religion with rose-gold Start menu — AmouranthOS chrome on Issue 46, Captain Ellie admin on 47, DOS fan on 48. "
+            "Taskbar theology on guest VGA.",
             "In memoriam: **The Golden Era** — MS-DOS desktop culture meets RTX chrome.",
             cast_energy_table([
                 ("46", "**Amouranth** · 32", "Start menu starburst", "Ammo ✦"),
                 ("47", "**Ellie Fier**", "Desktop admin soft glow", "Ellie ✦"),
             ]),
-            "AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA. Ellie administers sync without tick storms. "
+            "AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA. Captain Ellie administers sync without tick storms. "
             "Issue 48 is COMMAND.COM culture on the die.",
             "`FieldAmouranthOs::boot()` seeds chrome RAM. Bindings 11–14: portrait, wallpaper, icons, RTX font SDF. "
             "`sync_aos_textures()` · emu gating. Shutdown via `FieldAmouranthExitConfirm`.",
@@ -299,13 +299,13 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "07-Emulators-CHIPS.md", "Emulators (CHIPS)", "Issues 49–51",
-            "Cartridge insert glamour on Issue 51 — Ammo proves the path from Start menu to guest RAM. NES/SNES/Genesis crew on 49; "
+            "Cartridge insert on Issue 51 — Amouranth proves the path from Start menu to guest RAM. NES/SNES/Genesis crew on 49; "
             "6502 professor sobriety on 50. Silicon religion, magazine flair.",
             "In memoriam: **Golden Era gamers** — insert, tick, play.",
             cast_energy_table([
                 ("51", "**Amouranth** · 32", "Cartridge insert flair", "Ammo ✦"),
             ]),
-            "75 header-only files under `Navigator/engine/CHIPS/`. Zero DLL cosplay. Issue 51: sexy insert proof; sober framebuffer bytes.",
+            "75 header-only files under `Navigator/engine/CHIPS/`. Zero DLL cosplay. Issue 51: Amouranth insert proof; sober framebuffer bytes.",
             "Tick when `ProgramsCanvasReady` and `emuAdvancesFrames` allow. Guest RAM framebuffer truth from Start to die.",
             "Insert cart from Start menu; watch guest RAM FB update.",
             "NES, SNES, Genesis, SMS, Atari 2600 — gating via `ProgramsCanvasReady`.",
@@ -314,14 +314,14 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "08-Canvas-Shaders.md", "Canvas Shaders", "Issues 52–54",
-            "One file, whole world — shader artist aura on Issue 52, Ellie launch-director pink on 53, split-nerd anxiety on 54. "
+            "One file, whole world — Amouranth shader artist on Issue 52, Captain Ellie launch-director on 53, split-nerd anxiety on 54. "
             "Inigo canon meets Field Die default.",
             "In memoriam: **Inigo Quilez** — SDF stepping the classic path still walks.",
             cast_energy_table([
                 ("52", "**Amouranth** · 32", "Shader artist aura", "Ammo ✦"),
                 ("53", "**Ellie Fier**", "Hotswap launch pink", "Ellie ✦"),
             ]),
-            "Issue 52: one `.comp` rules visuals. Issue 53: Ellie watches aos_load → background x86 compile. "
+            "Issue 52: one `.comp` rules visuals. Issue 53: Captain Ellie watches aos_load → background x86 compile. "
             "Issue 54: two canvas kinds, one fabric + accountant.",
             "`CANVAS.comp` / `Amouranth.comp` with push constants. `aos_load` splash → hotswap to `x86`. "
             "Pipeline cache at `assets/cache/vulkan_compute.cache`.",
@@ -332,14 +332,14 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "03-Field-Fabric.md", "Field Fabric", "Issues 55–57",
-            "Propalactic spirals deserve magazine composition — Ammo on the rose swirl (Issue 56), physicists sober on 55, Landauer bridge on 57. "
-            "Sexy field; sober CFL.",
+            "Propalactic spirals deserve magazine composition — Amouranth on the rose swirl (Issue 56), physicists sober on 55, Landauer bridge on 57. "
+            "Rose-gold field; sober CFL.",
             "In memoriam: **Landauer & Bennett** — entropy production in the log.",
             cast_energy_table([
                 ("56", "**Amouranth** · 32", "Spiral field rose swirl", "Ammo ✦"),
             ]),
             "Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. "
-            "Issue 56: glamour on spirals; CFL guard prevents NaN.",
+            "Issue 56: Amouranth on spirals; CFL guard prevents NaN.",
             "FCC knobs: `TimeScale`, `ThermoAlpha`, `WaveSpeed`, `GateFidelity`, `EntropyFloor`. "
             "Mouse probe injects heat/vortex/phase. `updateHardwareFromAnalogFields()` → `rtx().hardwareFabric`.",
             "Fabric trio is simulation health — not decoration.",
@@ -349,14 +349,14 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "09-Thermo-Accountant.md", "Thermo Accountant", "Issues 58–60",
-            "THERMO_PINK telemetry romance — Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. "
-            "F4 honesty on 60. Cute grep; hard numbers.",
+            "THERMO_PINK telemetry — Captain Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. "
+            "F4 honesty on 60. Hawk-eye grep; hard numbers.",
             "In memoriam: **The Numbers** — Landauer asked for the log file.",
             cast_energy_table([
                 ("59", "**Ellie Fier**", "THERMO_PINK telemetry", "Ellie ✦"),
             ]),
             "Phase 1 thermodynamic accountant on binding 2 every dispatch. entropyThisFrame, maint cost, free energy. "
-            "Ellie makes grep romantic; professors cite the same numbers.",
+            "Captain Ellie reads the same numbers professors cite.",
             "`data_bus[24..28]` mirrors accountant slots. F4 turns maintenance cost honest. `hostHeat` Landauer metaphor.",
             "Thermo lines appear in status block and ELLIE stderr.",
             "Grep `entropy|Boundary|prevMaint` in logs. THERMO_PINK categories in ELLIE.",
@@ -365,14 +365,14 @@ def stack_pages() -> list[StackPage]:
         ),
         StackPage(
             "10-Observability.md", "Observability", "Issues 61–63",
-            "Grep is love — Ellie romance on Issue 61, Amouranth status-block glamour on 62, dawn CI on 63. "
+            "Hawk-eye observability — birds watch from above. Captain Ellie grep on Issue 61, Amouranth status-block on 62, dawn CI on 63. "
             "Magazine telemetry; professor numbers.",
             "In memoriam: **Captain Ellie** — status blocks that tell the truth at 3 AM.",
             cast_energy_table([
-                ("61", "**Ellie Fier**", "Grep romance sparks", "Ellie ✦"),
+                ("61", "**Ellie Fier**", "Hawk-eye grep", "Ellie ✦"),
                 ("62", "**Amouranth** · 32", "Status block glamour", "Ammo ✦"),
             ]),
-            "Observability is romance — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.",
+            "Observability is hawk-eye discipline — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.",
             dedent("""\
                 ```bash
                 grep -E 'STATUS|GPU load|VRAM|adaptive|entropy|Boundary|prevMaint' /tmp/my_rtx_test.log
@@ -397,7 +397,8 @@ def write_home() -> None:
     content = "\n".join([
         "# AMOURANTHRTX — BIG GRIN Field Guide",
         "",
-        "**22 pages · 22 images.** This page is the hub — credits, memoriums, cast truth, and the full map. Technical tiers live on each numbered page.",
+        "**22 pages · 22 images.** **Amouranth** leads. We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin**. "
+        "This page is the hub — credits, memoriums, cast truth, and the full map. Technical tiers live on each numbered page.",
         "",
         "## Cover",
         "",
@@ -419,7 +420,7 @@ def write_home() -> None:
         "| **Big Grin** | Guest RAM — the grin when `C:\\>` answers inside Vulkan |",
         "| **Rosa Parks & the Bus** | Human at the wheel · logic rides shotgun · Never -1 |",
         "| **The Golden Era** | MS-DOS, QBASIC, COMMAND.COM, the 486 that lived to see Vulkan |",
-        "| **Captain Ellie** | ELLIE at 3 AM — cute does not mean helpless |",
+        "| **Captain Ellie** | ELLIE at 3 AM — hawk-eye grep, same numbers as professors |",
         "| **The Numbers** | Landauer · Bennett · entropy in the log, not the pitch deck |",
         "",
         "Full lineage: [Legends](Legends) · [Memoriums](Memoriums)",
@@ -428,8 +429,10 @@ def write_home() -> None:
         "",
         "| Cast | Age | Look |",
         "|------|-----|------|",
-        "| **Amouranth** | **32** (b. 2 Dec 1993) | Red-auburn hair, hat, denim, pink-red V-neck — rose-gold energy |",
-        "| **Captain Ellie** (Ellie Fier) | not public | **Brunette**, cozy layers, THERMO_PINK grep glow |",
+        "| **Amouranth** | **32** (b. 2 Dec 1993) | Red-auburn hair, hat, denim, rose-gold energy — **horses** on the range |",
+        "| **Captain Ellie** (Ellie Fier) | not public | **Brunette**, THERMO_PINK ops — night shift captain |",
+        "| **Big Grin** | — | Guest RAM · `C:\\>` inside Vulkan · Issues 29 & 41 |",
+        "| **Birds** | — | Hawk-eye observability — sky above the bus |",
         "",
         f"*{META}*",
         "",
@@ -491,7 +494,7 @@ def write_sidebar() -> None:
 def write_articles() -> None:
     articles = {
         "Article-28-AMOURANTHRTX.md": (
-            "Issue 28 recruits — rose-gold Amouranth (32), one canvas, Field Die default.",
+            "Issue 28 — Amouranth (32) recruits rose-gold. Horses on the range. One canvas, Field Die default.",
             "AMOURANTHRTX Vulkan field computer. Jim Lee homage · Tide Temple legend.",
         ),
         "Article-29-Field-Die.md": (
@@ -499,7 +502,7 @@ def write_articles() -> None:
             "64 MiB die · FieldSocket every dispatch · FieldX86Core · F10 reset.",
         ),
         "Article-30-Friends.md": (
-            "Friends duo energy — Amouranth rose-gold, Ellie brunette THERMO_PINK. Bus theology.",
+            "Friends — Amouranth rose-gold, Captain Ellie brunette THERMO_PINK. Horses, birds, Big Grin. Bus theology.",
             "Phi · Thermo · Flow · Rosa memoriam · Never -1.",
         ),
     }
@@ -542,13 +545,13 @@ def write_articles() -> None:
 def write_professional() -> None:
     pro = {
         "GameDevelopers.md": (
-            "Fast iteration on consumer RTX — Ellie hotswap energy, one canvas, live telemetry.",
+            "Fast iteration on consumer RTX — Captain Ellie hotswap ops, one canvas, live telemetry.",
             "Iteration velocity · hybrid RTX performance · observability for balancing.",
             "Daily loop: `./linux.sh single` + headless `MAX_FRAMES` batches.",
             "[Performance](Performance)",
         ),
         "Performance.md": (
-            "Ellie grep romance — measure performance, not vibes.",
+            "Captain Ellie hawk-eye grep — measure performance, not vibes.",
             "Sub-micron adaptive on RTX without global frame collapse.",
             "`HEADLESS=1 MAX_FRAMES=300 RTX_PROBES=1` baseline capture.",
             "[Commercial](Commercial)",
@@ -648,8 +651,9 @@ def write_legends_memoriums() -> None:
         "",
         "| Cast | Age | Look |",
         "|------|-----|------|",
-        "| **Amouranth** | **32** | Red-auburn · rose-gold energy |",
-        "| **Captain Ellie** | not public | **Brunette** · THERMO_PINK |",
+        "| **Amouranth** | **32** | Red-auburn · rose-gold · horses on the range |",
+        "| **Captain Ellie** | not public | **Brunette** · THERMO_PINK ops captain |",
+        "| **Big Grin** | — | Guest RAM · `C:\\>` inside Vulkan |",
         "",
         f"*{META}*",
         "",

@@ -26,4 +26,4 @@ Cast energy index: [ENERGY_IMAGES](md/meta/ENERGY_IMAGES.md) (18 panels, one lea
 
 **Next:** [Memoriums](Memoriums) · [Home](Home)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

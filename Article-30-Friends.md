@@ -4,7 +4,7 @@
 
 ## Appeal
 
-Friends duo energy — Amouranth rose-gold, Ellie brunette THERMO_PINK. Bus theology.
+Friends — Amouranth rose-gold, Captain Ellie brunette THERMO_PINK. Horses, birds, Big Grin. Bus theology.
 
 ## Cover
 
@@ -31,4 +31,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [Home](Home) · [Legends](Legends)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

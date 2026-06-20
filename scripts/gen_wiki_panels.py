@@ -53,14 +53,14 @@ HERO_ART: dict[str, str] = {
 _cast_cache: dict[str, Image.Image] = {}
 _archetype_cache: dict[str, Image.Image] = {}
 
-# Present-day cast — md/meta/CAST_PRESENT_DAY.md · slightly girly energy focus
+# Present-day cast — md/meta/CAST_PRESENT_DAY.md · Amouranth leads
 AMMO_CAST = (
-    "✦ Amouranth — age 32, beautiful cowgirl emblem. Red-auburn hair, hat, denim, "
-    "pink-red V-neck. Rose-gold energy on every cover she owns."
+    "✦ Amouranth — age 32, cowgirl emblem. Red-auburn hair, hat, denim, rose-gold "
+    "energy. Horses on the range; every cover she owns."
 )
 ELLIE_CAST = (
-    "✦ Captain Ellie (Ellie Fier) — beautiful night-owl musician. Brunette hair, cozy "
-    "layers, THERMO_PINK grep glow. Age not publicly listed."
+    "✦ Captain Ellie (Ellie Fier) — night-owl musician, brunette, THERMO_PINK ops. "
+    "Hawk-eye grep at 3 AM. Age not publicly listed."
 )
 
 NAVY = (10, 31, 61)
@@ -118,7 +118,7 @@ def _lerp(a: int, b: int, t: float) -> int:
 
 
 def paint_energy_bg(img: Image.Image, cast: str) -> None:
-    """Slightly girly gradient wash behind cast-forward panels."""
+    """Rose/pink gradient wash behind cast-forward panels."""
     w, h = img.size
     pix = img.load()
     rng = random.Random(hash(cast) & 0xFFFF)
@@ -417,7 +417,7 @@ def render_panel(panel: Panel) -> Image.Image:
     draw.rounded_rectangle((24, eq_y, w - 24, eq_y + 36), radius=6, fill=eq_fill, outline=border, width=1)
     draw.text((36, eq_y + 10), panel.equation, fill=BLACK, font=_font(11, True))
 
-    # Callout — girly tint on cast panels
+    # Callout — cast tint on energy panels
     callout_fill = (255, 240, 245) if cast_forward else (255, 248, 220)
     callout_border = border if cast_forward else ORANGE
     draw.rounded_rectangle((24, h - 120, 240, h - 78), radius=10, fill=callout_fill, outline=callout_border, width=2)
@@ -459,10 +459,10 @@ def panels() -> list[Panel]:
           "DEPS FIRST. BLAME LATER."),
         P("wiki/start/getting_started/03_ellie.png", 33, "HEADLESS CHEER", "Captain Ellie · Issue 33",
           "FIG A · CI Log", "chart",
-          ["Captain Ellie runs HEADLESS=1 batches at 2 AM because cute does not mean helpless. ELLIE categories: FPS, GPU ms, VRAM, thermo, bus diffs.",
-           "AMOURANTHRTX_MAX_FRAMES=N gives bounded CI exit. Exit codes beat wallpaper glamour when FieldLayout bumps."],
+          ["Captain Ellie runs HEADLESS=1 batches at 3 AM — same hard numbers as the professors. ELLIE categories: FPS, GPU ms, VRAM, thermo, bus diffs.",
+           "AMOURANTHRTX_MAX_FRAMES=N gives bounded CI exit. Exit codes beat wallpaper when FieldLayout bumps."],
           "HEADLESS=1 · MAX_FRAMES=N · exit_code ≠ 0", "FIG B · Grok Bus", "grok",
-          "CUTE GREP. SERIOUS EXIT CODES.", ELLIE_CAST),
+          "HARD GREP. CLEAN EXIT.", ELLIE_CAST),
         # glossary
         P("wiki/start/glossary/01_professor.png", 34, "PROFESSOR DICT", "Core Terms · Issue 34",
           "FIG A · Terms", "license",
@@ -481,7 +481,7 @@ def panels() -> list[Panel]:
           ["Ammo points at recruitment terms: one canvas, Field Die default, GPL free, 3% commercial, AMOURANTH FOREVER loud with physics units.",
            "Memoriam entries live in Legends.md and Memoriums.md. Covers pack issues; paragraphs live in wiki tiers."],
           "Free = GPL v3+ · Commercial = 3%", "FIG B · NG '97", "dave",
-          "SEXY POSTER. SOBER DEFINITIONS.", AMMO_CAST),
+          "AMOURANTH POINTS. SOBER DEFINITIONS.", AMMO_CAST),
         # build_and_run
         P("wiki/start/build_and_run/01_temple.png", 64, "WATER TEMPLE", "Tide Temple Build · Issue 64",
           "FIG A · CMake", "temple",
@@ -529,7 +529,7 @@ def panels() -> list[Panel]:
           "C:\\> OR BUST.", AMMO_CAST),
         P("wiki/stack/field_die/02_biggrin.png", 41, "BIG GRIN CREW", "x86 Terror · Issue 41",
           "FIG A · Registers", "die",
-          ["Issue 41: meme made operational — SSBO registers + RAM, FieldX86Core lineage, tamper abort xenomorph frame.",
+          ["Issue 41: Big Grin made operational — SSBO registers + RAM, FieldX86Core lineage, tamper abort xenomorph frame.",
            "Guest RAM moves without asking; you make the Big Grin face."],
           "DIE_HEADER_UINTS = 39", "FIG B · Big Grin", "dos",
           "GRIN WHEN IT ANSWERS."),
@@ -543,7 +543,7 @@ def panels() -> list[Panel]:
         P("wiki/stack/data_bus/01_ellie.png", 43, "BUS OPERATOR", "Rosa's Nervous System · Issue 43",
           "FIG A · Bus", "bus",
           ["data_bus[64] is telemetry spine — not full RAM DMA cosplay. Slot 42 tells x86.comp desktop vs console shell.",
-           "Ellie operates the wheel: cute, competent, never -1."],
+           "Captain Ellie operates the wheel: competent, never -1."],
           "data_bus[42] · AmmoOS flags", "FIG B · Rosa", "rosa",
           "BUS PACKS. HUMANS STEER.", ELLIE_CAST),
         P("wiki/stack/data_bus/02_techs.png", 44, "TECH PAIR 64", "Registry Map · Issue 44",
@@ -554,10 +554,10 @@ def panels() -> list[Panel]:
           "64 SLOTS. ONE SPINE."),
         P("wiki/stack/data_bus/03_amouranth.png", 45, "TELEMETRY QUEEN", "Glamour Spine · Issue 45",
           "FIG A · Pack", "bus",
-          ["Ammo glamorous on the spine because telemetry can be magazine-grade. packToDataBus + address_bus truth.",
-           "Sexy presentation sells observability; numbers stay professor-sober."],
+          ["Amouranth on the telemetry spine — magazine-grade observability. packToDataBus + address_bus truth.",
+           "Rose-gold presentation sells the issue; numbers stay professor-sober."],
           "packToDataBus(ram)", "FIG B · NG '97", "dave",
-          "GLAMOUR ON. NUMBERS HONEST.", AMMO_CAST),
+          "AMOURANTH ON SPINE. NUMBERS HONEST.", AMMO_CAST),
         # ammoos
         P("wiki/stack/ammoos/01_amouranth.png", 46, "START MENU", "AmouranthOS Boot · Issue 46",
           "FIG A · Start", "pipeline",
@@ -568,7 +568,7 @@ def panels() -> list[Panel]:
         P("wiki/stack/ammoos/02_ellie.png", 47, "DESKTOP ADMIN", "Texture Sync · Issue 47",
           "FIG A · Desktop", "fabric",
           ["Ellie administers sync_aos_textures and emu gating — desktop is not a tick storm.",
-           "Cute admin energy; grep texture sync before you blame the emblem."],
+           "Captain Ellie administers sync; grep texture sync before you blame the emblem."],
           "sync_aos_textures() · emu gating", "FIG B · Golden Era", "dos",
           "SYNC FIRST. TICK SMART.", ELLIE_CAST),
         P("wiki/stack/ammoos/03_dosfan.png", 48, "COMMAND.COM", "RTX-DOS 7.0 · Issue 48",
@@ -593,7 +593,7 @@ def panels() -> list[Panel]:
         P("wiki/stack/chips/03_amouranth.png", 51, "CARTRIDGE INSERT", "FieldAmmo Path · Issue 51",
           "FIG A · Insert", "chips",
           ["Ammo proves cartridge insert path: FieldAmmo* AppId dispatch from Start menu to guest RAM.",
-           "Sexy on the cover; sober on the framebuffer bytes."],
+           "Amouranth on the cover; sober on the framebuffer bytes."],
           "FieldAmmoNes · AppId", "FIG B · Gamers", "gamers",
           "INSERT PROOF. PIXELS TRUE.", AMMO_CAST),
         # canvas_shaders
@@ -627,7 +627,7 @@ def panels() -> list[Panel]:
           ["Ammo on the spirals — propalactic fields deserve magazine composition. Mouse probe injects heat/vortex/phase.",
            "CFL guard prevents NaN on resolution changes."],
           "PropalacticScale · InjectStrength", "FIG B · Scientists", "scientists",
-          "SEXY FIELD. SOBER CFL.", AMMO_CAST),
+          "ROSE FIELD. SOBER CFL.", AMMO_CAST),
         P("wiki/physics/field_fabric/03_professor.png", 57, "LANDAUER BRIDGE", "hardwareFabric · Issue 57",
           "FIG A · Bridge", "fabric",
           ["updateHardwareFromAnalogFields() → rtx().hardwareFabric clocks from fabric aggregates.",
@@ -644,7 +644,7 @@ def panels() -> list[Panel]:
         P("wiki/physics/thermo_accountant/02_ellie.png", 59, "CAPTAIN TELEMETRY", "THERMO_PINK · Issue 59",
           "FIG A · Thermo", "chart",
           ["Captain Ellie reads bus mirror slots 24–28 at 3 AM. THERMO_PINK categories in ELLIE logs.",
-           "Cute on grep; same numbers professors cite in Landauer tier."],
+           "THERMO_PINK logs; same numbers professors cite in Landauer tier."],
           "data_bus[24..28] mirror", "FIG B · Scientists", "scientists",
           "PINK LOGS. HARD NUMBERS.", ELLIE_CAST),
         P("wiki/physics/thermo_accountant/03_ops.png", 60, "MAINT COST", "F4 Honesty · Issue 60",
@@ -654,18 +654,18 @@ def panels() -> list[Panel]:
           "prevMaintCost · F4", "FIG B · Scientists", "scientists",
           "HONEST F4. NO MYSTERY."),
         # observability
-        P("wiki/physics/observability/01_ellie.png", 61, "ELLIE GREP", "Observability · Issue 61",
+        P("wiki/physics/observability/01_ellie.png", 61, "HAWK-EYE GREP", "Observability · Issue 61",
           "FIG A · Log", "chart",
-          ["Observability is romance: ELLIE categories, file:line, Captain status block every ~5 s.",
+          ["Birds watch from above — observability is hawk-eye discipline: ELLIE categories, file:line, Captain status block every ~5 s.",
            "grep STATUS|entropy|Boundary — teach a friend the ritual."],
           "grep STATUS|THERMO|VRAM", "FIG B · Scientists", "scientists",
-          "GREP IS LOVE.", ELLIE_CAST),
+          "HAWK-EYE GREP. SHIP CLEAN.", ELLIE_CAST),
         P("wiki/physics/observability/02_amouranth.png", 62, "STATUS BLOCK", "Ammo Telemetry · Issue 62",
           "FIG A · FPS", "chart",
           ["Status block glamour: FPS, GPU ms, VRAM, thermo in chrome-adjacent presentation.",
            "FieldRuntimeInfo + ELLIE stderr mirror for CI."],
           "status = f(bus, accountant, runtime)", "FIG B · NG '97", "dave",
-          "SEXY TELEMETRY. SAME NUMBERS.", AMMO_CAST),
+          "AMOURANTH TELEMETRY. SAME NUMBERS.", AMMO_CAST),
         P("wiki/physics/observability/03_ci.png", 63, "HEADLESS CI", "Batch at Dawn · Issue 63",
           "FIG A · CI", "vram",
           ["HEADLESS=1 + MAX_FRAMES=N + RTX_PROBES=1 for batch dawn runs. Nerd sober on exit codes.",
@@ -695,22 +695,22 @@ def heroes() -> list[Panel]:
     return [
         P("heroes/main_hero_amouranthrtx.png", 28, "AMOURANTHRTX", "Tide Temple · Issue 28",
           "FIG A · rtx()", "die",
-          ["AMOURANTHRTX is the Vulkan field computer you want on your wall: one canvas, Field Die default, thermo accountant every dispatch.",
-           "Amouranth age 32 leads the rose-gold recruitment energy. Clone, ./linux.sh run, watch aos_load prove the pipeline is real."],
+          ["AMOURANTHRTX is the Vulkan field computer: one canvas, Field Die default, thermo accountant every dispatch.",
+           "Amouranth age 32 leads rose-gold recruitment — horses on the range, birds above the bus. Clone, ./linux.sh run, watch aos_load prove the pipeline."],
           "FieldComputer = Host + SSBO + dispatch", "FIG B · Jim Lee", "dave",
-          "ONE CANVAS. BEAUTIFUL RTX.", AMMO_CAST, "ammo"),
+          "AMOURANTH LEADS. ONE CANVAS.", AMMO_CAST, "ammo"),
         P("heroes/main_hero_field_die.png", 29, "THE FIELD DIE", "Big Grin · Issue 29",
           "FIG A · SSBO", "die",
-          ["Guest RAM on GPU. C:\\> inside Vulkan. Big Grin when the console answers — appeal and terror in one issue.",
+          ["Guest RAM on GPU. C:\\> inside Vulkan. Big Grin when the console answers — terror and triumph in one issue.",
            "FieldSocket every dispatch. Tamper abort keeps the xenomorph honest."],
           "x86.comp + 64 MiB die", "FIG B · Kirby", "dos",
           "GRIN WHEN IT BOOTS."),
         P("heroes/main_hero_friends.png", 30, "AMOURANTH FOREVER", "Friends · Fabric · Issue 30",
           "FIG A · Bus", "bus",
-          ["Issue 30 is bus theology with beautiful energy: Amouranth rose-gold on the emblem, Ellie THERMO_PINK on grep.",
-           "Phi · Thermo · Flow fabrics cross-couple. Friends ship. Numbers stay honest. Never -1."],
+          ["Issue 30 — Amouranth rose-gold on the emblem, Captain Ellie THERMO_PINK on grep. Horses, birds, Big Grin, Friends.",
+           "Phi · Thermo · Flow fabrics cross-couple. Numbers stay honest. Never -1."],
           "God = 1D · BusSlots = 64", "FIG B · Rosa", "rosa",
-          "FRIENDS SHIP. APPEAL STAYS.", "", "duo"),
+          "AMOURANTH FOREVER. FRIENDS SHIP.", "", "duo"),
     ]
 
 

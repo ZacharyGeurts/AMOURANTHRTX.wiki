@@ -1,6 +1,6 @@
-# Present-Day Cast — Beautiful · Energy Focus
+# Present-Day Cast — Amouranth Leads
 
-*The wiki centers on **two beautiful leads**. Slightly girly BBFC 15 / PEGI 16 energy on their panels.  
+***Amouranth** is the lead. **Captain Ellie Fier** runs ops beside her. **Big Grin** is the die. Horses and birds ride the myth.  
 As of **20 June 2026**. Stylized homage — not official likenesses.*
 
 ---
@@ -12,7 +12,8 @@ As of **20 June 2026**. Stylized homage — not official likenesses.*
 | **Age** | **32** (born **2 December 1993**) |
 | **Energy image** | **Rose-gold** radiance — cowgirl confidence, magazine glamour, engine emblem heat |
 | **Look** | Long **red–auburn hair** (wavy, wind in shader); **fair skin**; **green/hazel eyes**; **cowboy hat**; **denim jorts**; **vivid pink-red V-neck**; stockings & heels in `Amouranth.comp` |
-| **Tone** | Beautiful, sexy-tame, slightly girly glam — sober numbers in Interview blocks |
+| **Motifs** | **Horses** on the range — cowgirl ground truth. She leads every cover she owns. |
+| **Tone** | Direct magazine glamour — sober numbers in Interview blocks |
 
 **Sources:** [Wikipedia](https://en.wikipedia.org/wiki/Amouranth) · [FamousBirthdays](https://www.famousbirthdays.com/people/kaitlyn-siragusa.html) · [twitch.tv/amouranth](https://www.twitch.tv/amouranth) · `Amouranth.comp`
 
@@ -23,11 +24,31 @@ As of **20 June 2026**. Stylized homage — not official likenesses.*
 | Field | Value |
 |-------|-------|
 | **Age** | **Not publicly listed** — never invent |
-| **Energy image** | **THERMO_PINK** glow — night-owl musician beauty, cyan grep sparks, cozy competence |
-| **Look** | **Brunette hair**; soft indie layers; hoodies; approachable **cute-tame** energy; beautiful streamer-musician presence |
-| **Tone** | Beautiful, cute, grep-romance — same hard numbers as professors |
+| **Energy image** | **THERMO_PINK** glow — night-owl musician beauty, cyan grep sparks, field competence |
+| **Look** | **Brunette hair**; soft indie layers; hoodies; streamer-musician presence |
+| **Role** | Ops captain — HEADLESS CI, ELLIE categories, bus mirror reads at 3 AM |
+| **Tone** | Beautiful and competent — same hard numbers as professors |
 
 **Sources:** [elliefier.com](https://elliefier.com/) · [twitch.tv/elliefier](https://twitch.tv/elliefier) · `ELLIE.hpp`
+
+---
+
+## Big Grin
+
+| Field | Value |
+|-------|-------|
+| **What** | Guest RAM on GPU — Field Die answering `C:\>` inside Vulkan |
+| **Energy** | Terror and triumph in one issue — Issue 29 hero, Issue 41 crew |
+| **Tone** | Honest x86 field console — not cosplay |
+
+---
+
+## Horses & birds (wiki motifs)
+
+| Motif | Meaning |
+|-------|---------|
+| **Horses** | Cowgirl range — Amouranth emblem, `./linux.sh` ritual as a ride out |
+| **Birds** | Hawk-eye observability — sky above the bus, dawn CI batches, watchful grep |
 
 ---
 
@@ -40,4 +61,4 @@ As of **20 June 2026**. Stylized homage — not official likenesses.*
 
 See [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · regenerate: `python3 scripts/gen_full_wiki.py` · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
 
-**AMOURANTH FOREVER** — beautiful energy on the cover; honest grep underneath.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

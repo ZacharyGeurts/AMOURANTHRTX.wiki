@@ -2,7 +2,7 @@
 
 ## Appeal
 
-The console queen on Issue 40 — rose-gold proof the chrome path works. Big Grin terror on 41. Professor map on 42. Appeal on the cover; `C:\>` underneath.
+Amouranth on Issue 40 — rose-gold proof the chrome path works. **Big Grin** terror on 41. Professor map on 42. AMOURANTH on the cover; `C:\>` underneath.
 
 ## Cover
 
@@ -24,7 +24,7 @@ The console queen on Issue 40 — rose-gold proof the chrome path works. Big Gri
 
 ## The Legend
 
-The Field Die is the second brain — 64 MiB guest RAM, registers, page tables in one SSBO. Issue 41 is the meme made operational. Issue 42 is the professor with the map.
+The Field Die is the second brain — 64 MiB guest RAM, registers, page tables in one SSBO. Issue 41 is **Big Grin** made operational. Issue 42 is the professor with the map.
 
 ## The Interview
 
@@ -53,4 +53,4 @@ SSBO: registers + `RAM[0x800000/4]` + GDT/IDT/TLB. `DIE_HEADER_UINTS = 39`. Fiel
 
 **Next:** [05-Data-Bus](05-Data-Bus) · **Legend:** [Legends#issue-29--the-field-die--legend-big-grin](Legends#issue-29--the-field-die--legend-big-grin)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

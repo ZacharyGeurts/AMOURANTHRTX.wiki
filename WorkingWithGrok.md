@@ -24,4 +24,4 @@ Point Grok at `Pipeline.hpp`, ELLIE logs; markdown wins over OCR.
 
 **Next:** [Home](Home)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

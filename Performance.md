@@ -2,7 +2,7 @@
 
 ## Appeal
 
-Ellie grep romance — measure performance, not vibes.
+Captain Ellie hawk-eye grep — measure performance, not vibes.
 
 ## Cover
 
@@ -24,4 +24,4 @@ Sub-micron adaptive on RTX without global frame collapse.
 
 **Next:** [Commercial](Commercial)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

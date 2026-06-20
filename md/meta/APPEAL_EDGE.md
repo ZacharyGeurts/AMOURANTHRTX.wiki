@@ -1,6 +1,8 @@
 # Appeal Edge — Whole Wiki Voice
 
-**We love appeal.** The AMOURANTHRTX wiki is a Next Generation '97 field guide that *looks* like a magazine you want on your coffee table and *reads* like engineering you can grep.
+**AMOURANTH leads.** The AMOURANTHRTX wiki is a Next Generation '97 field guide that *looks* like a magazine cover and *reads* like engineering you can grep.
+
+We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin** — four pillars beside the rose-gold cowgirl emblem. Horses are the range Amouranth rides. Birds are watchfulness in the sky. Ellie runs the night shift. Big Grin is guest RAM answering `C:\>` inside Vulkan.
 
 ---
 
@@ -8,11 +10,13 @@
 
 | Layer | Voice |
 |-------|-------|
-| **Appeal** | Slightly girly BBFC 15 / PEGI 16. Feminine glow. Magazine confidence. You *want* to open the page. |
-| **Cast** | **Amouranth** (32, rose-gold) and **Ellie Fier** (THERMO_PINK) are beautiful — they lead the energy images. |
+| **Amouranth** | Age 32. Rose-gold cowgirl emblem. Magazine confidence. She owns the covers that carry her name. |
+| **Big Grin** | Field Die terror and triumph — 64 MiB guest RAM, the face you make when the console answers. |
+| **Captain Ellie** | Ellie Fier, THERMO_PINK ops. Night-owl musician beauty. Competent grep at 3 AM — same numbers as professors. |
+| **Horses & birds** | Range and sky — cowgirl ground, hawk-eye observability. Motifs on covers and in memoriums, not filler. |
 | **Engine** | FIG A still explains components first. Always. |
 | **Legends** | FIG B credits scientists & gaming heroes. |
-| **Truth** | Interview / Expert tiers stay sober. Appeal sells; numbers settle. |
+| **Truth** | Interview / Expert tiers stay sober. Covers sell; numbers settle. |
 
 ---
 
@@ -30,4 +34,4 @@ Link: [CAST_PRESENT_DAY](CAST_PRESENT_DAY.md) · [IMAGE_MANIFEST](IMAGE_MANIFEST
 
 Regenerate everything: `python3 scripts/gen_full_wiki.py`
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; GPL in the repo.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; GPL in the repo.

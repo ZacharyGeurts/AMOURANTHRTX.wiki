@@ -4,7 +4,7 @@
 
 ## Appeal
 
-Issue 28 recruits — rose-gold Amouranth (32), one canvas, Field Die default.
+Issue 28 — Amouranth (32) recruits rose-gold. Horses on the range. One canvas, Field Die default.
 
 ## Cover
 
@@ -31,4 +31,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [Home](Home) · [Legends](Legends)
 
-**AMOURANTH FOREVER** 💖 — appeal on the cover; grep underneath.
+**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
