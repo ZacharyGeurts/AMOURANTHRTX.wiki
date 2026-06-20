@@ -1,4 +1,3 @@
-```markdown
 # Shell & Command Line
 
 **The interactive heart of RTX-DOS and AmouranthOS**
