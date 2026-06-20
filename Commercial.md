@@ -1,12 +1,12 @@
 # Commercial Licensing — 73–75
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/17-commercial.png" width="100%" alt="Commercial Licensing — science comic" /></p>
 
 ## The Legend
 
-Issue 73: Amouranth sells transparent licensing. Issue 74: professor reads GPL v3+ line by line. Issue 75: 3% commercial for professionals who ship — same engine, honest terms. GPL free tier unchanged; commercial changes legal wrapper only.
+Issue 73: Amouranth sells transparent licensing. Issue 74: woman counsel reads GPL v3+ line by line. Issue 75: 3% commercial for professionals who ship — same engine, honest terms. GPL free tier unchanged; commercial changes legal wrapper only.
 
 ## The Interview
 

@@ -1,6 +1,6 @@
 # Observability — Issues 61–63
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/13-10-observability.png" width="100%" alt="Observability — science comic" /></p>
 

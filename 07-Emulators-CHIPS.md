@@ -1,6 +1,6 @@
 # Emulators (CHIPS) — Issues 49–51
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/09-07-emulators-chips.png" width="100%" alt="Emulators (CHIPS) — science comic" /></p>
 

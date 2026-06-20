@@ -1,6 +1,6 @@
 # Thermo Accountant — Issues 58–60
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="100%" alt="Thermo Accountant — science comic" /></p>
 
@@ -8,7 +8,7 @@ For **scientists**, **professionals**, and **experts** — sexy magazine flair o
 
 ## The Legend
 
-Phase 1 thermodynamic accountant on binding 2 every dispatch — sexy adult cover, Landauer receipt underneath. entropyThisFrame, maint cost, free energy. Same numbers professors cite; professionals grep F4 honest cost.
+Phase 1 thermodynamic accountant on binding 2 every dispatch — sexy adult cover, Landauer receipt underneath. entropyThisFrame, maint cost, free energy. Same numbers Captain Ellie cites; professionals grep F4 honest cost.
 
 ## The Interview
 

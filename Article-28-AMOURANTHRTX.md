@@ -2,7 +2,7 @@
 
 # AMOURANTHRTX — Issue 28
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/14-article-28-amouranthrtx.png" width="100%" alt="AMOURANTHRTX — science comic" /></p>
 

@@ -1,6 +1,6 @@
 # Glossary — Issues 34–36
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/03-12-glossary.png" width="100%" alt="Glossary — science comic" /></p>
 
@@ -8,7 +8,7 @@ For **scientists**, **professionals**, and **experts** — sexy magazine flair o
 
 ## The Legend
 
-Issue 34 is the sober dictionary professors cite. Issue 35 is grep-sharp on every term. Issue 36 is Amouranth proving emblem glamour and GPL honesty coexist.
+Issue 34 is the sober dictionary women scientists cite. Issue 35 is grep-sharp on every term. Issue 36 is Amouranth proving emblem glamour and GPL honesty coexist.
 
 ## The Interview
 

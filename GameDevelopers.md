@@ -1,6 +1,6 @@
 # Game Developers — 67–69
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/18-gamedevelopers.png" width="100%" alt="Game Developers — science comic" /></p>
 

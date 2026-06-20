@@ -2,7 +2,7 @@
 
 **[Home](Home)** — credits · memoriums · cast · page map
 
-**22 pages · 22 images** — for **scientists**, **professionals**, and **experts**; sexy flair on every adult cover · [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
+**22 pages · 22 images** — **we do chicks** · Amouranth + Ellie · sexy adult covers · [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
 
 ---
 

@@ -1,6 +1,6 @@
 # AMOURANTHRTX — BIG GRIN Field Guide
 
-**22 pages · 22 images.** For **scientists**, **professionals**, and **experts** — sexy magazine flair on every adult cover, sober engineering underneath. This page is the credits hub.
+**22 pages · 22 images.** **We do chicks** — Amouranth, Captain Ellie, adult women on every cover; sexy magazine flair, sober engineering underneath. This page is the credits hub.
 
 <p align="center"><img src="images/pages/01-home.png" width="100%" alt="Amouranth — Issue 28" /></p>
 

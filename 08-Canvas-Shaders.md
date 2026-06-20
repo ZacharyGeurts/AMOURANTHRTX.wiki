@@ -1,6 +1,6 @@
 # Canvas Shaders — Issues 52–54
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/10-08-canvas-shaders.png" width="100%" alt="Canvas Shaders — science comic" /></p>
 

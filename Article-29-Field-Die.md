@@ -2,7 +2,7 @@
 
 # The Field Die — Issue 29
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/15-article-29-field-die.png" width="100%" alt="The Field Die — science comic" /></p>
 

@@ -1,6 +1,6 @@
 # Memoriums & Credits
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/22-memoriums.png" width="100%" alt="Memoriums — science comic" /></p>
 

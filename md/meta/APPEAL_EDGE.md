@@ -10,12 +10,13 @@ We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin** — four
 
 | Layer | Voice |
 |-------|-------|
-| **Amouranth** | Adult (32). Rose-gold cowgirl emblem. Sexy magazine flair — **adult cover only**. She owns the covers that carry her name. |
+| **Cast rule** | **We do chicks** — adult women on every cover. No minors. |
+| **Amouranth** | Adult (32). Rose-gold cowgirl emblem. Sexy magazine lead — she owns the covers. |
+| **Captain Ellie** | Ellie Fier, THERMO_PINK ops. Brunette musician beauty — co-lead on half the stack. |
 | **Big Grin** | Field Die terror and triumph — 64 MiB guest RAM, the face you make when the console answers. |
-| **Captain Ellie** | Ellie Fier, THERMO_PINK ops. Night-owl musician beauty. Competent grep at 3 AM — same numbers as professors. |
 | **Horses & birds** | Range and sky — cowgirl ground, hawk-eye observability. Motifs on covers and in memoriums, not filler. |
 | **Engine** | FIG A still explains components first. Always. |
-| **Legends** | FIG B credits **adult** scientists & gaming heroes — never minors on covers. |
+| **Legends** | FIG B credits **adult women** scientists, engineers & gaming heroes — never minors. |
 | **Truth** | Interview / Expert tiers stay sober. Covers sell; numbers settle. |
 
 ---

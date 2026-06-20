@@ -1,6 +1,6 @@
 # AmmoOS — Issues 46–48
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/08-06-ammoos.png" width="100%" alt="AmmoOS — science comic" /></p>
 

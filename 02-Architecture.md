@@ -1,6 +1,6 @@
 # Architecture — Issues 37–39
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/05-02-architecture.png" width="100%" alt="Architecture — science comic" /></p>
 
@@ -8,7 +8,7 @@ For **scientists**, **professionals**, and **experts** — sexy magazine flair o
 
 ## The Legend
 
-Issue 37: professor blueprint — small host, fat GPU. Issue 38: sexy rose-gold adult cover and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest for RTX experts.
+Issue 37: Captain Ellie blueprint — small host, fat GPU. Issue 38: sexy rose-gold adult cover and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest for RTX experts.
 
 ## The Interview
 

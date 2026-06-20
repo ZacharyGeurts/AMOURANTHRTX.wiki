@@ -1,6 +1,6 @@
 # Field Fabric — Issues 55–57
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/11-03-field-fabric.png" width="100%" alt="Field Fabric — science comic" /></p>
 
@@ -8,7 +8,7 @@ For **scientists**, **professionals**, and **experts** — sexy magazine flair o
 
 ## The Legend
 
-Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. Issue 56: sexy adult Amouranth on spirals; professor CFL guard prevents NaN.
+Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. Issue 56: sexy adult Amouranth on spirals; woman scientist CFL guard prevents NaN.
 
 ## The Interview
 

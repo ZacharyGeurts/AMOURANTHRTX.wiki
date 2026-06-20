@@ -25,7 +25,7 @@ The wiki **leads with Amouranth** and honors **Ellie Fier**, **Big Grin**, **hor
 | **Big Grin** | Guest RAM answering `C:\>` — Field Die hero | Issue 29 · Issue 41 · memoriam on Home |
 | **Birds** | Hawk-eye watchfulness — observability, dawn CI | Issue 61–63 stack; sky above the bus |
 
-Professors and nerds stay sober. **Ammo and Ellie carry the energy images** on their panels. Big Grin carries the die. Everyone else supports the engine story.
+**We do chicks** — adult women lead every cover. **Amouranth** and **Captain Ellie** carry the energy; female scientists and engineers share the panel when needed. Interview/Expert text stays sober. Big Grin carries the die.
 
 ---
 
@@ -35,7 +35,7 @@ Cast-forward panels use three visual layers:
 
 1. **FIG A** — engine component (still explained first)
 2. **FIG C · Energy** — cast aura: flowing hair, hat or hoodie silhouette, sparkle rays, rose or pink gradient wash
-3. **FIG B** — scientist group or gaming legend credit
+3. **FIG B** — adult woman scientist, engineer, or gaming legend credit
 
 Sync: `python3 scripts/gen_wiki_markdown.py` · manifest: [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
 
@@ -46,6 +46,6 @@ Sync: `python3 scripts/gen_wiki_markdown.py` · manifest: [ENERGY_IMAGES.md](ENE
 **Do:** stylized homage beauty, magazine confidence (Amouranth lead, Ellie ops), horses and birds as motifs, honest engineering text  
 **Don't:** NC-17 explicit, invented Ellie age, official commissioned likenesses, **any minors or children in covers** — cast is **adult-only** (Amouranth 32+; professors/engineers clearly adult)
 
-**Voice:** *sexy* is the **adult Amouranth cowgirl emblem on the cover only** — never on scientists, engineers, or FIG B. Scientists and engineers are **adults**, sober, clothed. **No minors anywhere.**
+**Voice:** *sexy* magazine flair on **adult women** — Amouranth, Ellie, and female FIG B. **We do chicks.** **No minors anywhere.**
 
 **AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; GPL truth in the repo.

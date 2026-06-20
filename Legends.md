@@ -1,10 +1,10 @@
 # Legends — Every Cover Is a Whole Issue
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the adult cover, sober engineering underneath.
+**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/21-legends.png" width="100%" alt="Legends — science comic" /></p>
 
-Issues 28+ are packed magazine covers — sexy adult Amouranth sells the spread; professors and engineers cite the stack. Homage — not official likenesses.
+Issues 28+ are packed magazine covers — sexy adult Amouranth and Captain Ellie sell the spread; women engineers cite the stack. Homage — not official likenesses.
 
 *Archive:* `SG/memes/BigGrin/`
 

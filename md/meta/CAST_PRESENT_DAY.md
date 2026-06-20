@@ -1,7 +1,7 @@
 # Present-Day Cast — Amouranth Leads
 
-***Amouranth** is the lead. **Captain Ellie Fier** runs ops beside her. **Big Grin** is the die. Horses and birds ride the myth.  
-As of **20 June 2026**. Stylized homage — not official likenesses.*
+***We do chicks** — adult women lead every cover. **Amouranth** is the rose-gold lead. **Captain Ellie Fier** runs ops beside her. **Big Grin** is the die. Horses and birds ride the myth.  
+As of **20 June 2026**. Stylized homage — not official likenesses. **No minors.**
 
 ---
 
@@ -56,7 +56,7 @@ As of **20 June 2026**. Stylized homage — not official likenesses.*
 
 1. **FIG A** — engine component  
 2. **FIG C · Energy** — cast aura (rose or THERMO_PINK) — **focus here**  
-3. **FIG B** — scientists or gaming legends  
+3. **FIG B** — adult women scientists, engineers, or gaming legends
 4. Body + cast line + credits  
 
 See [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · sync: `python3 scripts/gen_wiki_markdown.py` · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
