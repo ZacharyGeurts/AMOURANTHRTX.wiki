@@ -1,55 +1,66 @@
-# AMOURANTHRTX Field Guide
+# AMOURANTHRTX Wiki
 
-**[Home](Home)** · [Cast Cards](md/meta/CAST_CARDS.md)
-
-**Captain Ellie** = `ELLIE.hpp` amazing debugger · **Amouranth** = `AMOURANTHRTX.hpp` engine host
-
-Presenter ladies · whiteboard · pointing stick · FCC / Medical / Military cute
-
-```bash
-git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
-cd AMOURANTHRTX && ./linux.sh run
-```
+**Zero Engine • Vulkan Hybrid • Sub-Micron SDF • One Canvas**
 
 ---
 
-## Operate
+### Navigation
 
-| # | Page | Presenter |
-|---|------|-----------|
-| 2 | [Getting Started](01-Getting-Started) | Captain Ellie |
-| 4 | [Build & Run](11-Build-And-Run) | Maya |
-| 3 | [Glossary](12-Glossary) | Emiru |
-| 20 | [Grok](WorkingWithGrok) | QuarterJade |
+- [Home](README.md)
+- [Quick Start](quick-start.md)
+  - [linux.sh](scripts/linux.md)
+  - [windows.ps1](scripts/windows.md)
+  - [Headless / CI](headless.md)
 
-## Architecture
+### Core
 
-| # | Page | Presenter |
-|---|------|-----------|
-| 5 | [Architecture](02-Architecture) | Valkyrae |
-| 6 | [Field Die](04-Field-Die) | Amouranth |
-| 7 | [Data Bus](05-Data-Bus) | Captain Ellie |
-| 10 | [Canvas Shaders](08-Canvas-Shaders) | Cinna |
+- [Architecture Overview](architecture.md)
+- [Navigator](navigator.md)
+  - [main.cpp & Entry Point](navigator/main.md)
+  - [Navigator.hpp](navigator/navigator-header.md)
+  - [engine/](navigator/engine.md)
+  - [Shaders](shaders.md)
+    - [CANVAS.comp](shaders/canvas.md)
+    - [x86.comp & Compute Shaders](shaders/x86.md)
+- [dos/ Layer](dos.md)
+  - [FieldRtxMemory.hpp](dos/field-rtx-memory.md)
+  - [FieldDos*.hpp Family](dos/field-dos.md)
+  - [FieldRtx* Files](dos/field-rtx.md)
+  - [Boot & Drives](dos/boot-drives.md)
+- [AmmoOS / AmouranthOS](ammoos.md)
+  - [Shell & Chrome](ammoos/shell.md)
 
-## Subsystems
+### Memory & Execution
 
-| # | Page | Presenter |
-|---|------|-----------|
-| 8 | [AmmoOS](06-AmmoOS) | QTCinderella |
-| 9 | [CHIPS](07-Emulators-CHIPS) | Pokimane |
-| 11 | [Field Fabric](03-Field-Fabric) | Brittt |
-| 12 | [Thermo](09-Thermo-Accountant) | Captain Ellie |
-| 13 | [Observability](10-Observability) | Captain Ellie |
-| 18 | [Game Devs](GameDevelopers) | Valkyrae |
-| 19 | [Performance](Performance) | Captain Ellie |
+- [Field Die & GPU Buffers](field-die.md)
+- [Memory Map & SSBO Layout](memory-map.md)
+- [Guest RAM & Conventional Memory](guest-ram.md)
+- [FieldSocket & Push Constants](fieldsocket.md)
+- [Execution Model (GPU + Host Assist)](execution.md)
 
-## Articles
+### Features & Systems
 
-| # | Page | Presenter |
-|---|------|-----------|
-| 14 | [Issue 28](Article-28-AMOURANTHRTX) | Amouranth |
-| 15 | [Issue 29](Article-29-Field-Die) | Amouranth |
-| 16 | [Issue 30](Article-30-Friends) | Amouranth |
-| 17 | [Commercial](Commercial) | Amouranth |
-| 21 | [Legends](Legends) | Full cast |
-| 22 | [Memoriums](Memoriums) | Amouranth |
+- [RTX / Hybrid Ray Tracing](rtx.md)
+- [Adaptive Resolution & Accumulation](adaptive.md)
+- [Amouranth Character & SDFs](amouranth-character.md)
+- [Big Grin HUD & Telemetry](big-grin-hud.md)
+- [VGA Text & Console](vga.md)
+- [RAID / Spill Tier](raid.md)
+
+### Build & Development
+
+- [CMake & Toolchains](build/cmake.md)
+- [Scripts & Automation](scripts.md)
+- [Debug Flags & Environment Variables](debug.md)
+- [AGENTS.md & Contribution](agents.md)
+
+### Reference
+
+- [File Index](file-index.md)
+- [Constants & Memory Layout](constants.md)
+- [License](LICENSE.md)
+
+---
+
+**AMOURANTH FOREVER**  
+*Sub-micron is the new floor.*
