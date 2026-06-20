@@ -1,10 +1,12 @@
 # Game Developers — Issues 67–69
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Valkyrae** · `Presenter` · FCC gaming blazer — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/18-gamedevelopers.png" width="100%" alt="Game Developers" /></p>
 
-## Professor Grok
+> *Ship daily — iterate cute, grep fierce.*
+
+## Presenter · Grok
 
 Iteration loop is `./linux.sh single` plus headless `MAX_FRAMES` batches on consumer RTX. One canvas (`x86.comp` default) carries AmouranthOS, CHIPS emulators, and guest RAM — you are not juggling separate engine and tool processes. Ship daily: compile shader → bounded run → grep logs → fix bus slot or layer pack.
 

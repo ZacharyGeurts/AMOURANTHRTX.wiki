@@ -1,10 +1,12 @@
 # Emulators (CHIPS) — Issues 49–51
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Pokimane** · `Presenter` · Military retro gamer — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/09-07-emulators-chips.png" width="100%" alt="CHIPS" /></p>
 
-## Professor Grok
+> *75 headers, zero DLL cosplay.*
+
+## Presenter · Grok
 
 CHIPS is header-only emulator silicon under `Navigator/engine/CHIPS/`. Systems integrate through `AmmoNES/`, `AmmoGenesis/`, etc., and surface to AmouranthOS via `FieldAmmoNes.hpp` and siblings. Zero DLL cosplay — 6502, PPU, APU, mappers ship as includes. Ticks run inside `dispatch_canvas` when `FieldAmouranthOs::emuAdvancesFrames()` and `ProgramsCanvasReady` allow.
 

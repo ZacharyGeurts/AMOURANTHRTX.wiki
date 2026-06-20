@@ -1,10 +1,12 @@
 # Thermo Accountant — Issues 58–60
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Captain Ellie** · `ELLIE.hpp` · Medical thermometer pink — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="100%" alt="Thermo Accountant" /></p>
 
-## Professor Grok
+> *Entropy in the log — THERMO_PINK category.*
+
+## Presenter · Grok
 
 `ThermoAccountant` is binding 2 on every `dispatch_canvas` — host-written, shader-read. Tracks `entropyThisFrame`, boundary thermo, maintenance cost, free energy income, and step count. Slots `[24–28]` on `data_bus` mirror the same numbers for HUD and logs. Landauer framing: irreversibility belongs in the log file, not the pitch deck.
 

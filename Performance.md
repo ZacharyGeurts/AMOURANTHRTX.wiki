@@ -1,10 +1,12 @@
 # Performance — Issues 70–72
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Captain Ellie** · `ELLIE.hpp` · Military metrics officer — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/19-performance.png" width="100%" alt="Performance" /></p>
 
-## Professor Grok
+> *ELLIE probes don't lie, sweetheart.*
+
+## Presenter · Grok
 
 Measure performance from logs and probes — not vibes. `RayCanvas` logs FPS, GPU ms, and VRAM via `Memory::measureReality` every ~5 s. `AMOURANTHRTX_RTX_PROBES=1` enables timestamp and pipeline stats. Sub-micron adaptive paths live in classic canvas FCC guards; Field Die cost is mostly `x86.comp` dispatch + guest pump.
 

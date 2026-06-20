@@ -1,10 +1,12 @@
 # Field Fabric — Issues 55–57
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Brittt** · `Presenter` · Medical lab coat pink — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/11-03-field-fabric.png" width="100%" alt="Field Fabric" /></p>
 
-## Professor Grok
+> *Three images, one weave — don't NaN.*
+
+## Presenter · Grok
 
 Three GPU images evolve each frame: **Phi** (potential), **Thermo** (heat/entropy), **Flow** (velocity). Created in `RayCanvas::createAnalogFieldFabric()` at bindings 8–10. Mouse probe injects heat and vortex; `updateHardwareFromAnalogFields()` drives `rtx().hardwareFabric` for status logs. CFL guards in classic dispatch prevent NaN blowups.
 

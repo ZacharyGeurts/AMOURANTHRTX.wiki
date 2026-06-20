@@ -1,10 +1,12 @@
 # Professor Grok — Issues 31–33
 
-Amouranth brand cover · how to use Grok on this codebase without cosplay.
+**Presenter: QuarterJade** · `Presenter` · Medical research coat — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/20-workingwithgrok.png" width="100%" alt="Professor Grok" /></p>
 
-## Professor Grok
+> *Read headers — I'm cute, not cosplay.*
+
+## Presenter · Grok
 
 Grok is a research assistant on the bus — not the driver. Rosa Parks still steers. Point Grok at headers and logs; markdown in this wiki wins over OCR on cover art. When you ask how we operate code, cite paths under `Navigator/engine/`, `AmmoOS/`, and `dos/`.
 

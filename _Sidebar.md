@@ -1,8 +1,10 @@
 # AMOURANTHRTX Field Guide
 
-**[Home](Home)** · credits · cast · page map
+**[Home](Home)** · [Cast Cards](md/meta/CAST_CARDS.md)
 
-**Professor Grok** — read headers, run bounded batches, trust markdown over OCR.
+**Captain Ellie** = `ELLIE.hpp` amazing debugger · **Amouranth** = `AMOURANTHRTX.hpp` engine host
+
+Presenter ladies · whiteboard · pointing stick · FCC / Medical / Military cute
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
@@ -11,49 +13,43 @@ cd AMOURANTHRTX && ./linux.sh run
 
 ---
 
-## Operate (start here)
+## Operate
 
-| # | Page |
-|---|------|
-| 2 | [Getting Started](01-Getting-Started) |
-| 4 | [Build & Run](11-Build-And-Run) |
-| 3 | [Glossary](12-Glossary) |
-| 20 | [Professor Grok](WorkingWithGrok) |
+| # | Page | Presenter |
+|---|------|-----------|
+| 2 | [Getting Started](01-Getting-Started) | Captain Ellie |
+| 4 | [Build & Run](11-Build-And-Run) | Maya |
+| 3 | [Glossary](12-Glossary) | Emiru |
+| 20 | [Grok](WorkingWithGrok) | QuarterJade |
 
 ## Architecture
 
-| # | Page |
-|---|------|
-| 5 | [Architecture](02-Architecture) |
-| 6 | [Field Die](04-Field-Die) |
-| 7 | [Data Bus](05-Data-Bus) |
-| 10 | [Canvas Shaders](08-Canvas-Shaders) |
+| # | Page | Presenter |
+|---|------|-----------|
+| 5 | [Architecture](02-Architecture) | Valkyrae |
+| 6 | [Field Die](04-Field-Die) | Amouranth |
+| 7 | [Data Bus](05-Data-Bus) | Captain Ellie |
+| 10 | [Canvas Shaders](08-Canvas-Shaders) | Cinna |
 
 ## Subsystems
 
-| # | Page |
-|---|------|
-| 8 | [AmmoOS](06-AmmoOS) |
-| 9 | [CHIPS Emulators](07-Emulators-CHIPS) |
-| 11 | [Field Fabric](03-Field-Fabric) |
-| 12 | [Thermo Accountant](09-Thermo-Accountant) |
-| 13 | [Observability](10-Observability) |
-| 18 | [Game Developers](GameDevelopers) |
-| 19 | [Performance](Performance) |
+| # | Page | Presenter |
+|---|------|-----------|
+| 8 | [AmmoOS](06-AmmoOS) | QTCinderella |
+| 9 | [CHIPS](07-Emulators-CHIPS) | Pokimane |
+| 11 | [Field Fabric](03-Field-Fabric) | Brittt |
+| 12 | [Thermo](09-Thermo-Accountant) | Captain Ellie |
+| 13 | [Observability](10-Observability) | Captain Ellie |
+| 18 | [Game Devs](GameDevelopers) | Valkyrae |
+| 19 | [Performance](Performance) | Captain Ellie |
 
-## Articles & index
+## Articles
 
-| # | Page |
-|---|------|
-| 14 | [Issue 28 — AMOURANTHRTX](Article-28-AMOURANTHRTX) |
-| 15 | [Issue 29 — Field Die](Article-29-Field-Die) |
-| 16 | [Issue 30 — Friends](Article-30-Friends) |
-| 17 | [Commercial](Commercial) |
-| 21 | [Legends](Legends) |
-| 22 | [Memoriums](Memoriums) |
-
----
-
-**Spine:** `Navigator/main.cpp` → `RayCanvas::maybeUpdateCanvas()` → `Pipeline::dispatch_canvas()`
-
-**Default canvas:** `x86.comp` Field Die · **Bus:** `data_bus[64]` · **Guest RAM:** 64 MiB SSBO
+| # | Page | Presenter |
+|---|------|-----------|
+| 14 | [Issue 28](Article-28-AMOURANTHRTX) | Amouranth |
+| 15 | [Issue 29](Article-29-Field-Die) | Amouranth |
+| 16 | [Issue 30](Article-30-Friends) | Amouranth |
+| 17 | [Commercial](Commercial) | Amouranth |
+| 21 | [Legends](Legends) | Full cast |
+| 22 | [Memoriums](Memoriums) | Amouranth |

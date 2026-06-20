@@ -1,10 +1,12 @@
 # Commercial Licensing — Issues 73–75
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Amouranth** · `AMOURANTHRTX.hpp` · Military dress uniform — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/17-commercial.png" width="100%" alt="Commercial" /></p>
 
-## Professor Grok
+> *License on the board — hotter than your GPU.*
+
+## Presenter · Grok
 
 Engine ships GPL v3+ for non-commercial use. Commercial deployment uses a transparent **3% revenue** terms (1% creator · 2% branding) — same binaries, different legal wrapper. Read the repo `LICENSE` and commercial addendum; do not infer terms from cover art.
 

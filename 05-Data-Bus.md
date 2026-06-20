@@ -1,12 +1,14 @@
 # Data Bus — Issues 43–45
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Captain Ellie** · `ELLIE.hpp` · FCC transit uniform — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/07-05-data-bus.png" width="100%" alt="Data Bus" /></p>
 
+> *Humans at the wheel — I grep the slots.*
+
 > *In memoriam: **Rosa Parks & the Bus** — humans steer; logic rides shotgun.*
 
-## Professor Grok
+## Presenter · Grok
 
 `data_bus[64]` is the telemetry spine — not a DMA fantasy. Host layers pack subsystem state into `Options::Canvas::DataBus`, then `dispatch_canvas()` memcpy's the array into `FieldSocket.data_bus`. The shader reads the same slots every frame. Humans steer via input and WM; logic rides in the packed words.
 

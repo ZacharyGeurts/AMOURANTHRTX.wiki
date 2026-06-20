@@ -1,10 +1,12 @@
 # Architecture — Issues 37–39
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Valkyrae** · `Presenter` · FCC broadcast blazer — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/05-02-architecture.png" width="100%" alt="Architecture" /></p>
 
-## Professor Grok
+> *Small host, fat GPU — *points with stick**
+
+## Presenter · Grok
 
 AMOURANTHRTX is a thin host around a fat GPU field. `navigator_main()` owns SDL and Vulkan; `RayCanvas` owns HDR images, analog fabric, and descriptor sets; `Pipeline::dispatch_canvas()` is the per-frame throne. Two canvas kinds coexist: `CanvasKind::X86Fields` (Field Die) and `CanvasKind::Classic` (raymarch / HW RT demos). Interesting work happens in dispatch, not in `main`.
 

@@ -1,10 +1,12 @@
 # AmmoOS — Issues 46–48
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: QTCinderella** · `Presenter` · Medical nurse desktop — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/08-06-ammoos.png" width="100%" alt="AmmoOS" /></p>
 
-## Professor Grok
+> *Start menu true — sync textures first.*
+
+## Presenter · Grok
 
 AmouranthOS is the RTX window manager over guest VGA — taskbar, Start menu, wallpaper, and program launcher inside the Field Die. `FieldAmouranthOs::boot()` runs after `RayCanvas` construction; chrome textures bind at slots 11–14 in `x86.comp`. Desktop state publishes back through `packDataBus()` so the GPU compositor and host agree.
 

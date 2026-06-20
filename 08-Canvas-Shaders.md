@@ -1,10 +1,12 @@
 # Canvas Shaders — Issues 52–54
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Cinna** · `Presenter` · FCC director headset — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/10-08-canvas-shaders.png" width="100%" alt="Canvas Shaders" /></p>
 
-## Professor Grok
+> *One file rules the whole world.*
+
+## Presenter · Grok
 
 One `.comp` file rules each canvas family. Default is `x86.comp` (Field Die). `aos_load.comp` is the instant boot shell; background compile hotswaps to full `x86`. Classic demos (`CANVAS.comp`, `Amouranth.comp`, `energy.comp`) share fabric images 8–10. Pipeline cache lives at `assets/cache/vulkan_compute.cache`.
 

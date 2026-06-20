@@ -1,10 +1,12 @@
 # Build & Run — Issues 64–66
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Maya** · `Presenter` · Military engineer coveralls — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/04-11-build-and-run.png" width="100%" alt="Build and Run" /></p>
 
-## Professor Grok
+> *Tide Temple builds honest binaries, darling.*
+
+## Presenter · Grok
 
 `linux.sh` is the Tide Temple ritual — not optional convenience. It generates the AmouranthOS icon atlas, syncs canvas shaders, compiles SPIR-V, runs CMake with C++23, and copies `vulkan_compute.cache` when present. First cold compile of `x86.comp` can take minutes; cached pipeline drops that to seconds.
 

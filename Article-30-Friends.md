@@ -1,10 +1,12 @@
 # AMOURANTH FOREVER — Issue 30
 
-Amouranth brand cover · Friends ship on the bus.
+**Presenter: Amouranth** · `AMOURANTHRTX.hpp` · Medical THERMO PINK bus — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/16-article-30-friends.png" width="100%" alt="Issue 30" /></p>
 
-## Professor Grok
+> *Friends ride the bus — numbers stay honest.*
+
+## Presenter · Grok
 
 Issue 30 — Phi · Thermo · Flow on the bus; Rosa memoriam; **Never -1**. Friends means cast and subsystems share `data_bus[64]` honestly. Horses, birds, Captain Ellie, Big Grin — motifs, not separate engines.
 

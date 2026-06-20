@@ -1,10 +1,12 @@
 # Glossary — Issues 34–36
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Emiru** · `Presenter` · Medical scrubs cute — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/03-12-glossary.png" width="100%" alt="Glossary" /></p>
 
-## Professor Grok
+> *Terms on the board — not on my outfit.*
+
+## Presenter · Grok
 
 Terms here map to symbols in headers — not marketing. When a word appears on a cover bubble, verify it in `FieldPlatform.hpp`, `FieldLayer.hpp`, or `Pipeline.hpp`.
 

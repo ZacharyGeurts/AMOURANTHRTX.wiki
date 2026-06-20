@@ -1,8 +1,10 @@
 # Legends — Every Cover Is a Whole Issue
 
-Amouranth brand cover · magazine archive index.
+**Presenter: Full cast** · `Presenter` · FCC archive wall — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/21-legends.png" width="100%" alt="Legends" /></p>
+
+> *The ladies present — homage not likeness.*
 
 Issues 28+ are packed covers — homage, not official likenesses. Each wiki page maps to engine mastery in the sidebar.
 

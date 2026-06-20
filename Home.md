@@ -1,8 +1,10 @@
 # AMOURANTHRTX — BIG GRIN Field Guide
 
-**22 pages · 22 unique covers.** Amouranth cowgirl brand (`Amouranth.comp`) — one subject-specific poster per page with engineering callouts. **Professor Grok** field guide underneath: how we operate `Navigator/engine/`. This page is the credits hub.
+**Presenter: Amouranth** · `AMOURANTHRTX.hpp` · FCC rose-gold blazer — whiteboard + pointing stick. Engine host card; 22 presenter ladies total. [Cast Cards](md/meta/CAST_CARDS.md)
 
 <p align="center"><img src="images/pages/01-home.png" width="100%" alt="Amouranth — Issue 28" /></p>
+
+> *Welcome, sweethearts — the engine host speaks first.*
 
 ## Credits
 
@@ -12,7 +14,7 @@
 
 Homage covers — not official likenesses. Markdown wins over OCR on paint.
 
-## Professor Grok
+## Presenter · Grok
 
 Read the sidebar **Operate → Architecture → Subsystems** tiers. Spine: `main.cpp` → `RayCanvas::maybeUpdateCanvas()` → `Pipeline::dispatch_canvas()`. [Professor Grok](WorkingWithGrok) lists the header read order.
 
@@ -31,14 +33,13 @@ Full lineage: [Legends](Legends) · [Memoriums](Memoriums)
 
 ## Present-Day Cast
 
-| Cast | Age | Role |
-|------|-----|------|
-| **Amouranth** | **32** (b. 2 Dec 1993) | Rose-gold cowgirl emblem — leads every cover |
-| **Captain Ellie** (Ellie Fier) | not public | THERMO_PINK night ops |
-| **Big Grin** | — | Guest RAM · `C:\>` inside Vulkan |
-| **Horses & birds** | — | Range ground · hawk-eye observability |
+| Code header | Lady | Role |
+|-------------|------|------|
+| **`AMOURANTHRTX.hpp`** | **Amouranth** | Engine host — FCC presenter cards |
+| **`ELLIE.hpp`** | **Captain Ellie** | Amazing debugger — military/medical cards |
+| **Presenter roster** | Emiru · Maya · Valkyrae · QT · Pokimane · Cinna · Brittt · QuarterJade | Whiteboard + pointing stick |
 
-[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md)
+[Cast Cards](md/meta/CAST_CARDS.md) · [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md)
 
 ## What Ships (one breath)
 

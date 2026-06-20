@@ -14,7 +14,7 @@ SESSION = Path(
 ROOT = Path(__file__).resolve().parents[1]
 
 # Generation order: pages 1..22 → 34.jpg .. 55.jpg
-FIRST_ID = 34
+FIRST_ID = 56  # batch start id in session images/ folder
 
 
 def main() -> None:

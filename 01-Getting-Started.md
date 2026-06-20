@@ -1,10 +1,12 @@
 # Getting Started — Issues 31–33
 
-Amouranth brand cover · **Professor Grok** field guide — how you operate the engine, not marketing copy.
+**Presenter: Captain Ellie** · `ELLIE.hpp` · Military ops instructor — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/02-01-getting-started.png" width="100%" alt="Getting Started" /></p>
 
-## Professor Grok
+> *Debugger says: run the ritual, then read my logs.*
+
+## Presenter · Grok
 
 You clone one repo and run one script. The binary enters `navigator_main()` in `Navigator/Navigator.hpp`, constructs `RayCanvas`, and begins calling `maybeUpdateCanvas()` until SDL quits or `AMOURANTHRTX_MAX_FRAMES` ends the session. Default canvas is the Field Die (`x86.comp`), not a raymarch demo. Read `linux.sh` first — it is the build contract.
 

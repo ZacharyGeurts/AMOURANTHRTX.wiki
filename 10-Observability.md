@@ -1,10 +1,12 @@
 # Observability — Issues 61–63
 
-Amouranth brand cover · **Professor Grok** field guide.
+**Presenter: Captain Ellie** · `ELLIE.hpp` · Military hawk-eye — whiteboard + pointing stick. Engine truth underneath.
 
 <p align="center"><img src="images/pages/13-10-observability.png" width="100%" alt="Observability" /></p>
 
-## Professor Grok
+> *Amazing debugger on duty — 3 AM approved.*
+
+## Presenter · Grok
 
 Observability is hawk-eye discipline: structured `ELLIE` categories, GPU probes, and grep-friendly stderr. Captain Ellie is the metaphor for the status block — same hard numbers at 3 AM with `HEADLESS=1`. Do not trust cover-art OCR; trust logs.
 
