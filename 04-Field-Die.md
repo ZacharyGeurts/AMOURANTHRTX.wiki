@@ -8,7 +8,7 @@
 
 ## The Legend
 
-The Field Die is the second brain — 64 MiB guest RAM, registers, page tables in one SSBO. Issue 41 is **Big Grin** made operational. Issue 42 is the professor with the map.
+The Field Die is the second brain — 64 MiB guest RAM, registers, page tables in one SSBO. Issue 41 is **Big Grin** made operational. Issue 42 is Captain Ellie with the map.
 
 ## The Interview
 

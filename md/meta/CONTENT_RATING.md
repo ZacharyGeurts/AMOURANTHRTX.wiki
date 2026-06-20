@@ -44,7 +44,7 @@ Sync: `python3 scripts/gen_wiki_markdown.py` · manifest: [ENERGY_IMAGES.md](ENE
 ## What we do / don't do
 
 **Do:** stylized homage beauty, magazine confidence (Amouranth lead, Ellie ops), horses and birds as motifs, honest engineering text  
-**Don't:** NC-17 explicit, invented Ellie age, official commissioned likenesses, **any minors or children in covers** — cast is **adult-only** (Amouranth 32+; professors/engineers clearly adult)
+**Don't:** NC-17 explicit, invented Ellie age, official commissioned likenesses, **any minors or children in covers** — cast is **adult-only** (Amouranth 32+; women scientists/engineers clearly adult)
 
 **Voice:** *sexy* magazine flair on **adult women** — Amouranth, Ellie, and female FIG B. **We do chicks.** **No minors anywhere.**
 

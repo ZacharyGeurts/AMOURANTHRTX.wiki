@@ -8,7 +8,7 @@
 
 ## The Legend
 
-Issue 31: Amouranth recruitment — `./linux.sh` like a magazine exclusive. Issue 32 honors first-build panic. Issue 33: `HEADLESS=1` CI at 3 AM — same hard numbers as the professors.
+Issue 31: Amouranth recruitment — `./linux.sh` like a magazine exclusive. Issue 32 honors first-build panic. Issue 33: `HEADLESS=1` CI at 3 AM — same hard numbers as Captain Ellie.
 
 ## The Interview
 
