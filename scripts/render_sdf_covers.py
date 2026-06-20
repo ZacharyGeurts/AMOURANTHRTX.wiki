@@ -118,7 +118,7 @@ def outfit_accent(card: CastCard) -> tuple[int, int, int]:
 
 
 def posterize_sdf(src: Path, accent: tuple[int, int, int], night: bool = False) -> Image.Image:
-    tmp = STAGING / "_tmp_src.png"
+    tmp = STAGING / f"_tmp_{src.stem}.png"
     tmp.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [
