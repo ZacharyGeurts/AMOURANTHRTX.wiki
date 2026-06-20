@@ -1,16 +1,8 @@
 # Game Developers — 67–69
 
-## Appeal
+<p align="center"><img src="images/pages/18-gamedevelopers.png" width="100%" alt="Game Developers — science comic" /></p>
 
 Fast iteration on consumer RTX — Captain Ellie hotswap ops, one canvas, live telemetry.
-
-## Cover
-
-![Page 18 — Game Developers](images/pages/18-gamedevelopers.png)
-
-<p align="center"><img src="images/pages/18-gamedevelopers.png" width="72%" alt="Page 18 — Game Developers" /></p>
-
-*Page **18 of 22** · Issues 67–69 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 ## The Legend
 

@@ -1,16 +1,8 @@
 # Working with Grok — 31–33
 
-## Appeal
+<p align="center"><img src="images/pages/20-workingwithgrok.png" width="100%" alt="Working with Grok — science comic" /></p>
 
 Grok on the bus — companion, not controller.
-
-## Cover
-
-![Page 20 — Working with Grok](images/pages/20-workingwithgrok.png)
-
-<p align="center"><img src="images/pages/20-workingwithgrok.png" width="72%" alt="Page 20 — Working with Grok" /></p>
-
-*Page **20 of 22** · Issues 31–33 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 ## The Legend
 

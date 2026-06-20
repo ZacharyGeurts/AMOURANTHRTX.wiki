@@ -2,9 +2,7 @@
 
 **22 pages · 22 images — every cover is AMOURANTH brand.** Rose-gold cowgirl emblem on every page. Vulkan field computer underneath. Horses on the range. Hot magazine energy; engineering you can grep.
 
-## Cover
-
-![Page 1 — Amouranth](images/pages/01-home.png)
+<p align="center"><img src="images/pages/01-home.png" width="100%" alt="Amouranth — science comic" /></p>
 
 ## The Brand
 

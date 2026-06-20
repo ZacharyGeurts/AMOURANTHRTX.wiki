@@ -1,27 +1,10 @@
 # Canvas Shaders — Issues 52–54
 
-## Appeal
-
-One file, whole world — Amouranth shader artist on Issue 52, Captain Ellie launch-director on 53, split-nerd anxiety on 54. Inigo canon meets Field Die default.
-
-## Cover
-
-![Page 10 — Canvas Shaders](images/pages/10-08-canvas-shaders.png)
-
-<p align="center"><img src="images/pages/10-08-canvas-shaders.png" width="72%" alt="Page 10 — Canvas Shaders" /></p>
-
-*Page **10 of 22** · Issues 52–54 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/10-08-canvas-shaders.png" width="100%" alt="Canvas Shaders — science comic" /></p>
 
 > *In memoriam: **Inigo Quilez** — SDF stepping the classic path still walks.*
 
-## Brand Covers
-
-| Cover | Lead | Energy | Brand |
-|-------|------|--------|-------|
-| 52 | **Amouranth** · 32 | Shader artist aura | Ammo ✦ |
-| 53 | **Amouranth** · 32 | Hotswap rose launch | Ammo ✦ |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+One file, whole world — Amouranth shader artist on Issue 52, Captain Ellie launch-director on 53, split-nerd anxiety on 54. Inigo canon meets Field Die default.
 
 ## The Legend
 

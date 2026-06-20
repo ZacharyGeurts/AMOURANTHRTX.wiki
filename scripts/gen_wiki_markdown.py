@@ -27,13 +27,8 @@ def write(rel: str, content: str) -> None:
 
 def single_cover(page: WikiPage) -> str:
     img = cover_path(page)
-    alt = f"Page {page.num} — {page.title}"
-    return (
-        f"![{alt}]({img})\n\n"
-        f'<p align="center"><img src="{img}" width="72%" alt="{alt}" /></p>\n\n'
-        f"*Page **{page.num} of 22** · Issues {page.issues} · "
-        f"[IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*"
-    )
+    alt = f"{page.title} — science comic"
+    return f'<p align="center"><img src="{img}" width="100%" alt="{alt}" /></p>'
 
 
 def index_table() -> str:
@@ -80,17 +75,11 @@ def render_stack(p: StackPage) -> str:
     parts = [
         f"# {p.title} — {p.issues}",
         "",
-        "## Appeal",
-        "",
-        p.appeal,
-        "",
-        "## Cover",
-        "",
         single_cover(page),
         "",
         f"> *{p.memoriam}*",
         "",
-        p.cast_energy.strip(),
+        p.appeal,
         "",
         "## The Legend",
         "",
@@ -400,8 +389,6 @@ def write_home() -> None:
         "**22 pages · 22 images — every cover is AMOURANTH brand.** Rose-gold cowgirl emblem on every page. "
         "Vulkan field computer underneath. Horses on the range. Hot magazine energy; engineering you can grep.",
         "",
-        "## Cover",
-        "",
         single_cover(home),
         "",
         "## The Brand",
@@ -539,13 +526,9 @@ def write_articles() -> None:
             "",
             f"# {page.title} — Issue {page.issues}",
             "",
-            "## Appeal",
+            single_cover(page),
             "",
             appeal,
-            "",
-            "## Cover",
-            "",
-            single_cover(page),
             "",
             "## The Legend",
             "",
@@ -600,13 +583,9 @@ def write_professional() -> None:
         write(filename, "\n".join([
             f"# {page.title} — {page.issues}",
             "",
-            "## Appeal",
+            single_cover(page),
             "",
             appeal,
-            "",
-            "## Cover",
-            "",
-            single_cover(page),
             "",
             "## The Legend",
             "",
@@ -629,8 +608,6 @@ def write_legends_memoriums() -> None:
     mem = by_file("Memoriums.md")
     write("Legends.md", "\n".join([
         "# Legends — Every Cover Is a Whole Issue",
-        "",
-        "## Cover",
         "",
         single_cover(leg),
         "",
@@ -656,8 +633,6 @@ def write_legends_memoriums() -> None:
     ]))
     write("Memoriums.md", "\n".join([
         "# Memoriums & Credits",
-        "",
-        "## Cover",
         "",
         single_cover(mem),
         "",

@@ -1,12 +1,6 @@
 # Legends — Every Cover Is a Whole Issue
 
-## Cover
-
-![Page 21 — Legends](images/pages/21-legends.png)
-
-<p align="center"><img src="images/pages/21-legends.png" width="72%" alt="Page 21 — Legends" /></p>
-
-*Page **21 of 22** · Issues 28–75 index · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/21-legends.png" width="100%" alt="Legends — science comic" /></p>
 
 Issues 28+ are packed magazine covers. Homage — not official likenesses.
 

@@ -1,27 +1,10 @@
 # Getting Started — Issues 31–33
 
-## Appeal
-
-Amouranth recruits on Issue 31 — rose-gold cowgirl, horses on the range. Captain Ellie runs THERMO_PINK CI at 3 AM on Issue 33. Clone, `./linux.sh run`, let the splash prove the pipeline. Big Grin waits in the die.
-
-## Cover
-
-![Page 2 — Getting Started](images/pages/02-01-getting-started.png)
-
-<p align="center"><img src="images/pages/02-01-getting-started.png" width="72%" alt="Page 2 — Getting Started" /></p>
-
-*Page **2 of 22** · Issues 31–33 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/02-01-getting-started.png" width="100%" alt="Getting Started — science comic" /></p>
 
 > *In memoriam: **The Golden Era** — MS-DOS 6.x, QBASIC, and everyone who kept a 486 alive long enough to see Vulkan.*
 
-## Brand Covers
-
-| Cover | Lead | Energy | Brand |
-|-------|------|--------|-------|
-| 31 | **Amouranth** · 32 | Rose recruitment burst | Ammo ✦ |
-| 33 | **Amouranth** · 32 | Rose-gold CI burst | Ammo ✦ |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+Amouranth recruits on Issue 31 — rose-gold cowgirl, horses on the range. Captain Ellie runs THERMO_PINK CI at 3 AM on Issue 33. Clone, `./linux.sh run`, let the splash prove the pipeline. Big Grin waits in the die.
 
 ## The Legend
 

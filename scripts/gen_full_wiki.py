@@ -16,9 +16,8 @@ def run(script: str) -> None:
 
 
 def main() -> None:
-    run("sync_imagine_covers.py")
     run("gen_wiki_markdown.py")
-    print("\nWiki sync complete — Imagine covers deployed + pages copied.")
+    print("\nWiki sync complete — 22 science comics → pages + markdown.")
 
 
 if __name__ == "__main__":

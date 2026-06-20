@@ -1,27 +1,10 @@
 # Glossary — Issues 34–36
 
-## Appeal
-
-Definitions with magazine confidence — Captain Ellie reads terms in THERMO_PINK; Amouranth points at recruitment words in rose-gold. Sober professor on Issue 34; cast leads on 35–36.
-
-## Cover
-
-![Page 3 — Glossary](images/pages/03-12-glossary.png)
-
-<p align="center"><img src="images/pages/03-12-glossary.png" width="72%" alt="Page 3 — Glossary" /></p>
-
-*Page **3 of 22** · Issues 34–36 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/03-12-glossary.png" width="100%" alt="Glossary — science comic" /></p>
 
 > *In memoriam: **The Numbers** — Landauer in the margins, entropy in the log.*
 
-## Brand Covers
-
-| Cover | Lead | Energy | Brand |
-|-------|------|--------|-------|
-| 35 | **Amouranth** · 32 | Glossary rose glow | Ammo ✦ |
-| 36 | **Amouranth** · 32 | Pointer glamour wash | Ammo ✦ |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+Definitions with magazine confidence — Captain Ellie reads terms in THERMO_PINK; Amouranth points at recruitment words in rose-gold. Sober professor on Issue 34; cast leads on 35–36.
 
 ## The Legend
 

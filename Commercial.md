@@ -1,16 +1,8 @@
 # Commercial Licensing — 73–75
 
-## Appeal
+<p align="center"><img src="images/pages/17-commercial.png" width="100%" alt="Commercial Licensing — science comic" /></p>
 
 GPL free · 3% commercial — transparent licensing.
-
-## Cover
-
-![Page 17 — Commercial Licensing](images/pages/17-commercial.png)
-
-<p align="center"><img src="images/pages/17-commercial.png" width="72%" alt="Page 17 — Commercial Licensing" /></p>
-
-*Page **17 of 22** · Issues 73–75 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 ## The Legend
 

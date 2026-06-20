@@ -2,17 +2,9 @@
 
 # The Field Die — Issue 29
 
-## Appeal
+<p align="center"><img src="images/pages/15-article-29-field-die.png" width="100%" alt="The Field Die — science comic" /></p>
 
 Big Grin — guest RAM on GPU, `C:\>` inside Vulkan.
-
-## Cover
-
-![Page 15 — The Field Die](images/pages/15-article-29-field-die.png)
-
-<p align="center"><img src="images/pages/15-article-29-field-die.png" width="72%" alt="Page 15 — The Field Die" /></p>
-
-*Page **15 of 22** · Issues 29 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
 
 ## The Legend
 

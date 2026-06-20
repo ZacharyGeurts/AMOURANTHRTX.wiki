@@ -1,26 +1,10 @@
 # Thermo Accountant — Issues 58–60
 
-## Appeal
-
-THERMO_PINK telemetry — Captain Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. F4 honesty on 60. Hawk-eye grep; hard numbers.
-
-## Cover
-
-![Page 12 — Thermo Accountant](images/pages/12-09-thermo-accountant.png)
-
-<p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="72%" alt="Page 12 — Thermo Accountant" /></p>
-
-*Page **12 of 22** · Issues 58–60 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="100%" alt="Thermo Accountant — science comic" /></p>
 
 > *In memoriam: **The Numbers** — Landauer asked for the log file.*
 
-## Brand Covers
-
-| Cover | Lead | Energy | Brand |
-|-------|------|--------|-------|
-| 59 | **Amouranth** · 32 | Rose-gold thermo | Ammo ✦ |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+THERMO_PINK telemetry — Captain Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. F4 honesty on 60. Hawk-eye grep; hard numbers.
 
 ## The Legend
 

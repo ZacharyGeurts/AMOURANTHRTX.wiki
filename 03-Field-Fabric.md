@@ -1,26 +1,10 @@
 # Field Fabric — Issues 55–57
 
-## Appeal
-
-Propalactic spirals deserve magazine composition — Amouranth on the rose swirl (Issue 56), physicists sober on 55, Landauer bridge on 57. Rose-gold field; sober CFL.
-
-## Cover
-
-![Page 11 — Field Fabric](images/pages/11-03-field-fabric.png)
-
-<p align="center"><img src="images/pages/11-03-field-fabric.png" width="72%" alt="Page 11 — Field Fabric" /></p>
-
-*Page **11 of 22** · Issues 55–57 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/11-03-field-fabric.png" width="100%" alt="Field Fabric — science comic" /></p>
 
 > *In memoriam: **Landauer & Bennett** — entropy production in the log.*
 
-## Brand Covers
-
-| Cover | Lead | Energy | Brand |
-|-------|------|--------|-------|
-| 56 | **Amouranth** · 32 | Spiral field rose swirl | Ammo ✦ |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+Propalactic spirals deserve magazine composition — Amouranth on the rose swirl (Issue 56), physicists sober on 55, Landauer bridge on 57. Rose-gold field; sober CFL.
 
 ## The Legend
 

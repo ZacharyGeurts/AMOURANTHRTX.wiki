@@ -1,27 +1,10 @@
 # Data Bus — Issues 43–45
 
-## Appeal
-
-Rosa’s nervous system — Captain Ellie on the wheel (Issue 43), Amouranth on the telemetry spine (Issue 45). 64 slots; one spine; magazine-grade observability.
-
-## Cover
-
-![Page 7 — Data Bus](images/pages/07-05-data-bus.png)
-
-<p align="center"><img src="images/pages/07-05-data-bus.png" width="72%" alt="Page 7 — Data Bus" /></p>
-
-*Page **7 of 22** · Issues 43–45 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/07-05-data-bus.png" width="100%" alt="Data Bus — science comic" /></p>
 
 > *In memoriam: **Rosa Parks & the Bus** — humans steer; logic rides shotgun.*
 
-## Brand Covers
-
-| Cover | Lead | Energy | Brand |
-|-------|------|--------|-------|
-| 43 | **Amouranth** · 32 | Bus spine rose pulse | Ammo ✦ |
-| 45 | **Amouranth** · 32 | Telemetry queen spine | Ammo ✦ |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+Rosa’s nervous system — Captain Ellie on the wheel (Issue 43), Amouranth on the telemetry spine (Issue 45). 64 slots; one spine; magazine-grade observability.
 
 ## The Legend
 

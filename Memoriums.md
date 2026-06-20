@@ -1,12 +1,6 @@
 # Memoriums & Credits
 
-## Cover
-
-![Page 22 — Memoriums & Credits](images/pages/22-memoriums.png)
-
-<p align="center"><img src="images/pages/22-memoriums.png" width="72%" alt="Page 22 — Memoriums & Credits" /></p>
-
-*Page **22 of 22** · Issues credits · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/22-memoriums.png" width="100%" alt="Memoriums & Credits — science comic" /></p>
 
 Full credits hub also on [Home](Home).
 

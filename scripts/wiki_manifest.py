@@ -35,30 +35,34 @@ def by_file(filename: str) -> WikiPage:
     raise KeyError(filename)
 
 
-# 22 pages · 22 images — primary cover per IMAGE_MANIFEST (unique sources)
+def comic_source(num: int, file: str) -> str:
+    return f"images/comics/{num:02d}-{slug(file)}.png"
+
+
+# 22 pages · 22 unique science comics (images/comics/ → synced to images/pages/)
 WIKI_22: list[WikiPage] = [
-    WikiPage(1, "Home.md", "Home", "Amouranth", "images/heroes/main_hero_amouranthrtx.png", "28 · brand hub"),
-    WikiPage(2, "01-Getting-Started.md", "01-Getting-Started", "Getting Started", "images/wiki/start/getting_started/01_amouranth.png", "31–33"),
-    WikiPage(3, "12-Glossary.md", "12-Glossary", "Glossary", "images/wiki/start/glossary/03_amouranth.png", "34–36"),
-    WikiPage(4, "11-Build-And-Run.md", "11-Build-And-Run", "Build & Run", "images/wiki/start/build_and_run/02_amouranth.png", "64–66"),
-    WikiPage(5, "02-Architecture.md", "02-Architecture", "Architecture", "images/wiki/stack/architecture/02_amouranth.png", "37–39"),
-    WikiPage(6, "04-Field-Die.md", "04-Field-Die", "Field Die", "images/wiki/stack/field_die/01_amouranth.png", "40–42"),
-    WikiPage(7, "05-Data-Bus.md", "05-Data-Bus", "Data Bus", "images/wiki/stack/data_bus/03_amouranth.png", "43–45"),
-    WikiPage(8, "06-AmmoOS.md", "06-AmmoOS", "AmmoOS", "images/wiki/stack/ammoos/01_amouranth.png", "46–48"),
-    WikiPage(9, "07-Emulators-CHIPS.md", "07-Emulators-CHIPS", "Emulators (CHIPS)", "images/wiki/stack/chips/03_amouranth.png", "49–51"),
-    WikiPage(10, "08-Canvas-Shaders.md", "08-Canvas-Shaders", "Canvas Shaders", "images/wiki/stack/canvas_shaders/01_amouranth.png", "52–54"),
-    WikiPage(11, "03-Field-Fabric.md", "03-Field-Fabric", "Field Fabric", "images/wiki/physics/field_fabric/02_amouranth.png", "55–57"),
-    WikiPage(12, "09-Thermo-Accountant.md", "09-Thermo-Accountant", "Thermo Accountant", "images/wiki/physics/thermo_accountant/02_ellie.png", "58–60"),  # path name legacy; cover is Amouranth brand
-    WikiPage(13, "10-Observability.md", "10-Observability", "Observability", "images/wiki/physics/observability/02_amouranth.png", "61–63"),
-    WikiPage(14, "Article-28-AMOURANTHRTX.md", "Article-28-AMOURANTHRTX", "AMOURANTHRTX", "images/heroes/main_hero_amouranthrtx.png", "28"),
-    WikiPage(15, "Article-29-Field-Die.md", "Article-29-Field-Die", "The Field Die", "images/heroes/main_hero_field_die.png", "29"),
-    WikiPage(16, "Article-30-Friends.md", "Article-30-Friends", "AMOURANTH FOREVER", "images/heroes/main_hero_friends.png", "30"),
-    WikiPage(17, "Commercial.md", "Commercial", "Commercial Licensing", "images/ads/ad_amouranthrtx_main.png", "73–75"),
-    WikiPage(18, "GameDevelopers.md", "GameDevelopers", "Game Developers", "images/wiki/stack/canvas_shaders/02_ellie.png", "67–69"),
-    WikiPage(19, "Performance.md", "Performance", "Performance", "images/wiki/physics/observability/01_ellie.png", "70–72"),
-    WikiPage(20, "WorkingWithGrok.md", "WorkingWithGrok", "Working with Grok", "images/wiki/start/getting_started/03_ellie.png", "31–33"),
-    WikiPage(21, "Legends.md", "Legends", "Legends", "images/heroes/main_hero_amouranthrtx.png", "28–75 index"),
-    WikiPage(22, "Memoriums.md", "Memoriums", "Memoriums & Credits", "images/wiki/start/glossary/01_professor.png", "credits"),
+    WikiPage(1, "Home.md", "Home", "Amouranth", comic_source(1, "Home.md"), "28 · brand hub"),
+    WikiPage(2, "01-Getting-Started.md", "01-Getting-Started", "Getting Started", comic_source(2, "01-Getting-Started.md"), "31–33"),
+    WikiPage(3, "12-Glossary.md", "12-Glossary", "Glossary", comic_source(3, "12-Glossary.md"), "34–36"),
+    WikiPage(4, "11-Build-And-Run.md", "11-Build-And-Run", "Build & Run", comic_source(4, "11-Build-And-Run.md"), "64–66"),
+    WikiPage(5, "02-Architecture.md", "02-Architecture", "Architecture", comic_source(5, "02-Architecture.md"), "37–39"),
+    WikiPage(6, "04-Field-Die.md", "04-Field-Die", "Field Die", comic_source(6, "04-Field-Die.md"), "40–42"),
+    WikiPage(7, "05-Data-Bus.md", "05-Data-Bus", "Data Bus", comic_source(7, "05-Data-Bus.md"), "43–45"),
+    WikiPage(8, "06-AmmoOS.md", "06-AmmoOS", "AmmoOS", comic_source(8, "06-AmmoOS.md"), "46–48"),
+    WikiPage(9, "07-Emulators-CHIPS.md", "07-Emulators-CHIPS", "Emulators (CHIPS)", comic_source(9, "07-Emulators-CHIPS.md"), "49–51"),
+    WikiPage(10, "08-Canvas-Shaders.md", "08-Canvas-Shaders", "Canvas Shaders", comic_source(10, "08-Canvas-Shaders.md"), "52–54"),
+    WikiPage(11, "03-Field-Fabric.md", "03-Field-Fabric", "Field Fabric", comic_source(11, "03-Field-Fabric.md"), "55–57"),
+    WikiPage(12, "09-Thermo-Accountant.md", "09-Thermo-Accountant", "Thermo Accountant", comic_source(12, "09-Thermo-Accountant.md"), "58–60"),
+    WikiPage(13, "10-Observability.md", "10-Observability", "Observability", comic_source(13, "10-Observability.md"), "61–63"),
+    WikiPage(14, "Article-28-AMOURANTHRTX.md", "Article-28-AMOURANTHRTX", "AMOURANTHRTX", comic_source(14, "Article-28-AMOURANTHRTX.md"), "28"),
+    WikiPage(15, "Article-29-Field-Die.md", "Article-29-Field-Die", "The Field Die", comic_source(15, "Article-29-Field-Die.md"), "29"),
+    WikiPage(16, "Article-30-Friends.md", "Article-30-Friends", "AMOURANTH FOREVER", comic_source(16, "Article-30-Friends.md"), "30"),
+    WikiPage(17, "Commercial.md", "Commercial", "Commercial Licensing", comic_source(17, "Commercial.md"), "73–75"),
+    WikiPage(18, "GameDevelopers.md", "GameDevelopers", "Game Developers", comic_source(18, "GameDevelopers.md"), "67–69"),
+    WikiPage(19, "Performance.md", "Performance", "Performance", comic_source(19, "Performance.md"), "70–72"),
+    WikiPage(20, "WorkingWithGrok.md", "WorkingWithGrok", "Working with Grok", comic_source(20, "WorkingWithGrok.md"), "31–33"),
+    WikiPage(21, "Legends.md", "Legends", "Legends", comic_source(21, "Legends.md"), "28–75 index"),
+    WikiPage(22, "Memoriums.md", "Memoriums", "Memoriums & Credits", comic_source(22, "Memoriums.md"), "credits"),
 ]
 
 

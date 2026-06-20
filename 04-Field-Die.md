@@ -1,26 +1,10 @@
 # Field Die — Issues 40–42
 
-## Appeal
-
-Amouranth on Issue 40 — rose-gold proof the chrome path works. **Big Grin** terror on 41. Professor map on 42. AMOURANTH on the cover; `C:\>` underneath.
-
-## Cover
-
-![Page 6 — Field Die](images/pages/06-04-field-die.png)
-
-<p align="center"><img src="images/pages/06-04-field-die.png" width="72%" alt="Page 6 — Field Die" /></p>
-
-*Page **6 of 22** · Issues 40–42 · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)*
+<p align="center"><img src="images/pages/06-04-field-die.png" width="100%" alt="Field Die — science comic" /></p>
 
 > *In memoriam: **Big Grin** — guest RAM, and the grin when `C:\>` answers inside Vulkan.*
 
-## Brand Covers
-
-| Cover | Lead | Energy | Brand |
-|-------|------|--------|-------|
-| 40 | **Amouranth** · 32 | Console queen energy | Ammo ✦ |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+Amouranth on Issue 40 — rose-gold proof the chrome path works. **Big Grin** terror on 41. Professor map on 42. AMOURANTH on the cover; `C:\>` underneath.
 
 ## The Legend
 
