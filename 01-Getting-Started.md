@@ -1,6 +1,6 @@
 # Getting Started — Issues 31–33
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/02-01-getting-started.png" width="100%" alt="Getting Started — science comic" /></p>
 
@@ -54,4 +54,4 @@ Headless pattern and env table above. Read logs from terminal; do not trust the 
 
 **Next:** [12-Glossary](12-Glossary)
 
-**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

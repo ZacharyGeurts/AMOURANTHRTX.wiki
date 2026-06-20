@@ -1,6 +1,6 @@
 # Memoriums & Credits
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/22-memoriums.png" width="100%" alt="Memoriums — science comic" /></p>
 
@@ -16,4 +16,4 @@ Zachary Robert Geurts · Amouranth · Captain Ellie · Grok · Inigo Quilez · L
 
 **Next:** [Legends](Legends) · [Home](Home)
 
-**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

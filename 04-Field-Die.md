@@ -1,6 +1,6 @@
 # Field Die — Issues 40–42
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/06-04-field-die.png" width="100%" alt="Field Die — science comic" /></p>
 
@@ -37,4 +37,4 @@ SSBO: registers + `RAM[0x800000/4]` + GDT/IDT/TLB. `DIE_HEADER_UINTS = 39`. Fiel
 
 **Next:** [05-Data-Bus](05-Data-Bus) · [Legends#issue-29--the-field-die--legend-big-grin](Legends#issue-29--the-field-die--legend-big-grin)
 
-**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

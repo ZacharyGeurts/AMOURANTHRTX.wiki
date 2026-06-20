@@ -1,6 +1,6 @@
 # Canvas Shaders — Issues 52–54
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/10-08-canvas-shaders.png" width="100%" alt="Canvas Shaders — science comic" /></p>
 
@@ -8,7 +8,7 @@ For **scientists**, **professionals**, and **experts** — sexy magazine flair o
 
 ## The Legend
 
-Issue 52: one `.comp` rules visuals — professionals hotswap, experts cache. Issue 53: aos_load → background x86 compile. Issue 54: two canvas kinds, one fabric + accountant; sexy cover, sober pipeline.
+Issue 52: one `.comp` rules visuals — professionals hotswap, experts cache. Issue 53: aos_load → background x86 compile. Issue 54: two canvas kinds, one fabric + accountant; magazine cover, sober pipeline.
 
 ## The Interview
 
@@ -30,4 +30,4 @@ X86Fields vs Classic share fabric images 8–10. `field_descriptor_layout` vs cl
 
 **Next:** [03-Field-Fabric](03-Field-Fabric)
 
-**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

@@ -1,6 +1,6 @@
 # Architecture — Issues 37–39
 
-For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+For **scientists**, **professionals**, and **experts** — magazine glamour on the cover, sober engineering underneath.
 
 <p align="center"><img src="images/pages/05-02-architecture.png" width="100%" alt="Architecture — science comic" /></p>
 
@@ -8,7 +8,7 @@ For **scientists**, **professionals**, and **experts** — sexy magazine flair o
 
 ## The Legend
 
-Issue 37: professor blueprint — small host, fat GPU. Issue 38: sexy rose-gold glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest for RTX experts.
+Issue 37: professor blueprint — small host, fat GPU. Issue 38: rose-gold glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest for RTX experts.
 
 ## The Interview
 
@@ -38,4 +38,4 @@ Classic bindings 0–10; Field bindings image 0, die SSBO 1, accountant 2, fabri
 
 **Next:** [04-Field-Die](04-Field-Die)
 
-**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — magazine glamour on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
