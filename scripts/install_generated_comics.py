@@ -7,19 +7,16 @@ from pathlib import Path
 
 from wiki_manifest import WIKI_22, comic_source, cover_path
 
-SESSION = Path(
-    "/home/default/.grok/sessions/%2Fhome%2Fdefault%2FDesktop%2FSG/"
-    "019ee500-1ec4-7211-9616-c5a56c51aef6/images"
-)
 ROOT = Path(__file__).resolve().parents[1]
+GENERATED = ROOT / "images" / "generated"
 
-# Generation order: pages 1..22 → 34.jpg .. 55.jpg
-FIRST_ID = 78  # batch start id in session images/ folder (pages 1..22 → 78..99)
+# pages 1..22 → generated/1.jpg .. 22.jpg (Imagine output, mememe style)
+FIRST_ID = 1
 
 
 def main() -> None:
     for i, page in enumerate(WIKI_22):
-        src = SESSION / f"{FIRST_ID + i}.jpg"
+        src = GENERATED / f"{FIRST_ID + i}.jpg"
         if not src.exists():
             raise FileNotFoundError(src)
         for rel in (comic_source(page.num, page.file), cover_path(page)):

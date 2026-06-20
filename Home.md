@@ -1,6 +1,6 @@
 # AMOURANTHRTX — BIG GRIN Field Guide
 
-**Presenter card:** Empress Amouranth · `AMOURANTHRTX.hpp` · engine host · Demon Hunter III
+**Presenter card:** Amouranth · `AMOURANTHRTX.hpp` · engine host · Issue 28 ranch brand
 **Documentation:** twenty-two pages, one presenter cover each · [Cast Cards](md/meta/CAST_CARDS.md)
 
 ---
@@ -109,7 +109,7 @@ Additional presenter cards (Emiru, Maya, Valkyrae, and others) introduce individ
 
 ---
 
-<p align="center"><img src="images/pages/01-home.png" width="100%" alt="Empress Amouranth — SDF tarot — Hostess 7 · EVERYTHING RTX" /></p>
+<p align="center"><img src="images/pages/01-home.png" width="100%" alt="Amouranth ranch brand — Issue 28 Field Guide — Hostess 7 · EVERYTHING RTX" /></p>
 
 **Next:** [01-Getting-Started](01-Getting-Started)
 

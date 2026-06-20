@@ -9,8 +9,8 @@ from pathlib import Path
 from wiki_manifest import WIKI_22, WikiPage
 
 ROOT = Path(__file__).resolve().parents[1]
-MEMES = Path("/home/default/Desktop/SG/memes")
-EMPRESS_SRC = MEMES / "DemonHunterStarterKit" / "III - Empress.jpg"
+BRAND = ROOT / "images" / "cast" / "brand"
+BRAND_HOME = BRAND / "amouranth_home.png"
 
 HOSTESS_HOME_TAGLINE = "Hostess 7 got ahold of the brilliance of EVERYTHING RTX"
 
@@ -35,16 +35,33 @@ def _overview_sentences(text: str, max_sentences: int = 2) -> str:
     return " ".join(p.strip() for p in parts[:max_sentences] if p.strip())
 
 
+def _clean_chip(raw: str) -> str:
+    s = raw.strip()
+    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+    s = re.sub(r"`([^`]+)`", r"\1", s)
+    return s.strip()[:42]
+
+
+_SKIP_CHIP_HEADERS = frozenset({
+    "Subsystem", "Concern", "Layer", "#", "Stage", "Step", "Term", "Binding",
+    "Slots", "Bus slot", "Directory", "Command", "Macro family", "Tree",
+    "Tier", "Signal", "Order", "Issue", "Dedication", "Region", "Slot region",
+})
+
+
 def _table_chips(text: str, limit: int = 4) -> list[str]:
     chips: list[str] = []
     for line in text.splitlines():
         if not line.startswith("|") or line.startswith("|--") or "---" in line:
             continue
         cols = [c.strip() for c in line.split("|")[1:-1]]
-        if len(cols) >= 2 and cols[0] not in ("Subsystem", "Concern", "Layer", "#"):
-            chip = cols[0]
-            if chip and chip not in chips:
-                chips.append(chip[:42])
+        if len(cols) < 2:
+            continue
+        chip = _clean_chip(cols[0])
+        if not chip or chip in _SKIP_CHIP_HEADERS or chip.isdigit():
+            continue
+        if chip not in chips:
+            chips.append(chip)
         if len(chips) >= limit:
             break
     return chips
@@ -74,7 +91,7 @@ def visual_for(page: WikiPage) -> PageVisual:
             "./linux.sh run",
             "RTX-DOS 7.0",
         )
-        hero = EMPRESS_SRC if EMPRESS_SRC.exists() else None
+        hero = BRAND_HOME if BRAND_HOME.exists() else None
         return PageVisual(1, title, chips, HOSTESS_HOME_TAGLINE, hero)
 
     chips_list = _table_chips(text) or _code_tokens(text)

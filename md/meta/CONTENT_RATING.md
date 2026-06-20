@@ -6,12 +6,12 @@
 
 ## Covers
 
-- **22 unique SDF covers** — signed-distance-field aesthetic, idealized stylized homage (not photorealism)
-- Palette from `Navigator/shaders/compute/Amouranth.comp` (skin, shirt, denim, rim)
-- Holographic topic chips only; **markdown on the page is authoritative**
+- **22 unique Imagine covers** — Big Grin / Amouranth ranch brand magazine style (not photorealism)
+- Labels pulled from wiki markdown via `wiki_visuals.py`; **markdown on the page is authoritative**
 - Adult stylized homage only · **no minors**
+- **No PIL compositor** — never use Pillow render scripts in this wiki repo
 
-Regenerate: reads each wiki `.md` via `wiki_visuals.py` → `render_sdf_covers.py` → `install_staging_comics.py`
+Regenerate: `comic_pages.py` → Imagine → `install_generated_comics.py`
 
 ---
 

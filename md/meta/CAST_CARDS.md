@@ -1,6 +1,6 @@
 # Cast Cards — Presenter Ladies
 
-*SDF-perfect stylized homage covers · one per wiki page · not photorealism · not official likenesses.*
+*Gorgeous Big Grin / Amouranth ranch brand magazine covers · one per wiki page · Imagine-generated · not official likenesses.*
 
 ## Engine personas (the code)
 
@@ -13,13 +13,13 @@ Outfit accents map to **FCC**, **Medical**, or **Military** palette on the SDF f
 
 **Operator rule:** topic chips show `./linux.sh` where relevant — not internal shader names.
 
-**Regenerate:** `python3 scripts/render_sdf_covers.py` then `python3 scripts/install_staging_comics.py`
+**Regenerate:** Imagine prompts from `comic_pages.py` (reads wiki via `wiki_visuals.py`) → `install_generated_comics.py`
 
 ## 22 cards
 
 | # | Page | Lady | Outfit | Whiteboard |
 |---|------|------|--------|------------|
-| 1 | Home | Empress Amouranth | Demon Hunter III tarot SDF | Hostess 7 · EVERYTHING RTX |
+| 1 | Home | Amouranth | Issue 28 · cowgirl ranch · rose-gold FCC | Hostess 7 · EVERYTHING RTX |
 | 2 | Getting Started | Captain Ellie | Military ops | `git clone` · `linux.sh` · `linux.sh run` |
 | 3 | Glossary | Emiru | Medical scrubs | Field Die · data_bus · layout v5 |
 | 4 | Build & Run | Maya | Military engineer | `./linux.sh` · SPIR-V · cache |

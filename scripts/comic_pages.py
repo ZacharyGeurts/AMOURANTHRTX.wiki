@@ -1,28 +1,41 @@
 #!/usr/bin/env python3
-"""22 wiki covers — SDF-perfect stylized homage (not photorealism)."""
+"""22 Imagine cover prompts — wiki-accurate labels, Big Grin / Amouranth ranch brand style."""
 from __future__ import annotations
 
 from cast_cards import card_for
 from wiki_manifest import WIKI_22, slug
+from wiki_visuals import all_visuals
 
+# mememe = memes repo energy: Big Grin Issue covers, Amouranth ranch brand, gorgeous magazine art
 ROOT_PROMPT = (
-    "Ultra-clean signed-distance-field raymarch render aesthetic: mathematically perfect smooth "
-    "organic forms, idealized stylized homage figure (NOT photorealistic, NOT photographic). "
-    "Porcelain SDF skin, crisp silhouette, opal rose-gold gemstone palette (#E8B4B8 #F5D0C5 #B76E79), "
-    "magenta thermo-pink accents, holographic rim light, subtle field-grid void background. "
-    "Magazine cover composition 16:9 landscape, cinematic depth, embossed gemstone typography only "
-    "for title — NO cluttered whiteboard paragraphs, NO illegible text blocks. "
-    "Adult stylized homage 25+, BBFC 15, no minors. Looks like Amouranth.comp SDF cowgirl canvas quality. "
+    "Vertical full-bleed poster 9:16, gorgeous stylized magazine cover (NOT photorealistic). "
+    "Adult woman 25+ stylized homage presenter — NOT a photographic celebrity portrait. "
+    "Polished Big Grin / Next Gen '97 magazine quality — rose-gold FCC broadcast energy. "
+    "Rose-gold opal palette, thermo-pink accents, cinematic sunset or studio lighting. "
+    "Few LEGIBLE short technical labels only — no paragraph text walls. "
+    "BBFC 15 adult homage only, no minors. "
 )
 
 
 def scene_prompt(page_num: int) -> str:
     c = card_for(page_num)
+    v = all_visuals()[page_num]
+    chips = c.whiteboard
+    footer = c.pointer_line if page_num != 1 else v.tagline
+    if page_num == 1:
+        return (
+            "Amouranth ranch brand cover Issue 28 FIELD GUIDE: red-auburn hair cowgirl in hat, "
+            "denim jorts, red western shirt, heart buckle, desert sunset with horses on the range, "
+            "pink rose-gold circuit glow and RTX energy — AMOURANTH RANCH ARCHIVES style from "
+            "images/cast/brand/amouranth_home.png. Holographic chip strip: "
+            f"{chips}. Bottom caption: {footer}. "
+            "Title AMOURANTHRTX Field Guide Home — FCC presenter, NOT tarot."
+        )
     return (
-        f"Subject: {c.lady} as SDF-perfect idealized homage in {c.outfit}. "
-        f"Floating holographic diagram nodes (minimal labels) illustrate: {c.whiteboard}. "
-        f"Mood line (tiny caption chip only): {c.pointer_line} "
-        f"Footer chip: AMOURANTHRTX field guide page {page_num}."
+        f"Presenter card: {c.lady} ({c.engine_role}) in {c.outfit}. "
+        f"Whiteboard or holographic banner shows accurate wiki labels: {chips}. "
+        f"Small footer caption: {footer[:100]}. "
+        f"Wooden pointing stick presenter pose. Page {page_num} AMOURANTHRTX field guide."
     )
 
 
@@ -35,7 +48,7 @@ def prompt_for(page_num: int) -> str:
 
 
 def all_comics() -> list[tuple[int, str, str, str]]:
-    out = []
-    for p in WIKI_22:
-        out.append((p.num, p.file, comic_path(p.num, p.file), prompt_for(p.num)))
-    return out
+    return [
+        (p.num, p.file, comic_path(p.num, p.file), prompt_for(p.num))
+        for p in WIKI_22
+    ]
