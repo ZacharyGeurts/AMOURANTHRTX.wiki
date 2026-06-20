@@ -1,8 +1,10 @@
 # Appeal Edge — Whole Wiki Voice
 
-**AMOURANTH leads.** The AMOURANTHRTX wiki is a Next Generation '97 field guide that *looks* like a magazine cover and *reads* like engineering you can grep.
+**AMOURANTH leads.** The AMOURANTHRTX wiki is a Next Generation '97 field guide that *looks* like an Amouranth brand cover and *reads* like engineering you can grep.
 
-We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin** — four pillars beside the rose-gold cowgirl emblem. Horses are the range Amouranth rides. Birds are watchfulness in the sky. Ellie runs the night shift. Big Grin is guest RAM answering `C:\>` inside Vulkan.
+Brand masters live in `images/cast/brand/` — deploy with `python3 scripts/deploy_brand_pages.py`. Every cover is **Amouranth.comp** cowgirl energy: red-pink V-neck, denim jorts, felt cowboy hat, rose-gold logo, horses, birds.
+
+We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin** — four pillars beside the rose-gold cowgirl emblem.
 
 ---
 
@@ -10,29 +12,28 @@ We love **horses**, **birds**, **Captain Ellie Fier**, and **Big Grin** — four
 
 | Layer | Voice |
 |-------|-------|
-| **Cast rule** | **We do chicks** — adult women on every cover. No minors. |
-| **Amouranth** | Adult (32). Rose-gold cowgirl emblem. Sexy magazine lead — she owns the covers. |
-| **Captain Ellie** | Ellie Fier, THERMO_PINK ops. Brunette musician beauty — co-lead on half the stack. |
+| **Amouranth** | Adult (32). Rose-gold cowgirl emblem from `Amouranth.comp`. Sexy magazine cover — **brand only**. |
 | **Big Grin** | Field Die terror and triumph — 64 MiB guest RAM, the face you make when the console answers. |
-| **Horses & birds** | Range and sky — cowgirl ground, hawk-eye observability. Motifs on covers and in memoriums, not filler. |
-| **Engine** | FIG A still explains components first. Always. |
-| **Legends** | FIG B credits **adult women** scientists, engineers & gaming heroes — never minors. |
-| **Truth** | Interview / Expert tiers stay sober. Covers sell; numbers settle. |
+| **Captain Ellie** | Ellie Fier, THERMO_PINK ops. Night-owl musician beauty. Competent grep at 3 AM. |
+| **Horses & birds** | Range and sky — cowgirl ground, hawk-eye observability. |
+| **Engine** | Interview / Expert tiers stay sober. Covers sell; numbers settle. |
+| **Truth** | Markdown wins over OCR on paint. Homage — not official likenesses. **No minors.** |
 
 ---
 
 ## Every page ships
 
-**22 pages · 22 images** — one cover each (`images/pages/NN-slug.png`).
+**22 pages · 22 images** — one brand cover each (`images/pages/NN-slug.png`).
 
-| Page | Ships |
-|------|-------|
-| **Home** | Credits · memoriums · cast · 22-page map |
-| **Content pages** | Appeal · **one cover** · Legend · Interview · Beginner · Intermediate · Expert |
-| **Cast panels** | One lead per page (Ammo **or** Ellie) — see [ENERGY_IMAGES](ENERGY_IMAGES.md) |
+| Page | Brand key |
+|------|-----------|
+| Home, Getting Started, Build, Article 28, Memoriums | `amouranth_home.png` |
+| Glossary, AmmoOS, Working with Grok | `amouranth_reign.png` |
+| Architecture, Data Bus, CHIPS, Canvas, Fabric, Thermo, Observability, Game Devs, Performance | `amouranth_vulkan.png` |
+| Field Die, Article 29 | `amouranth_die.png` |
+| Article 30, Legends | `amouranth_friends.png` |
+| Commercial | `amouranth_commercial.png` |
 
 Link: [CAST_PRESENT_DAY](CAST_PRESENT_DAY.md) · [IMAGE_MANIFEST](IMAGE_MANIFEST.md)
 
-Deploy brand art: `python3 scripts/gen_full_wiki.py` — copies from `images/cast/brand/` only; **every cover is Amouranth**; never PIL.
-
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; GPL in the repo.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; GPL in the repo.

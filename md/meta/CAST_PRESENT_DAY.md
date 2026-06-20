@@ -1,6 +1,6 @@
-# Present-Day Cast — Amouranth Leads
+# Present-Day Cast — Amouranth Brand
 
-***We do chicks** — adult women lead every cover. **Amouranth** is the rose-gold lead. **Captain Ellie Fier** runs ops beside her. **Big Grin** is the die. Horses and birds ride the myth.  
+***Amouranth** leads every cover from `images/cast/brand/`. **Captain Ellie Fier** runs ops. **Big Grin** is the die. Horses and birds ride the myth.*  
 As of **20 June 2026**. Stylized homage — not official likenesses. **No minors.**
 
 ---
@@ -10,12 +10,13 @@ As of **20 June 2026**. Stylized homage — not official likenesses. **No minors
 | Field | Value |
 |-------|-------|
 | **Age** | **32** (born **2 December 1993**) |
-| **Energy image** | **Rose-gold** radiance — cowgirl confidence, magazine glamour, engine emblem heat |
-| **Look** | Long **red–auburn hair** (wavy, wind in shader); **fair skin**; **green/hazel eyes**; **cowboy hat**; **denim jorts**; **vivid pink-red V-neck**; stockings & heels in `Amouranth.comp` |
-| **Motifs** | **Horses** on the range — cowgirl ground truth. She leads every cover she owns. |
-| **Tone** | Direct magazine glamour — sober numbers in Interview blocks |
+| **Shader** | `Navigator/shaders/compute/Amouranth.comp` |
+| **Look** | Red-auburn hair · fair skin · green/hazel eyes · **felt+leather cowboy hat** · **vivid red-pink V-neck shirt** `vec3(0.92,0.18,0.28)` · **denim jorts** `vec3(0.18,0.28,0.48)` · stockings & heels |
+| **Brand files** | `amouranth_home.png` · `amouranth_reign.png` · `amouranth_vulkan.png` · `amouranth_die.png` · `amouranth_friends.png` · `amouranth_commercial.png` |
+| **Motifs** | **Horses** on the range · rose-gold **AMOURANTH** logo · pink sparkle aura |
+| **Tone** | Sexy cowgirl magazine cover — sober numbers in Interview blocks |
 
-**Sources:** [Wikipedia](https://en.wikipedia.org/wiki/Amouranth) · [FamousBirthdays](https://www.famousbirthdays.com/people/kaitlyn-siragusa.html) · [twitch.tv/amouranth](https://www.twitch.tv/amouranth) · `Amouranth.comp`
+**Sources:** [Wikipedia](https://en.wikipedia.org/wiki/Amouranth) · [twitch.tv/amouranth](https://www.twitch.tv/amouranth) · `Amouranth.comp`
 
 ---
 
@@ -24,41 +25,25 @@ As of **20 June 2026**. Stylized homage — not official likenesses. **No minors
 | Field | Value |
 |-------|-------|
 | **Age** | **Not publicly listed** — never invent |
-| **Energy image** | **THERMO_PINK** glow — night-owl musician beauty, cyan grep sparks, field competence |
-| **Look** | **Brunette hair**; soft indie layers; hoodies; streamer-musician presence |
+| **Energy** | **THERMO_PINK** glow — night-owl musician beauty, cyan grep sparks |
 | **Role** | Ops captain — HEADLESS CI, ELLIE categories, bus mirror reads at 3 AM |
-| **Tone** | Beautiful and competent — same hard numbers as professors |
 
-**Sources:** [elliefier.com](https://elliefier.com/) · [twitch.tv/elliefier](https://twitch.tv/elliefier) · `ELLIE.hpp`
+**Sources:** [elliefier.com](https://elliefier.com/) · `ELLIE.hpp`
 
 ---
 
 ## Big Grin
 
-| Field | Value |
-|-------|-------|
-| **What** | Guest RAM on GPU — Field Die answering `C:\>` inside Vulkan |
-| **Energy** | Terror and triumph in one issue — Issue 29 hero, Issue 41 crew |
-| **Tone** | Honest x86 field console — not cosplay |
+Guest RAM on GPU — Field Die answering `C:\>` inside Vulkan. Issue 29 · `amouranth_die.png`.
 
 ---
 
-## Horses & birds (wiki motifs)
+## Deploy brand covers
 
-| Motif | Meaning |
-|-------|---------|
-| **Horses** | Cowgirl range — Amouranth emblem, `./linux.sh` ritual as a ride out |
-| **Birds** | Hawk-eye observability — sky above the bus, dawn CI batches, watchful grep |
+```bash
+python3 scripts/deploy_brand_pages.py
+```
 
----
-
-## Panel layout (energy images)
-
-1. **FIG A** — engine component  
-2. **FIG C · Energy** — cast aura (rose or THERMO_PINK) — **focus here**  
-3. **FIG B** — adult women scientists, engineers, or gaming legends
-4. Body + cast line + credits  
-
-See [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · sync: `python3 scripts/gen_wiki_markdown.py` · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
+Copies brand masters → `images/comics/` + `images/pages/` — **no PIL, no generic nerd comics.**
 
 **AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath.

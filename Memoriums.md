@@ -1,6 +1,6 @@
 # Memoriums & Credits
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/22-memoriums.png" width="100%" alt="Memoriums — science comic" /></p>
 
@@ -16,4 +16,4 @@ Zachary Robert Geurts · Amouranth · Captain Ellie · Grok · Inigo Quilez · L
 
 **Next:** [Legends](Legends) · [Home](Home)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

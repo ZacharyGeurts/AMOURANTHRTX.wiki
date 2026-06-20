@@ -1,6 +1,6 @@
 # AMOURANTHRTX — BIG GRIN Field Guide
 
-**22 pages · 22 images.** **We do chicks** — Amouranth, Captain Ellie, adult women on every cover; sexy magazine flair, sober engineering underneath. This page is the credits hub.
+**22 pages · 22 images.** **Amouranth brand** on every cover — six masters in `images/cast/brand/`, deployed from `Amouranth.comp`. Sober engineering underneath. This page is the credits hub.
 
 <p align="center"><img src="images/pages/01-home.png" width="100%" alt="Amouranth — Issue 28" /></p>
 
@@ -78,4 +78,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [01-Getting-Started](01-Getting-Started)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

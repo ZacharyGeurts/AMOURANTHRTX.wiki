@@ -1,6 +1,6 @@
 # Field Die — Issues 40–42
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/06-04-field-die.png" width="100%" alt="Field Die — science comic" /></p>
 
@@ -37,4 +37,4 @@ SSBO: registers + `RAM[0x800000/4]` + GDT/IDT/TLB. `DIE_HEADER_UINTS = 39`. Fiel
 
 **Next:** [05-Data-Bus](05-Data-Bus) · [Legends#issue-29--the-field-die--legend-big-grin](Legends#issue-29--the-field-die--legend-big-grin)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

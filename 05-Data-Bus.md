@@ -1,6 +1,6 @@
 # Data Bus — Issues 43–45
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/07-05-data-bus.png" width="100%" alt="Data Bus — science comic" /></p>
 
@@ -30,4 +30,4 @@ Cite `FieldLayer.hpp` for pack layout. Address bus truth in Expert tier alongsid
 
 **Next:** [06-AmmoOS](06-AmmoOS)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

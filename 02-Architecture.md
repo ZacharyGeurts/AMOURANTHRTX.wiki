@@ -1,6 +1,6 @@
 # Architecture — Issues 37–39
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/05-02-architecture.png" width="100%" alt="Architecture — science comic" /></p>
 
@@ -38,4 +38,4 @@ Classic bindings 0–10; Field bindings image 0, die SSBO 1, accountant 2, fabri
 
 **Next:** [04-Field-Die](04-Field-Die)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

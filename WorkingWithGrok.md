@@ -1,6 +1,6 @@
 # Working with Grok — 31–33
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/20-workingwithgrok.png" width="100%" alt="Working with Grok — science comic" /></p>
 
@@ -16,4 +16,4 @@ Point Grok at `Pipeline.hpp`, ELLIE logs; markdown wins over OCR.
 
 **Next:** [Home](Home)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

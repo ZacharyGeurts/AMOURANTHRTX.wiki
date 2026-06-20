@@ -1,6 +1,6 @@
 # Getting Started — Issues 31–33
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/02-01-getting-started.png" width="100%" alt="Getting Started — science comic" /></p>
 
@@ -54,4 +54,4 @@ Headless pattern and env table above. Read logs from terminal; do not trust the 
 
 **Next:** [12-Glossary](12-Glossary)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

@@ -1,6 +1,6 @@
 # Thermo Accountant — Issues 58–60
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="100%" alt="Thermo Accountant — science comic" /></p>
 
@@ -30,4 +30,4 @@ Binding 2 entropy SSBO every `dispatch_canvas`. Landauer framing in Expert citat
 
 **Next:** [10-Observability](10-Observability)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

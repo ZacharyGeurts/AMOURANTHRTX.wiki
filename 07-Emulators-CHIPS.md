@@ -1,6 +1,6 @@
 # Emulators (CHIPS) — Issues 49–51
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/09-07-emulators-chips.png" width="100%" alt="Emulators (CHIPS) — science comic" /></p>
 
@@ -30,4 +30,4 @@ NES, SNES, Genesis, SMS, Atari 2600 — gating via `ProgramsCanvasReady`.
 
 **Next:** [08-Canvas-Shaders](08-Canvas-Shaders)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

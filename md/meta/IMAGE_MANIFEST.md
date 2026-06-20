@@ -1,6 +1,6 @@
 # IMAGE_MANIFEST — 22 Science Comics
 
-*One unique comic per wiki page — Amouranth explains the science with speech bubbles.  
+*One brand cover per wiki page — deployed from `images/cast/brand/` via `deploy_brand_pages.py`.  
 Masters: `images/comics/` · synced copies: `images/pages/`*
 
 Deploy: `python3 scripts/gen_full_wiki.py` (markdown + page sync only — no PIL)

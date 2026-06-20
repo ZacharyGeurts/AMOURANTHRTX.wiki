@@ -1,6 +1,6 @@
 # Observability — Issues 61–63
 
-**We do chicks** — Amouranth, Captain Ellie, adult women; sexy magazine flair on the cover, sober engineering underneath.
+**Amouranth brand** on every cover — `Amouranth.comp` cowgirl, rose-gold logo, sober engineering underneath.
 
 <p align="center"><img src="images/pages/13-10-observability.png" width="100%" alt="Observability — science comic" /></p>
 
@@ -39,4 +39,4 @@ Entropy, boundary thermo, maintenance cost, free energy — cite accountant + bu
 
 **Next:** [GameDevelopers](GameDevelopers)
 
-**AMOURANTH FOREVER** — sexy adult cover flair; science for scientists, professionals, and experts underneath. No minors. Horses, birds, Big Grin, Captain Ellie.
+**AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; honest grep underneath. Horses, birds, Captain Ellie.

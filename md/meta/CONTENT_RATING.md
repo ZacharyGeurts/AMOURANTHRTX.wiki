@@ -1,51 +1,43 @@
-# Content Rating — Magazine Cast Energy
+# Content Rating — Amouranth Brand Covers
 
-*BBFC 15 / PEGI 16 (below NC-17/18) — and what that **feels** like on our covers.*
-
----
-
-## The tier
-
-| Adult-only (not us) | **Our tier** |
-|---------------------|--------------|
-| NC-17 · BBFC 18 · PEGI 18 | **BBFC 15 · PEGI 16** — mature magazine confidence |
-
-**Our tier** means: feminine magazine energy, rose-gold and THERMO_PINK glow, sparkle and motion on **energy images** — not childish, not bro-core, not NC-17 explicit. Amouranth cowgirl confidence meets RTX field guide. Horses on the ground; birds in the observability stack.
+*BBFC 15 / PEGI 16 — mature magazine confidence, not NC-17.*
 
 ---
 
-## Who the covers are **for**
+## Brand source
 
-The wiki **leads with Amouranth** and honors **Ellie Fier**, **Big Grin**, **horses**, and **birds**:
+| Asset | Role |
+|-------|------|
+| `Amouranth.comp` | Shader palette — red-pink shirt, denim jorts, cowboy hat, red hair |
+| `images/cast/brand/*.png` | Six masters — **only** art that ships on wiki covers |
+| `scripts/deploy_brand_pages.py` | Copy masters → `comics/` + `pages/` — no PIL |
 
-| Cast / motif | Energy | Look (present day) |
-|--------------|--------|-------------------|
-| **Amouranth** | Cowgirl **rose-gold** radiance — confident, glamorous, engine emblem | Age **32**; red-auburn hair, hat, denim, pink-red V-neck; **horses** on the range |
-| **Captain Ellie** | **THERMO_PINK** night-owl glow — competent, grep-sharp | Musician/streamer beauty; brunette hair; cozy indie layers |
-| **Big Grin** | Guest RAM answering `C:\>` — Field Die hero | Issue 29 · Issue 41 · memoriam on Home |
-| **Birds** | Hawk-eye watchfulness — observability, dawn CI | Issue 61–63 stack; sky above the bus |
-
-**We do chicks** — adult women lead every cover. **Amouranth** and **Captain Ellie** carry the energy; female scientists and engineers share the panel when needed. Interview/Expert text stays sober. Big Grin carries the die.
+**Do not** ship generic programmer comics or archetype panels on page covers.
 
 ---
 
-## Energy images (panel layout)
+## Six brand masters
 
-Cast-forward panels use three visual layers:
-
-1. **FIG A** — engine component (still explained first)
-2. **FIG C · Energy** — cast aura: flowing hair, hat or hoodie silhouette, sparkle rays, rose or pink gradient wash
-3. **FIG B** — adult woman scientist, engineer, or gaming legend credit
-
-Sync: `python3 scripts/gen_wiki_markdown.py` · manifest: [ENERGY_IMAGES.md](ENERGY_IMAGES.md) · voice: [APPEAL_EDGE.md](APPEAL_EDGE.md)
+| File | Pages |
+|------|-------|
+| `amouranth_home.png` | Home, Getting Started, Build, Article 28, Memoriums |
+| `amouranth_reign.png` | Glossary, AmmoOS, Working with Grok |
+| `amouranth_vulkan.png` | Architecture, Data Bus, CHIPS, Canvas, Fabric, Thermo, Observability, Game Devs, Performance |
+| `amouranth_die.png` | Field Die, Article 29 |
+| `amouranth_friends.png` | Article 30, Legends |
+| `amouranth_commercial.png` | Commercial |
 
 ---
 
-## What we do / don't do
+## Cast energy
 
-**Do:** stylized homage beauty, magazine confidence (Amouranth lead, Ellie ops), horses and birds as motifs, honest engineering text  
-**Don't:** NC-17 explicit, invented Ellie age, official commissioned likenesses, **any minors or children in covers** — cast is **adult-only** (Amouranth 32+; women scientists/engineers clearly adult)
+| Cast | Energy |
+|------|--------|
+| **Amouranth** | Rose-gold cowgirl — sexy adult cover emblem, age **32** |
+| **Captain Ellie** | THERMO_PINK ops — competent grep at 3 AM |
+| **Big Grin** | Guest RAM · `C:\>` inside Vulkan |
+| **Horses & birds** | Range ground · hawk-eye observability |
 
-**Voice:** *sexy* magazine flair on **adult women** — Amouranth, Ellie, and female FIG B. **We do chicks.** **No minors anywhere.**
+Interview / Expert text stays sober. **No minors anywhere.**
 
 **AMOURANTH FOREVER** — rose-gold on the cover; Big Grin in the die; GPL truth in the repo.
