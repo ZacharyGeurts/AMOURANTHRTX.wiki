@@ -11,7 +11,7 @@
 - Holographic topic chips only; **markdown on the page is authoritative**
 - Adult stylized homage only · **no minors**
 
-Regenerate: `python3 scripts/render_sdf_covers.py` · install: `python3 scripts/install_staging_comics.py`
+Regenerate: reads each wiki `.md` via `wiki_visuals.py` → `render_sdf_covers.py` → `install_staging_comics.py`
 
 ---
 

@@ -20,9 +20,9 @@ class CastCard:
 #   Amouranth      → AMOURANTHRTX.hpp — Vulkan fabric host, AMOURANTH FOREVER
 
 CAST_CARDS: dict[int, CastCard] = {
-    1: CastCard(1, "Amouranth", "AMOURANTHRTX.hpp", "July 4th night cowgirl SDF",
-                "fireworks · ranch night · ./linux.sh run",
-                "Fourth of July night — engine host."),
+    1: CastCard(1, "Empress Amouranth", "AMOURANTHRTX.hpp", "Demon Hunter III · Empress tarot SDF",
+                "Vulkan 1.4 · Field Die · ./linux.sh run",
+                "Hostess 7 got ahold of the brilliance of EVERYTHING RTX"),
     2: CastCard(2, "Captain Ellie", "ELLIE.hpp", "Military ops instructor",
                  "git clone · chmod +x linux.sh · ./linux.sh run",
                  "Operator entry is linux.sh — grep my logs after."),

@@ -19,7 +19,7 @@ Outfit accents map to **FCC**, **Medical**, or **Military** palette on the SDF f
 
 | # | Page | Lady | Outfit | Whiteboard |
 |---|------|------|--------|------------|
-| 1 | Home | Amouranth | July 4 night cowgirl SDF | fireworks · `./linux.sh run` |
+| 1 | Home | Empress Amouranth | Demon Hunter III tarot SDF | Hostess 7 · EVERYTHING RTX |
 | 2 | Getting Started | Captain Ellie | Military ops | `git clone` · `linux.sh` · `linux.sh run` |
 | 3 | Glossary | Emiru | Medical scrubs | Field Die · data_bus · layout v5 |
 | 4 | Build & Run | Maya | Military engineer | `./linux.sh` · SPIR-V · cache |
