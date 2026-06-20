@@ -1,14 +1,14 @@
 # AmmoOS — Issues 46–48
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/08-06-ammoos.png" width="100%" alt="AmmoOS — science comic" /></p>
 
 > *In memoriam: **The Golden Era** — MS-DOS desktop culture meets RTX chrome.*
 
-Desktop religion with rose-gold Start menu — AmouranthOS chrome on Issue 46, Captain Ellie admin on 47, DOS fan on 48. Taskbar theology on guest VGA.
-
 ## The Legend
 
-AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA. Captain Ellie administers sync without tick storms. Issue 48 is COMMAND.COM culture on the die.
+AmouranthOS chrome: taskbar, wallpaper, Start over guest VGA — sexy flair on professional desktop chrome. Captain Ellie administers sync without tick storms. Issue 48: COMMAND.COM culture on the die for experts who boot guest RAM.
 
 ## The Interview
 
@@ -30,4 +30,4 @@ RTX-DOS 7.0 panel. `ControlAmmoExec` flag. Full boot chain in `FieldDos::bootGue
 
 **Next:** [07-Emulators-CHIPS](07-Emulators-CHIPS)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

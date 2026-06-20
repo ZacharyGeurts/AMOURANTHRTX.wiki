@@ -1,14 +1,14 @@
 # Thermo Accountant — Issues 58–60
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/12-09-thermo-accountant.png" width="100%" alt="Thermo Accountant — science comic" /></p>
 
 > *In memoriam: **The Numbers** — Landauer asked for the log file.*
 
-THERMO_PINK telemetry — Captain Ellie reads bus mirror slots at 3 AM (Issue 59). Professor receipt printer on 58. F4 honesty on 60. Hawk-eye grep; hard numbers.
-
 ## The Legend
 
-Phase 1 thermodynamic accountant on binding 2 every dispatch. entropyThisFrame, maint cost, free energy. Captain Ellie reads the same numbers professors cite.
+Phase 1 thermodynamic accountant on binding 2 every dispatch — sexy cover, Landauer receipt underneath. entropyThisFrame, maint cost, free energy. Same numbers professors cite; professionals grep F4 honest cost.
 
 ## The Interview
 
@@ -30,4 +30,4 @@ Binding 2 entropy SSBO every `dispatch_canvas`. Landauer framing in Expert citat
 
 **Next:** [10-Observability](10-Observability)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

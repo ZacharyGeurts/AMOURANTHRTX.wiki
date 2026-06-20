@@ -1,10 +1,10 @@
 # Emulators (CHIPS) — Issues 49–51
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/09-07-emulators-chips.png" width="100%" alt="Emulators (CHIPS) — science comic" /></p>
 
 > *In memoriam: **Golden Era gamers** — insert, tick, play.*
-
-Cartridge insert on Issue 51 — Amouranth proves the path from Start menu to guest RAM. NES/SNES/Genesis crew on 49; 6502 professor sobriety on 50. Silicon religion, magazine flair.
 
 ## The Legend
 
@@ -30,4 +30,4 @@ NES, SNES, Genesis, SMS, Atari 2600 — gating via `ProgramsCanvasReady`.
 
 **Next:** [08-Canvas-Shaders](08-Canvas-Shaders)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

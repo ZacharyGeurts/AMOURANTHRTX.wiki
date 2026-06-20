@@ -1,14 +1,14 @@
 # Canvas Shaders — Issues 52–54
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/10-08-canvas-shaders.png" width="100%" alt="Canvas Shaders — science comic" /></p>
 
 > *In memoriam: **Inigo Quilez** — SDF stepping the classic path still walks.*
 
-One file, whole world — Amouranth shader artist on Issue 52, Captain Ellie launch-director on 53, split-nerd anxiety on 54. Inigo canon meets Field Die default.
-
 ## The Legend
 
-Issue 52: one `.comp` rules visuals. Issue 53: Captain Ellie watches aos_load → background x86 compile. Issue 54: two canvas kinds, one fabric + accountant.
+Issue 52: one `.comp` rules visuals — professionals hotswap, experts cache. Issue 53: aos_load → background x86 compile. Issue 54: two canvas kinds, one fabric + accountant; sexy cover, sober pipeline.
 
 ## The Interview
 
@@ -30,4 +30,4 @@ X86Fields vs Classic share fabric images 8–10. `field_descriptor_layout` vs cl
 
 **Next:** [03-Field-Fabric](03-Field-Fabric)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

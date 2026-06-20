@@ -1,14 +1,14 @@
 # Field Fabric — Issues 55–57
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/11-03-field-fabric.png" width="100%" alt="Field Fabric — science comic" /></p>
 
 > *In memoriam: **Landauer & Bennett** — entropy production in the log.*
 
-Propalactic spirals deserve magazine composition — Amouranth on the rose swirl (Issue 56), physicists sober on 55, Landauer bridge on 57. Rose-gold field; sober CFL.
-
 ## The Legend
 
-Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. Issue 56: Amouranth on spirals; CFL guard prevents NaN.
+Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. Issue 56: sexy Amouranth on spirals; professor CFL guard prevents NaN.
 
 ## The Interview
 
@@ -30,4 +30,4 @@ Irreversibility is a line item. Cite thermo accountant binding 2 alongside fabri
 
 **Next:** [09-Thermo-Accountant](09-Thermo-Accountant)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

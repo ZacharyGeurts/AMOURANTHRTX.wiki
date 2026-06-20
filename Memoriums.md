@@ -1,28 +1,10 @@
 # Memoriums & Credits
 
-<p align="center"><img src="images/pages/22-memoriums.png" width="100%" alt="Memoriums & Credits — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-Full credits hub also on [Home](Home).
+<p align="center"><img src="images/pages/22-memoriums.png" width="100%" alt="Memoriums — science comic" /></p>
 
-## In Memoriam
-
-| Dedication | For |
-|------------|-----|
-| **The Tide Temple** | Every `./linux.sh` banner |
-| **Big Grin** | Guest RAM · `C:\>` inside Vulkan |
-| **Rosa Parks & the Bus** | Never -1 |
-| **Captain Ellie** | ELLIE at 3 AM |
-| **The Numbers** | Landauer · Bennett |
-
-## Present-Day Cast
-
-| Cast | Age | Look |
-|------|-----|------|
-| **Amouranth** | **32** | Red-auburn · rose-gold · horses on the range |
-| **Captain Ellie** | not public | **Brunette** · THERMO_PINK ops captain |
-| **Big Grin** | — | Guest RAM · `C:\>` inside Vulkan |
-
-*[CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · [ENERGY_IMAGES.md](md/meta/ENERGY_IMAGES.md) · [CONTENT_RATING.md](md/meta/CONTENT_RATING.md) · [APPEAL_EDGE.md](md/meta/APPEAL_EDGE.md)*
+Full credits, cast, and memoriam tables live on **[Home](Home)**.
 
 ## Individuals & Groups
 
@@ -34,4 +16,4 @@ Zachary Robert Geurts · Amouranth · Captain Ellie · Grok · Inigo Quilez · L
 
 **Next:** [Legends](Legends) · [Home](Home)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

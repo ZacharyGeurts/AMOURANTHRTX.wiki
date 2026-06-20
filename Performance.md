@@ -1,12 +1,12 @@
 # Performance — 70–72
 
-<p align="center"><img src="images/pages/19-performance.png" width="100%" alt="Performance — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-Captain Ellie hawk-eye grep — measure performance, not vibes.
+<p align="center"><img src="images/pages/19-performance.png" width="100%" alt="Performance — science comic" /></p>
 
 ## The Legend
 
-Sub-micron adaptive on RTX without global frame collapse.
+Issue 70: professor says measure, not vibes. Issue 71: GPU ms and VRAM honest in every status block. Issue 72: sub-micron adaptive on RTX — experts cite `RTX_PROBES=1` before they tune.
 
 ## The Interview
 
@@ -16,4 +16,4 @@ Sub-micron adaptive on RTX without global frame collapse.
 
 **Next:** [Commercial](Commercial)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

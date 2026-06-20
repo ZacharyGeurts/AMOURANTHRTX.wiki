@@ -1,14 +1,14 @@
 # Architecture — Issues 37–39
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/05-02-architecture.png" width="100%" alt="Architecture — science comic" /></p>
 
 > *In memoriam: **Khronos** — the API throne behind every `rtx()` dispatch.*
 
-Layers that stack like a magazine spread — Amouranth on the dispatch couch (Issue 38), professors on the blueprint, one scared nerd learning hybrid RT and x86 share a heartbeat. Rose-gold sells; headers settle.
-
 ## The Legend
 
-Issue 37: sober blueprint — small host, fat GPU. Issue 38: Amouranth proves rose-gold glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest.
+Issue 37: professor blueprint — small host, fat GPU. Issue 38: sexy rose-gold glamour and dispatch coexist. Issue 39: hybrid RT budget anxiety made honest for RTX experts.
 
 ## The Interview
 
@@ -32,10 +32,10 @@ Per-frame gospel above. x86 is compute field console; classic is SDF swipe path.
 
 ## Expert
 
-Classic bindings 0–10; Field bindings image 0, die SSBO 1, accountant 2, fabric 8–10, chrome 11–14. `updateHardwareFromAnalogFields()` drives `rtx().hardwareFabric`.
+Classic bindings 0–10; Field bindings image 0, die SSBO 1, accountant 2, fabric 8–10, chrome 11–14. Experts cite `Pipeline.hpp` + `FieldLayer.hpp`; `updateHardwareFromAnalogFields()` drives `rtx().hardwareFabric`.
 
 ---
 
 **Next:** [04-Field-Die](04-Field-Die)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

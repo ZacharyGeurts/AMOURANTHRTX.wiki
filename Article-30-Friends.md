@@ -2,13 +2,13 @@
 
 # AMOURANTH FOREVER — Issue 30
 
-<p align="center"><img src="images/pages/16-article-30-friends.png" width="100%" alt="AMOURANTH FOREVER — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-Friends — Amouranth rose-gold, Captain Ellie brunette THERMO_PINK. Horses, birds, Big Grin. Bus theology.
+<p align="center"><img src="images/pages/16-article-30-friends.png" width="100%" alt="AMOURANTH FOREVER — science comic" /></p>
 
 ## The Legend
 
-Phi · Thermo · Flow · Rosa memoriam · Never -1.
+Friends ship — Amouranth rose-gold flair, Captain Ellie THERMO_PINK night ops. Horses, birds, Big Grin on the range. Phi · Thermo · Flow for scientists; Rosa memoriam · Never -1 for the bus professionals steer.
 
 ## The Interview
 
@@ -23,4 +23,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [Home](Home) · [Legends](Legends)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

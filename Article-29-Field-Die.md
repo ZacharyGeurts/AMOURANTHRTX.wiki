@@ -2,13 +2,13 @@
 
 # The Field Die — Issue 29
 
-<p align="center"><img src="images/pages/15-article-29-field-die.png" width="100%" alt="The Field Die — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-Big Grin — guest RAM on GPU, `C:\>` inside Vulkan.
+<p align="center"><img src="images/pages/15-article-29-field-die.png" width="100%" alt="The Field Die — science comic" /></p>
 
 ## The Legend
 
-64 MiB die · FieldSocket every dispatch · FieldX86Core · F10 reset.
+Big Grin legend — sexy cover, sober die. Guest RAM on GPU, `C:\>` inside Vulkan. 64 MiB SSBO · FieldSocket every dispatch · FieldX86Core · F10 reset. Professors cite the map; professionals grep the boot.
 
 ## The Interview
 
@@ -23,4 +23,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [Home](Home) · [Legends](Legends)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

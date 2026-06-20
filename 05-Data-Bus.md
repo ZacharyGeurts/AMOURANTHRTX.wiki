@@ -1,14 +1,14 @@
 # Data Bus — Issues 43–45
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/07-05-data-bus.png" width="100%" alt="Data Bus — science comic" /></p>
 
 > *In memoriam: **Rosa Parks & the Bus** — humans steer; logic rides shotgun.*
 
-Rosa’s nervous system — Captain Ellie on the wheel (Issue 43), Amouranth on the telemetry spine (Issue 45). 64 slots; one spine; magazine-grade observability.
-
 ## The Legend
 
-Issue 43: Captain Ellie at the wheel, never -1. Issue 44: two techs map 64 slots. Issue 45: Amouranth on the spine — telemetry deserves magazine composition.
+Issue 43: Captain Ellie at the wheel, never -1. Issue 44: two techs map 64 slots. Issue 45: Amouranth on the telemetry spine.
 
 ## The Interview
 
@@ -30,4 +30,4 @@ Cite `FieldLayer.hpp` for pack layout. Address bus truth in Expert tier alongsid
 
 **Next:** [06-AmmoOS](06-AmmoOS)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

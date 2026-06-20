@@ -1,18 +1,14 @@
-# AMOURANTH — Field Guide
+# AMOURANTHRTX — BIG GRIN Field Guide
 
-![Amouranth — Issue 28](images/pages/01-home.png)
+**[Home](Home)** — credits · memoriums · cast · page map
 
-**Amouranth** · age 32 · rose-gold cowgirl emblem
-
-**22 pages · 22 images** · [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
-
-**[Home](Home)** — her brand · credits · memoriums · page map
+**22 pages · 22 images** — for **scientists**, **professionals**, and **experts**; sexy flair on every cover · [BBFC 15 / PEGI 16](md/meta/CONTENT_RATING.md)
 
 ---
 
 | # | Page | Issues |
 |---|------|--------|
-| **1** | [Amouranth](Home) | 28 · brand hub |
+| **1** | [Home](Home) | credits hub |
 | **2** | [Getting Started](01-Getting-Started) | 31–33 |
 | **3** | [Glossary](12-Glossary) | 34–36 |
 | **4** | [Build & Run](11-Build-And-Run) | 64–66 |
@@ -37,11 +33,9 @@
 
 ---
 
-[Legends](Legends) · [Memoriums](Memoriums) · [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md)
+[Legends](Legends) · [Memoriums](Memoriums)
 
 ```bash
 git clone https://github.com/ZacharyGeurts/AMOURANTHRTX
 cd AMOURANTHRTX && ./linux.sh run
 ```
-
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.

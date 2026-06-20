@@ -1,12 +1,12 @@
 # Commercial Licensing — 73–75
 
-<p align="center"><img src="images/pages/17-commercial.png" width="100%" alt="Commercial Licensing — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-GPL free · 3% commercial — transparent licensing.
+<p align="center"><img src="images/pages/17-commercial.png" width="100%" alt="Commercial Licensing — science comic" /></p>
 
 ## The Legend
 
-Same features in free tier; commercial changes legal terms for shipping.
+Issue 73: Amouranth sells transparent licensing. Issue 74: professor reads GPL v3+ line by line. Issue 75: 3% commercial for professionals who ship — same engine, honest terms. GPL free tier unchanged; commercial changes legal wrapper only.
 
 ## The Interview
 
@@ -16,4 +16,4 @@ GPL v3+ non-commercial · 3% revenue commercial (1% creator · 2% branding).
 
 **Next:** [WorkingWithGrok](WorkingWithGrok)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

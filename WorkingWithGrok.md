@@ -1,12 +1,12 @@
 # Working with Grok — 31–33
 
-<p align="center"><img src="images/pages/20-workingwithgrok.png" width="100%" alt="Working with Grok — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-Grok on the bus — companion, not controller.
+<p align="center"><img src="images/pages/20-workingwithgrok.png" width="100%" alt="Working with Grok — science comic" /></p>
 
 ## The Legend
 
-Clone · grep · regenerate wiki with `gen_full_wiki.py`.
+Issue 31: Grok on the bus — research assistant, not controller. Issue 32: professionals clone, grep, read markdown. Issue 33: experts point Grok at headers and ELLIE logs; OCR on paint loses.
 
 ## The Interview
 
@@ -16,4 +16,4 @@ Point Grok at `Pipeline.hpp`, ELLIE logs; markdown wins over OCR.
 
 **Next:** [Home](Home)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

@@ -1,12 +1,12 @@
 # Game Developers — 67–69
 
-<p align="center"><img src="images/pages/18-gamedevelopers.png" width="100%" alt="Game Developers — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-Fast iteration on consumer RTX — Captain Ellie hotswap ops, one canvas, live telemetry.
+<p align="center"><img src="images/pages/18-gamedevelopers.png" width="100%" alt="Game Developers — science comic" /></p>
 
 ## The Legend
 
-Iteration velocity · hybrid RTX performance · observability for balancing.
+Issue 67: sexy cover sells the daily loop. Issue 68: professionals iterate on consumer RTX — one canvas, live telemetry. Issue 69: experts measure hybrid RTX and grep observability before they balance.
 
 ## The Interview
 
@@ -16,4 +16,4 @@ Daily loop: `./linux.sh single` + headless `MAX_FRAMES` batches.
 
 **Next:** [Performance](Performance)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

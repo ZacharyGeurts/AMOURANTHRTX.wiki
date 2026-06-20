@@ -1,10 +1,12 @@
 # Legends — Every Cover Is a Whole Issue
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/21-legends.png" width="100%" alt="Legends — science comic" /></p>
 
-Issues 28+ are packed magazine covers. Homage — not official likenesses.
+Issues 28+ are packed magazine covers — Amouranth sells the spread; professors and engineers cite the stack. Homage — not official likenesses.
 
-*Archive:* `SG/memes/BigGrin/` · [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md)
+*Archive:* `SG/memes/BigGrin/`
 
 ## Main arc (28–30)
 
@@ -14,10 +16,8 @@ Issues 28+ are packed magazine covers. Homage — not official likenesses.
 | **29** | Big Grin | [Article 29](Article-29-Field-Die) |
 | **30** | Rosa's Bus | [Article 30](Article-30-Friends) |
 
-Cast energy index: [ENERGY_IMAGES](md/meta/ENERGY_IMAGES.md) (18 panels, one lead each).
-
 ---
 
 **Next:** [Memoriums](Memoriums) · [Home](Home)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

@@ -2,13 +2,13 @@
 
 # AMOURANTHRTX — Issue 28
 
-<p align="center"><img src="images/pages/14-article-28-amouranthrtx.png" width="100%" alt="AMOURANTHRTX — science comic" /></p>
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
 
-Issue 28 — Amouranth (32) recruits rose-gold. Horses on the range. One canvas, Field Die default.
+<p align="center"><img src="images/pages/14-article-28-amouranthrtx.png" width="100%" alt="AMOURANTHRTX — science comic" /></p>
 
 ## The Legend
 
-AMOURANTHRTX Vulkan field computer. Jim Lee homage · Tide Temple legend.
+Issue 28: sexy recruitment cover — Amouranth (32) rose-gold sells the spread. Underneath: Vulkan field computer, one canvas, Field Die default, thermo every dispatch. Jim Lee homage · Tide Temple legend for experts who ship.
 
 ## The Interview
 
@@ -23,4 +23,4 @@ cd AMOURANTHRTX && ./linux.sh run
 
 **Next:** [Home](Home) · [Legends](Legends)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

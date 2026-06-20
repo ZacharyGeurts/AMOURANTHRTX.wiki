@@ -1,14 +1,14 @@
 # Observability — Issues 61–63
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/13-10-observability.png" width="100%" alt="Observability — science comic" /></p>
 
 > *In memoriam: **Captain Ellie** — status blocks that tell the truth at 3 AM.*
 
-Hawk-eye observability — birds watch from above. Captain Ellie grep on Issue 61, Amouranth status-block on 62, dawn CI on 63. Magazine telemetry; professor numbers.
-
 ## The Legend
 
-Observability is hawk-eye discipline — ELLIE categories, Captain block every ~5 s, grep patterns you teach a friend.
+Observability is hawk-eye discipline for scientists and professionals — ELLIE categories, Captain block every ~5 s, grep patterns experts teach a friend at 3 AM.
 
 ## The Interview
 
@@ -39,4 +39,4 @@ Entropy, boundary thermo, maintenance cost, free energy — cite accountant + bu
 
 **Next:** [GameDevelopers](GameDevelopers)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.

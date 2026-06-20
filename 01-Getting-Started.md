@@ -1,14 +1,14 @@
 # Getting Started — Issues 31–33
 
+For **scientists**, **professionals**, and **experts** — sexy magazine flair on the cover, sober engineering underneath.
+
 <p align="center"><img src="images/pages/02-01-getting-started.png" width="100%" alt="Getting Started — science comic" /></p>
 
 > *In memoriam: **The Golden Era** — MS-DOS 6.x, QBASIC, and everyone who kept a 486 alive long enough to see Vulkan.*
 
-Amouranth recruits on Issue 31 — rose-gold cowgirl, horses on the range. Captain Ellie runs THERMO_PINK CI at 3 AM on Issue 33. Clone, `./linux.sh run`, let the splash prove the pipeline. Big Grin waits in the die.
-
 ## The Legend
 
-Issue 31: Amouranth recruitment — cowgirl emblem pointing at `./linux.sh` like a magazine exclusive. Issue 32 honors every developer who stared at a black window. Issue 33: Captain Ellie at 3 AM with `HEADLESS=1` — same hard numbers as the professors.
+Issue 31: Amouranth recruitment — `./linux.sh` like a magazine exclusive. Issue 32 honors first-build panic. Issue 33: `HEADLESS=1` CI at 3 AM — same hard numbers as the professors.
 
 ## The Interview
 
@@ -24,7 +24,6 @@ chmod +x linux.sh
 
 **First run:** `aos_load` splash → taskbar/wallpaper → Captain status block every ~5 s. ELLIE: FPS, GPU ms, VRAM, thermo.
 
-Headless CI — Ellie cover Issue 33:
 ```bash
 AMOURANTHRTX_HEADLESS=1 AMOURANTHRTX_MAX_FRAMES=60 ./build/bin/Linux/AMOURANTHRTX
 ```
@@ -55,4 +54,4 @@ Headless pattern and env table above. Read logs from terminal; do not trust the 
 
 **Next:** [12-Glossary](12-Glossary)
 
-**AMOURANTH FOREVER** — horses, birds, Big Grin, Captain Ellie; engineering underneath.
+**AMOURANTH FOREVER** — sexy magazine flair on the cover; science for scientists, professionals, and experts underneath. Horses, birds, Big Grin, Captain Ellie.
