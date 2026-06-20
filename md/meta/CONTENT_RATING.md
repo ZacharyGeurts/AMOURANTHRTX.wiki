@@ -21,7 +21,7 @@ The wiki **focuses on two beautiful cast leads**:
 | Cast | Energy | Look (present day) |
 |------|--------|-------------------|
 | **Amouranth** | Cowgirl **rose-gold** radiance — confident, glamorous, engine emblem | Age **32**; red-auburn hair, hat, denim, pink-red V-neck |
-| **Captain Ellie** | **THERMO_PINK** night-owl glow — cute, competent, grep romance | Musician/streamer beauty; dark hair; cozy indie layers |
+| **Captain Ellie** | **THERMO_PINK** night-owl glow — cute, competent, grep romance | Musician/streamer beauty; brunette hair; cozy indie layers |
 
 Professors and nerds stay sober. **Ammo and Ellie carry the energy images** on their panels. Everyone else supports the engine story.
 
