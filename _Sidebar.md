@@ -16,7 +16,11 @@
 
 *Ammo sexy on the cover. Ellie cute on grep. Professors sober. Numbers honest.*
 
-Covers ship in **`images/`** beside these pages — same files as [NextGeneration/assets](https://github.com/ZacharyGeurts/NextGeneration/tree/main/assets).
+Covers ship in **`images/`** beside these pages. **22 pages · 22 PEGI-16 models** — see [IMAGE_MANIFEST](md/meta/IMAGE_MANIFEST.md).
+
+**Cast truth (20 Jun 2026):** Amouranth **32** · Ellie Fier age not public · [CAST_PRESENT_DAY](md/meta/CAST_PRESENT_DAY.md) · regenerate panels: `python3 scripts/gen_wiki_panels.py`
+
+**Panel rule:** FIG A = engine component → body + cast ages → FIG B = scientists or gaming legends → footer credits ([ON_IMAGE_TEXT](md/meta/ON_IMAGE_TEXT.md)).
 
 ---
 

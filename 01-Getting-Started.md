@@ -30,6 +30,17 @@ Issue 31 is the recruitment cover — Ammo pointing at the ritual like it is a m
 
 ---
 
+## Present-Day Cast on Covers
+
+| Cover | Model | Age (20 Jun 2026) | Look |
+|-------|-------|-------------------|------|
+| Issue 31 | Amouranth | **32** | Cowgirl recruit — hat, red hair, denim, pink-red top |
+| Issue 33 | Captain Ellie | not public | Night-owl grep — dark hair, cozy indie streamer |
+
+**Sources:** [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · panels: [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md)
+
+---
+
 ## The Interview
 
 Next Generation honest start — no fake one-click magic. Linux. Vulkan 1.4+ GPU. C++23. SDL3 via `linux.sh`. That is the church.

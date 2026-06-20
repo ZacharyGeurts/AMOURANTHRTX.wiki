@@ -22,6 +22,18 @@
 
 ---
 
+## Present-Day Cast on Covers
+
+| Cover | Model | Age | Engine component (FIG A) | Legend (FIG B) |
+|-------|-------|-----|--------------------------|----------------|
+| 61 | Ellie Fier | not public | ELLIE grep chart | Landauer scientists |
+| 62 | Amouranth | **32** | FPS status block | NG '97 tone |
+| 63 | CI nerd | — | VRAM / HEADLESS | Scientists |
+
+Ammo **32** — sexy telemetry presentation, same professor numbers. Ellie — cute grep, THERMO_PINK. [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md)
+
+---
+
 ## The Legend
 
 Observability is **romance** in this engine — complete sentences in ELLIE categories, Captain status block every ~5 s, grep patterns you can teach a friend. Issue 61: Ellie with headset, not helpless. Issue 62: Ammo on the status block because magazine cover and log truth coexist. Issue 63: nerd batch at dawn with `HEADLESS=1`.

@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""Regenerate BIG GRIN wiki panels — engine FIG A, cast ages, legend FIG B, credits."""
+from __future__ import annotations
+
+import textwrap
+from dataclasses import dataclass
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[1]
+IMAGES = ROOT / "images"
+
+# Present-day cast (20 Jun 2026) — see md/meta/CAST_PRESENT_DAY.md
+AMMO_CAST = (
+    "Cast: Amouranth (Kaitlyn Siragusa), age 32 — red-auburn hair, cowboy hat, "
+    "denim jorts, vivid pink-red V-neck (Amouranth.comp canon)."
+)
+ELLIE_CAST = (
+    "Cast: Captain Ellie (Ellie Fier), musician/streamer — cozy night-owl look, "
+    "dark hair, THERMO_PINK logs; age not publicly listed."
+)
+
+NAVY = (10, 31, 61)
+CREAM = (248, 244, 232)
+BLUE = (30, 90, 180)
+YELLOW = (255, 210, 0)
+RED = (196, 30, 58)
+GRAY = (80, 80, 80)
+LIGHT_BLUE = (210, 230, 250)
+ORANGE = (230, 140, 40)
+WHITE = (255, 255, 255)
+BLACK = (20, 20, 20)
+
+
+@dataclass
+class Panel:
+    rel_path: str
+    issue: int
+    title: str
+    subtitle: str
+    fig_a_label: str
+    fig_a_kind: str  # pipeline, bus, fabric, clone, chips, ...
+    body: list[str]
+    equation: str
+    fig_b_label: str
+    fig_b_kind: str  # scientists, gamers, khronos, ...
+    callout: str
+    cast_line: str = ""
+
+
+def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/TTF/DejaVuSans.ttf",
+    ]
+    for path in candidates:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def word_count(panel: Panel) -> int:
+    text = " ".join(panel.body) + " " + panel.cast_line + " " + panel.equation
+    return len(text.split())
+
+
+def draw_fig_a(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], kind: str) -> None:
+    x0, y0, x1, y1 = box
+    draw.rectangle(box, outline=BLUE, width=2, fill=WHITE)
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    if kind == "pipeline":
+        for i, w in enumerate((0.7, 0.55, 0.4, 0.25)):
+            yy = y0 + 12 + i * 14
+            draw.rectangle((x0 + 8, yy, x1 - 8, yy + 10), fill=(120, 180, 230))
+    elif kind == "bus":
+        for i in range(5):
+            draw.line((x0 + 10 + i * 8, y0 + 8, x0 + 10 + i * 8, y1 - 8), fill=BLUE, width=3)
+    elif kind == "fabric":
+        draw.arc((x0 + 6, y0 + 10, x1 - 6, y1 - 6), 200, 340, fill=BLUE, width=2)
+        draw.arc((x0 + 12, y0 + 16, x1 - 12, y1 - 12), 20, 160, fill=(200, 80, 120), width=2)
+    elif kind == "clone":
+        draw.text((x0 + 10, cy - 8), "C:\\>", fill=BLACK, font=_font(11, True))
+    elif kind == "chips":
+        draw.rectangle((x0 + 12, y0 + 14, x1 - 12, y1 - 14), outline=BLUE, width=2)
+        draw.rectangle((x0 + 20, y0 + 22, x1 - 20, y1 - 22), outline=BLUE, width=1)
+        for px in (x0 + 8, x1 - 8):
+            for py in range(y0 + 18, y1 - 10, 6):
+                draw.line((px, py, px + (4 if px == x0 + 8 else -4), py), fill=BLUE, width=1)
+    elif kind == "chart":
+        bars = (12, 22, 30, 20, 14)
+        base = y1 - 10
+        for i, h in enumerate(bars):
+            bx = x0 + 10 + i * 11
+            draw.rectangle((bx, base - h, bx + 8, base), fill=BLUE)
+    elif kind == "vram":
+        draw.rectangle((x0 + 14, y0 + 16, x1 - 14, y1 - 16), outline=BLUE, width=2)
+        draw.rectangle((x0 + 22, y0 + 24, x1 - 22, y1 - 24), fill=LIGHT_BLUE)
+    elif kind == "license":
+        for i in range(3):
+            draw.line((x0 + 10, y0 + 12 + i * 8, x1 - 10, y0 + 12 + i * 8), fill=BLUE, width=2)
+        draw.ellipse((cx - 3, y1 - 14, cx + 3, y1 - 8), fill=BLUE)
+    elif kind == "temple":
+        draw.polygon([(cx, y0 + 10), (x0 + 10, y1 - 10), (x1 - 10, y1 - 10)], outline=BLUE)
+    elif kind == "log":
+        draw.text((x0 + 8, cy - 6), "C:>", fill=BLACK, font=_font(10, True))
+    elif kind == "die":
+        draw.rectangle((x0 + 10, y0 + 12, x1 - 10, y1 - 12), outline=BLUE, width=2)
+        draw.text((x0 + 14, cy - 6), "SSBO", fill=BLUE, font=_font(9, True))
+    else:
+        draw.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=BLUE)
+
+
+def draw_fig_b(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], kind: str, label: str) -> None:
+    x0, y0, x1, y1 = box
+    draw.rectangle(box, outline=BLUE, width=2, fill=WHITE)
+    cx = (x0 + x1) // 2
+    if kind == "scientists":
+        draw.text((x0 + 6, y0 + 8), "Landauer", fill=GRAY, font=_font(8))
+        draw.text((x0 + 6, y0 + 20), "Bennett", fill=GRAY, font=_font(8))
+    elif kind == "gamers":
+        draw.text((x0 + 6, y0 + 10), "NES·SNES", fill=GRAY, font=_font(8))
+        draw.text((x0 + 6, y0 + 22), "Genesis", fill=GRAY, font=_font(8))
+    elif kind == "khronos":
+        draw.text((x0 + 6, y0 + 14), "Vulkan", fill=BLUE, font=_font(9, True))
+    elif kind == "dos":
+        draw.text((x0 + 8, y0 + 14), "MS-DOS", fill=GRAY, font=_font(9))
+    elif kind == "rosa":
+        draw.rectangle((x0 + 8, y0 + 18, x1 - 8, y1 - 12), outline=ORANGE, width=2)
+    elif kind == "dave":
+        draw.text((x0 + 6, y0 + 12), "NG '97", fill=RED, font=_font(9, True))
+    elif kind == "inigo":
+        draw.text((x0 + 4, y0 + 14), "SDF", fill=BLUE, font=_font(10, True))
+    elif kind == "id":
+        draw.text((x0 + 6, y0 + 14), "Doom", fill=GRAY, font=_font(9))
+    elif kind == "grok":
+        draw.text((x0 + 6, y0 + 14), "Grok", fill=BLUE, font=_font(9))
+    else:
+        draw.ellipse((cx - 5, (y0 + y1) // 2 - 5, cx + 5, (y0 + y1) // 2 + 5), fill=BLUE)
+
+
+def render_panel(panel: Panel) -> Image.Image:
+    w, h = 520, 720
+    img = Image.new("RGB", (w, h), CREAM)
+    draw = ImageDraw.Draw(img)
+
+    # Header
+    draw.rectangle((0, 0, w, 56), fill=NAVY)
+    draw.text((16, 10), "BIG GRIN", fill=YELLOW, font=_font(22, True))
+    draw.text((16, 34), "AMOURANTHRTX FIELD GUIDE", fill=WHITE, font=_font(10))
+    draw.rounded_rectangle((w - 100, 12, w - 12, 40), radius=8, fill=RED)
+    draw.text((w - 92, 18), f"ISSUE {panel.issue}", fill=WHITE, font=_font(11, True))
+
+    # FIG A
+    fig_a = (24, 72, 110, 150)
+    draw.text((24, 58), panel.fig_a_label, fill=BLUE, font=_font(8))
+    draw_fig_a(draw, fig_a, panel.fig_a_kind)
+
+    # Title
+    draw.text((120, 78), panel.title, fill=BLUE, font=_font(20, True))
+    draw.text((120, 108), panel.subtitle, fill=GRAY, font=_font(11))
+
+    # Body
+    y = 158
+    body_font = _font(11)
+    for para in panel.body:
+        for line in textwrap.wrap(para, width=58):
+            draw.text((24, y), line, fill=BLACK, font=body_font)
+            y += 15
+        y += 4
+    if panel.cast_line:
+        for line in textwrap.wrap(panel.cast_line, width=58):
+            draw.text((24, y), line, fill=(120, 40, 80), font=_font(10))
+            y += 14
+        y += 6
+
+    # Equation box
+    eq_y = min(y + 8, 520)
+    draw.rounded_rectangle((24, eq_y, w - 24, eq_y + 36), radius=6, fill=LIGHT_BLUE, outline=BLUE, width=1)
+    draw.text((36, eq_y + 10), panel.equation, fill=BLACK, font=_font(11, True))
+
+    # Callout
+    draw.rounded_rectangle((24, h - 120, 220, h - 78), radius=10, fill=(255, 248, 220), outline=ORANGE, width=2)
+    for i, line in enumerate(textwrap.wrap(panel.callout, width=22)):
+        draw.text((36, h - 112 + i * 14), line, fill=BLACK, font=_font(10, True))
+
+    # FIG B
+    fig_b = (w - 130, h - 150, w - 24, h - 78)
+    draw.text((w - 128, h - 164), panel.fig_b_label, fill=BLUE, font=_font(8))
+    draw_fig_b(draw, fig_b, panel.fig_b_kind, panel.fig_b_label)
+
+    # Footer
+    draw.rectangle((0, h - 36, w, h), fill=NAVY)
+    wc = word_count(panel)
+    footer = f"Zachary Geurts MCSE+I · AMOURANTH FOREVER · {wc} words on panel"
+    draw.text((16, h - 26), footer, fill=WHITE, font=_font(9))
+
+    draw.rectangle((4, 4, w - 4, h - 4), outline=BLUE, width=1)
+    return img
+
+
+def panels() -> list[Panel]:
+    """All stack panels — FIG A engine, FIG B legend, cast lines where applicable."""
+    P = Panel
+    return [
+        # getting_started
+        P("wiki/start/getting_started/01_amouranth.png", 31, "FIRST BOOT", "Getting Started · ./linux.sh",
+          "FIG A · Clone", "clone",
+          ["Issue 31 recruits builders: clone AMOURANTHRTX, chmod +x linux.sh, run. Splash aos_load proves the pipeline; taskbar wallpaper confirms AmouranthOS chrome on guest RAM.",
+           "Requirements: Linux, Vulkan 1.4+ GPU, C++23, SDL3 via linux.sh. Field Die default; ELLIE logs FPS and VRAM on first frame."],
+          "git clone → ./linux.sh → ./linux.sh run", "FIG B · Golden Era", "dos",
+          "SPLASH FIRST. PANIC NEVER.", AMMO_CAST),
+        P("wiki/start/getting_started/02_newbie.png", 32, "SCARED NEWBIE", "Build Panic · Issue 32",
+          "FIG A · Deps", "chart",
+          ["Every MCSE+I stared at a black window once. Issue 32 honors first-build panic: missing SDL3, wrong Vulkan SDK, stale .spv.",
+           "Fix: re-run linux.sh, check layers, read ELLIE stderr. Black HUD often means layout version or missing dos image."],
+          "./linux.sh --help · clean rebuild", "FIG B · NG '97", "dave",
+          "DEPS FIRST. BLAME LATER."),
+        P("wiki/start/getting_started/03_ellie.png", 33, "HEADLESS CHEER", "Captain Ellie · Issue 33",
+          "FIG A · CI Log", "chart",
+          ["Captain Ellie runs HEADLESS=1 batches at 2 AM because cute does not mean helpless. ELLIE categories: FPS, GPU ms, VRAM, thermo, bus diffs.",
+           "AMOURANTHRTX_MAX_FRAMES=N gives bounded CI exit. Exit codes beat wallpaper glamour when FieldLayout bumps."],
+          "HEADLESS=1 · MAX_FRAMES=N · exit_code ≠ 0", "FIG B · Grok Bus", "grok",
+          "CUTE GREP. SERIOUS EXIT CODES.", ELLIE_CAST),
+        # glossary
+        P("wiki/start/glossary/01_professor.png", 34, "PROFESSOR DICT", "Core Terms · Issue 34",
+          "FIG A · Terms", "license",
+          ["Issue 34 is the sober dictionary: Field Die, data_bus, FCC, fabric trio, thermo accountant. Landauer framing — entropy in the log.",
+           "Beginner runs it. Intermediate maps it. Expert cites Pipeline.hpp and FieldLayer.hpp."],
+          "Field Die = GPU x86 + guest RAM", "FIG B · Scientists", "scientists",
+          "SOBER WORDS. HONEST UNITS."),
+        P("wiki/start/glossary/02_ellie.png", 35, "ELLIE READS TERMS", "Glossary · Issue 35",
+          "FIG A · Log", "log",
+          ["Ellie reads glossary aloud in ELLIE logs: aos_load, x86.comp default, CANVAS.comp swipe, rtx() singleton.",
+           "When OCR on a cover disagrees with ON_IMAGE_TEXT.md, markdown wins. Regenerate art to match field truth."],
+          "Classic ∪ X86Fields = one rtx()", "FIG B · CHIPS", "chips",
+          "GREP THE GLOSSARY. SHIP SMARTER.", ELLIE_CAST),
+        P("wiki/start/glossary/03_amouranth.png", 36, "BIG GRIN POINTER", "Ammo Points · Issue 36",
+          "FIG A · License", "license",
+          ["Ammo points at recruitment terms: one canvas, Field Die default, GPL free, 3% commercial, AMOURANTH FOREVER loud with physics units.",
+           "Memoriam entries live in Legends.md and Memoriums.md. Covers pack issues; paragraphs live in wiki tiers."],
+          "Free = GPL v3+ · Commercial = 3%", "FIG B · NG '97", "dave",
+          "SEXY POSTER. SOBER DEFINITIONS.", AMMO_CAST),
+        # build_and_run
+        P("wiki/start/build_and_run/01_temple.png", 64, "WATER TEMPLE", "Tide Temple Build · Issue 64",
+          "FIG A · CMake", "temple",
+          ["Issue 64 is the Tide Temple ritual: CMake, C++23, SDL3, Vulkan 1.4+. Every linux.sh banner is a compile hymn.",
+           "Binary lands in build/bin/Linux/AMOURANTHRTX. Demos/ folder holds prebuilts if you skip compile."],
+          "./linux.sh · ./linux.sh run", "FIG B · Builders", "temple",
+          "BUILD CLEAN. SHIP HONEST."),
+        P("wiki/start/build_and_run/02_amouranth.png", 65, "LINUX.SH RITUAL", "Ammo Runs Script · Issue 65",
+          "FIG A · linux.sh", "clone",
+          ["Issue 65: Ammo points at ./linux.sh like a magazine exclusive. Cowgirl emblem meets field operations console.",
+           "Water Temple edition banners in ocean colors. Windows: windows.ps1 mirrors targets."],
+          "build/bin/Linux/AMOURANTHRTX", "FIG B · Golden Era", "dos",
+          "SCRIPT FIRST. BINARY SECOND.", AMMO_CAST),
+        P("wiki/start/build_and_run/03_professor.png", 66, "CMAKE SOBER", "Ship Binaries · Issue 66",
+          "FIG A · Cache", "chips",
+          ["Issue 66: professor with CMake sobriety — pipeline cache, dos image embed, CI grep gates.",
+           "Parallel build races on dos_slice_embed are fixed upstream. Grep STATUS before you celebrate."],
+          "CMake · C++23 · vulkan_compute.cache", "FIG B · Scientists", "scientists",
+          "BINARIES SHIP. EXCUSES DON'T."),
+        # architecture
+        P("wiki/stack/architecture/01_professors.png", 37, "BLUEPRINT", "Host Stack · Issue 37",
+          "FIG A · Host", "pipeline",
+          ["Issue 37: sober blueprint — main.cpp → Navigator → RayCanvas + Pipeline + FieldLayer. Professors read headers for fun.",
+           "Almost everything interesting is Pipeline::dispatch_canvas and the active .comp."],
+          "host → Navigator → Pipeline", "FIG B · Khronos", "khronos",
+          "SMALL HOST. FAT GPU."),
+        P("wiki/stack/architecture/02_amouranth.png", 38, "LAYER COUCH", "Pipeline Stack · Issue 38",
+          "FIG A · Pipeline", "pipeline",
+          ["Layers stack: aos_load on x86.comp, classic shaders swipe beside. FieldLayer packs data_bus before GPU work.",
+           "Glamour sells the issue; headers settle arguments. Architecture is why you grep thermo while DOS runs."],
+          "dispatch_canvas = fabric → accountant → draw", "FIG B · Khronos", "khronos",
+          "LAYERS STACK. BUS PACKS FIRST.", AMMO_CAST),
+        P("wiki/stack/architecture/03_nerd.png", 39, "RTX() SCARED", "Hybrid Budget · Issue 39",
+          "FIG A · rtx()", "die",
+          ["Issue 39: pipeline nerd learns classic TLAS hybrid RT shares heartbeat with x86 compute console.",
+           "F2/F3 classic only. x86 is compute field console with fabric images 8–10."],
+          "rtx() singleton · tamper abort", "FIG B · Scientists", "scientists",
+          "HYBRID RT. ONE THRONE."),
+        # field_die
+        P("wiki/stack/field_die/01_amouranth.png", 40, "DIE CONSOLE", "FieldSocket Queen · Issue 40",
+          "FIG A · SSBO", "die",
+          ["Field Die: 64 MiB guest RAM, VGA 0xB8000, C mirror 0x01000000. FieldSocket every dispatch.",
+           "Ammo at the console proves chrome path works. F10 resets the die like you mean it."],
+          "GUEST_RAM_BYTES = 64 MiB", "FIG B · Big Grin", "dos",
+          "C:\\> OR BUST.", AMMO_CAST),
+        P("wiki/stack/field_die/02_biggrin.png", 41, "BIG GRIN CREW", "x86 Terror · Issue 41",
+          "FIG A · Registers", "die",
+          ["Issue 41: meme made operational — SSBO registers + RAM, FieldX86Core lineage, tamper abort xenomorph frame.",
+           "Guest RAM moves without asking; you make the Big Grin face."],
+          "DIE_HEADER_UINTS = 39", "FIG B · Big Grin", "dos",
+          "GRIN WHEN IT ANSWERS."),
+        P("wiki/stack/field_die/03_professor.png", 42, "SSBO MAP", "Sober Layout · Issue 42",
+          "FIG A · Map", "die",
+          ["Professor maps GDT/IDT/TLB in die header. No sitcom mad science — layout version gates compatibility.",
+           "FieldPlatform.hpp is the map you cite in Expert tier."],
+          "FIELD_LAYOUT_VERSION = 5", "FIG B · Scientists", "scientists",
+          "MAP FIRST. PANIC NEVER."),
+        # data_bus
+        P("wiki/stack/data_bus/01_ellie.png", 43, "BUS OPERATOR", "Rosa's Nervous System · Issue 43",
+          "FIG A · Bus", "bus",
+          ["data_bus[64] is telemetry spine — not full RAM DMA cosplay. Slot 42 tells x86.comp desktop vs console shell.",
+           "Ellie operates the wheel: cute, competent, never -1."],
+          "data_bus[42] · AmmoOS flags", "FIG B · Rosa", "rosa",
+          "BUS PACKS. HUMANS STEER.", ELLIE_CAST),
+        P("wiki/stack/data_bus/02_techs.png", 44, "TECH PAIR 64", "Registry Map · Issue 44",
+          "FIG A · Slots", "bus",
+          ["Two techs map 64 slots: registry, VGA, FAT, input ranges. Gil Kane hardware clarity on the panel.",
+           "packToDataBus mirrors host state every frame."],
+          "slots 0–63 · version gate", "FIG B · Scientists", "scientists",
+          "64 SLOTS. ONE SPINE."),
+        P("wiki/stack/data_bus/03_amouranth.png", 45, "TELEMETRY QUEEN", "Glamour Spine · Issue 45",
+          "FIG A · Pack", "bus",
+          ["Ammo glamorous on the spine because telemetry can be magazine-grade. packToDataBus + address_bus truth.",
+           "Sexy presentation sells observability; numbers stay professor-sober."],
+          "packToDataBus(ram)", "FIG B · NG '97", "dave",
+          "GLAMOUR ON. NUMBERS HONEST.", AMMO_CAST),
+        # ammoos
+        P("wiki/stack/ammoos/01_amouranth.png", 46, "START MENU", "AmouranthOS Boot · Issue 46",
+          "FIG A · Start", "pipeline",
+          ["AmouranthOS chrome: taskbar, wallpaper, Start menu over guest VGA. FieldAmouranthOs::boot seeds chrome RAM.",
+           "Bindings 11–14: portrait, wallpaper, icons, RTX font SDF."],
+          "FieldAmouranthOs::boot()", "FIG B · MS-DOS", "dos",
+          "START TRUE. CHROME LIVE.", AMMO_CAST),
+        P("wiki/stack/ammoos/02_ellie.png", 47, "DESKTOP ADMIN", "Texture Sync · Issue 47",
+          "FIG A · Desktop", "fabric",
+          ["Ellie administers sync_aos_textures and emu gating — desktop is not a tick storm.",
+           "Cute admin energy; grep texture sync before you blame the emblem."],
+          "sync_aos_textures() · emu gating", "FIG B · Golden Era", "dos",
+          "SYNC FIRST. TICK SMART.", ELLIE_CAST),
+        P("wiki/stack/ammoos/03_dosfan.png", 48, "COMMAND.COM", "RTX-DOS 7.0 · Issue 48",
+          "FIG A · DOS", "clone",
+          ["DOS fan meets RTX-DOS 7.0 with Issue 10 scared face. COMMAND.COM culture on the die.",
+           "Shutdown overlay via FieldAmouranthExitConfirm."],
+          "RTX-DOS 7.0 · COMMAND.COM", "FIG B · MS-DOS", "dos",
+          "C:\\> CULTURE. RTX CHROME."),
+        # chips
+        P("wiki/stack/chips/01_gamers.png", 49, "CART GAMERS", "Emulator Crew · Issue 49",
+          "FIG A · Carts", "chips",
+          ["NES, SNES, Genesis, SMS, Atari 2600 — tick when ProgramsCanvasReady and emuAdvancesFrames allow.",
+           "Guest RAM framebuffer truth from Start to die."],
+          "CHIPS/ · 75 headers", "FIG B · Gamers", "gamers",
+          "INSERT. TICK. PLAY."),
+        P("wiki/stack/chips/02_professor.png", 50, "6502 SOBER", "Silicon Religion · Issue 50",
+          "FIG A · 6502", "chips",
+          ["75 header-only files under Navigator/engine/CHIPS/. Zero DLL cosplay.",
+           "6502, Z80, 2C02, YM2612 — professor sobriety wins the map."],
+          "75 headers · no DLL", "FIG B · Scientists", "scientists",
+          "HEADERS ONLY. SILICON HONEST."),
+        P("wiki/stack/chips/03_amouranth.png", 51, "CARTRIDGE INSERT", "FieldAmmo Path · Issue 51",
+          "FIG A · Insert", "chips",
+          ["Ammo proves cartridge insert path: FieldAmmo* AppId dispatch from Start menu to guest RAM.",
+           "Sexy on the cover; sober on the framebuffer bytes."],
+          "FieldAmmoNes · AppId", "FIG B · Gamers", "gamers",
+          "INSERT PROOF. PIXELS TRUE.", AMMO_CAST),
+        # canvas_shaders
+        P("wiki/stack/canvas_shaders/01_amouranth.png", 52, "SHADER ARTIST", "CANVAS.comp · Issue 52",
+          "FIG A · Canvas", "fabric",
+          ["One file rules: CANVAS.comp / Amouranth.comp with push constants for visuals, input, audio back-channel.",
+           "Inigo SDF canon on classic path; Field Die default on index 0."],
+          "CANVAS.comp → .spv hot-swap", "FIG B · Inigo", "inigo",
+          "ONE FILE. WHOLE WORLD.", AMMO_CAST),
+        P("wiki/stack/canvas_shaders/02_ellie.png", 53, "HOTSWAP ELLIE", "aos_load → x86 · Issue 53",
+          "FIG A · Hotswap", "pipeline",
+          ["Ellie watches hotswap like launch director: aos_load splash → background x86 compile → ProgramsCanvasReady.",
+           "Pipeline cache at assets/cache/vulkan_compute.cache."],
+          "aos_load → x86 background", "FIG B · Scientists", "scientists",
+          "SPLASH THEN SWAP.", ELLIE_CAST),
+        P("wiki/stack/canvas_shaders/03_split.png", 54, "SPLIT NERD", "Two Canvas Kinds · Issue 54",
+          "FIG A · Split", "pipeline",
+          ["X86Fields vs Classic share fabric + accountant. field_descriptor_layout vs classic — Steve Ditko anxiety.",
+           "Same rtx() throne; different push blocks."],
+          "X86Fields · Classic", "FIG B · Scientists", "scientists",
+          "TWO KINDS. ONE FABRIC."),
+        # field_fabric
+        P("wiki/physics/field_fabric/01_physicists.png", 55, "PHI THERMO FLOW", "Fabric Trio · Issue 55",
+          "FIG A · Fabric", "fabric",
+          ["Three GPU images evolve each frame: Phi potential, Thermo heat/entropy, Flow velocity. Poop repo vision operational.",
+           "FCC knobs: TimeScale, ThermoAlpha, WaveSpeed, GateFidelity, EntropyFloor."],
+          "Phi · Thermo · Flow", "FIG B · Scientists", "scientists",
+          "THREE IMAGES. ONE WEAVE."),
+        P("wiki/physics/field_fabric/02_amouranth.png", 56, "SPIRAL AMMO", "Propalactic Fields · Issue 56",
+          "FIG A · Spiral", "fabric",
+          ["Ammo on the spirals — propalactic fields deserve magazine composition. Mouse probe injects heat/vortex/phase.",
+           "CFL guard prevents NaN on resolution changes."],
+          "PropalacticScale · InjectStrength", "FIG B · Scientists", "scientists",
+          "SEXY FIELD. SOBER CFL.", AMMO_CAST),
+        P("wiki/physics/field_fabric/03_professor.png", 57, "LANDAUER BRIDGE", "hardwareFabric · Issue 57",
+          "FIG A · Bridge", "fabric",
+          ["updateHardwareFromAnalogFields() → rtx().hardwareFabric clocks from fabric aggregates.",
+           "Irreversibility is a line item, not a vibe."],
+          "hardwareFabric bridge", "FIG B · Scientists", "scientists",
+          "ENTROPY RECEIPT. NO VIBES."),
+        # thermo_accountant
+        P("wiki/physics/thermo_accountant/01_professor.png", 58, "ENTROPY SOBER", "Receipt Printer · Issue 58",
+          "FIG A · Accountant", "chart",
+          ["Phase 1 thermodynamic accountant on binding 2 every dispatch. entropyThisFrame, maint cost, free energy.",
+           "Professor sober — Landauer would ask for the log file."],
+          "binding 2 · entropy SSBO", "FIG B · Scientists", "scientists",
+          "RECEIPT EVERY FRAME."),
+        P("wiki/physics/thermo_accountant/02_ellie.png", 59, "CAPTAIN TELEMETRY", "THERMO_PINK · Issue 59",
+          "FIG A · Thermo", "chart",
+          ["Captain Ellie reads bus mirror slots 24–28 at 3 AM. THERMO_PINK categories in ELLIE logs.",
+           "Cute on grep; same numbers professors cite in Landauer tier."],
+          "data_bus[24..28] mirror", "FIG B · Scientists", "scientists",
+          "PINK LOGS. HARD NUMBERS.", ELLIE_CAST),
+        P("wiki/physics/thermo_accountant/03_ops.png", 60, "MAINT COST", "F4 Honesty · Issue 60",
+          "FIG A · Maint", "chart",
+          ["F4 turns maintenance cost honest. hostHeat Landauer metaphor hurts when accumulation is heavy.",
+           "Ops scared face is feature, not bug."],
+          "prevMaintCost · F4", "FIG B · Scientists", "scientists",
+          "HONEST F4. NO MYSTERY."),
+        # observability
+        P("wiki/physics/observability/01_ellie.png", 61, "ELLIE GREP", "Observability · Issue 61",
+          "FIG A · Log", "chart",
+          ["Observability is romance: ELLIE categories, file:line, Captain status block every ~5 s.",
+           "grep STATUS|entropy|Boundary — teach a friend the ritual."],
+          "grep STATUS|THERMO|VRAM", "FIG B · Scientists", "scientists",
+          "GREP IS LOVE.", ELLIE_CAST),
+        P("wiki/physics/observability/02_amouranth.png", 62, "STATUS BLOCK", "Ammo Telemetry · Issue 62",
+          "FIG A · FPS", "chart",
+          ["Status block glamour: FPS, GPU ms, VRAM, thermo in chrome-adjacent presentation.",
+           "FieldRuntimeInfo + ELLIE stderr mirror for CI."],
+          "status = f(bus, accountant, runtime)", "FIG B · NG '97", "dave",
+          "SEXY TELEMETRY. SAME NUMBERS.", AMMO_CAST),
+        P("wiki/physics/observability/03_ci.png", 63, "HEADLESS CI", "Batch at Dawn · Issue 63",
+          "FIG A · CI", "vram",
+          ["HEADLESS=1 + MAX_FRAMES=N + RTX_PROBES=1 for batch dawn runs. Nerd sober on exit codes.",
+           "Pipeline cache skipped if hotswap still running at exit."],
+          "HEADLESS=1 · MAX_FRAMES=N", "FIG B · Scientists", "scientists",
+          "DAWN BATCH. CLEAN EXIT."),
+    ]
+
+
+def main() -> None:
+    count = 0
+    for panel in panels():
+        out = IMAGES / panel.rel_path
+        out.parent.mkdir(parents=True, exist_ok=True)
+        render_panel(panel).save(out, "PNG", optimize=True)
+        count += 1
+        print(f"wrote {panel.rel_path} (issue {panel.issue}, {word_count(panel)} words)")
+    print(f"\nRegenerated {count} panels under {IMAGES}")
+
+
+if __name__ == "__main__":
+    main()

@@ -30,6 +30,18 @@ Issue 34 is the professor's dictionary — sober, clipped, no mad science. Issue
 
 ---
 
+## Present-Day Cast on Covers
+
+| Issue | Model | Age (20 Jun 2026) | FIG A engine | FIG B legend |
+|-------|-------|-------------------|--------------|--------------|
+| 34 | Professor | — | Terms / license | Landauer · Bennett |
+| 35 | Ellie Fier | not public | ELLIE log `C:>` | CHIPS silicon |
+| 36 | Amouranth | **32** | GPL pointer | Dave Perry NG '97 |
+
+[IMAGE_MANIFEST.md](md/meta/IMAGE_MANIFEST.md) maps all **22 pages** to primary PEGI-16 models.
+
+---
+
 ## The Interview
 
 Quick Next Generation decoder ring before the deep dives:

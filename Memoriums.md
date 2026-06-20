@@ -19,13 +19,26 @@
 
 ---
 
+## Present-Day Cast (20 June 2026)
+
+Full look + age record: [CAST_PRESENT_DAY.md](md/meta/CAST_PRESENT_DAY.md) · Panel authority: [ON_IMAGE_TEXT.md](md/meta/ON_IMAGE_TEXT.md)
+
+| Cast | Age | Present look (wiki + engine) | Sources |
+|------|-----|------------------------------|---------|
+| **Amouranth** (Kaitlyn Siragusa) | **32** (b. 2 Dec 1993) | Red-auburn hair, cowboy hat, denim jorts, vivid pink-red V-neck — `Amouranth.comp` canon | [Wikipedia](https://en.wikipedia.org/wiki/Amouranth), [FamousBirthdays](https://www.famousbirthdays.com/people/kaitlyn-siragusa.html), [twitch.tv/amouranth](https://www.twitch.tv/amouranth) |
+| **Captain Ellie** (Ellie Fier) | **Not publicly listed** | Musician/streamer; cozy night-owl indie look; dark hair; THERMO_PINK ELLIE persona | [elliefier.com](https://elliefier.com/), [twitch.tv/elliefier](https://twitch.tv/elliefier), `ELLIE.hpp` |
+
+*PEGI 16+ NG-'97 realism models on covers are stylized homage — markdown and CAST_PRESENT_DAY win over OCR.*
+
+---
+
 ## Individuals
 
 | Name | Role |
 |------|------|
 | **Zachary Robert Geurts** | Architect. BIG GRIN. Gladstone, Michigan. `linux.sh` ritual keeper. |
-| **Amouranth** | Brand emblem, creative north star, proof that one canvas can hold premium stylized character *and* serious engineering. |
-| **Captain Ellie** | Logging persona; ELLIE category colors; co-pilot of the status block. |
+| **Amouranth** | Brand emblem (age 32 present day), creative north star, proof that one canvas can hold premium stylized character *and* serious engineering. |
+| **Captain Ellie** | Logging persona (Ellie Fier); ELLIE category colors; co-pilot of the status block. |
 | **Grok** | Collaborator on design, wiki, and field builds — companion, not controller. |
 | **Inigo Quilez** | SDF raymarching canon; distance-field stepping the classic canvas path still walks. |
 | **R. Landauer** | Irreversibility metaphor behind `prevMaintCost` / thermo accountant. |
